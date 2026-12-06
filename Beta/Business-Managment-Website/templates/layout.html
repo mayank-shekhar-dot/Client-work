@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Document{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+</head>
+
+<body class="overflow-x-hidden">
+    <header>
+        <nav class="border-b border-slate-200 bg-white">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+                <div class="flex h-16 items-center justify-between">
+
+                    <!-- Logo -->
+                    <a href="{{ url_for('home.home_page') }}"
+                        class="text-xl font-semibold tracking-tight text-slate-900">
+                        Biz<span class="text-blue-600">Nivo</span>
+                    </a>
+
+                    <!-- Desktop Navigation -->
+                    <div class="hidden items-center gap-1 lg:flex">
+
+                        <a href="{{ url_for('dashboard.dashboard_page') }}" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                          transition hover:bg-slate-100 hover:text-slate-900">
+                            Dashboard
+                        </a>
+
+                        <a href="/invoices" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                          transition hover:bg-slate-100 hover:text-slate-900">
+                            Invoices
+                        </a>
+
+
+                        <a href="/inventory" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                            transition hover:bg-slate-100 hover:text-slate-900">
+                            Inventory
+                        </a>
+
+                        <a href="{{ url_for('invoices.credits') }}" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                            transition hover:bg-slate-100 hover:text-slate-900">
+                            Credits
+                        </a>
+
+                        <a href="/analytics" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                            transition hover:bg-slate-100 hover:text-slate-900">
+                            Analytics
+                        </a>
+
+                        <a href="/ai" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                            transition hover:bg-slate-100 hover:text-slate-900">
+                            AI Mentor
+                        </a>
+
+
+                        <a href="https://quickgenai.in/" class="rounded-lg px-4 py-2 text-sm font-medium text-slate-600
+                            transition hover:bg-slate-100 hover:text-slate-900">
+                            QuickGenAI
+                        </a>
+
+
+
+
+
+
+                    </div>
+
+                    {% if current_user %}
+                    <div class="relative hidden lg:block">
+                        <button id="account-menu-button" type="button" aria-expanded="false"
+                            aria-controls="account-menu"
+                            class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-sm font-bold text-white shadow-sm ring-2 ring-white transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            title="Open account menu">
+                            {{ current_user.name[:1]|upper }}
+                        </button>
+                        <div id="account-menu"
+                            class="absolute right-0 z-50 mt-3 hidden w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                            <a href="{{ url_for('auth.account_page') }}"
+                                class="block border-b border-slate-100 px-4 py-3 hover:bg-slate-50">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ current_user.name }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ current_user.email }}</p>
+                            </a>
+                            <a href="{{ url_for('auth.account_page') }}"
+                                class="block px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">My
+                                account</a>
+                            <a href="{{ url_for('dashboard.dashboard_page') }}"
+                                class="block px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Dashboard</a>
+                            <div class="my-2 border-t border-slate-100"></div>
+                            <form method="post" action="{{ url_for('auth.logout_page') }}"><button type="submit"
+                                    class="block w-full px-4 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50">Log
+                                    out</button></form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="hidden items-center gap-2 lg:flex"><a href="{{ url_for('auth.login_page') }}"
+                            class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Log
+                            in</a><a href="{{ url_for('auth.sign_up_page') }}"
+                            class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Sign
+                            up</a></div>
+                    {% endif %}
+
+                    <!-- Mobile Menu Button -->
+                    <button id="menu-button" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                        type="button">
+
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16">
+                            </path>
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <!-- Mobile Navigation -->
+                <div id="mobile-menu" class="hidden border-t border-slate-100 py-3 lg:hidden">
+
+                    <a href="{{ url_for('dashboard.dashboard_page') }}" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        Dashboard
+                    </a>
+
+                    <a href="/invoices" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        Invoices
+                    </a>
+
+                    <a href="/inventory" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        Inventory
+                    </a>
+
+                    <a href="{{ url_for('invoices.credits') }}" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        Credits
+                    </a>
+
+                    <a href="/analytics" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        Analytics
+                    </a>
+                    <a href="/ai" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        AI Mentor
+                    </a>
+                    <a href="https://quickgenai.in/" class="block rounded-lg px-4 py-3 text-sm font-medium text-slate-600
+                      hover:bg-slate-100">
+                        QuickGenAI
+                    </a>
+
+                    {% if current_user %}
+                    <div class="mt-3 border-t border-slate-100 px-4 pt-3">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-sm font-bold text-white">
+                                {{ current_user.name[:1]|upper }}</div>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ current_user.name }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ current_user.email }}</p>
+                            </div>
+                        </div><a href="{{ url_for('auth.account_page') }}"
+                            class="mt-3 block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">My
+                            account</a>
+                        <form method="post" action="{{ url_for('auth.logout_page') }}"><button type="submit"
+                                class="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-600 hover:bg-red-50">Log
+                                out</button></form>
+                    </div>
+                    {% else %}
+                    <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 px-4 pt-3"><a
+                            href="{{ url_for('auth.login_page') }}"
+                            class="rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700">Log
+                            in</a><a href="{{ url_for('auth.sign_up_page') }}"
+                            class="rounded-lg bg-slate-900 px-3 py-2 text-center text-sm font-semibold text-white">Sign
+                            up</a></div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </nav>
+
+        <script>
+            const menuButton = document.getElementById("menu-button");
+            const mobileMenu = document.getElementById("mobile-menu");
+
+            menuButton.addEventListener("click", () => { mobileMenu.classList.toggle("hidden"); });
+            const accountMenuButton = document.getElementById("account-menu-button");
+            const accountMenu = document.getElementById("account-menu");
+            if (accountMenuButton && accountMenu) {
+                accountMenuButton.addEventListener("click", () => {
+                    const isOpen = !accountMenu.classList.toggle("hidden");
+                    accountMenuButton.setAttribute("aria-expanded", String(isOpen));
+                });
+                document.addEventListener("click", (event) => {
+                    if (!accountMenu.contains(event.target) && !accountMenuButton.contains(event.target)) {
+                        accountMenu.classList.add("hidden");
+                        accountMenuButton.setAttribute("aria-expanded", "false");
+                    }
+                });
+            }
+        </script>
+
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="mx-auto mt-4 w-full max-w-3xl px-4 sm:px-6">
+        {% for category, message in messages %}
+        <div
+            class="rounded-xl border px-4 py-3 text-sm {% if category == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-blue-200 bg-blue-50 text-blue-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="mt-20 bg-neutral-900 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+        <div class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+
+            <!-- Main Footer -->
+            <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+
+                <!-- Brand -->
+                <div class="lg:col-span-2">
+                    <a href="{{ url_for('home.home_page') }}"
+                        class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        BizNivo
+                    </a>
+
+                    <p class="mt-4 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-400">
+                        Simple and powerful tools to manage your business,
+                        invoices, inventory, customers, and more — all in one place.
+                    </p>
+                </div>
+
+                <!-- Product -->
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">
+                        Product
+                    </h3>
+
+                    <ul class="mt-4 space-y-3">
+                        <li>
+                            <a href="{{ url_for('dashboard.dashboard_page') }}"
+                                class="text-sm text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('auth.sign_up_page') }}"
+                                class="text-sm text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                                Create an account
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('auth.login_page') }}"
+                                class="text-sm text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                                Log in
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white">
+                        Company
+                    </h3>
+
+                    <ul class="mt-4 space-y-3">
+                        <li>
+                            <a href="{{ url_for('home.home_page') }}"
+                                class="text-sm text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                                Home
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://quickgenai.in/"
+                                class="text-sm text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                                QuickGenAI
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom -->
+            <div class="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-8
+                    sm:flex-row sm:items-center sm:justify-between
+                    dark:border-slate-800">
+
+                <p class="text-xs leading-5 text-slate-500 dark:text-slate-500">
+                    © {{ current_year }} BizNivo. All rights reserved.
+                </p>
+
+                <p class="text-xs text-slate-500 dark:text-slate-500">
+                    Built for modern businesses.
+                </p>
+
+            </div>
+
+        </div>
+    </footer>
+
+
+</body>
+
+</html>

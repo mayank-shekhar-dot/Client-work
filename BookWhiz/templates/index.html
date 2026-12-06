@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookWhiz - AI-Powered Book Discovery</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        .book-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            height: 100%;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .book-cover {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .star-rating {
+            color: #ffc107;
+        }
+        
+        .reading-status {
+            font-size: 0.875rem;
+        }
+        
+        .mood-btn {
+            margin: 0.25rem;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .bookshelf-tab {
+            cursor: pointer;
+        }
+        
+        .bookshelf-tab.active {
+            border-bottom: 3px solid var(--bs-primary);
+        }
+        
+        .reading-time {
+            font-size: 0.875rem;
+            color: var(--bs-secondary);
+        }
+        
+        .ai-summary {
+            font-style: italic;
+            color: var(--bs-info);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-book-reader me-2"></i>
+                BookWhiz
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#discover">Discover</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#library">My Library</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#recommendations">AI Recommendations</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- Header Section -->
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3">
+                    <i class="fas fa-magic me-3"></i>
+                    Discover Your Next Great Read
+                </h1>
+                <p class="lead">AI-powered book recommendations tailored to your taste</p>
+            </div>
+        </div>
+
+        <!-- Search and AI Recommendations Section -->
+        <section id="discover" class="mb-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="card-title mb-4">
+                                <i class="fas fa-search me-2"></i>
+                                Smart Book Search
+                            </h3>
+                            
+                            <!-- Search Input -->
+                            <div class="search-container mb-4">
+                                <div class="input-group">
+                                    <input type="text" id="searchInput" class="form-control form-control-lg" 
+                                           placeholder="Search by title, author, or try natural language like 'something relaxing'">
+                                    <button class="btn btn-primary" id="searchBtn">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <div id="searchSuggestions" class="search-suggestions"></div>
+                            </div>
+
+                            <!-- AI Recommendation Input -->
+                            <div class="mb-4">
+                                <label for="aiQuery" class="form-label">
+                                    <i class="fas fa-robot me-2"></i>
+                                    Ask AI for Recommendations
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" id="aiQuery" class="form-control" 
+                                           placeholder="e.g., 'I want something uplifting and inspiring'">
+                                    <button class="btn btn-success" id="aiRecommendBtn">
+                                        Get AI Recommendations
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Mood-based Recommendations -->
+                            <div class="mb-3">
+                                <h5 class="mb-3">Or choose a mood:</h5>
+                                <div class="text-center">
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="relaxing">
+                                        <i class="fas fa-leaf me-2"></i>Relaxing
+                                    </button>
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="exciting">
+                                        <i class="fas fa-bolt me-2"></i>Exciting
+                                    </button>
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="inspiring">
+                                        <i class="fas fa-lightbulb me-2"></i>Inspiring
+                                    </button>
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="mysterious">
+                                        <i class="fas fa-mask me-2"></i>Mysterious
+                                    </button>
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="romantic">
+                                        <i class="fas fa-heart me-2"></i>Romantic
+                                    </button>
+                                    <button class="btn btn-outline-primary mood-btn" data-mood="thoughtful">
+                                        <i class="fas fa-brain me-2"></i>Thoughtful
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- My Library Section -->
+        <section id="library" class="mb-5">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-bookmark me-2"></i>
+                        My Reading Library
+                    </h3>
+                    
+                    <!-- Reading Status Tabs -->
+                    <ul class="nav nav-tabs mb-4">
+                        <li class="nav-item">
+                            <a class="nav-link bookshelf-tab active" data-shelf="reading">
+                                <i class="fas fa-book-open me-2"></i>
+                                Currently Reading (<span id="readingCount">0</span>)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link bookshelf-tab" data-shelf="want-to-read">
+                                <i class="fas fa-bookmark me-2"></i>
+                                Want to Read (<span id="wantToReadCount">0</span>)
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link bookshelf-tab" data-shelf="read">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Read (<span id="readCount">0</span>)
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Library Content -->
+                    <div id="libraryContent" class="row">
+                        <div class="col-12 text-center text-muted">
+                            <i class="fas fa-book fa-3x mb-3"></i>
+                            <p>Your reading list is empty. Start by adding some books!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Books Section -->
+        <section id="all-books" class="mb-5">
+            <h3 class="mb-4">
+                <i class="fas fa-books me-2"></i>
+                Browse All Books
+            </h3>
+            <div id="booksContainer" class="row">
+                <!-- Books will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Recommendations Results -->
+        <section id="recommendations" class="mb-5" style="display: none;">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-magic me-2"></i>
+                        AI Recommendations
+                    </h3>
+                    <div id="recommendationsContainer" class="row">
+                        <!-- Recommendations will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Book Detail Modal -->
+    <div class="modal fade" id="bookModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="bookModalBody">
+                    <!-- Book details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <div class="btn-group me-auto">
+                        <button type="button" class="btn btn-success" id="addToReading">
+                            <i class="fas fa-book-open me-2"></i>Currently Reading
+                        </button>
+                        <button type="button" class="btn btn-primary" id="addToWantToRead">
+                            <i class="fas fa-bookmark me-2"></i>Want to Read
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="markAsRead">
+                            <i class="fas fa-check me-2"></i>Mark as Read
+                        </button>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let allBooks = [];
+        let currentBook = null;
+        let userLibrary = {
+            reading: [],
+            'want-to-read': [],
+            read: []
+        };
+        let userRatings = {};
+        
+        // Load data from localStorage
+        function loadUserData() {
+            const savedLibrary = localStorage.getItem('bookwhiz-library');
+            if (savedLibrary) {
+                userLibrary = JSON.parse(savedLibrary);
+            }
+            
+            const savedRatings = localStorage.getItem('bookwhiz-ratings');
+            if (savedRatings) {
+                userRatings = JSON.parse(savedRatings);
+            }
+        }
+        
+        // Save data to localStorage
+        function saveUserData() {
+            localStorage.setItem('bookwhiz-library', JSON.stringify(userLibrary));
+            localStorage.setItem('bookwhiz-ratings', JSON.stringify(userRatings));
+            updateLibraryCounts();
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            loadBooks();
+            initializeEventListeners();
+            updateLibraryCounts();
+            showLibraryContent('reading');
+        });
+        
+        // Load all books
+        async function loadBooks() {
+            try {
+                const response = await fetch('/api/books');
+                allBooks = await response.json();
+                displayBooks(allBooks);
+            } catch (error) {
+                console.error('Error loading books:', error);
+                showError('Failed to load books. Please refresh the page.');
+            }
+        }
+        
+        // Display books in the container
+        function displayBooks(books, containerId = 'booksContainer') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            if (books.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center text-muted">
+                        <i class="fas fa-search fa-3x mb-3"></i>
+                        <p>No books found matching your criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = books.map(book => createBookCard(book)).join('');
+        }
+        
+        // Create book card HTML
+        function createBookCard(book, showReason = false, reason = '') {
+            const isInLibrary = Object.values(userLibrary).flat().includes(book.id);
+            const userRating = userRatings[book.id] || 0;
+            const readingTime = `${book.reading_time_hours}h read`;
+            
+            return `
+                <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                    <div class="card book-card h-100">
+                        <img src="${book.cover_url}" class="book-cover mt-3 mx-3" alt="${book.title}" onerror="this.src='https://via.placeholder.com/200x300/333/fff?text=Book+Cover'">
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">${book.title}</h6>
+                            <p class="card-text text-muted small mb-2">by ${book.author}</p>
+                            <p class="card-text small mb-2">${book.genre.join(', ')}</p>
+                            
+                            <div class="mb-2">
+                                <div class="star-rating mb-1">
+                                    ${createStarRating(book.avg_rating, false, book.id)}
+                                    <small class="text-muted ms-2">${book.avg_rating}</small>
+                                </div>
+                                ${userRating > 0 ? `
+                                    <div class="small text-info">
+                                        Your rating: ${createStarRating(userRating, false)}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="reading-time mb-2">
+                                <i class="fas fa-clock me-1"></i>${readingTime}
+                            </div>
+                            
+                            ${showReason && reason ? `
+                                <div class="alert alert-info py-2 mb-2">
+                                    <small><strong>AI says:</strong> ${reason}</small>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="mt-auto">
+                                ${isInLibrary ? `
+                                    <div class="badge bg-success mb-2">
+                                        <i class="fas fa-check me-1"></i>In Library
+                                    </div>
+                                ` : ''}
+                                <button class="btn btn-primary btn-sm w-100" onclick="showBookDetails(${book.id})">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Create star rating HTML
+        function createStarRating(rating, interactive = false, bookId = null) {
+            const stars = [];
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            
+            for (let i = 1; i <= 5; i++) {
+                let starClass = 'far fa-star';
+                if (i <= fullStars) {
+                    starClass = 'fas fa-star';
+                } else if (i === fullStars + 1 && hasHalfStar) {
+                    starClass = 'fas fa-star-half-alt';
+                }
+                
+                if (interactive && bookId) {
+                    stars.push(`<i class="${starClass}" onclick="rateBook(${bookId}, ${i})" style="cursor: pointer;"></i>`);
+                } else {
+                    stars.push(`<i class="${starClass}"></i>`);
+                }
+            }
+            
+            return stars.join(' ');
+        }
+        
+        // Show book details in modal
+        async function showBookDetails(bookId) {
+            const book = allBooks.find(b => b.id === bookId);
+            if (!book) return;
+            
+            currentBook = book;
+            
+            document.getElementById('bookModalTitle').textContent = book.title;
+            
+            // Get AI summary
+            const summaryHtml = await getBookSummary(bookId);
+            
+            const userRating = userRatings[bookId] || 0;
+            
+            document.getElementById('bookModalBody').innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <img src="${book.cover_url}" class="img-fluid rounded" alt="${book.title}" onerror="this.src='https://via.placeholder.com/200x300/333/fff?text=Book+Cover'">
+                    </div>
+                    <div class="col-md-8">
+                        <h5>${book.title}</h5>
+                        <p class="text-muted">by <strong>${book.author}</strong></p>
+                        <p><strong>Published:</strong> ${book.publication_year}</p>
+                        <p><strong>Pages:</strong> ${book.pages}</p>
+                        <p><strong>Genres:</strong> ${book.genre.join(', ')}</p>
+                        <p><strong>Average Rating:</strong> 
+                            <span class="star-rating">${createStarRating(book.avg_rating)}</span>
+                            ${book.avg_rating}
+                        </p>
+                        <p><strong>Reading Time:</strong> ~${book.reading_time_hours} hours</p>
+                        
+                        <div class="mb-3">
+                            <strong>Your Rating:</strong>
+                            <div class="star-rating mt-1">
+                                ${createStarRating(userRating, true, bookId)}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6>Synopsis</h6>
+                            <p>${book.synopsis}</p>
+                        </div>
+                        
+                        ${summaryHtml}
+                    </div>
+                </div>
+            `;
+            
+            // Update button states
+            updateModalButtons(bookId);
+            
+            new bootstrap.Modal(document.getElementById('bookModal')).show();
+        }
+        
+        // Get AI book summary
+        async function getBookSummary(bookId) {
+            try {
+                const response = await fetch(`/api/books/${bookId}/summary`);
+                const data = await response.json();
+                
+                if (data.summary) {
+                    return `
+                        <div class="ai-summary mb-3">
+                            <h6><i class="fas fa-robot me-2"></i>AI Summary</h6>
+                            <p>${data.summary}</p>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="text-muted mb-3">
+                            <small><i class="fas fa-exclamation-triangle me-2"></i>AI summary unavailable</small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error getting AI summary:', error);
+                return '';
+            }
+        }
+        
+        // Rate a book
+        function rateBook(bookId, rating) {
+            userRatings[bookId] = rating;
+            saveUserData();
+            
+            // Update the stars in the modal
+            const ratingContainer = document.querySelector('.star-rating');
+            if (ratingContainer) {
+                const stars = ratingContainer.querySelectorAll('i');
+                stars.forEach((star, index) => {
+                    star.className = index < rating ? 'fas fa-star' : 'far fa-star';
+                });
+            }
+        }
+        
+        // Update modal buttons based on book status
+        function updateModalButtons(bookId) {
+            const readingBtn = document.getElementById('addToReading');
+            const wantToReadBtn = document.getElementById('addToWantToRead');
+            const readBtn = document.getElementById('markAsRead');
+            
+            // Reset button states
+            [readingBtn, wantToReadBtn, readBtn].forEach(btn => {
+                btn.classList.remove('active');
+                btn.disabled = false;
+            });
+            
+            // Highlight active status
+            if (userLibrary.reading.includes(bookId)) {
+                readingBtn.classList.add('active');
+            } else if (userLibrary['want-to-read'].includes(bookId)) {
+                wantToReadBtn.classList.add('active');
+            } else if (userLibrary.read.includes(bookId)) {
+                readBtn.classList.add('active');
+            }
+        }
+        
+        // Initialize event listeners
+        function initializeEventListeners() {
+            // Search functionality
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // AI recommendations
+            document.getElementById('aiRecommendBtn').addEventListener('click', getAIRecommendations);
+            document.getElementById('aiQuery').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    getAIRecommendations();
+                }
+            });
+            
+            // Mood buttons
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mood = this.dataset.mood;
+                    getMoodRecommendations(mood);
+                });
+            });
+            
+            // Library management buttons
+            document.getElementById('addToReading').addEventListener('click', () => addToLibrary('reading'));
+            document.getElementById('addToWantToRead').addEventListener('click', () => addToLibrary('want-to-read'));
+            document.getElementById('markAsRead').addEventListener('click', () => addToLibrary('read'));
+            
+            // Bookshelf tabs
+            document.querySelectorAll('.bookshelf-tab').forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const shelf = this.dataset.shelf;
+                    
+                    // Update active tab
+                    document.querySelectorAll('.bookshelf-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    showLibraryContent(shelf);
+                });
+            });
+        }
+        
+        // Perform search
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+            
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const results = await response.json();
+                displayBooks(results);
+                
+                // Scroll to results
+                document.getElementById('all-books').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                console.error('Error searching books:', error);
+                showError('Search failed. Please try again.');
+            }
+        }
+        
+        // Get AI recommendations
+        async function getAIRecommendations() {
+            const query = document.getElementById('aiQuery').value.trim();
+            if (!query) return;
+            
+            const btn = document.getElementById('aiRecommendBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Getting Recommendations...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        preferences: getUserPreferences()
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.recommendations && data.recommendations.length > 0) {
+                    displayRecommendations(data.recommendations, data.fallback);
+                } else {
+                    showError('No recommendations found. Try rephrasing your request.');
+                }
+            } catch (error) {
+                console.error('Error getting AI recommendations:', error);
+                showError('AI recommendations failed. Please try again.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+        
+        // Get mood-based recommendations
+        async function getMoodRecommendations(mood) {
+            try {
+                const response = await fetch(`/api/mood-recommendations?mood=${encodeURIComponent(mood)}`);
+                const results = await response.json();
+                
+                if (results.length > 0) {
+                    displayBooks(results);
+                    document.getElementById('all-books').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showError(`No books found for "${mood}" mood.`);
+                }
+            } catch (error) {
+                console.error('Error getting mood recommendations:', error);
+                showError('Mood recommendations failed. Please try again.');
+            }
+        }
+        
+        // Display AI recommendations
+        function displayRecommendations(recommendations, isFallback = false) {
+            const container = document.getElementById('recommendationsContainer');
+            const section = document.getElementById('recommendations');
+            
+            if (isFallback) {
+                container.innerHTML = `
+                    <div class="col-12 mb-3">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            AI service is currently unavailable. Showing keyword-based recommendations instead.
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = '';
+            }
+            
+            recommendations.forEach(rec => {
+                const book = rec.book || allBooks.find(b => b.id === rec.book_id);
+                if (book) {
+                    container.innerHTML += createBookCard(book, true, rec.reason);
+                }
+            });
+            
+            section.style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Add book to library
+        function addToLibrary(shelf) {
+            if (!currentBook) return;
+            
+            const bookId = currentBook.id;
+            
+            // Remove from all shelves first
+            Object.keys(userLibrary).forEach(key => {
+                userLibrary[key] = userLibrary[key].filter(id => id !== bookId);
+            });
+            
+            // Add to selected shelf
+            userLibrary[shelf].push(bookId);
+            
+            saveUserData();
+            updateModalButtons(bookId);
+            showLibraryContent(document.querySelector('.bookshelf-tab.active').dataset.shelf);
+            
+            showSuccess(`Book added to "${shelf.replace('-', ' ')}" list!`);
+        }
+        
+        // Show library content
+        function showLibraryContent(shelf) {
+            const container = document.getElementById('libraryContent');
+            const bookIds = userLibrary[shelf] || [];
+            
+            if (bookIds.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center text-muted">
+                        <i class="fas fa-book fa-3x mb-3"></i>
+                        <p>No books in this shelf yet.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const books = bookIds.map(id => allBooks.find(b => b.id === id)).filter(Boolean);
+            displayBooks(books, 'libraryContent');
+        }
+        
+        // Get user preferences for AI
+        function getUserPreferences() {
+            const preferences = {
+                library_size: Object.values(userLibrary).flat().length,
+                favorite_genres: [],
+                avg_rating_preference: 0
+            };
+            
+            // Calculate favorite genres based on library
+            const genreCount = {};
+            Object.values(userLibrary).flat().forEach(bookId => {
+                const book = allBooks.find(b => b.id === bookId);
+                if (book) {
+                    book.genre.forEach(genre => {
+                        genreCount[genre] = (genreCount[genre] || 0) + 1;
+                    });
+                }
+            });
+            
+            preferences.favorite_genres = Object.entries(genreCount)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 3)
+                .map(([genre]) => genre);
+            
+            return preferences;
+        }
+        
+        // Update library counts
+        function updateLibraryCounts() {
+            document.getElementById('readingCount').textContent = userLibrary.reading.length;
+            document.getElementById('wantToReadCount').textContent = userLibrary['want-to-read'].length;
+            document.getElementById('readCount').textContent = userLibrary.read.length;
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            showAlert(message, 'success');
+        }
+        
+        // Show error message
+        function showError(message) {
+            showAlert(message, 'danger');
+        }
+        
+        // Show alert
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // Make functions globally available
+        window.showBookDetails = showBookDetails;
+        window.rateBook = rateBook;
+    </script>
+</body>
+</html>

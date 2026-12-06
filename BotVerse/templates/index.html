@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotVerse - Your AI Multiverse</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e1b4b 50%, var(--dark-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 76px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bot-gallery {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .bot-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .bot-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .bot-card.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .bot-card.active::before {
+            opacity: 0.15;
+        }
+
+        .bot-avatar {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .bot-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .bot-specialty {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .bot-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-bot-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .current-bot-avatar {
+            font-size: 2rem;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-container {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 1rem;
+        }
+
+        .chat-input {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            color: var(--text-primary);
+            padding: 0.75rem 1.25rem;
+            resize: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-outline-primary {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 8px;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .form-control {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            background: rgba(30, 41, 59, 1);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            color: var(--text-primary);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .form-label {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .spinner-border {
+            color: var(--primary-color);
+        }
+
+        .toast {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .welcome-message .display-6 {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .rating-stars {
+            color: #fbbf24;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 300px;
+            }
+            
+            .bot-gallery {
+                display: flex;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            
+            .bot-card {
+                min-width: 250px;
+                margin-bottom: 0;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>BotVerse
+            </a>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" onclick="showCreateBotModal()">
+                    <i class="fas fa-plus me-1"></i>Create Bot
+                </button>
+                <button class="btn btn-outline-primary btn-sm" onclick="showExploreModal()">
+                    <i class="fas fa-compass me-1"></i>Explore
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar - Bot Gallery -->
+        <div class="sidebar">
+            <div class="p-3 border-bottom border-secondary">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Your Bots</h5>
+            </div>
+            <div class="bot-gallery" id="botGallery">
+                <div class="loading-spinner">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="current-bot-info" id="currentBotInfo">
+                    <div class="current-bot-avatar">🤖</div>
+                    <div>
+                        <div class="fw-bold">AI Assistant</div>
+                        <div class="small text-muted">General assistance</div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="btn btn-outline-primary btn-sm" onclick="clearCurrentChat()" title="Clear Chat">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportCurrentChat()" title="Export Chat">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="showRatingModal()" title="Rate Bot">
+                        <i class="fas fa-star"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <div class="display-6">🌌 Welcome to BotVerse</div>
+                    <p class="lead">Choose a bot from the sidebar and start chatting!</p>
+                    <p>Create your own bots with unique personalities and share them with the world.</p>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Thinking...</span>
+                </div>
+                <div class="mt-2">Bot is thinking...</div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container">
+                <div class="d-flex gap-2">
+                    <textarea 
+                        class="form-control chat-input" 
+                        id="messageInput" 
+                        placeholder="Type your message here..."
+                        rows="1"
+                        style="min-height: 44px; max-height: 120px;"
+                    ></textarea>
+                    <button class="btn btn-primary px-4" onclick="sendMessage()" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bot Modal -->
+    <div class="modal fade" id="createBotModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-robot me-2"></i>Create New Bot</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createBotForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bot Name *</label>
+                                    <input type="text" class="form-control" id="botName" placeholder="Enter bot name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Avatar Emoji</label>
+                                    <input type="text" class="form-control" id="botAvatar" placeholder="🤖" maxlength="2">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Specialty *</label>
+                            <input type="text" class="form-control" id="botSpecialty" placeholder="e.g., Creative Writing, Coding, Therapy" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">AI Model</label>
+                            <select class="form-control" id="botModel">
+                                <option value="meta-llama/Llama-2-7b-chat-hf">Llama 2 7B Chat</option>
+                                <option value="codellama/CodeLlama-7b-Instruct-hf">CodeLlama 7B</option>
+                                <option value="mistralai/Mixtral-8x7B-Instruct-v0.1">Mixtral 8x7B</option>
+                                <option value="meta-llama/Llama-2-13b-chat-hf">Llama 2 13B Chat</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Personality Prompt *</label>
+                            <textarea class="form-control" id="botPersonality" rows="4" 
+                                placeholder="Describe how this bot should behave and respond..." required></textarea>
+                            <div class="form-text">
+                                Examples: "You are a friendly coding mentor who explains complex concepts simply" or 
+                                "You are a creative writing assistant who helps craft engaging stories"
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createBot()">
+                        <i class="fas fa-plus me-1"></i>Create Bot
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div class="modal fade" id="ratingModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-star me-2"></i>Rate This Bot</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-3">
+                        <div id="ratingStars" class="rating-stars" style="font-size: 2rem; cursor: pointer;">
+                            <i class="far fa-star" data-rating="1"></i>
+                            <i class="far fa-star" data-rating="2"></i>
+                            <i class="far fa-star" data-rating="3"></i>
+                            <i class="far fa-star" data-rating="4"></i>
+                            <i class="far fa-star" data-rating="5"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted">Click stars to rate this bot</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRating()">Submit Rating</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explore Modal -->
+    <div class="modal fade" id="exploreModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-compass me-2"></i>Explore BotVerse</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row" id="exploreContent">
+                        <div class="col-12 text-center">
+                            <div class="loading-spinner d-block">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading bots...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer">
+    </div>
+
+ <!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script> <!-- Include FontAwesome -->
+
+<script>
+    let currentBot = 'assistant';
+    let bots = {};
+    let selectedRating = 0;
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', function() {
+        loadBots();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        const messageInput = document.getElementById('messageInput');
+        if (messageInput) {
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+
+        document.querySelectorAll('#ratingStars i').forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.dataset.rating);
+                updateStarDisplay();
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                highlightStars(rating);
+            });
+        });
+
+        const ratingStars = document.getElementById('ratingStars');
+        if (ratingStars) {
+            ratingStars.addEventListener('mouseleave', function() {
+                updateStarDisplay();
+            });
+        }
+    }
+
+    function loadBots() {
+        fetch('/get_bots')
+            .then(response => response.json())
+            .then(data => {
+                bots = data.bots;
+                currentBot = data.current_bot;
+                renderBots();
+                updateCurrentBotInfo();
+                loadChatHistory(currentBot);
+            })
+            .catch(error => {
+                console.error('Error loading bots:', error);
+                showToast('Error loading bots', 'error');
+            });
+    }
+
+    function renderBots() {
+        const gallery = document.getElementById('botGallery');
+        if (!gallery) return;
+        gallery.innerHTML = '';
+
+        Object.entries(bots).forEach(([botId, bot]) => {
+            const botCard = document.createElement('div');
+            botCard.className = `bot-card ${botId === currentBot ? 'active' : ''}`;
+            botCard.onclick = () => switchBot(botId);
+
+            botCard.innerHTML = `
+                <div class="bot-avatar">${bot.avatar}</div>
+                <div class="bot-name">${bot.name}</div>
+                <div class="bot-specialty">${bot.specialty}</div>
+                <div class="bot-stats">
+                    <span><i class="fas fa-star rating-stars"></i> ${bot.rating}</span>
+                    <span><i class="fas fa-comment"></i> ${bot.usage_count}</span>
+                </div>
+            `;
+
+            gallery.appendChild(botCard);
+        });
+    }
+
+    function switchBot(botId) {
+        fetch('/switch_bot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bot_id: botId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentBot = botId;
+                renderBots();
+                updateCurrentBotInfo();
+                loadChatHistory(botId);
+            }
+        })
+        .catch(error => {
+            console.error('Error switching bot:', error);
+            showToast('Error switching bot', 'error');
+        });
+    }
+
+    function updateCurrentBotInfo() {
+        const bot = bots[currentBot];
+        const info = document.getElementById('currentBotInfo');
+        if (bot && info) {
+            info.innerHTML = `
+                <div class="current-bot-avatar">${bot.avatar}</div>
+                <div>
+                    <div class="fw-bold">${bot.name}</div>
+                    <div class="small text-muted">${bot.specialty}</div>
+                </div>
+            `;
+        }
+    }
+
+    function loadChatHistory(botId) {
+        fetch(`/get_chat_history/${botId}`)
+            .then(response => response.json())
+            .then(data => {
+                const messagesContainer = document.getElementById('chatMessages');
+                if (!messagesContainer) return;
+                messagesContainer.innerHTML = '';
+
+                if (data.history.length === 0) {
+                    messagesContainer.innerHTML = `
+                        <div class="welcome-message">
+                            <div class="display-6">${bots[botId].avatar} ${bots[botId].name}</div>
+                            <p class="lead">${bots[botId].specialty}</p>
+                            <p>Start a conversation!</p>
+                        </div>
+                    `;
+                } else {
+                    data.history.forEach(msg => {
+                        addMessageToChat(msg.content, msg.role);
+                    });
+                }
+
+                scrollToBottom();
+            })
+            .catch(error => {
+                console.error('Error loading chat history:', error);
+            });
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const message = input?.value.trim();
+        if (!message) return;
+
+        addMessageToChat(message, 'user');
+        input.value = '';
+        input.style.height = 'auto';
+
+        showLoading(true);
+
+        fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, bot_id: currentBot })
+        })
+        .then(response => response.json())
+        .then(data => {
+            showLoading(false);
+            if (data.response) {
+                addMessageToChat(data.response, 'assistant');
+                if (bots[currentBot]) {
+                    bots[currentBot].usage_count = (bots[currentBot].usage_count || 0) + 1;
+                    renderBots();
+                }
+            } else {
+                showToast('Error getting response', 'error');
+            }
+        })
+        .catch(error => {
+            showLoading(false);
+            console.error('Error sending message:', error);
+            showToast('Error sending message', 'error');
+        });
+    }
+
+    function addMessageToChat(message, role) {
+        const messagesContainer = document.getElementById('chatMessages');
+        if (!messagesContainer) return;
+
+        const welcomeMsg = messagesContainer.querySelector('.welcome-message');
+        if (welcomeMsg) welcomeMsg.remove();
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${role} fade-in`;
+        messageDiv.textContent = message;
+        messagesContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    function showLoading(show) {
+        const spinner = document.getElementById('loadingSpinner');
+        const sendButton = document.getElementById('sendButton');
+        if (spinner) spinner.style.display = show ? 'block' : 'none';
+        if (sendButton) sendButton.disabled = show;
+        if (show) scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        const messagesContainer = document.getElementById('chatMessages');
+        if (messagesContainer) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            document.body.appendChild(toastContainer);
+        }
+
+        const toastId = 'toast-' + Date.now();
+        const iconMap = {
+            success: 'fa-check-circle text-success',
+            error: 'fa-exclamation-circle text-danger',
+            warning: 'fa-exclamation-triangle text-warning',
+            info: 'fa-info-circle text-info'
+        };
+
+        const toastHTML = `
+            <div class="toast" id="${toastId}" role="alert">
+                <div class="toast-header">
+                    <i class="fas ${iconMap[type]} me-2"></i>
+                    <strong class="me-auto">BotVerse</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">${message}</div>
+            </div>
+        `;
+
+        toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement);
+        toast.show();
+
+        toastElement.addEventListener('hidden.bs.toast', () => {
+            toastElement.remove();
+        });
+    }
+
+    function highlightStars(rating) {
+        document.querySelectorAll('#ratingStars i').forEach((star, index) => {
+            star.className = index < rating ? 'fas fa-star' : 'far fa-star';
+        });
+    }
+
+    function updateStarDisplay() {
+        highlightStars(selectedRating);
+    }
+
+    // You can restore createBot, showRatingModal, exportChat, etc., as needed
+</script>
+</body>
+</html>

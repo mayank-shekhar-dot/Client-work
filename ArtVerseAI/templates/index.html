@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtVerseAI - Professional AI Art Generation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0a0a0f;
+            --secondary-bg: #151520;
+            --accent-bg: #1a1a2e;
+            --primary-text: #ffffff;
+            --secondary-text: #a0a0b0;
+            --accent-color: #6366f1;
+            --accent-hover: #5855eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --border-color: #2d2d3d;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --shadow-large: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            --shadow-medium: 0 10px 25px -3px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-logo {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Home Section */
+        .home-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: radial-gradient(ellipse at center, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+
+        .home-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .home-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .home-subtitle {
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+            color: var(--secondary-text);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 300;
+        }
+
+        .start-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-large);
+        }
+
+        /* Generator Section */
+        .generator-section {
+            min-height: 100vh;
+            padding: 2rem;
+            display: none;
+            flex-direction: column;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .generator-section.active {
+            display: flex;
+        }
+
+        .generator-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+
+        .generator-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .generator-description {
+            color: var(--secondary-text);
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .generator-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            flex: 1;
+        }
+
+        .input-panel {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--primary-text);
+            font-size: 1.125rem;
+        }
+
+        .prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 1.25rem;
+            background: var(--accent-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            color: var(--primary-text);
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .prompt-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .prompt-input::placeholder {
+            color: var(--secondary-text);
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 1.25rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-large);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-panel {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            color: var(--secondary-text);
+            font-size: 1.125rem;
+        }
+
+        .result-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .loading-animation {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .loading-animation.active {
+            display: flex;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .loading-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: loading-bounce 1.4s ease-in-out infinite both;
+        }
+
+        .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes loading-bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            } 40% {
+                transform: scale(1);
+            }
+        }
+
+        .generated-image {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 15px;
+            box-shadow: var(--shadow-large);
+            display: none;
+        }
+
+        .generated-image.visible {
+            display: block;
+            animation: fadeInScale 0.8s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .image-actions {
+            margin-top: 1.5rem;
+            display: none;
+            gap: 1rem;
+        }
+
+        .image-actions.visible {
+            display: flex;
+        }
+
+        .action-btn {
+            background: var(--accent-bg);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .generator-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .input-panel,
+            .result-panel {
+                padding: 1.5rem;
+            }
+
+            .home-section {
+                padding: 1rem;
+            }
+
+            .generator-section {
+                padding: 1rem;
+            }
+        }
+
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .floating-shape:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-shape:nth-child(2) {
+            top: 60%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .floating-shape:nth-child(3) {
+            bottom: 10%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+            50% {
+                transform: translateY(0px) translateX(-10px);
+            }
+            75% {
+                transform: translateY(20px) translateX(5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-logo">ArtVerseAI</div>
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Home Section -->
+    <section id="homeSection" class="home-section">
+        <h1 class="home-title">ArtVerseAI</h1>
+        <p class="home-subtitle">
+            Transform your imagination into stunning AI-generated artwork. 
+            Professional-grade art creation powered by advanced artificial intelligence.
+        </p>
+        <button id="startBtn" class="start-btn">
+            <i class="fas fa-magic"></i>
+            Start Creating
+        </button>
+    </section>
+
+    <!-- Generator Section -->
+    <section id="generatorSection" class="generator-section">
+        <div class="generator-header">
+            <h2 class="generator-title">Create Your Masterpiece</h2>
+            <p class="generator-description">
+                Describe your vision and watch AI bring it to life with incredible detail and artistic flair.
+            </p>
+        </div>
+
+        <div class="generator-content">
+            <!-- Input Panel -->
+            <div class="input-panel">
+                <div class="form-group">
+                    <label for="promptInput" class="form-label">
+                        <i class="fas fa-pen-fancy"></i>
+                        Describe Your Vision
+                    </label>
+                    <textarea 
+                        id="promptInput" 
+                        class="prompt-input" 
+                        placeholder="Enter a detailed description of the artwork you want to create... 
+
+Example: 'A majestic dragon soaring through a starlit sky, digital art, fantasy, highly detailed, vibrant colors, cinematic lighting'"
+                        maxlength="1000"></textarea>
+                </div>
+
+                <button id="generateBtn" class="generate-btn">
+                    <i class="fas fa-magic"></i>
+                    Generate Artwork
+                </button>
+
+                <div id="errorMessage" class="error-message"></div>
+            </div>
+
+            <!-- Result Panel -->
+            <div class="result-panel">
+                <div id="resultPlaceholder" class="result-placeholder">
+                    <i class="fas fa-image"></i>
+                    <p>Your AI-generated artwork will appear here</p>
+                </div>
+
+                <div id="loadingAnimation" class="loading-animation">
+                    <div class="loading-dots">
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                        <div class="loading-dot"></div>
+                    </div>
+                    <p>Creating your masterpiece...</p>
+                    <p style="font-size: 0.9rem; color: var(--secondary-text); margin-top: 0.5rem;">
+                        This may take 30-60 seconds
+                    </p>
+                </div>
+
+                <img id="generatedImage" class="generated-image" alt="Generated artwork">
+
+                <div id="imageActions" class="image-actions">
+                    <button id="downloadBtn" class="action-btn">
+                        <i class="fas fa-download"></i>
+                        Download
+                    </button>
+                    <button id="newImageBtn" class="action-btn">
+                        <i class="fas fa-refresh"></i>
+                        Generate New
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        class ArtVerseAI {
+            constructor() {
+                this.currentImageData = null;
+                this.isGenerating = false;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.showLoadingScreen();
+            }
+
+            setupEventListeners() {
+                document.getElementById('startBtn').addEventListener('click', () => {
+                    this.showGeneratorSection();
+                });
+
+                document.getElementById('generateBtn').addEventListener('click', () => {
+                    this.generateImage();
+                });
+
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    this.downloadImage();
+                });
+
+                document.getElementById('newImageBtn').addEventListener('click', () => {
+                    this.resetGenerator();
+                });
+
+                // Handle Enter key in textarea (Ctrl/Cmd + Enter to generate)
+                document.getElementById('promptInput').addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.generateImage();
+                    }
+                });
+            }
+
+            showLoadingScreen() {
+                // Simulate loading time for professional feel
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hidden');
+                    setTimeout(() => {
+                        document.getElementById('homeSection').classList.add('visible');
+                    }, 500);
+                }, 2000);
+            }
+
+            showGeneratorSection() {
+                document.getElementById('homeSection').style.display = 'none';
+                document.getElementById('generatorSection').classList.add('active');
+                document.getElementById('promptInput').focus();
+            }
+
+            async generateImage() {
+                if (this.isGenerating) return;
+
+                const prompt = document.getElementById('promptInput').value.trim();
+                if (!prompt) {
+                    this.showError('Please enter a description for your artwork.');
+                    return;
+                }
+
+                this.isGenerating = true;
+                this.showLoadingState();
+                this.hideError();
+
+                try {
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || `Server error: ${response.status}`);
+                    }
+
+                    if (data.success && data.image) {
+                        this.displayImage(data.image, data.prompt);
+                    } else {
+                        throw new Error('Failed to generate image');
+                    }
+
+                } catch (error) {
+                    console.error('Generation error:', error);
+                    this.showError(this.getErrorMessage(error));
+                    this.hideLoadingState();
+                } finally {
+                    this.isGenerating = false;
+                }
+            }
+
+            getErrorMessage(error) {
+                const message = error.message.toLowerCase();
+                
+                if (message.includes('timeout')) {
+                    return 'Request timed out. The AI service might be busy. Please try again.';
+                } else if (message.includes('network') || message.includes('fetch')) {
+                    return 'Network connection error. Please check your internet connection and try again.';
+                } else if (message.includes('api key')) {
+                    return 'AI service configuration error. Please contact support.';
+                } else if (message.includes('quota') || message.includes('limit')) {
+                    return 'Service quota exceeded. Please try again later.';
+                } else {
+                    return error.message || 'An unexpected error occurred. Please try again.';
+                }
+            }
+
+            showLoadingState() {
+                document.getElementById('resultPlaceholder').style.display = 'none';
+                document.getElementById('generatedImage').classList.remove('visible');
+                document.getElementById('imageActions').classList.remove('visible');
+                document.getElementById('loadingAnimation').classList.add('active');
+                
+                const generateBtn = document.getElementById('generateBtn');
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            }
+
+            hideLoadingState() {
+                document.getElementById('loadingAnimation').classList.remove('active');
+                
+                const generateBtn = document.getElementById('generateBtn');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Artwork';
+            }
+
+            displayImage(imageData, prompt) {
+                this.currentImageData = imageData;
+                this.hideLoadingState();
+                
+                const img = document.getElementById('generatedImage');
+                img.src = imageData;
+                img.title = prompt;
+                img.classList.add('visible');
+                
+                document.getElementById('imageActions').classList.add('visible');
+            }
+
+            downloadImage() {
+                if (!this.currentImageData) return;
+
+                try {
+                    const link = document.createElement('a');
+                    link.href = this.currentImageData;
+                    link.download = `artverse-ai-${Date.now()}.jpg`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (error) {
+                    console.error('Download error:', error);
+                    this.showError('Failed to download image. Please right-click and save the image manually.');
+                }
+            }
+
+            resetGenerator() {
+                this.currentImageData = null;
+                document.getElementById('generatedImage').classList.remove('visible');
+                document.getElementById('imageActions').classList.remove('visible');
+                document.getElementById('resultPlaceholder').style.display = 'block';
+                document.getElementById('promptInput').focus();
+                this.hideError();
+            }
+
+            showError(message) {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.textContent = message;
+                errorElement.classList.add('visible');
+                
+                // Auto-hide error after 10 seconds
+                setTimeout(() => {
+                    this.hideError();
+                }, 10000);
+            }
+
+            hideError() {
+                document.getElementById('errorMessage').classList.remove('visible');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new ArtVerseAI();
+        });
+
+        // Add some visual polish with scroll effects
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const shapes = document.querySelectorAll('.floating-shape');
+            shapes.forEach((shape, index) => {
+                const speed = (index + 1) * 0.5;
+                shape.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

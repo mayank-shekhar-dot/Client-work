@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCoderLab - AI-Powered Coding Assistant</title>
+    
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Neon Effects */
+        .neon-text {
+            text-shadow: 
+                0 0 5px #00ffff,
+                0 0 10px #00ffff,
+                0 0 15px #00ffff,
+                0 0 20px #00ffff;
+            animation: neonGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonGlow {
+            from { text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 15px #00ffff, 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        .neon-border {
+            border: 2px solid #00ffff;
+            box-shadow: 
+                0 0 10px #00ffff,
+                inset 0 0 10px rgba(0, 255, 255, 0.1);
+            animation: borderGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            from { box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.1); }
+            to { box-shadow: 0 0 20px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.2); }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: transparent;
+            color: #00ffff;
+            border: 2px solid #00ffff;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 30px #00ffff;
+            transform: scale(1.05);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #00ffff;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #cccccc;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        /* Main App */
+        .main-app {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: #00ffff;
+            font-size: 1.8rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .control-group select,
+        .control-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .control-group select:focus,
+        .control-group textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .mode-btn {
+            padding: 15px;
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            border: 2px solid #555;
+            border-radius: 10px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .mode-btn:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            border-color: #00ffff;
+            background: linear-gradient(45deg, #00ffff20, #ff00ff20);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .process-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .process-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .process-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .output-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .output-title {
+            color: #00ffff;
+            font-size: 1.4rem;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border: 1px solid #333;
+            min-height: 200px;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00ffff;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            border: 2px solid #333;
+            border-top: 2px solid #00ffff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: #ffffff;
+            font-weight: 500;
+            z-index: 10000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+        }
+
+        .toast.error {
+            background: linear-gradient(45deg, #ff4444, #cc0000);
+        }
+
+        .toast.info {
+            background: linear-gradient(45deg, #00ffff, #0099cc);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .control-row {
+                flex-direction: column;
+            }
+
+            .mode-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .output-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .output-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="logo neon-text">AutoCoderLab</div>
+        <p style="font-size: 1.2rem; margin-bottom: 3rem; color: #cccccc;">AI-Powered Coding Assistant</p>
+        <button class="start-btn" onclick="showLogin()">
+            <i class="fas fa-rocket"></i> Start Now
+        </button>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container neon-border">
+            <h2 class="login-title neon-text">Welcome Back</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Access Lab
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="mainApp">
+        <header class="header">
+            <h1><i class="fas fa-code"></i> AutoCoderLab</h1>
+        </header>
+
+        <div class="container">
+            <div class="controls">
+                <div class="control-row">
+                    <div class="control-group">
+                        <label for="language">Programming Language</label>
+                        <select id="language">
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="cpp">C++</option>
+                            <option value="java">Java</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="php">PHP</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="csharp">C#</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mode-buttons">
+                    <button class="mode-btn active" data-mode="generate">
+                        <i class="fas fa-magic"></i> Code Generator
+                    </button>
+                    <button class="mode-btn" data-mode="fix">
+                        <i class="fas fa-bug"></i> Code Fixer
+                    </button>
+                    <button class="mode-btn" data-mode="explain">
+                        <i class="fas fa-lightbulb"></i> Code Explainer
+                    </button>
+                    <button class="mode-btn" data-mode="format">
+                        <i class="fas fa-align-left"></i> Code Formatter
+                    </button>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-group">
+                        <label for="userInput">Input</label>
+                        <textarea id="userInput" rows="6" placeholder="Enter your code or description here..."></textarea>
+                    </div>
+                </div>
+
+                <button class="process-btn" onclick="processCode()">
+                    <i class="fas fa-cogs"></i> Process Code
+                </button>
+            </div>
+
+            <div class="output-section">
+                <div class="output-header">
+                    <h3 class="output-title">Output</h3>
+                    <div class="output-actions">
+                        <button class="action-btn" onclick="copyToClipboard()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="action-btn" onclick="downloadCode('txt')">
+                            <i class="fas fa-download"></i> Download .txt
+                        </button>
+                        <button class="action-btn" onclick="downloadCode('py')">
+                            <i class="fas fa-download"></i> Download .py
+                        </button>
+                    </div>
+                </div>
+                <div class="code-output" id="codeOutput">
+                    <div style="color: #666; text-align: center; padding: 2rem;">
+                        No output yet. Process some code to see results here.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'generate';
+        let currentOutput = '';
+
+        // Navigation functions
+        function showLogin() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginScreen').classList.add('fade-in');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username.trim() && password.trim()) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('mainApp').classList.add('fade-in');
+                showToast('Welcome to AutoCoderLab!', 'success');
+            } else {
+                showToast('Please enter both username and password', 'error');
+            }
+        }
+
+        // Mode selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+                updatePlaceholder();
+            });
+        });
+
+        function updatePlaceholder() {
+            const input = document.getElementById('userInput');
+            const placeholders = {
+                generate: 'Describe what you want to code (e.g., "Create a function to sort a list")',
+                fix: 'Paste your buggy code here',
+                explain: 'Paste the code you want explained',
+                format: 'Paste the code you want to format and beautify'
+            };
+            input.placeholder = placeholders[currentMode];
+        }
+
+        // Process code function
+        async function processCode() {
+            const userInput = document.getElementById('userInput').value.trim();
+            const language = document.getElementById('language').value;
+
+            if (!userInput) {
+                showToast('Please enter some input', 'error');
+                return;
+            }
+
+            const processBtn = document.querySelector('.process-btn');
+            const outputDiv = document.getElementById('codeOutput');
+
+            // Show loading state
+            processBtn.disabled = true;
+            processBtn.innerHTML = '<div class="spinner"></div> Processing...';
+            outputDiv.innerHTML = '<div class="loading"><div class="spinner"></div>AI is processing your request...</div>';
+
+            try {
+                const response = await fetch('/api/process-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        mode: currentMode,
+                        language: language,
+                        input: userInput
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentOutput = data.code;
+                    displayOutput(data.code, data.language);
+                    showToast('Code processed successfully!', 'success');
+                } else {
+                    throw new Error(data.error || 'Unknown error occurred');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                outputDiv.innerHTML = `<div style="color: #ff4444; text-align: center; padding: 2rem;">
+                    <i class="fas fa-exclamation-triangle"></i><br>
+                    Error: ${error.message}<br>
+                    <small>Please check your connection and try again.</small>
+                </div>`;
+                showToast('Failed to process code: ' + error.message, 'error');
+            } finally {
+                // Reset button state
+                processBtn.disabled = false;
+                processBtn.innerHTML = '<i class="fas fa-cogs"></i> Process Code';
+            }
+        }
+
+        function displayOutput(code, language) {
+            const outputDiv = document.getElementById('codeOutput');
+            
+            if (currentMode === 'explain') {
+                // For explanations, show as formatted text
+                outputDiv.innerHTML = `<div style="color: #ffffff; line-height: 1.8; white-space: pre-wrap;">${escapeHtml(code)}</div>`;
+            } else {
+                // For code, use syntax highlighting
+                const languageClass = getLanguageClass(language);
+                outputDiv.innerHTML = `<pre><code class="language-${languageClass}">${escapeHtml(code)}</code></pre>`;
+                
+                // Apply syntax highlighting
+                if (window.Prism) {
+                    Prism.highlightAllUnder(outputDiv);
+                }
+            }
+        }
+
+        function getLanguageClass(language) {
+            const languageMap = {
+                'python': 'python',
+                'javascript': 'javascript',
+                'cpp': 'cpp',
+                'java': 'java',
+                'go': 'go',
+                'rust': 'rust',
+                'php': 'php',
+                'ruby': 'ruby',
+                'typescript': 'typescript',
+                'csharp': 'csharp'
+            };
+            return languageMap[language] || 'javascript';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Utility functions
+        async function copyToClipboard() {
+            if (!currentOutput) {
+                showToast('No content to copy', 'error');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(currentOutput);
+                showToast('Copied to clipboard!', 'success');
+            } catch (err) {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = currentOutput;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Copied to clipboard!', 'success');
+            }
+        }
+
+        function downloadCode(extension) {
+            if (!currentOutput) {
+                showToast('No content to download', 'error');
+                return;
+            }
+
+            const language = document.getElementById('language').value;
+            const filename = `autocoderlab_output.${extension === 'py' ? getFileExtension(language) : extension}`;
+            
+            const blob = new Blob([currentOutput], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast(`Downloaded as ${filename}`, 'success');
+        }
+
+        function getFileExtension(language) {
+            const extensions = {
+                'python': 'py',
+                'javascript': 'js',
+                'typescript': 'ts',
+                'cpp': 'cpp',
+                'java': 'java',
+                'go': 'go',
+                'rust': 'rs',
+                'php': 'php',
+                'ruby': 'rb',
+                'csharp': 'cs'
+            };
+            return extensions[language] || 'txt';
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        updatePlaceholder();
+
+        // Handle Enter key in textarea (Ctrl+Enter to process)
+        document.getElementById('userInput').addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                processCode();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+{% block title %}Invoices · BizNivo{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold text-blue-600">Sales</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Invoices</h1>
+            <p class="mt-2 text-slate-600">Find, filter, and review every invoice you have created.</p>
+        </div>
+        <a href="{{ url_for('invoices.new_invoice') }}"
+            class="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto">+
+            Create invoice</a>
+    </div>
+
+    <form method="get" class="mt-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+            <div class="min-w-0 xl:col-span-2">
+                <label for="q" class="sr-only">Search invoices</label>
+                <input id="q" name="q" value="{{ filters.q }}" placeholder="Search name, email, or invoice no."
+                    class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500">
+            </div>
+            <div class="min-w-0">
+                <label for="status" class="sr-only">Status</label>
+                <select id="status" name="status"
+                    class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <option value="all" {% if filters.status=='all' %}selected{% endif %}>All statuses</option>
+                    {% for invoice_status in statuses %}<option value="{{ invoice_status }}" {% if
+                        filters.status==invoice_status %}selected{% endif %}>{{ invoice_status|title }}</option>{%
+                    endfor %}
+                </select>
+            </div>
+            <div class="min-w-0"><label for="date_from" class="sr-only">From date</label><input id="date_from" name="date_from"
+                    type="date" value="{{ filters.date_from }}"
+                    class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            </div>
+            <div class="min-w-0"><label for="date_to" class="sr-only">To date</label><input id="date_to" name="date_to" type="date"
+                    value="{{ filters.date_to }}"
+                    class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            </div>
+            <div class="min-w-0">
+                <label for="sort" class="sr-only">Sort invoices</label>
+                <select id="sort" name="sort"
+                    class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <option value="newest" {% if filters.sort=='newest' %}selected{% endif %}>Newest first</option>
+                    <option value="oldest" {% if filters.sort=='oldest' %}selected{% endif %}>Oldest first</option>
+                    <option value="customer_asc" {% if filters.sort=='customer_asc' %}selected{% endif %}>Customer A–Z
+                    </option>
+                    <option value="customer_desc" {% if filters.sort=='customer_desc' %}selected{% endif %}>Customer Z–A
+                    </option>
+                    <option value="total_high" {% if filters.sort=='total_high' %}selected{% endif %}>Total: high to low
+                    </option>
+                    <option value="total_low" {% if filters.sort=='total_low' %}selected{% endif %}>Total: low to high
+                    </option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3"><a href="{{ url_for('invoices.invoice_list') }}"
+                class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Clear</a><button
+                type="submit"
+                class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Apply
+                filters</button></div>
+    </form>
+
+    <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {% if invoices %}
+        <div class="hidden overflow-x-auto md:block">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-6 py-3 font-semibold">Invoice</th>
+                        <th class="px-6 py-3 font-semibold">Customer</th>
+                        <th class="px-6 py-3 font-semibold">Date</th>
+                        <th class="px-6 py-3 font-semibold">Status</th>
+                        <th class="px-6 py-3 text-right font-semibold">Total</th>
+                        <th class="px-6 py-3"><span class="sr-only">View</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    {% for invoice in invoices %}
+                    <tr class="transition hover:bg-slate-50">
+                        <td class="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">{{ invoice.invoice_number
+                            }}</td>
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-slate-900">{{ invoice.customer_name }}</div>{% if
+                            invoice.customer_email %}<div class="mt-0.5 text-xs text-slate-500">{{
+                                invoice.customer_email }}</div>{% endif %}{% if invoice.customer_phone %}<div
+                                class="mt-0.5 text-xs text-slate-500">{{ invoice.customer_phone }}</div>{% endif %}
+                        </td>
+                        <td class="whitespace-nowrap px-6 py-4">{{ invoice.created_at.strftime('%d %b %Y') }}</td>
+                        <td class="px-6 py-4"><span
+                                class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{{
+                                invoice.status|title }}</span></td>
+                        <td class="whitespace-nowrap px-6 py-4 text-right font-semibold text-slate-900">{{
+                            '%.0f'|format(invoice.total) }}</td>
+                        <td class="px-6 py-4 text-right"><a
+                                href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}"
+                                class="text-sm font-semibold text-blue-600 hover:text-blue-800">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="divide-y divide-slate-100 md:hidden">
+            {% for invoice in invoices %}
+            <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}"
+                class="block p-4 transition hover:bg-slate-50 active:bg-slate-100">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="truncate font-semibold text-slate-900">{{ invoice.invoice_number }}</p>
+                        <p class="mt-1 truncate text-sm text-slate-600">{{ invoice.customer_name }}</p>
+                    </div>
+                    <span class="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{{
+                        invoice.status|title }}</span>
+                </div>
+                <div class="mt-3 flex items-center justify-between gap-3 text-sm">
+                    <span class="text-slate-500">{{ invoice.created_at.strftime('%d %b %Y') }}</span>
+                    <span class="font-semibold text-slate-900">{{ '%.0f'|format(invoice.total) }}</span>
+                </div>
+                {% if invoice.customer_email or invoice.customer_phone %}
+                <p class="mt-2 truncate text-xs text-slate-500">{{ invoice.customer_email or invoice.customer_phone }}</p>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="px-6 py-16 text-center">
+            <h2 class="text-base font-semibold text-slate-900">No invoices found</h2>
+            <p class="mt-2 text-sm text-slate-500">{% if filters.q or filters.status != 'all' or filters.date_from or
+                filters.date_to %}Try changing the search or filters.{% else %}Create your first invoice when you are
+                ready to make a sale.{% endif %}</p><a href="{{ url_for('invoices.new_invoice') }}"
+                class="mt-5 inline-flex rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Create
+                invoice</a>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

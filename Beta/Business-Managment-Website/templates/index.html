@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Responsive -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO -->
+    <title>BizNivo | Simple Business Management Dashboard</title>
+
+    <meta name="description"
+        content="BizElevate helps small businesses manage invoices, inventory, customer credits and business insights from one simple dashboard.">
+
+    <meta name="keywords"
+        content="small business management, invoice generator, inventory management, customer credit management, business dashboard, AI business assistant">
+
+    <meta name="author" content="BizElevate">
+
+    <!-- Search engine instructions -->
+    <meta name="robots" content="index, follow">
+
+    <!-- Canonical URL - change this to your real domain -->
+    <link rel="canonical" href="https://yourdomain.com/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="BizElevate | Simple Business Management Dashboard">
+
+    <meta property="og:description"
+        content="Manage invoices, inventory, customers and business insights from one simple dashboard.">
+
+    <meta property="og:type" content="website">
+
+    <meta property="og:url" content="https://yourdomain.com/">
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 72px;
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            color: #4f46e5;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .nav-links a {
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #4f46e5;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-btn {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .nav-cta {
+            background: #0f172a;
+            color: white;
+            padding: 9px 17px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            padding: 85px 0 70px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            background: #eef2ff;
+            color: #4f46e5;
+            border: 1px solid #e0e7ff;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            max-width: 760px;
+            margin: auto;
+            font-size: clamp(38px, 6vw, 64px);
+            line-height: 1.05;
+            letter-spacing: -3px;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: #4f46e5;
+        }
+
+        .hero-text {
+            max-width: 620px;
+            margin: 22px auto 30px;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .primary-btn {
+            background: #0f172a;
+            color: white;
+            padding: 12px 21px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background: white;
+            border: 1px solid #dbe1ea;
+            padding: 12px 21px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* =========================
+           DASHBOARD PREVIEW
+        ========================= */
+
+        .dashboard-wrapper {
+            margin: 55px auto 0;
+            max-width: 950px;
+            background: white;
+            border: 1px solid #dce2ea;
+            border-radius: 12px;
+            padding: 9px;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.10);
+        }
+
+        .browser-bar {
+            height: 28px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding-left: 8px;
+        }
+
+        .browser-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #cbd5e1;
+        }
+
+        .dashboard {
+            min-height: 390px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: #111827;
+            padding: 20px 13px;
+            color: #94a3b8;
+        }
+
+        .sidebar-logo {
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        .side-item {
+            padding: 9px 8px;
+            font-size: 10px;
+            border-radius: 5px;
+            margin-bottom: 4px;
+        }
+
+        .side-item.active {
+            background: #312e81;
+            color: white;
+        }
+
+        .dashboard-main {
+            padding: 24px;
+        }
+
+        .dashboard-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            padding: 13px;
+        }
+
+        .stat p {
+            font-size: 8px;
+            color: #94a3b8;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 15px;
+        }
+
+        .chart-area {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 10px;
+        }
+
+        .chart {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            height: 170px;
+            padding: 15px;
+        }
+
+        .chart-title {
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .fake-chart {
+            height: 110px;
+            margin-top: 15px;
+            display: flex;
+            align-items: end;
+            gap: 7px;
+        }
+
+        .bar {
+            flex: 1;
+            background: #c7d2fe;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .bar:nth-child(1) {
+            height: 35%;
+        }
+
+        .bar:nth-child(2) {
+            height: 55%;
+        }
+
+        .bar:nth-child(3) {
+            height: 45%;
+        }
+
+        .bar:nth-child(4) {
+            height: 70%;
+        }
+
+        .bar:nth-child(5) {
+            height: 60%;
+        }
+
+        .bar:nth-child(6) {
+            height: 85%;
+        }
+
+        .bar:nth-child(7) {
+            height: 75%;
+        }
+
+        /* =========================
+           TRANSITION
+        ========================= */
+
+        .transition {
+            background: #f1f5f9;
+            padding: 22px;
+        }
+
+        .transition-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 35px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .transition strong {
+            color: #0f172a;
+        }
+
+        /* =========================
+           FEATURES
+        ========================= */
+
+        .features {
+            padding: 75px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-heading h2 {
+            font-size: 30px;
+            letter-spacing: -1.2px;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 22px;
+            min-height: 145px;
+            transition: 0.25s;
+        }
+
+        .feature-card:hover {
+            border-color: #c7d2fe;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        .feature-icon {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            background: #eef2ff;
+            color: #4f46e5;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .feature-card h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .feature-card.large {
+            grid-column: span 2;
+        }
+
+        /* =========================
+           AI SECTION
+        ========================= */
+
+        .ai-section {
+            background: #0f172a;
+            color: white;
+            padding: 80px 0;
+        }
+
+        .ai-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 70px;
+        }
+
+        .ai-label {
+            font-size: 10px;
+            color: #a5b4fc;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .ai-content h2 {
+            font-size: 40px;
+            line-height: 1.1;
+            letter-spacing: -1.8px;
+            margin-bottom: 15px;
+        }
+
+        .ai-content p {
+            color: #94a3b8;
+            font-size: 13px;
+            max-width: 470px;
+        }
+
+        .ai-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #a7f3d0;
+            color: #064e3b;
+            padding: 11px 17px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ai-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .ai-card-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ai-avatar {
+            width: 32px;
+            height: 32px;
+            background: #312e81;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+        }
+
+        .ai-card-title {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ai-card-small {
+            color: #94a3b8;
+            font-size: 9px;
+        }
+
+        .ai-message {
+            background: #0f172a;
+            border-radius: 7px;
+            padding: 15px;
+            color: #cbd5e1;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .ai-action {
+            margin-top: 12px;
+            display: inline-block;
+            padding: 7px 10px;
+            background: #a7f3d0;
+            color: #064e3b;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* =========================
+           FAQ
+        ========================= */
+
+        .faq {
+            padding: 80px 0;
+        }
+
+        .faq-list {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        details {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            margin-bottom: 8px;
+            padding: 16px 18px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        details p {
+            color: #64748b;
+            font-size: 12px;
+            padding-top: 12px;
+        }
+
+        /* =========================
+           INSIGHTS
+        ========================= */
+
+        .insights {
+            padding: 75px 0;
+            background: #f1f5f9;
+        }
+
+        .insights-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .insights-header h2 {
+            font-size: 23px;
+            letter-spacing: -0.8px;
+        }
+
+        .view-all {
+            color: #4f46e5;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .article {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .article:hover {
+            transform: translateY(-3px);
+        }
+
+        .article-image {
+            height: 160px;
+            background: linear-gradient(135deg, #dbeafe, #e0e7ff);
+            display: grid;
+            place-items: center;
+            color: #4f46e5;
+            font-size: 30px;
+        }
+
+        .article-content {
+            padding: 17px;
+        }
+
+        .article-category {
+            font-size: 8px;
+            color: #4f46e5;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .article h3 {
+            font-size: 13px;
+            margin: 7px 0;
+        }
+
+        .article p {
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        /* =========================
+           COMMUNITY
+        ========================= */
+
+        .community {
+            padding: 80px 0;
+        }
+
+        .community-box {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            border: 1px solid #dfe4eb;
+            border-radius: 10px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
+        }
+
+        .community-box h2 {
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .community-box p {
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        .comment-box {
+            width: 100%;
+            min-height: 100px;
+            resize: vertical;
+            border: 1px solid #dbe1e8;
+            border-radius: 5px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .comment-box:focus {
+            border-color: #818cf8;
+        }
+
+        .comment-button {
+            margin-top: 8px;
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 40px 0 25px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .footer-brand {
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .footer-brand span {
+            color: #818cf8;
+        }
+
+        .footer-description {
+            max-width: 280px;
+            font-size: 10px;
+            margin-top: 8px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 25px;
+            font-size: 10px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid #1e293b;
+            margin-top: 30px;
+            padding-top: 20px;
+            font-size: 9px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 768px) {
+
+            .container,
+            .nav-container {
+                width: min(100% - 28px, 1120px);
+            }
+
+            .navbar {
+                height: 64px;
+            }
+
+            .nav-links,
+            .nav-buttons {
+                display: none;
+            }
+
+            .menu-btn {
+                display: block;
+            }
+
+            .hero {
+                padding: 60px 0 45px;
+            }
+
+            .hero h1 {
+                font-size: 40px;
+                letter-spacing: -2px;
+            }
+
+            .hero-text {
+                font-size: 13px;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .dashboard-main {
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-area {
+                grid-template-columns: 1fr;
+            }
+
+            .chart {
+                height: 150px;
+            }
+
+            .transition-content {
+                gap: 12px;
+                flex-direction: column;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card.large {
+                grid-column: span 1;
+            }
+
+            .ai-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .ai-content h2 {
+                font-size: 32px;
+            }
+
+            .article-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .article-image {
+                height: 180px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+            }
+
+            .footer-links {
+                flex-wrap: wrap;
+            }
+
+            .community-box {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .primary-btn,
+            .secondary-btn {
+                width: 100%;
+            }
+
+            .dashboard-wrapper {
+                margin-top: 35px;
+            }
+
+            .stats {
+                gap: 6px;
+            }
+
+            .stat {
+                padding: 10px;
+            }
+
+            .stat strong {
+                font-size: 13px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+     NAVIGATION
+========================= -->
+
+    <header class="navbar">
+
+        <div class="nav-container">
+
+            <a href="/" class="logo" aria-label="BizElevate home">
+                Biz<span>Nivo</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="/">Home</a>
+                <a href="#features">Tools</a>
+                <a href="#ai">AI Mentor</a>
+                <a href="/blogs">Blogs</a>
+                <a href="https://quickgenai.in/">QuickGenAI</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+
+            <div class="nav-buttons">
+                <a href="/login" class="login-btn">Log in</a>
+                <a href="/register" class="nav-cta">Get Started</a>
+            </div>
+
+            <button class="menu-btn" aria-label="Open navigation menu" onclick="toggleMenu()">
+                ☰
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- =========================
+     HERO
+========================= -->
+
+        <section class="hero">
+
+            <div class="container">
+
+                <div class="hero-badge">
+                    ✦ Built for modern small businesses
+                </div>
+
+                <h1>
+                    Empower Your Small Business
+                    With One <span>Simple Dashboard</span>
+                </h1>
+
+                <p class="hero-text">
+                    Manage invoices, inventory, customer credits and business
+                    insights from one simple platform. Spend less time managing
+                    your business and more time growing it.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="/register" class="primary-btn">
+                        Start for Free →
+                    </a>
+
+                    <a href="#features" class="secondary-btn">
+                        Explore Features
+                    </a>
+
+                </div>
+
+
+                <!-- Dashboard Preview -->
+
+                <div class="dashboard-wrapper">
+
+                    <div class="browser-bar">
+                        <span class="browser-dot"></span>
+                        <span class="browser-dot"></span>
+                        <span class="browser-dot"></span>
+                    </div>
+
+                    <div class="dashboard">
+
+                        <aside class="sidebar">
+
+                            <div class="sidebar-logo">
+                                BizNivo
+                            </div>
+
+                            <div class="side-item active">
+                                Dashboard
+                            </div>
+
+                            <div class="side-item">
+                                Invoices
+                            </div>
+
+                            <div class="side-item">
+                                Inventory
+                            </div>
+
+                            <div class="side-item">
+                                Customers
+                            </div>
+
+                            <div class="side-item">
+                                Analytics
+                            </div>
+
+                            <div class="side-item">
+                                AI Mentor
+                            </div>
+
+                        </aside>
+
+
+                        <div class="dashboard-main">
+
+                            <h3 class="dashboard-title">
+                                Business Overview
+                            </h3>
+
+                            <p class="dashboard-subtitle">
+                                Here's what's happening with your business.
+                            </p>
+
+
+                            <div class="stats">
+
+                                <div class="stat">
+                                    <p>Total Sales</p>
+                                    <strong>₹2.48L</strong>
+                                </div>
+
+                                <div class="stat">
+                                    <p>Invoices</p>
+                                    <strong>284</strong>
+                                </div>
+
+                                <div class="stat">
+                                    <p>Products</p>
+                                    <strong>1,248</strong>
+                                </div>
+
+                                <div class="stat">
+                                    <p>Customers</p>
+                                    <strong>426</strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="chart-area">
+
+                                <div class="chart">
+
+                                    <div class="chart-title">
+                                        Sales Overview
+                                    </div>
+
+                                    <div class="fake-chart">
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                    </div>
+
+                                </div>
+
+                                <div class="chart">
+
+                                    <div class="chart-title">
+                                        Inventory
+                                    </div>
+
+                                    <div class="fake-chart">
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                        <div class="bar"></div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     TRANSITION
+========================= -->
+
+        <section class="transition">
+
+            <div class="transition-content">
+
+                <span>▧ Manual Work</span>
+
+                <span>→</span>
+
+                <strong>▦ Digital Clarity</strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     FEATURES
+========================= -->
+
+        <section class="features" id="features">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <h2>
+                        Everything You Need to Grow
+                    </h2>
+
+                    <p>
+                        Powerful tools designed specifically for small businesses.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-grid">
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            ▣
+                        </div>
+
+                        <h3>
+                            Invoice Generator
+                        </h3>
+
+                        <p>
+                            Create professional invoices in seconds and keep
+                            your billing organized.
+                        </p>
+
+                    </article>
+
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            ▤
+                        </div>
+
+                        <h3>
+                            Real-Time Stock
+                        </h3>
+
+                        <p>
+                            Track your products automatically and know when
+                            inventory is running low.
+                        </p>
+
+                    </article>
+
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            ◫
+                        </div>
+
+                        <h3>
+                            Customer Credit
+                        </h3>
+
+                        <p>
+                            Manage customer balances and keep track of
+                            outstanding payments.
+                        </p>
+
+                    </article>
+
+
+                    <article class="feature-card large">
+
+                        <div class="feature-icon">
+                            ✦
+                        </div>
+
+                        <h3>
+                            AI Business Mentor
+                        </h3>
+
+                        <p>
+                            Your smart business partner analyzes sales,
+                            inventory and customer trends to provide
+                            useful recommendations and growth opportunities.
+                        </p>
+
+                    </article>
+
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            ⤴
+                        </div>
+
+                        <h3>
+                            Integrations
+                        </h3>
+
+                        <p>
+                            Connect your business workflow with useful
+                            communication and productivity tools.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     AI SECTION
+========================= -->
+
+        <section class="ai-section" id="ai">
+
+            <div class="container">
+
+                <div class="ai-content">
+
+                    <div>
+
+                        <div class="ai-label">
+                            ✦ Powered by QuickGenAI
+                        </div>
+
+                        <h2>
+                            Your 24/7
+                            Business Analyst
+                        </h2>
+
+                        <p>
+                            BizElevate analyzes your sales, inventory and
+                            customer activity to help you discover problems,
+                            opportunities and smarter decisions before they
+                            become difficult to manage.
+                        </p>
+
+                        <a href="/ai-mentor" class="ai-btn">
+                            Explore AI Features
+                        </a>
+
+                    </div>
+
+
+                    <div class="ai-card">
+
+                        <div class="ai-card-top">
+
+                            <div class="ai-avatar">
+                                ✦
+                            </div>
+
+                            <div>
+                                <div class="ai-card-title">
+                                    BizElevate Insight
+                                </div>
+
+                                <div class="ai-card-small">
+                                    Just now
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <div class="ai-message">
+
+                            <strong>
+                                Sales Opportunity
+                            </strong>
+
+                            <br><br>
+
+                            "Stock for Premium Artisan Coffee Beans
+                            is low, but sales are rising 24% this week.
+                            Consider increasing your next order to avoid
+                            running out."
+
+                            <br>
+
+                            <span class="ai-action">
+                                Act on Insight →
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     FAQ
+========================= -->
+
+        <section class="faq" id="faq">
+
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <h2>
+                        Common Questions
+                    </h2>
+
+                    <p>
+                        Everything you need to know about BizElevate.
+                    </p>
+
+                </div>
+
+
+                <div class="faq-list">
+
+                    <details>
+
+                        <summary>
+                            Is my business data secure?
+                        </summary>
+
+                        <p>
+                            We use modern security practices to help protect
+                            your business information and account data.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            Do I need technical skills to use BizElevate?
+                        </summary>
+
+                        <p>
+                            No. BizElevate is designed to be simple enough
+                            for everyday business owners.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            How does the AI actually help?
+                        </summary>
+
+                        <p>
+                            The AI can analyze your business information and
+                            highlight trends, potential problems and useful
+                            opportunities.
+                        </p>
+
+                    </details>
+
+
+                    <details>
+
+                        <summary>
+                            Can I manage my inventory and invoices together?
+                        </summary>
+
+                        <p>
+                            Yes. BizElevate brings your core business
+                            management tools into one platform.
+                        </p>
+
+                    </details>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     INSIGHTS
+========================= -->
+
+        <section class="insights" id="insights">
+
+            <div class="container">
+
+                <div class="insights-header">
+
+                    <h2>
+                        Latest Insights
+                    </h2>
+
+                    <a href="blogs" class="view-all">
+                        View All →
+                    </a>
+
+                </div>
+
+
+                <div class="article-grid">
+
+
+                    <article class="article">
+
+                        <div class="article-image">
+                            🏪
+                        </div>
+
+                        <div class="article-content">
+
+                            <div class="article-category">
+                                Retail
+                            </div>
+
+                            <h3>
+                                How AI Is Changing Local Retail
+                            </h3>
+
+                            <p>
+                                Discover how small businesses can use
+                                modern technology to improve everyday
+                                operations.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="article">
+
+                        <div class="article-image">
+                            📦
+                        </div>
+
+                        <div class="article-content">
+
+                            <div class="article-category">
+                                Operations
+                            </div>
+
+                            <h3>
+                                5 Tips for Better Inventory Management
+                            </h3>
+
+                            <p>
+                                Simple strategies to reduce stock problems
+                                and improve inventory management.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="article">
+
+                        <div class="article-image">
+                            🧾
+                        </div>
+
+                        <div class="article-content">
+
+                            <div class="article-category">
+                                Finance
+                            </div>
+
+                            <h3>
+                                Why Digital Invoicing Saves Time
+                            </h3>
+
+                            <p>
+                                Learn how digital invoices can make
+                                billing faster and easier.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+     COMMUNITY
+========================= -->
+
+        <section class="community">
+
+            <div class="container">
+
+                <div class="community-box">
+
+                    <h2>
+                        Join the Conversation
+                    </h2>
+
+                    <p>
+                        Share your business challenges and ideas with the community.
+                    </p>
+
+                    <form>
+
+                        <textarea class="comment-box"
+                            placeholder="E.g. Tracking inventory across multiple locations takes up too much time..."
+                            aria-label="Your business comment"></textarea>
+
+                        <br>
+
+                        <button class="comment-button" type="submit">
+                            Post Comment
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+     FOOTER
+========================= -->
+
+    <footer>
+
+        <div class="container">
+
+            <div class="footer-content">
+
+                <div>
+
+                    <div class="footer-brand">
+                        Biz<span>Elevate</span>
+                    </div>
+
+                    <p class="footer-description">
+                        Simple tools and intelligent insights
+                        for growing small businesses.
+                    </p>
+
+                </div>
+
+
+                <nav class="footer-links" aria-label="Footer navigation">
+
+                    <a href="/privacy">
+                        Privacy Policy
+                    </a>
+
+                    <a href="/terms">
+                        Terms of Service
+                    </a>
+
+                    <a href="/contact">
+                        Contact
+                    </a>
+
+                    <a href="/security">
+                        Security
+                    </a>
+
+                </nav>
+
+            </div>
+
+
+            <div class="copyright">
+                © 2026 BizElevate. All rights reserved.
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        function toggleMenu() {
+
+            const nav = document.querySelector(".nav-links");
+            const buttons = document.querySelector(".nav-buttons");
+
+            if (nav.style.display === "flex") {
+
+                nav.style.display = "none";
+                buttons.style.display = "none";
+
+            } else {
+
+                nav.style.display = "flex";
+                buttons.style.display = "flex";
+
+                nav.style.position = "absolute";
+                nav.style.top = "64px";
+                nav.style.left = "0";
+                nav.style.right = "0";
+                nav.style.background = "white";
+                nav.style.padding = "20px";
+                nav.style.flexDirection = "column";
+                nav.style.borderBottom = "1px solid #e5e7eb";
+
+                buttons.style.position = "absolute";
+                buttons.style.top = "270px";
+                buttons.style.left = "0";
+                buttons.style.right = "0";
+                buttons.style.background = "white";
+                buttons.style.padding = "15px 20px";
+                buttons.style.justifyContent = "center";
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

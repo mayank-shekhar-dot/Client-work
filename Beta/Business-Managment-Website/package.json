@@ -1,0 +1,27 @@
+{
+  "name": "business-managment-website",
+  "version": "1.0.0",
+  "description": "An AI-powered SaaS platform for small businesses to manage invoices, inventory, customers, credits, and sales in one place. Includes an AI business mentor that provides insights and recommendations to help businesses grow.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ajitya-2013/Business-Managment-Website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ajitya-2013/Business-Managment-Website/issues"
+  },
+  "homepage": "https://github.com/Ajitya-2013/Business-Managment-Website#readme",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.3"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.3.3"
+  }
+}

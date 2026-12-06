@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botopia - City of Intelligent Bots</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background effects */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-particles {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 300;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            margin-top: 0.5rem;
+            color: #cccccc;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Dashboard view */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+
+        .bot-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .bot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ffff);
+            background-size: 300% 300%;
+            border-radius: 15px;
+            z-index: -1;
+            padding: 2px;
+            animation: borderGlow 4s ease-in-out infinite;
+        }
+
+        .bot-card::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 13px;
+            z-index: -1;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .bot-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.3);
+        }
+
+        .bot-avatar {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+        }
+
+        .bot-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .bot-description {
+            color: #cccccc;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Chat interface */
+        .chat-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .chat-bot-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chat-bot-avatar {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+        }
+
+        .chat-bot-details h3 {
+            color: #00ffff;
+            font-size: 1.3rem;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .chat-bot-details p {
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        .chat-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            background: rgba(0, 255, 255, 0.2);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: rgba(255, 0, 100, 0.2);
+            border-color: #ff0064;
+            color: #ff0064;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 0, 100, 0.4);
+            box-shadow: 0 0 15px rgba(255, 0, 100, 0.5);
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 15px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.2), rgba(0, 255, 255, 0.1));
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            margin-top: 0.5rem;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1rem;
+            color: #cccccc;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots::after {
+            content: '';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        .chat-input {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 1rem 1.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: #999999;
+        }
+
+        /* Special buttons */
+        .random-bot-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: white;
+            padding: 1rem;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(255, 0, 255, 0.4);
+        }
+
+        .random-bot-btn:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.6);
+        }
+
+        .privacy-notice {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #cccccc;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Tools panel */
+        .tools-panel {
+            padding: 1rem;
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 0.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .tool-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem 0;
+            }
+            
+            .bot-card {
+                padding: 1.5rem;
+            }
+            
+            .chat-container {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+            
+            .chat-messages {
+                height: 300px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .random-bot-btn {
+                bottom: 1rem;
+                right: 1rem;
+            }
+            
+            .privacy-notice {
+                position: static;
+                margin: 1rem;
+                text-align: center;
+            }
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1> BOTOPIA </h1>
+        <p>Welcome to your city of intelligent bots</p>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard view -->
+        <div id="dashboard" class="dashboard">
+            <!-- Bot cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Chat interface -->
+        <div id="chatContainer" class="chat-container">
+            <div class="chat-header">
+                <div class="chat-bot-info">
+                    <div class="chat-bot-avatar" id="chatBotAvatar">🤖</div>
+                    <div class="chat-bot-details">
+                        <h3 id="chatBotName">Bot</h3>
+                        <p id="chatBotDescription">Chat with your AI assistant</p>
+                    </div>
+                </div>
+                <div class="chat-controls">
+                    <button class="btn" onclick="goBackToDashboard()">← Back</button>
+                    <button class="btn btn-danger" onclick="clearChat()">Clear</button>
+                </div>
+            </div>
+            
+            <div class="tools-panel" id="toolsPanel">
+                <div class="tools-grid" id="toolsGrid">
+                    <!-- Tools will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div>Hello! I'm here to help you. What can I do for you today?</div>
+                    <div class="message-time" id="initialTime"></div>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span class="typing-dots">Bot is typing</span>
+            </div>
+            
+            <div class="chat-input">
+                <div class="input-group">
+                    <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                    <button class="btn" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Random bot button -->
+    <button class="random-bot-btn" onclick="selectRandomBot()" title="Random Bot">🎲</button>
+
+    <!-- Privacy notice -->
+    <div class="privacy-notice">
+        🔒 Your chats aren't stored. 100% private.
+    </div>
+
+    <script>
+        let bots = {};
+        let currentBot = null;
+
+        // Initialize the application
+        async function initApp() {
+            createBackgroundAnimation();
+            await loadBots();
+            displayBots();
+            updateInitialTime();
+        }
+
+        // Create floating particles background animation
+        function createBackgroundAnimation() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'floating-particles';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                bgAnimation.appendChild(particle);
+            }
+        }
+
+        // Load bot configurations from backend
+        async function loadBots() {
+            try {
+                const response = await fetch('/api/bots');
+                bots = await response.json();
+            } catch (error) {
+                console.error('Error loading bots:', error);
+                // Fallback bot configuration
+                bots = {
+                    talk: {
+                        name: "TalkBot",
+                        emoji: "💬",
+                        description: "Friendly conversation and social interaction",
+                        avatar: "😊",
+                        tools: ["Casual Chat", "Advice", "Emotional Support", "Fun Questions"]
+                    }
+                };
+            }
+        }
+
+        // Display bot cards in dashboard
+        function displayBots() {
+            const dashboard = document.getElementById('dashboard');
+            dashboard.innerHTML = '';
+
+            Object.entries(bots).forEach(([botType, config]) => {
+                const botCard = document.createElement('div');
+                botCard.className = 'bot-card';
+                botCard.onclick = () => openChat(botType);
+                
+                botCard.innerHTML = `
+                    <div class="bot-avatar">${config.avatar}</div>
+                    <div class="bot-name">${config.emoji} ${config.name}</div>
+                    <div class="bot-description">${config.description}</div>
+                `;
+                
+                dashboard.appendChild(botCard);
+            });
+        }
+
+        // Open chat for specific bot
+        function openChat(botType) {
+            currentBot = botType;
+            const config = bots[botType];
+            
+            // Update chat header
+            document.getElementById('chatBotAvatar').textContent = config.avatar;
+            document.getElementById('chatBotName').textContent = `${config.emoji} ${config.name}`;
+            document.getElementById('chatBotDescription').textContent = config.description;
+            
+            // Update tools panel
+            updateToolsPanel(config.tools || []);
+            
+            // Show chat interface
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('chatContainer').style.display = 'block';
+            
+            // Clear previous chat or load existing
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message bot">
+                    <div>Hello! I'm ${config.name}. ${config.description}. How can I help you today?</div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            
+            // Focus input
+            document.getElementById('messageInput').focus();
+        }
+
+        // Update tools panel for current bot
+        function updateToolsPanel(tools) {
+            const toolsGrid = document.getElementById('toolsGrid');
+            toolsGrid.innerHTML = '';
+            
+            tools.forEach(tool => {
+                const toolBtn = document.createElement('button');
+                toolBtn.className = 'tool-btn';
+                toolBtn.textContent = tool;
+                toolBtn.onclick = () => useTools(tool);
+                toolsGrid.appendChild(toolBtn);
+            });
+        }
+
+        // Handle tool usage
+        function useTools(tool) {
+            const messageInput = document.getElementById('messageInput');
+            let prompt = '';
+            
+            switch(tool.toLowerCase()) {
+                case 'summarize':
+                    prompt = 'Please summarize: ';
+                    break;
+                case 'continue story':
+                case 'continue':
+                    prompt = 'Please continue this story: ';
+                    break;
+                case 'rewrite':
+                    prompt = 'Please rewrite this: ';
+                    break;
+                case 'fix code':
+                    prompt = 'Please fix this code: ';
+                    break;
+                case 'explain code':
+                    prompt = 'Please explain this code: ';
+                    break;
+                case 'add comments':
+                    prompt = 'Please add comments to this code: ';
+                    break;
+                case 'brainstorm':
+                    prompt = 'Help me brainstorm ideas about: ';
+                    break;
+                case 'explain data':
+                    prompt = 'Please explain this data: ';
+                    break;
+                default:
+                    prompt = `Help me with ${tool.toLowerCase()}: `;
+            }
+            
+            messageInput.value = prompt;
+            messageInput.focus();
+        }
+
+        // Go back to dashboard
+        function goBackToDashboard() {
+            document.getElementById('chatContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            currentBot = null;
+        }
+
+        // Handle enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Send message to bot
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || !currentBot) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        bot_type: currentBot
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Hide typing indicator and add bot response
+                hideTypingIndicator();
+                addMessage(data.response, 'bot');
+                
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+                console.error('Chat error:', error);
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const currentTime = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = `
+                <div>${text}</div>
+                <div class="message-time">${currentTime}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'block';
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'none';
+        }
+
+        // Clear chat
+        async function clearChat() {
+            if (!currentBot) return;
+            
+            try {
+                await fetch('/api/clear_chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        bot_type: currentBot
+                    })
+                });
+                
+                // Clear chat interface
+                const config = bots[currentBot];
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = `
+                    <div class="message bot">
+                        <div>Chat cleared! I'm ${config.name}. How can I help you today?</div>
+                        <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Clear chat error:', error);
+            }
+        }
+
+        // Select random bot
+        async function selectRandomBot() {
+            try {
+                const response = await fetch('/api/random_bot');
+                const data = await response.json();
+                openChat(data.bot_type);
+            } catch (error) {
+                console.error('Random bot error:', error);
+                // Fallback to first available bot
+                const firstBot = Object.keys(bots)[0];
+                if (firstBot) openChat(firstBot);
+            }
+        }
+
+        // Update initial time
+        function updateInitialTime() {
+            const initialTimeElement = document.getElementById('initialTime');
+            if (initialTimeElement) {
+                initialTimeElement.textContent = new Date().toLocaleTimeString();
+            }
+        }
+
+        // Initialize app when page loads
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>

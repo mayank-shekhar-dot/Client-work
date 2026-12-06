@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+{% block title %} BizNivo - Dashboard {% endblock %}
+{% block content %}
+<main>
+    <div class="flex justify-end px-5 pt-5">
+        <form method="get">
+            <label for="dashboard-period" class="mr-2 text-sm text-slate-500">Sales period</label>
+            <select id="dashboard-period" name="period" onchange="this.form.submit()"
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-slate-700">
+                <option value="today" {% if period=='today' %}selected{% endif %}>Today</option>
+                <option value="week" {% if period=='week' %}selected{% endif %}>This Week</option>
+                <option value="month" {% if period=='month' %}selected{% endif %}>This Month</option>
+            </select>
+        </form>
+    </div>
+
+    <div>
+        <h2 class="text-center text-black shadow-md text-3xl font-bold">Business Overview</h2>
+    </div>
+    <div>
+        <p class="text-center text-sm text-slate-400">Here's what's happening with your business.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-5">
+        <div class="bg-white p-10 text-slate-400 border border-gray-300 rounded-xl">
+            <span class="flex items-start justify-center text-slate-400 text-md">Total Sales</span>
+            <span class="flex justify-center text-gray-700 text-2xl">{{ '%.2f'|format(total_sales) }}</span>
+        </div>
+        <div class="bg-white p-10 text-slate-400 border border-gray-300 rounded-xl">
+            <span class="flex items-start justify-center text-slate-400 text-md">Outstanding Credit</span>
+            <span class="flex justify-center text-gray-700 text-2xl">{{ '%.2f'|format(outstanding_credit) }}</span>
+        </div>
+        <div class="bg-white p-10 text-slate-400 border border-gray-300 rounded-xl">
+            <span class="flex items-start justify-center text-slate-400 text-md">Total Products</span>
+            <span class="flex justify-center text-gray-700 text-2xl">{{ total_products }}</span>
+        </div>
+        <div class="bg-white p-10 text-slate-400 border border-gray-300 rounded-xl">
+            <span class="flex items-start justify-center text-slate-400 text-md">Low Stock Items</span>
+            <span class="flex justify-center text-gray-700 text-2xl">{{ low_stock_items }}</span>
+
+        </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 p-5">
+
+        <!-- Big box 1: 3/5 width -->
+        <div class="md:col-span-3 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Sales Overview</h2>
+            {% if has_sales_data %}
+            <div class="mt-6 h-48"><canvas id="salesOverviewChart"></canvas></div>
+            <script>
+                new Chart(document.getElementById('salesOverviewChart'), {
+                    type: 'line',
+                    data: {
+                        labels: {{ chart_labels| tojson }},
+                    datasets: [{
+                        label: 'Sales',
+                        data: {{ chart_data| tojson }},
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    tension: 0.3,
+                    fill: false
+                            }]
+                        },
+                    options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+                    });
+            </script>
+            {% else %}<p class="mt-8 text-center text-sm text-slate-500">No data available</p>{% endif %}
+
+        </div>
+
+        <!-- Big box 2: 2/5 width -->
+        <div class="md:col-span-2 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Top Selling Products</h2>
+            <div class="mt-5 space-y-3 text-sm">{% for product_name, quantity in top_selling_products %}<div
+                    class="flex justify-between"><span class="text-slate-700">{{ product_name }}</span><span
+                        class="font-semibold text-slate-900">{{ quantity }} sold</span></div>{% else %}<p
+                    class="text-center text-slate-500">No data available</p>{% endfor %}</div>
+
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 p-5">
+
+        <!-- Big box 1: 3/5 width -->
+        <div class="md:col-span-2 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Outstanding Credit</h2>
+            <div class="mt-5 space-y-3 text-sm">{% for invoice_number, customer_name, amount in credit_list %}<div
+                    class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="truncate font-medium text-slate-700">{{ customer_name }}</div>
+                        <div class="text-xs text-slate-400">{{ invoice_number }}</div>
+                    </div><span class="shrink-0 font-semibold text-amber-700">{{ '%.2f'|format(amount) }}</span>
+                </div>{% else %}<p class="text-center text-slate-500">No data available</p>{% endfor %}</div>
+
+        </div>
+
+        <!-- Big box 2: 2/5 width -->
+        <div class="md:col-span-3 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Recent Invoice</h2>
+            <div class="mt-5 space-y-3 text-sm">{% for invoice in recent_invoices %}<div
+                    class="flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-slate-700">{{ invoice.customer_name }}</div>
+                        <div class="text-xs text-slate-400">{{ invoice.invoice_number }} · {{
+                            invoice.created_at.strftime('%d %b %Y') }}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-slate-900">{{ '%.2f'|format(invoice.total) }}</div>
+                        <div class="text-xs capitalize text-slate-500">{{ invoice.status|replace('_', ' ') }}</div>
+                    </div>
+                </div>{% else %}<p class="text-center text-slate-500">No data available</p>{% endfor %}</div>
+
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 p-5">
+
+        <!-- Big box 1: 3/5 width -->
+        <div class="md:col-span-3 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Buisness Insights</h2>
+            <!-- Show buisness insights like:-
+                 🔥 Sales are up 18% today.
+                 ⚠ 8 products need restocking
+                 💡 Ramesh Store has high credit. 
+                 📈 Weekend sales are increasing. 
+                 you can show other also, above was just an example-->
+            <div class="mt-5 space-y-3 text-sm">{% for insight in insights %}<p class="text-slate-700">{{ insight }}</p>
+                {% endfor %}</div>
+
+        </div>
+
+        <!-- Big box 2: 2/5 width -->
+        <div class="md:col-span-2 border border-gray-300 rounded-lg p-5">
+            <h2 class="flex items-start justify-center text-slate-400 text-md">Low Stock Alert</h2>
+            <div class="mt-5 space-y-3 text-sm">{% for product in low_stock_list %}<div class="flex justify-between">
+                    <span class="text-slate-700">{{ product.name }}</span><span class="font-semibold text-red-600">{{
+                        product.stock_quantity }} left</span></div>{% else %}<p class="text-center text-slate-500">No
+                    data available</p>{% endfor %}</div>
+
+        </div>
+
+    </div>
+
+</main>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block title %}My account · BizNivo{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8">
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center gap-4">
+            <div
+                class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-400 text-lg font-bold text-white">
+                {{ user.name[:1]|upper }}</div>
+            <div>
+                <p class="text-sm font-semibold text-blue-600">Account</p>
+                <h1 class="text-2xl font-bold text-slate-900">{{ user.name }}</h1>
+                <p class="text-sm text-slate-600">{{ user.email }}</p>
+            </div>
+        </div>
+        <form method="post" class="mt-8 space-y-5 border-t border-slate-200 pt-6">
+            <h2 class="text-lg font-semibold text-slate-900">Business information</h2>
+            <div class="grid gap-4 sm:grid-cols-2">{% for name, label in [('business_name','Business
+                name'),('business_address','Address'),('business_city','City'),('business_state','State'),('business_pincode','Pincode'),('phone_primary','Primary
+                phone'),('phone_secondary','Second phone'),('phone_tertiary','Third phone')] %}<div><label
+                        class="block text-sm font-medium text-slate-700" for="{{ name }}">{{ label }}</label><input
+                        id="{{ name }}" name="{{ name }}" value="{{ user|attr(name) or '' }}"
+                        class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2"></div>{% endfor %}</div>
+            <h2 class="pt-3 text-lg font-semibold text-slate-900">GST &amp; invoicing</h2>
+            <div class="flex gap-5 text-sm"><label><input type="radio" name="gst_registered" value="no" {% if not
+                        user.gst_registered %}checked{% endif %}> GST not registered</label><label><input type="radio"
+                        name="gst_registered" value="yes" {% if user.gst_registered %}checked{% endif %}> GST
+                    registered</label></div>
+            <p class="text-xs text-slate-500">GSTIN is checked for format, state code, PAN structure, and checksum.
+                Confirm live registration through the official GST taxpayer search.</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div><label class="block text-sm font-medium text-slate-700" for="gstin">GSTIN</label><input id="gstin"
+                        name="gstin" value="{{ user.gstin or '' }}" maxlength="15"
+                        class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2"></div>{% for name, label in
+                [('gst_legal_name','Legal business name'),('gst_trade_name','Trade
+                name'),('gst_registered_address','Registered address'),('gst_registration_type','Registration type')] %}
+                <div><label class="block text-sm font-medium text-slate-700" for="{{ name }}">{{ label }}</label><input
+                        id="{{ name }}" name="{{ name }}" value="{{ user|attr(name) or '' }}"
+                        class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2"></div>{% endfor %}<div><label
+                        class="block text-sm font-medium text-slate-700" for="gst_state">GST state / Union
+                        Territory</label><select id="gst_state" name="gst_state"
+                        class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2">
+                        <option value="">Select state</option>{% for code, name in gst_states %}<option
+                            value="{{ name }}" data-code="{{ code }}" {% if user.gst_state==name %}selected{% endif %}>
+                            {{ name }}</option>{% endfor %}
+                    </select></div>
+                <div><label class="block text-sm font-medium text-slate-700" for="gst_state_code">State
+                        code</label><select id="gst_state_code" name="gst_state_code"
+                        class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2">
+                        <option value="">Select code</option>{% for code, name in gst_states %}<option
+                            value="{{ code }}" data-state="{{ name }}" {% if user.gst_state_code==code %}selected{%
+                            endif %}>{{ code }} — {{ name }}</option>{% endfor %}
+                    </select></div>
+            </div><button class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Save
+                settings</button>
+        </form>
+        <div class="mt-6 border-t border-slate-200 pt-5"><a href="{{ url_for('dashboard.dashboard_page') }}"
+                class="inline-flex rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Go to
+                dashboard</a>
+            <form method="post" action="{{ url_for('auth.logout_page') }}" class="mt-3"><button type="submit"
+                    class="text-sm font-semibold text-red-600">Log out</button></form>
+        </div>
+    </section>
+</main>
+<script>const gstState = document.getElementById('gst_state'), gstCode = document.getElementById('gst_state_code'); gstState.addEventListener('change', () => { gstCode.value = gstState.selectedOptions[0]?.dataset.code || '' }); gstCode.addEventListener('change', () => { gstState.value = gstCode.selectedOptions[0]?.dataset.state || '' });</script>
+{% endblock %}

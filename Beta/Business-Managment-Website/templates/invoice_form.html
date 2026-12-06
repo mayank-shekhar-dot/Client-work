@@ -1,0 +1,215 @@
+{% extends "layout.html" %}
+{% block title %}Create invoice · BizNivo{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="flex items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold text-blue-600">Sales</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Create invoice</h1>
+      <p class="mt-2 text-slate-600">Choose products and quantities. Available stock is updated when you save.</p>
+    </div><a href="{{ url_for('invoices.invoice_list') }}"
+      class="text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</a>
+  </div>
+  {% if not products %}
+  <section class="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-6">
+    <h2 class="font-semibold text-amber-900">Add a product first</h2>
+    <p class="mt-1 text-sm text-amber-800">Invoices can only be created from products in your inventory.</p><a
+      href="{{ url_for('products.inventory_page') }}"
+      class="mt-4 inline-flex rounded-lg bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800">Go
+      to inventory</a>
+  </section>
+  {% else %}
+  <form method="post" class="mt-8 space-y-6">
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Invoice type</h2>
+      <div class="mt-4 flex gap-5 text-sm"><label><input type="radio" name="invoice_type" value="normal" checked> Normal
+          invoice</label>{% if user.gst_registered %}<label><input type="radio" name="invoice_type" value="gst"> GST Tax
+          Invoice</label>{% endif %}</div>
+    </section>
+    {% if user.gst_registered %}<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">GST invoice details</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div><label for="customer_gstin" class="block text-sm font-medium text-slate-700">Customer GSTIN <span
+              class="text-slate-400">(optional)</span></label><input id="customer_gstin" name="customer_gstin"
+            value="{{ form_data.get('customer_gstin', '') }}" placeholder="15-character GSTIN" maxlength="15"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2"></div>
+        <div><label for="customer_state" class="block text-sm font-medium text-slate-700">Customer state / Union
+            Territory</label><select id="customer_state" name="customer_state"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2">
+            <option value="">Select state</option>{% for code, name in gst_states %}<option value="{{ name }}"
+              data-code="{{ code }}" {% if form_data.get('customer_state')==name %}selected{% endif %}>{{ name }}
+            </option>{% endfor %}
+          </select></div>
+        <div><label for="customer_state_code" class="block text-sm font-medium text-slate-700">State code</label><select
+            id="customer_state_code" name="customer_state_code"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2">
+            <option value="">Select code</option>{% for code, name in gst_states %}<option value="{{ code }}"
+              data-state="{{ name }}" {% if form_data.get('customer_state_code')==code %}selected{% endif %}>{{ code }}
+              — {{ name }}</option>{% endfor %}
+          </select></div>
+        <div><label for="reverse_charge" class="block text-sm font-medium text-slate-700">Reverse Charge
+            (RCM)</label><select id="reverse_charge" name="reverse_charge"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2">
+            <option value="no" {% if form_data.get('reverse_charge', 'no' ) !='yes' %}selected{% endif %}>No</option>
+            <option value="yes" {% if form_data.get('reverse_charge')=='yes' %}selected{% endif %}>Yes</option>
+          </select></div>
+        <div class="sm:col-span-2"><label for="customer_address"
+            class="block text-sm font-medium text-slate-700">Customer address</label><input id="customer_address"
+            name="customer_address" value="{{ form_data.get('customer_address', '') }}" placeholder="Customer address"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2"></div>
+      </div>
+    </section>{% endif %}
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Customer</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div><label for="customer_name" class="block text-sm font-medium text-slate-700">Customer name</label><input
+            id="customer_name" name="customer_name" value="{{ form_data.get('customer_name', '') }}" required
+            maxlength="160"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+        <div><label for="customer_email" class="block text-sm font-medium text-slate-700">Email <span
+              class="text-slate-400">(optional)</span></label><input id="customer_email" name="customer_email"
+            type="email" value="{{ form_data.get('customer_email', '') }}" maxlength="255"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+        <div><label for="customer_phone" class="block text-sm font-medium text-slate-700">Phone number <span
+              class="text-slate-400">(optional)</span></label><input id="customer_phone" name="customer_phone"
+            type="tel" value="{{ form_data.get('customer_phone', '') }}" maxlength="32" autocomplete="tel"
+            placeholder="e.g. +91 98765 43210"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+        <div><label for="due_date" class="block text-sm font-medium text-slate-700">Due date <span
+              class="text-slate-400">(optional)</span></label><input id="due_date" name="due_date" type="date"
+            value="{{ form_data.get('due_date', '') }}"
+            class="mt-1 block w-full rounded-lg border-slate-300 px-3 py-2.5 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+      </div>
+    </section>
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">Invoice items</h2>
+          <p class="mt-1 text-sm text-slate-500">Select a product. Its description, HSN/SAC, rate, unit, and GST rate
+            come from Inventory. Enter only quantity and line discount.</p>
+        </div><button id="add-line" type="button"
+          class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Add
+          product</button>
+      </div>
+      <div id="invoice-lines" class="mt-5 space-y-3"></div>
+      <p class="mt-4 text-xs text-slate-500">Taxable value, CGST, SGST/UTGST, IGST, and total are calculated below and
+        recalculated securely on the server when you save.</p>
+    </section>
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Tax and total preview</h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-left text-xs">
+          <thead class="border-b border-slate-200 text-slate-500">
+            <tr>
+              <th class="px-3 py-2">Description</th>
+              <th class="px-3 py-2 text-right">Taxable</th>
+              <th class="px-3 py-2 text-right">GST %</th>
+              <th class="px-3 py-2 text-right">CGST</th>
+              <th class="px-3 py-2 text-right">SGST/UTGST</th>
+              <th class="px-3 py-2 text-right">IGST</th>
+              <th class="px-3 py-2 text-right">Line total</th>
+            </tr>
+          </thead>
+          <tbody id="tax-preview" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <dl class="mt-5 ml-auto max-w-sm space-y-2 text-sm">
+        <div class="flex justify-between">
+          <dt>Subtotal</dt>
+          <dd id="preview-subtotal">0.00</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Total discount</dt>
+          <dd id="preview-discount">0.00</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Total CGST</dt>
+          <dd id="preview-cgst">0.00</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Total SGST/UTGST</dt>
+          <dd id="preview-sgst">0.00</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Total IGST</dt>
+          <dd id="preview-igst">0.00</dd>
+        </div>
+        <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-bold">
+          <dt>Grand total</dt>
+          <dd id="preview-total">0.00</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Payment</h2>
+      <p class="mt-1 text-sm text-slate-500">Add one or more payment methods. Any remaining amount becomes credit.</p>
+      <div id="payments" class="mt-4 space-y-3"></div><button type="button" id="add-payment"
+        class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">Add payment
+        method</button>
+    </section>
+    <div class="flex justify-end"><button type="submit"
+        class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Create
+        invoice</button></div>
+  </form>
+  <template id="line-template">
+    <div class="invoice-line grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_7rem_auto]">
+      <div><label class="sr-only">Product / description</label><select name="product_id" required
+          class="product-select block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+          <option value="">Select a product</option>{% for product in products %}<option value="{{ product.id }}"
+            data-price="{{ '%.2f'|format(product.unit_price) }}" data-stock="{{ product.stock_quantity }}"
+            data-hsn="{{ product.hsn_sac or '' }}" data-gst="{{ '%.2f'|format(product.gst_rate) }}">{{ product.name }} —
+            {{ product.stock_quantity }} in stock</option>{% endfor %}
+        </select>
+        <p class="product-meta mt-1 text-xs text-slate-500"></p>
+      </div>
+      <div><label class="sr-only">Quantity</label><input name="quantity" type="number" min="1" step="1" required
+          placeholder="Qty"
+          class="quantity-input block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+      </div>
+      <div><label class="sr-only">Discount amount</label><input name="discount" type="number" min="0" step="0.01"
+          value="0" placeholder="Discount"
+          class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+      </div>
+      <div><label class="sr-only">GST rate percent</label><input name="gst_rate" type="number" min="0" max="100"
+          step="0.01" placeholder="GST %"
+          class="block w-full rounded-lg border-slate-300 px-3 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+      </div><button type="button"
+        class="remove-line self-start rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50">Remove</button>
+    </div>
+  </template>
+  <script>
+    const lineContainer = document.getElementById('invoice-lines'); const template = document.getElementById('line-template');
+    function addLine(productId = '', quantity = '') { const fragment = template.content.cloneNode(true); const line = fragment.querySelector('.invoice-line'); const select = line.querySelector('.product-select'); select.value = productId; line.querySelector('.quantity-input').value = quantity; const meta = line.querySelector('.product-meta'); const update = () => { const option = select.selectedOptions[0]; meta.textContent = option && option.value ? `Unit price: ${option.dataset.price} · Available: ${option.dataset.stock}` : ''; }; select.addEventListener('change', update); line.querySelector('.remove-line').addEventListener('click', () => line.remove()); update(); lineContainer.appendChild(fragment); }
+    document.getElementById('add-line').addEventListener('click', () => addLine());
+    const savedProductIds = {{ form_data.getlist('product_id') | tojson if form_data else '[]' }}; const savedQuantities = {{ form_data.getlist('quantity') | tojson if form_data else '[]' }}; const savedDiscounts = {{ form_data.getlist('discount') | tojson if form_data else '[]' }}; const savedGstRates = {{ form_data.getlist('gst_rate') | tojson if form_data else '[]' }};
+    if (savedProductIds.length) { savedProductIds.forEach((id, index) => { addLine(id, savedQuantities[index] || ''); const lines = lineContainer.querySelectorAll('.invoice-line'); lines[lines.length - 1].querySelector('[name="discount"]').value = savedDiscounts[index] || '0'; lines[lines.length - 1].querySelector('[name="gst_rate"]').value = savedGstRates[index] || ''; }); } else { addLine(); }
+  </script>
+  <script>
+    const payments = document.getElementById('payments');
+    function addPayment(method = 'cash', amount = '') { const row = document.createElement('div'); row.className = 'payment-row grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]'; row.innerHTML = `<select name="payment_method" class="rounded-lg border-slate-300 px-3 py-2"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Credit/Debit card</option><option value="net_banking">Net banking</option><option value="credit">Credit (Udhari)</option><option value="other">Other</option></select><input name="payment_amount" type="number" min="0" step="0.01" value="${amount}" placeholder="Amount" class="rounded-lg border-slate-300 px-3 py-2"><button type="button" class="remove-payment rounded-lg px-3 py-2 font-semibold text-red-600">Remove</button>`; row.querySelector('select').value = method; row.querySelector('.remove-payment').addEventListener('click', () => row.remove()); payments.appendChild(row); }
+    document.getElementById('add-payment').addEventListener('click', () => addPayment()); addPayment();
+    const customerState = document.getElementById('customer_state'), customerCode = document.getElementById('customer_state_code');
+    if (customerState && customerCode) { customerState.addEventListener('change', () => { customerCode.value = customerState.selectedOptions[0]?.dataset.code || ''; }); customerCode.addEventListener('change', () => { customerState.value = customerCode.selectedOptions[0]?.dataset.state || ''; }); }
+  </script>
+  <script>
+    function refreshTaxPreview() {
+      const body = document.getElementById('tax-preview'); if (!body) return;
+      body.innerHTML = ''; let subtotal = 0, discountTotal = 0, cgst = 0, sgst = 0, igst = 0;
+      document.querySelectorAll('.invoice-line').forEach((line) => {
+        const option = line.querySelector('.product-select').selectedOptions[0]; const qty = Number(line.querySelector('[name="quantity"]').value || 0); const discount = Number(line.querySelector('[name="discount"]').value || 0);
+        if (!option || !option.value || !qty) return;
+        const gross = qty * Number(option.dataset.price || 0); const taxable = Math.max(0, gross - discount); const rate = Number(line.querySelector('[name="gst_rate"]').value || option.dataset.gst || 0); const gstEnabled = document.querySelector('[name="invoice_type"]:checked')?.value === 'gst'; const tax = gstEnabled ? taxable * rate / 100 : 0; const customerCode = (document.querySelector('[name="customer_state_code"]') || {}).value || ''; const sellerCode = '{{ user.gst_state_code or '' }}'; const intra = customerCode && sellerCode && customerCode === sellerCode; const lineCgst = gstEnabled && intra ? tax / 2 : 0; const lineSgst = gstEnabled && intra ? tax / 2 : 0; const lineIgst = gstEnabled && !intra ? tax : 0; const total = taxable + tax;
+        subtotal += gross; discountTotal += discount; cgst += lineCgst; sgst += lineSgst; igst += lineIgst;
+        body.insertAdjacentHTML('beforeend', `<tr><td class="px-3 py-2">${option.textContent.split(' — ')[0]}<span class="block text-slate-500">HSN/SAC: ${option.dataset.hsn || 'Not entered'}</span></td><td class="px-3 py-2 text-right">${taxable.toFixed(2)}</td><td class="px-3 py-2 text-right">${rate.toFixed(2)}%</td><td class="px-3 py-2 text-right">${lineCgst.toFixed(2)}</td><td class="px-3 py-2 text-right">${lineSgst.toFixed(2)}</td><td class="px-3 py-2 text-right">${lineIgst.toFixed(2)}</td><td class="px-3 py-2 text-right font-semibold">${total.toFixed(2)}</td></tr>`);
+      });
+      document.getElementById('preview-subtotal').textContent = subtotal.toFixed(2); document.getElementById('preview-discount').textContent = discountTotal.toFixed(2); document.getElementById('preview-cgst').textContent = cgst.toFixed(2); document.getElementById('preview-sgst').textContent = sgst.toFixed(2); document.getElementById('preview-igst').textContent = igst.toFixed(2); document.getElementById('preview-total').textContent = Math.round(subtotal - discountTotal + cgst + sgst + igst).toFixed(0);
+    }
+    document.addEventListener('input', refreshTaxPreview); document.addEventListener('change', refreshTaxPreview); refreshTaxPreview();
+  </script>
+  {% endif %}
+</main>
+{% endblock %}

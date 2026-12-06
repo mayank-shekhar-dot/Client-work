@@ -1,0 +1,164 @@
+{% extends "layout.html" %}
+{% block title %}Analytics · BizNivo{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-7xl overflow-x-hidden px-3 py-8 sm:px-6 lg:px-8">
+  <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Analytics</h1>
+      <p class="text-sm text-slate-500">Understand your business deeply</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <form method="get"><select name="period" onchange="this.form.submit()"
+          class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm">
+          <option value="today" {% if period=='today' %}selected{% endif %}>Today</option>
+          <option value="week" {% if period=='week' %}selected{% endif %}>This Week</option>
+          <option value="month" {% if period=='month' %}selected{% endif %}>This Month</option>
+        </select></form><span
+        class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm">vs.
+        Last Month</span><button type="button" onclick="window.print()"
+        class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm">Export
+        Report</button>
+    </div>
+  </div>
+
+  <section class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    {% for card in cards %}<article class="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
+      <div class="flex items-center gap-2">
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-{{ card.color }}-50 text-{{ card.color }}-600">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              d="M12 8c-1.7 0-3 .9-3 2s1.3 2 3 2 3 .9 3 2-1.3 2-3 2m0-8V5m0 11v3m9-7a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg></div><span class="text-xs font-semibold text-slate-700">{{ card.title }}</span>
+      </div>
+      <div class="mt-2 text-xl font-bold text-slate-900">{% if card.title == 'Orders' %}{{ card.value }}{% else %}₹{{
+        '%.2f'|format(card.value) }}{% endif %}</div>
+      <div
+        class="mt-2 text-xs font-semibold {% if card.change is not none and card.change >= 0 %}text-green-600{% else %}text-red-500{% endif %}">
+        {% if card.change is not none %}{% if card.change >= 0 %}↑{% else %}↓{% endif %} {{
+        '%.1f'|format(card.change|abs) }}%{% else %}—{% endif %}</div>
+      <div class="text-[10px] text-slate-400">vs. last month</div>
+      <svg viewBox="0 0 160 40" class="mt-2 h-9 w-full text-{{ card.color }}-500" preserveAspectRatio="none">
+        <polyline points="{{ card.spark_points }}" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </article>{% endfor %}
+  </section>
+
+  <section class="mt-4 grid gap-4 lg:grid-cols-2">
+    <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Revenue Overview</h2><span
+          class="rounded-md bg-violet-50 px-2 py-1 text-[10px] font-semibold text-violet-700">{{ period|capitalize
+          }}</span>
+      </div>
+      <div class="mt-4 flex gap-4 text-xs"><span><i
+            class="mr-1 inline-block h-2 w-2 rounded-full bg-violet-500"></i>Revenue</span><span><i
+            class="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500"></i>Profit</span></div>
+      <div class="mt-4 h-44"><svg viewBox="0 0 600 180" class="h-full w-full" preserveAspectRatio="none">
+          <path d="M0 160H600 M0 120H600 M0 80H600 M0 40H600" stroke="#f1f5f9" />
+          <polyline points="{{ cards[0].spark_points|replace(' ', ' ') }}" transform="scale(3.75,4.5)" fill="none"
+            stroke="#635bff" stroke-width="1.5" />
+        </svg></div>
+      <div class="flex justify-between text-[10px] text-slate-400"><span>Start</span><span>Selected
+          period</span><span>Today</span></div>
+    </article>
+    <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Sales by Category</h2>
+      <div class="mt-5 grid gap-5 sm:grid-cols-2">
+        <div class="flex items-center justify-center">
+          <div class="flex h-32 w-32 items-center justify-center rounded-full"
+            style="background: conic-gradient({{ donut_style }});">
+            <div
+              class="flex h-16 w-16 items-center justify-center rounded-full bg-white text-xs font-bold text-slate-700">
+              Sales</div>
+          </div>
+        </div>
+        <div class="space-y-3">{% for category in categories %}<div class="flex items-center justify-between text-xs">
+            <span class="truncate text-slate-600">{{ category.name }}</span><span
+              class="font-semibold text-slate-800">{{ category.percent }}%</span></div>{% else %}<p
+            class="text-xs text-slate-400">No sales in this period.</p>{% endfor %}</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="mt-4 grid gap-4 lg:grid-cols-2">
+    <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Product Performance</h2><a
+          href="{{ url_for('products.inventory_page') }}" class="text-[10px] font-semibold text-violet-600">View All
+          Products</a>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-left text-xs">
+          <thead class="border-b border-slate-100 text-[10px] uppercase text-slate-400">
+            <tr>
+              <th class="pb-2">Product</th>
+              <th class="pb-2">Units Sold</th>
+              <th class="pb-2">Revenue</th>
+              <th class="pb-2">Profit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">{% for name, stats in product_performance %}<tr>
+              <td class="py-3 font-semibold text-slate-700">{{ name }}</td>
+              <td class="py-3 text-slate-500">{{ stats.units }}</td>
+              <td class="py-3 text-slate-600">₹{{ '%.2f'|format(stats.revenue) }}</td>
+              <td
+                class="py-3 font-semibold {% if stats.profit >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">
+                ₹{{ '%.2f'|format(stats.profit) }}</td>
+            </tr>{% else %}<tr>
+              <td colspan="4" class="py-8 text-center text-slate-400">No products sold in this period.</td>
+            </tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </article>
+    <article class="min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+      <h2 class="font-semibold text-slate-900">Sales Heatmap <span class="text-[10px] font-normal text-slate-400">(When
+          did you sell the most?)</span></h2>
+      <div class="mt-5 w-full">
+        <div class="grid w-full grid-cols-8 gap-1 text-center text-[8px] text-slate-400 sm:gap-2 sm:text-[10px]">
+          <span></span>{% for day in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<span class="truncate">{{ day
+            }}</span>{% endfor %}{% for row in heatmap %}<span class="self-center truncate">{{ ['8 AM','12 PM','3 PM','6
+            PM'][loop.index0] }}</span>{% for value in row %}<span
+            class="h-6 rounded bg-violet-{{ [50,100,200,300,400][value if value < 5 else 4] }} sm:h-7"
+            title="{{ value }} sales"></span>{% endfor %}{% endfor %}</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="mt-4 grid gap-4 lg:grid-cols-2">
+    <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Customer Analytics</h2>
+      <div class="mt-4 grid grid-cols-3 gap-2">{% for label, value in [('Total Customers', customer_stats.total), ('New
+        Customers', customer_stats.new), ('Repeat Rate', customer_stats.repeat_rate|string + '%')] %}<div
+          class="rounded-lg border border-slate-100 p-3">
+          <p class="text-[10px] text-slate-500">{{ label }}</p>
+          <p class="mt-1 text-lg font-bold text-slate-800">{{ value }}</p>
+        </div>{% endfor %}</div>
+      <p class="mt-4 text-xs text-slate-500">{{ customer_stats.repeat }} returning customers in the selected period.</p>
+    </article>
+    <article class="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Credit Analytics</h2>
+      <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{% for label, value in [('Credit Given',
+        credit_stats.given), ('Credit Collected', credit_stats.collected), ('Outstanding', credit_stats.outstanding),
+        ('Overdue', credit_stats.overdue)] %}<div class="rounded-lg border border-slate-100 p-3">
+          <p class="text-[10px] text-slate-500">{{ label }}</p>
+          <p
+            class="mt-1 text-sm font-bold {% if label in ['Outstanding','Overdue'] %}text-red-500{% else %}text-slate-800{% endif %}">
+            ₹{{ '%.2f'|format(value) }}</p>
+        </div>{% endfor %}</div>
+      <p class="mt-4 text-xs text-slate-500">Collection rate: <span class="font-semibold text-emerald-600">{{
+          credit_stats.collection_rate }}%</span></p>
+    </article>
+  </section>
+
+  <section class="mt-4 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+    <h2 class="font-semibold text-violet-700">✦ AI Business Insights</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{% for title, message in insights %}<div
+        class="border-l-2 border-violet-200 pl-3">
+        <p class="text-xs font-semibold text-slate-800">{{ title }}</p>
+        <p class="mt-1 text-xs leading-5 text-slate-500">{{ message }}</p>
+      </div>{% endfor %}</div>
+  </section>
+</main>
+{% endblock %}

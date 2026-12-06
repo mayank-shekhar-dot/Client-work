@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+{% block title %}{{ invoice.invoice_number }} · BizNivo{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between print:hidden">
+    <div><a href="{{ url_for('invoices.invoice_list') }}" class="text-sm font-semibold text-blue-600">← All invoices</a>
+      <p class="mt-5 text-sm font-semibold uppercase tracking-wide text-blue-600">{{ 'GST Tax Invoice' if
+        invoice.invoice_type == 'gst' else 'Invoice' }}</p>
+      <h1 class="mt-1 text-3xl font-bold text-slate-900">{{ invoice.invoice_number }}</h1>
+      <p class="mt-2 text-slate-600">Issued {{ invoice.created_at.strftime('%d %B %Y') }}</p>
+    </div>
+    <div class="flex gap-2"><a href="{{ url_for('invoices.invoice_pdf', invoice_id=invoice.id) }}"
+        class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Download PDF</a><button
+        type="button" onclick="window.print()"
+        class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700">Print</button></div>
+  </div>
+  <section
+    class="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm print:mt-0 print:border-0 print:shadow-none">
+    <div class="flex flex-col gap-4 border-b border-slate-200 px-4 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-6">
+      <div>
+        <p class="text-xl font-bold text-slate-900">{{ invoice.supplier_name or 'Business' }}</p>
+        <p class="mt-1 max-w-md whitespace-pre-line text-sm text-slate-600">{{ invoice.supplier_address or 'Business
+          address not provided' }}</p>
+        <p class="text-sm text-slate-600">{{ invoice.supplier_state or '' }}{% if invoice.supplier_state_code %} (State
+          code: {{ invoice.supplier_state_code }}){% endif %}</p>{% if invoice.supplier_gstin %}<p
+          class="mt-2 text-sm font-semibold text-slate-800">GSTIN: {{ invoice.supplier_gstin }}</p>{% endif %}
+      </div>
+      <div class="text-right">
+        <p class="text-2xl font-bold text-slate-900">{{ 'TAX INVOICE' if invoice.invoice_type == 'gst' else 'INVOICE' }}
+        </p>
+        <p class="mt-2 text-sm text-slate-600">No: <b>{{ invoice.invoice_number }}</b></p>
+        <p class="text-sm text-slate-600">Date: {{ invoice.created_at.strftime('%d %b %Y') }}</p>
+      </div>
+    </div>
+    <div class="grid gap-6 border-b border-slate-200 px-6 py-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Bill to</p>
+        <p class="mt-2 font-semibold text-slate-900">{{ invoice.customer_name }}</p>{% if invoice.customer_address %}<p
+          class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ invoice.customer_address }}</p>{% endif %}<p
+          class="text-sm text-slate-600">{{ invoice.customer_state or '' }}{% if invoice.customer_state_code %} (State
+          code: {{ invoice.customer_state_code }}){% endif %}</p>{% if invoice.customer_gstin %}<p
+          class="mt-2 text-sm font-semibold text-slate-800">GSTIN: {{ invoice.customer_gstin }}</p>{% endif %}<p
+          class="mt-1 text-sm text-slate-600">{{ invoice.customer_phone or '' }}{% if invoice.customer_phone and
+          invoice.customer_email %} · {% endif %}{{ invoice.customer_email or '' }}</p>
+      </div>
+      <div class="sm:text-right">
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Supply details</p>
+        <p class="mt-2 text-sm text-slate-700">Place of supply: <b>{{ invoice.place_of_supply or '—' }}</b></p>
+        <p class="text-sm text-slate-700">Due date: <b>{{ invoice.due_date.strftime('%d %b %Y') if invoice.due_date else
+            'Not specified' }}</b></p>
+        <p class="text-sm text-slate-700">Reverse charge: <b>{{ 'Yes' if invoice.reverse_charge else 'No' }}</b></p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3">#</th>
+            <th class="px-4 py-3">Description</th>
+            <th class="px-4 py-3">HSN/SAC</th>
+            <th class="px-4 py-3 text-right">Qty</th>
+            <th class="px-4 py-3 text-right">Rate</th>
+            <th class="px-4 py-3 text-right">Discount</th>
+            <th class="px-4 py-3 text-right">Taxable</th>
+            <th class="px-4 py-3 text-right">GST %</th>
+            <th class="px-4 py-3 text-right">CGST</th>
+            <th class="px-4 py-3 text-right">SGST</th>
+            <th class="px-4 py-3 text-right">IGST</th>
+            <th class="px-4 py-3 text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">{% for item in invoice.items %}<tr>
+            <td class="px-4 py-4">{{ loop.index }}</td>
+            <td class="px-4 py-4 font-medium text-slate-900">{{ item.product_name }}<span
+                class="block text-xs text-slate-500">{{ item.unit }}</span></td>
+            <td class="px-4 py-4">{{ item.hsn_sac or '—' }}</td>
+            <td class="px-4 py-4 text-right">{{ item.quantity }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.unit_price) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.discount) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.taxable_value) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.gst_rate) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.cgst) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.sgst) }}</td>
+            <td class="px-4 py-4 text-right">{{ '%.2f'|format(item.igst) }}</td>
+            <td class="px-4 py-4 text-right font-semibold text-slate-900">{{ '%.2f'|format(item.line_total) }}</td>
+          </tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="grid gap-8 border-t border-slate-200 px-6 py-6 sm:grid-cols-2">
+      <div class="text-sm text-slate-600">
+        <p class="font-semibold text-slate-900">Payment information</p>
+        <p class="mt-2">Amount paid: {{ '%.2f'|format(invoice.amount_paid) }}</p>
+        <p>Balance due: {{ '%.2f'|format(invoice.balance_due) }}</p>
+        <p class="mt-6 font-semibold text-slate-900">Terms and conditions</p>
+        <p class="mt-2">Goods/services supplied as described above. Subject to applicable business terms.</p>
+        <p class="mt-6 font-semibold text-slate-900">Authorized signatory</p>
+      </div>
+      <dl class="w-full max-w-sm justify-self-end space-y-2 text-sm">
+        <div class="flex justify-between">
+          <dt>Subtotal</dt>
+          <dd>{{ '%.2f'|format(invoice.subtotal) }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Total discount</dt>
+          <dd>{{ '%.2f'|format(invoice.subtotal_discount) }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>Taxable value</dt>
+          <dd>{{ '%.2f'|format(invoice.taxable_value) }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>CGST</dt>
+          <dd>{{ '%.2f'|format(invoice.cgst) }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>SGST/UTGST</dt>
+          <dd>{{ '%.2f'|format(invoice.sgst) }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt>IGST</dt>
+          <dd>{{ '%.2f'|format(invoice.igst) }}</dd>
+        </div>
+        <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold text-slate-900">
+          <dt>Total amount after tax</dt>
+          <dd>{{ '%.2f'|format(invoice.total) }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+  <section class="mx-auto mt-4 max-w-6xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="font-semibold text-slate-900">Payment breakdown</h2>
+    <div class="mt-3 grid gap-2 text-sm sm:grid-cols-2">{% for payment in invoice.payment_details or [] %}<p>{{
+        payment.method|replace('_', ' ')|title }}: <span class="font-semibold">{{ '%.2f'|format(payment.amount|float)
+          }}</span></p>{% endfor %}<p>Amount paid: <span class="font-semibold">{{ '%.2f'|format(invoice.amount_paid)
+          }}</span></p>
+      <p>Credit due: <span class="font-semibold">{{ '%.2f'|format(invoice.balance_due) }}</span></p>
+    </div>
+  </section>
+</main>
+{% endblock %}
