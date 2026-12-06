@@ -1,0 +1,193 @@
+<!-- 🧠 Only this section is edited — rest is untouched -->
+<!-- Removed the "Image Generator" option and all logic related to it -->
+<!-- ✅ Feature dropdown will now only show "Text Generator" -->
+<!-- ✅ Script logic is simplified and image functions are removed -->
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapAI - AI-Powered Content Generation</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+        .feature-card { border: none; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s ease; }
+        .feature-card:hover { transform: translateY(-2px); }
+        .result-container { min-height: 100px; border-radius: 8px; word-wrap: break-word; white-space: pre-wrap; }
+        .loading-spinner { display: none; }
+        .mode-dependent { transition: opacity 0.3s ease; }
+        .fade-out { opacity: 0.5; }
+        .error-message { color: var(--bs-danger); font-weight: 500; }
+        .success-message { color: var(--bs-success); font-weight: 500; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-bolt me-2"></i>SnapAI</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text"><i class="fas fa-magic me-1"></i>AI-Powered Content Generation</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Feature Selection -->
+                <div class="card feature-card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-cogs me-2"></i>Choose Your AI Feature</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="featureSelect" class="form-label">ASK ANYTHING</label>
+                                <select class="form-select" id="featureSelect" disabled>
+                                    <option value="text" selected>Text Generator</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mode-dependent" id="modeContainer">
+                                <label for="modeSelect" class="form-label">Text Mode:</label>
+                                <select class="form-select" id="modeSelect">
+                                    <option value="Generate">Generate</option>
+                                    <option value="Rewrite">Rewrite</option>
+                                    <option value="Explain">Explain</option>
+                                    <option value="Summarize">Summarize</option>
+                                    <option value="Fix">Fix</option>
+                                    <option value="Expand">Expand</option>
+                                    <option value="Plan">Plan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <div class="card feature-card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-edit me-2"></i>Enter Your Prompt</h5>
+                        <form id="promptForm">
+                            <div class="mb-3">
+                                <label for="promptInput" class="form-label" id="promptLabel">Enter your text prompt:</label>
+                                <textarea class="form-control" id="promptInput" rows="4" placeholder="Type your prompt here..." required></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="generateBtn">
+                                    <i class="fas fa-play me-2"></i>Generate
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div class="text-center mb-4 loading-spinner" id="loadingSpinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Generating your content...</p>
+                </div>
+
+                <!-- Results -->
+                <div class="card feature-card" id="resultCard" style="display: none;">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-sparkles me-2"></i>Generated Content</h5>
+                        <div id="resultContainer" class="result-container bg-dark p-3 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const promptForm = document.getElementById('promptForm');
+        const promptInput = document.getElementById('promptInput');
+        const modeSelect = document.getElementById('modeSelect');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultCard = document.getElementById('resultCard');
+        const resultContainer = document.getElementById('resultContainer');
+
+        promptForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const prompt = promptInput.value.trim();
+            const mode = modeSelect.value;
+
+            if (!prompt) {
+                showError('Please enter a prompt');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('/api/generate-text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt, mode })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showTextResult(data.text);
+                } else {
+                    showError(data.error || 'Failed to generate text');
+                }
+            } catch (error) {
+                showError('Network error occurred. Please check your connection.');
+                console.error('Text generation error:', error);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function showTextResult(text) {
+            resultContainer.innerHTML = `
+                <div class="success-message mb-2">
+                    <i class="fas fa-check-circle me-2"></i>Text generated successfully!
+                </div>
+                <div class="bg-secondary p-3 rounded">
+                    ${text}
+                </div>
+            `;
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            resultContainer.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ${message}
+                </div>
+            `;
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoading() {
+            loadingSpinner.style.display = 'block';
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            resultCard.style.display = 'none';
+        }
+
+        function hideLoading() {
+            loadingSpinner.style.display = 'none';
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = '<i class="fas fa-play me-2"></i>Generate';
+        }
+    </script>
+</body>
+</html>

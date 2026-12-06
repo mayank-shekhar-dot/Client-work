@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorNest - AI-Powered Learning Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary-color: #10B981;
+            --accent-color: #F59E0B;
+            --bg-color: #FFFFFF;
+            --surface-color: #F8FAFC;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0F172A;
+            --surface-color: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 0.5rem;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            color: var(--text-primary);
+        }
+
+        .nav-item:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface-color);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--surface-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        /* Whiteboard */
+        .whiteboard-container {
+            position: relative;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .whiteboard-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        #whiteboard-canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: var(--bg-color);
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .chat-message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .chat-message.ai {
+            background: var(--surface-color);
+            color: var(--text-primary);
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            background: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Schedule Items */
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-options {
+            list-style: none;
+            margin: 1rem 0;
+        }
+
+        .quiz-option {
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        /* Doubt Queue */
+        .doubt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doubt-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .doubt-status.pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .doubt-status.resolved {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                z-index: 1000;
+                height: 100%;
+            }
+
+            .main-content {
+                width: 100%;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+        }
+
+        /* Animations */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .bounce {
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 60%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            80% { transform: translateY(-5px); }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 30px;
+            height: 20px;
+            background: var(--border-color);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            left: 1000px;
+        }
+
+        
+
+        [data-theme="dark"] .theme-toggle {
+            background: var(--primary-color);
+        }
+
+        [data-theme="dark"] .theme-toggle::before {
+            transform: translateX(30px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                TutorNest
+            </div>
+            
+            <nav>
+                <button class="nav-item active" data-section="ai-tutor">
+                    <i class="fas fa-robot"></i>
+                    AI Tutor Chat
+                </button>
+                <button class="nav-item" data-section="doubt-solver">
+                    <i class="fas fa-question-circle"></i>
+                    Doubt Solver
+                </button>
+                <button class="nav-item" data-section="whiteboard">
+                    <i class="fas fa-chalkboard"></i>
+                    Smart Whiteboard
+                </button>
+                <button class="nav-item" data-section="concept-builder">
+                    <i class="fas fa-lightbulb"></i>
+                    Concept Builder
+                </button>
+                <button class="nav-item" data-section="quiz-generator">
+                    <i class="fas fa-clipboard-question"></i>
+                    Quiz Generator
+                </button>
+                <button class="nav-item" data-section="summarizer">
+                    <i class="fas fa-compress-alt"></i>
+                    Text Summarizer
+                </button>
+                <button class="nav-item" data-section="voice-notes">
+                    <i class="fas fa-microphone"></i>
+                    Voice to Notes
+                </button>
+                <button class="nav-item" data-section="scheduler">
+                    <i class="fas fa-calendar-alt"></i>
+                    Lesson Scheduler
+                </button>
+                <button class="nav-item" data-section="doubt-queue">
+                    <i class="fas fa-list"></i>
+                    Doubt Queue
+                </button>
+                <button class="nav-item" data-section="practice-mode">
+                    <i class="fas fa-dumbbell"></i>
+                    Practice Mode
+                </button>
+                <button class="nav-item" data-section="concept-map">
+                    <i class="fas fa-project-diagram"></i>
+                    Concept Maps
+                </button>
+                <button class="nav-item" data-section="notes">
+                    <i class="fas fa-sticky-note"></i>
+                    My Notes
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <button class="btn btn-secondary" id="sidebar-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="page-title">AI Tutor Chat</h1>
+                </div>
+                <div class="header-right">
+                    <div class="theme-toggle" id="theme-toggle"></div>
+                    <button class="btn btn-primary" id="export-data">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Tutor Chat Section -->
+            <div class="content-area active" id="ai-tutor">
+                <div class="card">
+                    <div class="card-title">AI Tutor Chat</div>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="chat-message ai">
+                                <strong>TutorNest AI:</strong> Hello! I'm your AI tutor. Ask me anything about your studies, and I'll help you understand concepts better. What would you like to learn today?
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything...">
+                            <button class="btn btn-primary" id="send-chat">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doubt Solver Section -->
+            <div class="content-area" id="doubt-solver">
+                <div class="card">
+                    <div class="card-title">AI-Powered Doubt Solver</div>
+                    <div class="form-group">
+                        <label class="form-label">Your Question</label>
+                        <textarea class="form-input form-textarea" id="doubt-question" placeholder="Enter your doubt or question here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Difficulty Level</label>
+                        <select class="form-select" id="doubt-difficulty">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="solve-doubt">
+                        <i class="fas fa-brain"></i>
+                        Get Explanation
+                    </button>
+                    <div id="doubt-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Explanation</div>
+                        <div id="doubt-explanation"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Whiteboard Section -->
+            <div class="content-area" id="whiteboard">
+                <div class="card">
+                    <div class="card-title">Smart Whiteboard</div>
+                    <div class="whiteboard-container">
+                        <div class="whiteboard-toolbar">
+                            <button class="btn btn-secondary" id="pen-tool">
+                                <i class="fas fa-pen"></i>
+                                Pen
+                            </button>
+                            <button class="btn btn-secondary" id="eraser-tool">
+                                <i class="fas fa-eraser"></i>
+                                Eraser
+                            </button>
+                            <button class="btn btn-secondary" id="text-tool">
+                                <i class="fas fa-font"></i>
+                                Text
+                            </button>
+                            <input type="color" id="color-picker" value="#000000">
+                            <button class="btn btn-secondary" id="clear-board">
+                                <i class="fas fa-trash"></i>
+                                Clear
+                            </button>
+                            <button class="btn btn-primary" id="save-board">
+                                <i class="fas fa-save"></i>
+                                Save
+                            </button>
+                        </div>
+                        <canvas id="whiteboard-canvas" width="800" height="600"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Builder Section -->
+            <div class="content-area" id="concept-builder">
+                <div class="card">
+                    <div class="card-title">Interactive Concept Builder</div>
+                    <div class="form-group">
+                        <label class="form-label">Enter Topic</label>
+                        <input type="text" class="form-input" id="concept-topic" placeholder="e.g., Photosynthesis, Quadratic Equations, etc.">
+                    </div>
+                    <button class="btn btn-primary" id="build-concept">
+                        <i class="fas fa-lightbulb"></i>
+                        Build Concept
+                    </button>
+                    <div id="concept-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Concept Details</div>
+                        <div id="concept-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Generator Section -->
+            <div class="content-area" id="quiz-generator">
+                <div class="card">
+                    <div class="card-title">AI Quiz Generator</div>
+                    <div class="form-group">
+                        <label class="form-label">Topic</label>
+                        <input type="text" class="form-input" id="quiz-topic" placeholder="Enter topic for quiz">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Number of Questions</label>
+                        <select class="form-select" id="quiz-num-questions">
+                            <option value="3">3 Questions</option>
+                            <option value="5" selected>5 Questions</option>
+                            <option value="10">10 Questions</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Difficulty</label>
+                        <select class="form-select" id="quiz-difficulty">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="generate-quiz">
+                        <i class="fas fa-clipboard-question"></i>
+                        Generate Quiz
+                    </button>
+                    <div id="quiz-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Generated Quiz</div>
+                        <div id="quiz-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Summarizer Section -->
+            <div class="content-area" id="summarizer">
+                <div class="card">
+                    <div class="card-title">Text Summarizer</div>
+                    <div class="form-group">
+                        <label class="form-label">Text to Summarize</label>
+                        <textarea class="form-input form-textarea" id="summarize-text" placeholder="Paste your text here..." style="min-height: 200px;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="summarize-btn">
+                        <i class="fas fa-compress-alt"></i>
+                        Summarize
+                    </button>
+                    <div id="summary-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Summary</div>
+                        <div id="summary-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice to Notes Section -->
+            <div class="content-area" id="voice-notes">
+                <div class="card">
+                    <div class="card-title">Voice to Notes Converter</div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" id="start-recording">
+                            <i class="fas fa-microphone"></i>
+                            Start Recording
+                        </button>
+                        <button class="btn btn-secondary" id="stop-recording" disabled>
+                            <i class="fas fa-stop"></i>
+                            Stop Recording
+                        </button>
+                    </div>
+                    <div id="recording-status" style="margin: 1rem 0;"></div>
+                    <div id="voice-result" class="card" style="display: none;">
+                        <div class="card-title">Transcribed Notes</div>
+                        <div id="transcribed-text"></div>
+                        <button class="btn btn-primary" id="save-voice-notes" style="margin-top: 1rem;">
+                            <i class="fas fa-save"></i>
+                            Save Notes
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lesson Scheduler Section -->
+            <div class="content-area" id="scheduler">
+                <div class="card">
+                    <div class="card-title">Lesson Scheduler & Reminders</div>
+                    <div class="form-group">
+                        <label class="form-label">Topic/Subject</label>
+                        <input type="text" class="form-input" id="schedule-topic" placeholder="e.g., Mathematics - Algebra">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date & Time</label>
+                        <input type="datetime-local" class="form-input" id="schedule-datetime">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-input" id="schedule-notes" placeholder="Additional notes or preparation required..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="schedule-lesson">
+                        <i class="fas fa-calendar-plus"></i>
+                        Schedule Lesson
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Upcoming Lessons</div>
+                    <div id="scheduled-lessons"></div>
+                </div>
+            </div>
+
+            <!-- Doubt Queue Section -->
+            <div class="content-area" id="doubt-queue">
+                <div class="card">
+                    <div class="card-title">Doubt Queue</div>
+                    <div id="doubt-list"></div>
+                    <button class="btn btn-secondary" id="clear-resolved-doubts">
+                        <i class="fas fa-check-double"></i>
+                        Clear Resolved Doubts
+                    </button>
+                </div>
+            </div>
+
+            <!-- Practice Mode Section -->
+            <div class="content-area" id="practice-mode">
+                <div class="card">
+                    <div class="card-title">Mini Practice Mode</div>
+                    <div class="form-group">
+                        <label class="form-label">Practice Topic</label>
+                        <input type="text" class="form-input" id="practice-topic" placeholder="Enter topic for practice">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Question Type</label>
+                        <select class="form-select" id="practice-type">
+                            <option value="mixed">Mixed Questions</option>
+                            <option value="mcq">Multiple Choice</option>
+                            <option value="short_answer">Short Answer</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="start-practice">
+                        <i class="fas fa-play"></i>
+                        Start Practice Session
+                    </button>
+                    <div id="practice-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Practice Questions</div>
+                        <div id="practice-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Map Section -->
+            <div class="content-area" id="concept-map">
+                <div class="card">
+                    <div class="card-title">Concept Map Generator</div>
+                    <div class="form-group">
+                        <label class="form-label">Topic for Concept Map</label>
+                        <input type="text" class="form-input" id="concept-map-topic" placeholder="Enter topic to create concept map">
+                    </div>
+                    <button class="btn btn-primary" id="generate-concept-map">
+                        <i class="fas fa-project-diagram"></i>
+                        Generate Concept Map
+                    </button>
+                    <div id="concept-map-result" class="card" style="display: none; margin-top: 1rem;">
+                        <div class="card-title">Concept Map</div>
+                        <div id="concept-map-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="content-area" id="notes">
+                <div class="card">
+                    <div class="card-title">My Notes</div>
+                    <div class="form-group">
+                        <label class="form-label">Note Title</label>
+                        <input type="text" class="form-input" id="note-title" placeholder="Enter note title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Note Content</label>
+                        <textarea class="form-input form-textarea" id="note-content" placeholder="Write your notes here..." style="min-height: 200px;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="save-note">
+                        <i class="fas fa-save"></i>
+                        Save Note
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Saved Notes</div>
+                    <div id="saved-notes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTheme = 'light';
+        let whiteboardCanvas, whiteboardCtx;
+        let isDrawing = false;
+        let currentTool = 'pen';
+        let currentColor = '#000000';
+        let recognition;
+        let isRecording = false;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            initializeWhiteboard();
+            initializeVoiceRecognition();
+            loadStoredData();
+        });
+
+        function initializeApp() {
+            // Theme toggle
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            
+            // Sidebar toggle
+            document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => switchSection(item.dataset.section));
+            });
+
+            // AI Tutor Chat
+            document.getElementById('send-chat').addEventListener('click', sendChatMessage);
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+
+            // Doubt Solver
+            document.getElementById('solve-doubt').addEventListener('click', solveDoubt);
+
+            // Concept Builder
+            document.getElementById('build-concept').addEventListener('click', buildConcept);
+
+            // Quiz Generator
+            document.getElementById('generate-quiz').addEventListener('click', generateQuiz);
+
+            // Text Summarizer
+            document.getElementById('summarize-btn').addEventListener('click', summarizeText);
+
+            // Voice Notes
+            document.getElementById('start-recording').addEventListener('click', startRecording);
+            document.getElementById('stop-recording').addEventListener('click', stopRecording);
+
+            // Lesson Scheduler
+            document.getElementById('schedule-lesson').addEventListener('click', scheduleLesson);
+
+            // Practice Mode
+            document.getElementById('start-practice').addEventListener('click', startPractice);
+
+            // Concept Map
+            document.getElementById('generate-concept-map').addEventListener('click', generateConceptMap);
+
+            // Notes
+            document.getElementById('save-note').addEventListener('click', saveNote);
+
+            // Export Data
+            document.getElementById('export-data').addEventListener('click', exportData);
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        function switchSection(sectionId) {
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update page title
+            const titles = {
+                'ai-tutor': 'AI Tutor Chat',
+                'doubt-solver': 'Doubt Solver',
+                'whiteboard': 'Smart Whiteboard',
+                'concept-builder': 'Concept Builder',
+                'quiz-generator': 'Quiz Generator',
+                'summarizer': 'Text Summarizer',
+                'voice-notes': 'Voice to Notes',
+                'scheduler': 'Lesson Scheduler',
+                'doubt-queue': 'Doubt Queue',
+                'practice-mode': 'Practice Mode',
+                'concept-map': 'Concept Maps',
+                'notes': 'My Notes'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId];
+        }
+
+        // API Communication
+        async function callAPI(endpoint, data) {
+            try {
+                const response = await fetch(`/api/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { error: 'Failed to connect to server' };
+            }
+        }
+
+        // AI Tutor Chat
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.innerHTML = `<strong>You:</strong> ${message}`;
+            messagesContainer.appendChild(userMsg);
+
+            // Add loading message
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'chat-message ai';
+            loadingMsg.innerHTML = '<strong>TutorNest AI:</strong> <div class="loading"></div>';
+            messagesContainer.appendChild(loadingMsg);
+
+            input.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Get AI response
+            const response = await callAPI('chat', { message });
+            
+            // Remove loading message and add response
+            messagesContainer.removeChild(loadingMsg);
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'chat-message ai';
+            aiMsg.innerHTML = `<strong>TutorNest AI:</strong> ${response.response || response.error}`;
+            messagesContainer.appendChild(aiMsg);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Save chat history
+            saveChatHistory();
+        }
+
+        // Doubt Solver
+        async function solveDoubt() {
+            const question = document.getElementById('doubt-question').value.trim();
+            const difficulty = document.getElementById('doubt-difficulty').value;
+            
+            if (!question) {
+                alert('Please enter your question');
+                return;
+            }
+
+            const btn = document.getElementById('solve-doubt');
+            btn.innerHTML = '<div class="loading"></div> Getting Explanation...';
+            btn.disabled = true;
+
+            const response = await callAPI('explain', { question, difficulty });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('doubt-explanation').innerHTML = response.explanation.replace(/\n/g, '<br>');
+                document.getElementById('doubt-result').style.display = 'block';
+                
+                // Add to doubt queue
+                addToDoubtQueue(question, response.explanation, difficulty);
+            }
+
+            btn.innerHTML = '<i class="fas fa-brain"></i> Get Explanation';
+            btn.disabled = false;
+        }
+
+        // Concept Builder
+        async function buildConcept() {
+            const topic = document.getElementById('concept-topic').value.trim();
+            
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+
+            const btn = document.getElementById('build-concept');
+            btn.innerHTML = '<div class="loading"></div> Building Concept...';
+            btn.disabled = true;
+
+            const response = await callAPI('concept-builder', { topic });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('concept-content').innerHTML = response.content.replace(/\n/g, '<br>');
+                document.getElementById('concept-result').style.display = 'block';
+            }
+
+            btn.innerHTML = '<i class="fas fa-lightbulb"></i> Build Concept';
+            btn.disabled = false;
+        }
+
+        // Quiz Generator
+        async function generateQuiz() {
+            const topic = document.getElementById('quiz-topic').value.trim();
+            const numQuestions = document.getElementById('quiz-num-questions').value;
+            const difficulty = document.getElementById('quiz-difficulty').value;
+            
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+
+            const btn = document.getElementById('generate-quiz');
+            btn.innerHTML = '<div class="loading"></div> Generating Quiz...';
+            btn.disabled = true;
+
+            const response = await callAPI('generate-quiz', { topic, num_questions: numQuestions, difficulty });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('quiz-content').innerHTML = response.quiz_content.replace(/\n/g, '<br>');
+                document.getElementById('quiz-result').style.display = 'block';
+            }
+
+            btn.innerHTML = '<i class="fas fa-clipboard-question"></i> Generate Quiz';
+            btn.disabled = false;
+        }
+
+        // Text Summarizer
+        async function summarizeText() {
+            const text = document.getElementById('summarize-text').value.trim();
+            
+            if (!text) {
+                alert('Please enter text to summarize');
+                return;
+            }
+
+            const btn = document.getElementById('summarize-btn');
+            btn.innerHTML = '<div class="loading"></div> Summarizing...';
+            btn.disabled = true;
+
+            const response = await callAPI('summarize', { text });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('summary-content').innerHTML = response.summary.replace(/\n/g, '<br>');
+                document.getElementById('summary-result').style.display = 'block';
+            }
+
+            btn.innerHTML = '<i class="fas fa-compress-alt"></i> Summarize';
+            btn.disabled = false;
+        }
+
+        // Whiteboard Functions
+        function initializeWhiteboard() {
+            whiteboardCanvas = document.getElementById('whiteboard-canvas');
+            whiteboardCtx = whiteboardCanvas.getContext('2d');
+
+            whiteboardCanvas.addEventListener('mousedown', startDrawing);
+            whiteboardCanvas.addEventListener('mousemove', draw);
+            whiteboardCanvas.addEventListener('mouseup', stopDrawing);
+            whiteboardCanvas.addEventListener('mouseout', stopDrawing);
+
+            // Tool buttons
+            document.getElementById('pen-tool').addEventListener('click', () => setTool('pen'));
+            document.getElementById('eraser-tool').addEventListener('click', () => setTool('eraser'));
+            document.getElementById('text-tool').addEventListener('click', () => setTool('text'));
+            document.getElementById('color-picker').addEventListener('change', (e) => {
+                currentColor = e.target.value;
+            });
+            document.getElementById('clear-board').addEventListener('click', clearWhiteboard);
+            document.getElementById('save-board').addEventListener('click', saveWhiteboard);
+        }
+
+        function startDrawing(e) {
+            if (currentTool === 'text') return;
+            isDrawing = true;
+            const rect = whiteboardCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            whiteboardCtx.beginPath();
+            whiteboardCtx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing || currentTool === 'text') return;
+            
+            const rect = whiteboardCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            whiteboardCtx.lineWidth = currentTool === 'eraser' ? 20 : 2;
+            whiteboardCtx.lineCap = 'round';
+            whiteboardCtx.strokeStyle = currentTool === 'eraser' ? '#FFFFFF' : currentColor;
+            whiteboardCtx.globalCompositeOperation = currentTool === 'eraser' ? 'destination-out' : 'source-over';
+            
+            whiteboardCtx.lineTo(x, y);
+            whiteboardCtx.stroke();
+            whiteboardCtx.beginPath();
+            whiteboardCtx.moveTo(x, y);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            whiteboardCtx.beginPath();
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.whiteboard-toolbar .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`${tool}-tool`).classList.add('active');
+            
+            if (tool === 'text') {
+                whiteboardCanvas.style.cursor = 'text';
+                whiteboardCanvas.addEventListener('click', addText);
+            } else {
+                whiteboardCanvas.style.cursor = 'crosshair';
+                whiteboardCanvas.removeEventListener('click', addText);
+            }
+        }
+
+        function addText(e) {
+            const text = prompt('Enter text:');
+            if (text) {
+                const rect = whiteboardCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                whiteboardCtx.font = '16px Inter';
+                whiteboardCtx.fillStyle = currentColor;
+                whiteboardCtx.fillText(text, x, y);
+            }
+        }
+
+        function clearWhiteboard() {
+            whiteboardCtx.clearRect(0, 0, whiteboardCanvas.width, whiteboardCanvas.height);
+        }
+
+        function saveWhiteboard() {
+            const imageData = whiteboardCanvas.toDataURL();
+            const savedBoards = JSON.parse(localStorage.getItem('whiteboardSessions') || '[]');
+            savedBoards.push({
+                id: Date.now(),
+                data: imageData,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('whiteboardSessions', JSON.stringify(savedBoards));
+            alert('Whiteboard saved successfully!');
+        }
+
+        // Voice Recognition
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = () => {
+                    document.getElementById('recording-status').innerHTML = '<div class="pulse" style="color: var(--accent-color);">🎤 Recording... Speak now!</div>';
+                };
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    document.getElementById('transcribed-text').textContent = transcript;
+                    document.getElementById('voice-result').style.display = 'block';
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    document.getElementById('recording-status').innerHTML = '<div style="color: red;">Error: ' + event.error + '</div>';
+                };
+
+                recognition.onend = () => {
+                    isRecording = false;
+                    document.getElementById('start-recording').disabled = false;
+                    document.getElementById('stop-recording').disabled = true;
+                    document.getElementById('recording-status').innerHTML = '';
+                };
+            } else {
+                document.getElementById('voice-notes').innerHTML = '<div class="card"><div class="card-title">Voice Recognition Not Supported</div><p>Your browser does not support voice recognition. Please use Chrome or Edge for this feature.</p></div>';
+            }
+        }
+
+        function startRecording() {
+            if (!recognition) return;
+            
+            isRecording = true;
+            document.getElementById('start-recording').disabled = true;
+            document.getElementById('stop-recording').disabled = false;
+            document.getElementById('transcribed-text').textContent = '';
+            recognition.start();
+        }
+
+        function stopRecording() {
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+        }
+
+        // Lesson Scheduler
+        function scheduleLesson() {
+            const topic = document.getElementById('schedule-topic').value.trim();
+            const datetime = document.getElementById('schedule-datetime').value;
+            const notes = document.getElementById('schedule-notes').value.trim();
+
+            if (!topic || !datetime) {
+                alert('Please fill in topic and date/time');
+                return;
+            }
+
+            const lesson = {
+                id: Date.now(),
+                topic,
+                datetime,
+                notes,
+                created: new Date().toISOString()
+            };
+
+            const lessons = JSON.parse(localStorage.getItem('scheduledLessons') || '[]');
+            lessons.push(lesson);
+            localStorage.setItem('scheduledLessons', JSON.stringify(lessons));
+
+            // Clear form
+            document.getElementById('schedule-topic').value = '';
+            document.getElementById('schedule-datetime').value = '';
+            document.getElementById('schedule-notes').value = '';
+
+            // Refresh display
+            displayScheduledLessons();
+            alert('Lesson scheduled successfully!');
+        }
+
+        function displayScheduledLessons() {
+            const lessons = JSON.parse(localStorage.getItem('scheduledLessons') || '[]');
+            const container = document.getElementById('scheduled-lessons');
+            
+            if (lessons.length === 0) {
+                container.innerHTML = '<p>No lessons scheduled yet.</p>';
+                return;
+            }
+
+            container.innerHTML = lessons.map(lesson => `
+                <div class="schedule-item">
+                    <div>
+                        <div style="font-weight: 600;">${lesson.topic}</div>
+                        <div class="schedule-time">${new Date(lesson.datetime).toLocaleString()}</div>
+                        ${lesson.notes ? `<div style="font-size: 0.9em; color: var(--text-secondary);">${lesson.notes}</div>` : ''}
+                    </div>
+                    <button class="btn btn-secondary" onclick="removeLesson(${lesson.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeLesson(id) {
+            const lessons = JSON.parse(localStorage.getItem('scheduledLessons') || '[]');
+            const filtered = lessons.filter(lesson => lesson.id !== id);
+            localStorage.setItem('scheduledLessons', JSON.stringify(filtered));
+            displayScheduledLessons();
+        }
+
+        // Doubt Queue Management
+        function addToDoubtQueue(question, explanation, difficulty) {
+            const doubts = JSON.parse(localStorage.getItem('doubtQueue') || '[]');
+            doubts.push({
+                id: Date.now(),
+                question,
+                explanation,
+                difficulty,
+                status: 'resolved',
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('doubtQueue', JSON.stringify(doubts));
+            displayDoubtQueue();
+        }
+
+        function displayDoubtQueue() {
+            const doubts = JSON.parse(localStorage.getItem('doubtQueue') || '[]');
+            const container = document.getElementById('doubt-list');
+            
+            if (doubts.length === 0) {
+                container.innerHTML = '<p>No doubts in queue.</p>';
+                return;
+            }
+
+            container.innerHTML = doubts.map(doubt => `
+                <div class="doubt-item">
+                    <div>
+                        <div style="font-weight: 600;">${doubt.question}</div>
+                        <div style="font-size: 0.9em; color: var(--text-secondary);">
+                            ${new Date(doubt.timestamp).toLocaleDateString()} - ${doubt.difficulty}
+                        </div>
+                    </div>
+                    <div>
+                        <span class="doubt-status ${doubt.status}">${doubt.status}</span>
+                        <button class="btn btn-secondary" onclick="removeDoubt(${doubt.id})" style="margin-left: 0.5rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeDoubt(id) {
+            const doubts = JSON.parse(localStorage.getItem('doubtQueue') || '[]');
+            const filtered = doubts.filter(doubt => doubt.id !== id);
+            localStorage.setItem('doubtQueue', JSON.stringify(filtered));
+            displayDoubtQueue();
+        }
+
+        // Practice Mode
+        async function startPractice() {
+            const topic = document.getElementById('practice-topic').value.trim();
+            const type = document.getElementById('practice-type').value;
+            
+            if (!topic) {
+                alert('Please enter a practice topic');
+                return;
+            }
+
+            const btn = document.getElementById('start-practice');
+            btn.innerHTML = '<div class="loading"></div> Generating Practice...';
+            btn.disabled = true;
+
+            const response = await callAPI('practice-questions', { topic, type });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('practice-content').innerHTML = response.questions.replace(/\n/g, '<br>');
+                document.getElementById('practice-result').style.display = 'block';
+            }
+
+            btn.innerHTML = '<i class="fas fa-play"></i> Start Practice Session';
+            btn.disabled = false;
+        }
+
+        // Concept Map Generator
+        async function generateConceptMap() {
+            const topic = document.getElementById('concept-map-topic').value.trim();
+            
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+
+            const btn = document.getElementById('generate-concept-map');
+            btn.innerHTML = '<div class="loading"></div> Generating Map...';
+            btn.disabled = true;
+
+            const response = await callAPI('concept-map', { topic });
+            
+            if (response.error) {
+                alert(response.error);
+            } else {
+                document.getElementById('concept-map-content').innerHTML = response.concept_map.replace(/\n/g, '<br>');
+                document.getElementById('concept-map-result').style.display = 'block';
+            }
+
+            btn.innerHTML = '<i class="fas fa-project-diagram"></i> Generate Concept Map';
+            btn.disabled = false;
+        }
+
+        // Notes Management
+        function saveNote() {
+            const title = document.getElementById('note-title').value.trim();
+            const content = document.getElementById('note-content').value.trim();
+            
+            if (!title || !content) {
+                alert('Please enter both title and content');
+                return;
+            }
+
+            const notes = JSON.parse(localStorage.getItem('savedNotes') || '[]');
+            notes.push({
+                id: Date.now(),
+                title,
+                content,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('savedNotes', JSON.stringify(notes));
+
+            // Clear form
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-content').value = '';
+
+            // Refresh display
+            displaySavedNotes();
+            alert('Note saved successfully!');
+        }
+
+        function displaySavedNotes() {
+            const notes = JSON.parse(localStorage.getItem('savedNotes') || '[]');
+            const container = document.getElementById('saved-notes');
+            
+            if (notes.length === 0) {
+                container.innerHTML = '<p>No notes saved yet.</p>';
+                return;
+            }
+
+            container.innerHTML = notes.map(note => `
+                <div class="card">
+                    <div class="card-title">${note.title}</div>
+                    <div style="white-space: pre-wrap; margin-bottom: 1rem;">${note.content}</div>
+                    <div style="font-size: 0.9em; color: var(--text-secondary);">
+                        Saved: ${new Date(note.timestamp).toLocaleString()}
+                        <button class="btn btn-secondary" onclick="deleteNote(${note.id})" style="float: right;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(id) {
+            const notes = JSON.parse(localStorage.getItem('savedNotes') || '[]');
+            const filtered = notes.filter(note => note.id !== id);
+            localStorage.setItem('savedNotes', JSON.stringify(filtered));
+            displaySavedNotes();
+        }
+
+        // Data Management
+        function saveChatHistory() {
+            const messages = document.getElementById('chat-messages').innerHTML;
+            localStorage.setItem('chatHistory', messages);
+        }
+
+        function loadStoredData() {
+            // Load theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                document.documentElement.setAttribute('data-theme', currentTheme);
+            }
+
+            // Load chat history
+            const chatHistory = localStorage.getItem('chatHistory');
+            if (chatHistory) {
+                document.getElementById('chat-messages').innerHTML = chatHistory;
+            }
+
+            // Load other data
+            displayScheduledLessons();
+            displayDoubtQueue();
+            displaySavedNotes();
+        }
+
+        function exportData() {
+            const data = {
+                chatHistory: localStorage.getItem('chatHistory'),
+                scheduledLessons: localStorage.getItem('scheduledLessons'),
+                doubtQueue: localStorage.getItem('doubtQueue'),
+                savedNotes: localStorage.getItem('savedNotes'),
+                whiteboardSessions: localStorage.getItem('whiteboardSessions'),
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tutornest-data-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Clear resolved doubts
+        document.getElementById('clear-resolved-doubts').addEventListener('click', () => {
+            const doubts = JSON.parse(localStorage.getItem('doubtQueue') || '[]');
+            const pending = doubts.filter(doubt => doubt.status !== 'resolved');
+            localStorage.setItem('doubtQueue', JSON.stringify(pending));
+            displayDoubtQueue();
+        });
+
+        // Save voice notes
+        document.getElementById('save-voice-notes').addEventListener('click', () => {
+            const text = document.getElementById('transcribed-text').textContent;
+            if (text.trim()) {
+                const notes = JSON.parse(localStorage.getItem('savedNotes') || '[]');
+                notes.push({
+                    id: Date.now(),
+                    title: `Voice Note - ${new Date().toLocaleDateString()}`,
+                    content: text,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('savedNotes', JSON.stringify(notes));
+                alert('Voice note saved successfully!');
+                displaySavedNotes();
+            }
+        });
+    </script>
+</body>
+</html>

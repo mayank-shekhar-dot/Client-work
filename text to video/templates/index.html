@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Transcription Tool</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.1);
+            --bg-card: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --accent-color: #ff6b6b;
+            --success-color: #51cf66;
+            --warning-color: #ffd43b;
+            --error-color: #ff6b6b;
+            --border-color: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.05);
+            --bg-card: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            background: var(--bg-secondary);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            padding: 30px;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--accent-color);
+            background: rgba(255, 107, 107, 0.1);
+            transform: scale(1.02);
+        }
+
+        .drop-zone i {
+            font-size: 3em;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .drop-zone h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .drop-zone p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-color), #ff8787);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 1em;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .controls-section {
+            padding: 30px;
+        }
+
+        .language-select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .language-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #4ecdc4);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-secondary);
+        }
+
+        .video-section {
+            grid-column: 1 / -1;
+            padding: 30px;
+            display: none;
+        }
+
+        .video-container {
+            position: relative;
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .video-player {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+        }
+
+        .control-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .control-btn:hover {
+            background: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .speed-control {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 15px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .transcript-section {
+            grid-column: 1 / -1;
+            padding: 30px;
+            display: none;
+        }
+
+        .transcript-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .download-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .transcript-content {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .transcript-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .transcript-item:hover {
+            background: rgba(255, 107, 107, 0.1);
+            border-left-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .transcript-timestamp {
+            color: var(--accent-color);
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .transcript-speaker {
+            color: var(--success-color);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .transcript-text {
+            line-height: 1.6;
+            color: var(--text-primary);
+            outline: none;
+            background: transparent;
+            border: none;
+            width: 100%;
+            resize: vertical;
+            min-height: 1.6em;
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        .transcript-text:focus {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .summary-section {
+            grid-column: 1 / -1;
+            padding: 30px;
+            display: none;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-card h4 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-tag {
+            background: linear-gradient(45deg, var(--accent-color), #ff8787);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--bg-card);
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid var(--error-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: var(--error-color);
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(81, 207, 102, 0.1);
+            border: 1px solid var(--success-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: var(--success-color);
+            display: none;
+        }
+
+        .reset-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--error-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.1);
+            background: #ff5252;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .theme-toggle {
+                position: static;
+                margin: 20px auto 0;
+                display: block;
+                width: fit-content;
+            }
+
+            .transcript-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .download-options {
+                justify-content: center;
+            }
+
+            .audio-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .processing {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff5252;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button class="theme-toggle glass" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+            <h1>Video Transcription Tool</h1>
+            <p>Upload your video or audio files and get accurate transcriptions with timestamps</p>
+        </header>
+
+        <div class="error-message" id="error-message"></div>
+        <div class="success-message" id="success-message"></div>
+
+        <div class="main-content">
+            <section class="upload-section glass">
+                <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drop your files here</h3>
+                    <p>or click to browse</p>
+                    <p><small>Supported formats: MP4, MOV, AVI, MKV, MP3, WAV (Max: 100MB)</small></p>
+                    <button class="btn">Choose File</button>
+                </div>
+                <input type="file" id="file-input" class="file-input" accept=".mp4,.mov,.avi,.mkv,.mp3,.wav,.ogg,.m4a">
+                
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">Uploading...</div>
+                </div>
+            </section>
+
+            <section class="controls-section glass">
+                <h3><i class="fas fa-cog"></i> Settings</h3>
+                <select class="language-select" id="language-select">
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB">English (UK)</option>
+                    <option value="es-ES">Spanish</option>
+                    <option value="fr-FR">French</option>
+                    <option value="de-DE">German</option>
+                    <option value="it-IT">Italian</option>
+                    <option value="pt-PT">Portuguese</option>
+                    <option value="ru-RU">Russian</option>
+                    <option value="zh-CN">Chinese (Simplified)</option>
+                    <option value="ja-JP">Japanese</option>
+                </select>
+                
+                <div style="margin-bottom: 20px;">
+                    <h4><i class="fas fa-info-circle"></i> Instructions</h4>
+                    <ul style="color: var(--text-secondary); line-height: 1.6; margin-top: 10px;">
+                        <li>Select your preferred language</li>
+                        <li>Upload a clear audio/video file</li>
+                        <li>Wait for transcription to complete</li>
+                        <li>Edit transcript if needed</li>
+                        <li>Download in your preferred format</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <section class="video-section glass" id="video-section">
+            <h3><i class="fas fa-play-circle"></i> Media Player</h3>
+            <div class="video-container">
+                <video class="video-player" id="video-player" controls style="display: none;">
+                    Your browser does not support the video tag.
+                </video>
+                <audio class="video-player" id="audio-player" controls style="display: none;">
+                    Your browser does not support the audio tag.
+                </audio>
+            </div>
+            
+            <div class="audio-controls">
+                <button class="control-btn" onclick="togglePlayPause()">
+                    <i class="fas fa-play" id="play-pause-icon"></i>
+                </button>
+                <button class="control-btn" onclick="skipBackward()">
+                    <i class="fas fa-backward"></i>
+                </button>
+                <button class="control-btn" onclick="skipForward()">
+                    <i class="fas fa-forward"></i>
+                </button>
+                <select class="speed-control" onchange="changeSpeed(this.value)">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="transcript-section glass" id="transcript-section">
+            <div class="transcript-header">
+                <h3><i class="fas fa-file-alt"></i> Transcript</h3>
+                <div class="download-options">
+                    <button class="btn btn-secondary" onclick="downloadTranscript('txt')">
+                        <i class="fas fa-download"></i> TXT
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadTranscript('srt')">
+                        <i class="fas fa-download"></i> SRT
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadTranscript('pdf')">
+                        <i class="fas fa-download"></i> PDF
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadTranscript('docx')">
+                        <i class="fas fa-download"></i> DOCX
+                    </button>
+                </div>
+            </div>
+            <div class="transcript-content" id="transcript-content">
+                <!-- Transcript items will be populated here -->
+            </div>
+        </section>
+
+        <section class="summary-section glass" id="summary-section">
+            <h3><i class="fas fa-chart-line"></i> Summary & Analysis</h3>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h4><i class="fas fa-key"></i> Keywords</h4>
+                    <div class="keywords" id="keywords-list">
+                        <!-- Keywords will be populated here -->
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <h4><i class="fas fa-lightbulb"></i> Topic Suggestion</h4>
+                    <p id="topic-suggestion">Analysis will appear here after transcription.</p>
+                </div>
+                <div class="summary-card">
+                    <h4><i class="fas fa-chart-bar"></i> Statistics</h4>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="duration-stat">0:00</span>
+                            <span class="stat-label">Duration</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="words-stat">0</span>
+                            <span class="stat-label">Words</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <button class="reset-btn" id="reset-btn" onclick="resetSession()" title="Reset Session">
+        <i class="fas fa-redo"></i>
+    </button>
+
+    <script>
+        let currentTranscript = [];
+        let currentMedia = null;
+        let currentFilename = '';
+
+        // Theme management
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        });
+
+        // File handling
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            // Validate file
+            const allowedTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-matroska', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'];
+            const maxSize = 100 * 1024 * 1024; // 100MB
+
+            if (!allowedTypes.includes(file.type)) {
+                showError('Unsupported file type. Please use MP4, MOV, AVI, MKV, MP3, WAV, or OGG files.');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                showError('File size too large. Maximum size is 100MB.');
+                return;
+            }
+
+            uploadFile(file);
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('language', document.getElementById('language-select').value);
+
+            showProgress(true);
+            updateProgress(0, 'Uploading file...');
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateProgress(100, 'Transcription complete!');
+                    setTimeout(() => {
+                        showProgress(false);
+                        displayResults(data, file);
+                        showSuccess('File processed successfully!');
+                    }, 1000);
+                } else {
+                    showProgress(false);
+                    showError(data.error || 'An error occurred during processing.');
+                }
+            })
+            .catch(error => {
+                showProgress(false);
+                showError('Network error: ' + error.message);
+            });
+
+            // Simulate progress for better UX
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress < 90) {
+                    updateProgress(progress, 'Processing audio...');
+                } else {
+                    clearInterval(progressInterval);
+                }
+            }, 500);
+        }
+
+        function displayResults(data, file) {
+            currentTranscript = data.transcript;
+            currentFilename = file.name.split('.')[0];
+
+            // Setup media player
+            setupMediaPlayer(file);
+
+            // Display transcript
+            displayTranscript(data.transcript);
+
+            // Display summary
+            displaySummary(data.summary);
+
+            // Show sections
+            document.getElementById('video-section').style.display = 'block';
+            document.getElementById('transcript-section').style.display = 'block';
+            document.getElementById('summary-section').style.display = 'block';
+            document.getElementById('reset-btn').style.display = 'block';
+
+            // Add slide-in animation
+            document.getElementById('video-section').classList.add('slide-in');
+            document.getElementById('transcript-section').classList.add('slide-in');
+            document.getElementById('summary-section').classList.add('slide-in');
+        }
+
+        function setupMediaPlayer(file) {
+            const videoPlayer = document.getElementById('video-player');
+            const audioPlayer = document.getElementById('audio-player');
+            
+            if (file.type.startsWith('video/')) {
+                videoPlayer.src = URL.createObjectURL(file);
+                videoPlayer.style.display = 'block';
+                audioPlayer.style.display = 'none';
+                currentMedia = videoPlayer;
+            } else {
+                audioPlayer.src = URL.createObjectURL(file);
+                audioPlayer.style.display = 'block';
+                videoPlayer.style.display = 'none';
+                currentMedia = audioPlayer;
+            }
+
+            // Update play/pause icon based on media state
+            currentMedia.addEventListener('play', () => {
+                document.getElementById('play-pause-icon').className = 'fas fa-pause';
+            });
+
+            currentMedia.addEventListener('pause', () => {
+                document.getElementById('play-pause-icon').className = 'fas fa-play';
+            });
+        }
+
+        function displayTranscript(transcript) {
+            const transcriptContent = document.getElementById('transcript-content');
+            transcriptContent.innerHTML = '';
+
+            transcript.forEach((item, index) => {
+                const transcriptItem = document.createElement('div');
+                transcriptItem.className = 'transcript-item';
+                transcriptItem.onclick = () => jumpToTime(item.start_time);
+
+                transcriptItem.innerHTML = `
+                    <div class="transcript-timestamp">${formatTime(item.start_time)} - ${formatTime(item.end_time)}</div>
+                    <div class="transcript-speaker">${item.speaker}</div>
+                    <textarea class="transcript-text" onchange="updateTranscriptText(${index}, this.value)">${item.text}</textarea>
+                `;
+
+                transcriptContent.appendChild(transcriptItem);
+            });
+        }
+
+        function displaySummary(summary) {
+            // Keywords
+            const keywordsList = document.getElementById('keywords-list');
+            keywordsList.innerHTML = '';
+            summary.keywords.forEach(keyword => {
+                const tag = document.createElement('span');
+                tag.className = 'keyword-tag';
+                tag.textContent = keyword;
+                keywordsList.appendChild(tag);
+            });
+
+            // Topic suggestion
+            document.getElementById('topic-suggestion').textContent = summary.topic_suggestion;
+
+            // Statistics
+            document.getElementById('duration-stat').textContent = formatTime(summary.duration);
+            document.getElementById('words-stat').textContent = summary.word_count;
+        }
+
+        function updateTranscriptText(index, newText) {
+            if (currentTranscript[index]) {
+                currentTranscript[index].text = newText;
+            }
+        }
+
+        // Media controls
+        function togglePlayPause() {
+            if (!currentMedia) return;
+
+            if (currentMedia.paused) {
+                currentMedia.play();
+            } else {
+                currentMedia.pause();
+            }
+        }
+
+        function skipBackward() {
+            if (!currentMedia) return;
+            currentMedia.currentTime = Math.max(0, currentMedia.currentTime - 10);
+        }
+
+        function skipForward() {
+            if (!currentMedia) return;
+            currentMedia.currentTime = Math.min(currentMedia.duration, currentMedia.currentTime + 10);
+        }
+
+        function changeSpeed(speed) {
+            if (!currentMedia) return;
+            currentMedia.playbackRate = parseFloat(speed);
+        }
+
+        function jumpToTime(seconds) {
+            if (!currentMedia) return;
+            currentMedia.currentTime = seconds;
+            currentMedia.play();
+        }
+
+        // Download functions
+        function downloadTranscript(format) {
+            if (currentTranscript.length === 0) {
+                showError('No transcript available to download.');
+                return;
+            }
+
+            const data = encodeURIComponent(JSON.stringify(currentTranscript));
+            const filename = encodeURIComponent(currentFilename);
+            
+            window.open(`/download/${format}?data=${data}&filename=${filename}`, '_blank');
+        }
+
+        // Utility functions
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            
+            if (hours > 0) {
+                return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${minutes}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showProgress(show) {
+            document.getElementById('progress-container').style.display = show ? 'block' : 'none';
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = text;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function resetSession() {
+            if (confirm('Are you sure you want to reset the session? This will clear all data.')) {
+                location.reload();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'TEXTAREA') return; // Don't interfere with textarea editing
+
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    togglePlayPause();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    skipBackward();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    skipForward();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

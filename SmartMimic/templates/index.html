@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMimic - AI Text Style Mimicking</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="py-4 mb-4">
+            <div class="container">
+                <div class="text-center">
+                    <h1 class="display-4 fw-bold mb-2">
+                        <i class="fas fa-magic text-primary me-2"></i>
+                        SmartMimic
+                    </h1>
+                    <p class="lead text-muted">
+                        Paste a sample, describe the tone, and let AI mimic it!
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="row g-4">
+                <!-- Input Section -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-edit me-2"></i>
+                                Input Style & Content
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            
+                            <!-- Sample Text Input -->
+                            <div class="mb-3">
+                                <label for="sampleText" class="form-label">Sample Text to Mimic</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="sampleText" 
+                                    rows="6" 
+                                    placeholder="Paste your sample text here... This could be an email, poem, speech, or any writing style you want to mimic."
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <!-- Topic Input -->
+                            <div class="mb-3">
+                                <label for="topic" class="form-label">What to Write About</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    id="topic" 
+                                    placeholder="e.g., artificial intelligence, vacation plans, project update..."
+                                    required
+                                >
+                            </div>
+
+                            <!-- Style Tone Selection -->
+                            <div class="mb-3">
+                                <label for="styleTone" class="form-label">Additional Style Guidance</label>
+                                <select class="form-select" id="styleTone">
+                                    <option value="neutral">Neutral</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="casual">Casual</option>
+                                    <option value="funny">Funny</option>
+                                    <option value="sarcastic">Sarcastic</option>
+                                    <option value="enthusiastic">Enthusiastic</option>
+                                    <option value="professional">Professional</option>
+                                    <option value="creative">Creative</option>
+                                </select>
+                            </div>
+
+                            <!-- Generate Button -->
+                            <button 
+                                type="button" 
+                                class="btn btn-primary w-100 mb-2" 
+                                id="generateBtn"
+                                onclick="generateText()"
+                            >
+                                <i class="fas fa-magic me-2"></i>
+                                Generate Mimicked Text
+                            </button>
+
+                            <!-- Re-generate Button -->
+                            <button 
+                                type="button" 
+                                class="btn btn-outline-secondary w-100" 
+                                id="regenerateBtn"
+                                onclick="generateText()"
+                                style="display: none;"
+                            >
+                                <i class="fas fa-redo me-2"></i>
+                                Re-generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Section -->
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-file-alt me-2"></i>
+                                Generated Output
+                            </h5>
+                            <div class="btn-group" role="group" id="outputActions" style="display: none;">
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline-primary btn-sm" 
+                                    onclick="copyToClipboard()"
+                                    title="Copy to Clipboard"
+                                >
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    class="btn btn-outline-secondary btn-sm" 
+                                    onclick="exportText()"
+                                    title="Export as .txt"
+                                >
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Loading State -->
+                            <div id="loadingState" class="text-center py-5" style="display: none;">
+                                <div class="spinner-border text-primary mb-3" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted">Generating your mimicked text...</p>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div id="emptyState" class="text-center py-5 text-muted">
+                                <i class="fas fa-file-alt fa-3x mb-3 opacity-50"></i>
+                                <p>Your generated text will appear here</p>
+                                <small>Fill in the sample text and topic, then click Generate!</small>
+                            </div>
+
+                            <!-- Output Text -->
+                            <div id="outputContainer" style="display: none;">
+                                <textarea 
+                                    class="form-control" 
+                                    id="outputText" 
+                                    rows="12" 
+                                    readonly
+                                    style="resize: vertical;"
+                                ></textarea>
+                            </div>
+
+                            <!-- Error State -->
+                            <div id="errorState" class="alert alert-danger" style="display: none;">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span id="errorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                How to Use SmartMimic
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-paste fa-2x text-primary mb-2"></i>
+                                        <h6>1. Paste Sample</h6>
+                                        <small class="text-muted">Paste the text whose style you want to mimic</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-pen fa-2x text-primary mb-2"></i>
+                                        <h6>2. Describe Topic</h6>
+                                        <small class="text-muted">Tell us what you want to write about</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center mb-3">
+                                        <i class="fas fa-magic fa-2x text-primary mb-2"></i>
+                                        <h6>3. Generate!</h6>
+                                        <small class="text-muted">Let AI create content in your desired style</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+<style>:root {
+    --bs-primary: #0d6efd;
+    --bs-secondary: #6c757d;
+    --bs-success: #198754;
+    --bs-info: #0dcaf0;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+}
+
+body {
+    background: var(--bs-dark);
+    color: var(--bs-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    background: var(--bs-dark);
+    border: 1px solid var(--bs-border-color);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    background: var(--bs-dark);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.form-control, .form-select {
+    background: var(--bs-dark);
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-light);
+}
+
+.form-control:focus, .form-select:focus {
+    background: var(--bs-dark);
+    border-color: var(--bs-primary);
+    color: var(--bs-light);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-primary:hover {
+    background: #0b5ed7;
+    border-color: #0a58ca;
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.btn-outline-primary:hover {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: white;
+}
+
+.btn-outline-secondary {
+    color: var(--bs-secondary);
+    border-color: var(--bs-secondary);
+}
+
+.btn-outline-secondary:hover {
+    background: var(--bs-secondary);
+    border-color: var(--bs-secondary);
+    color: white;
+}
+
+.alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    border-color: var(--bs-danger);
+    color: #f5c2c7;
+}
+
+.text-primary {
+    color: var(--bs-primary) !important;
+}
+
+.text-muted {
+    color: var(--bs-secondary) !important;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+.opacity-50 {
+    opacity: 0.5;
+}
+
+#outputText {
+    min-height: 300px;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+.display-4 {
+    font-weight: 700;
+}
+
+.lead {
+    font-size: 1.1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0.5rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .btn-group .btn {
+        font-size: 0.875rem;
+    }
+}
+
+/* Animation for smooth transitions */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom scrollbar for textareas */
+textarea::-webkit-scrollbar {
+    width: 8px;
+}
+
+textarea::-webkit-scrollbar-track {
+    background: var(--bs-dark);
+}
+
+textarea::-webkit-scrollbar-thumb {
+    background: var(--bs-secondary);
+    border-radius: 4px;
+}
+
+textarea::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-primary);
+}
+</style>
+<script>// Famous styles data
+const famousStylesData = {
+    "shakespeare": {
+        "name": "Shakespeare",
+        "sample": "To be, or not to be, that is the question: Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune, or to take arms against a sea of troubles and by opposing end them."
+    },
+    "elon_musk": {
+        "name": "Elon Musk Tweet",
+        "sample": "Mars needs memes. Also, we're making great progress on sustainable transport. The future is going to be wild! 🚀"
+    },
+    "steve_jobs": {
+        "name": "Steve Jobs Speech",
+        "sample": "Innovation distinguishes between a leader and a follower. We believe that we are on the face of the earth to make great products and that's not changing."
+    },
+    "hemingway": {
+        "name": "Ernest Hemingway",
+        "sample": "The sun rose slowly over the mountains. It was a good day for fishing. Manuel prepared his tackle with careful precision."
+    },
+    "business_email": {
+        "name": "Professional Email",
+        "sample": "Dear Team, I hope this email finds you well. I wanted to follow up on our discussion regarding the quarterly objectives. Please let me know if you have any questions. Best regards,"
+    }
+};
+
+// DOM elements
+const famousStylesSelect = document.getElementById('famousStyles');
+const sampleTextArea = document.getElementById('sampleText');
+const topicInput = document.getElementById('topic');
+const styleToneSelect = document.getElementById('styleTone');
+const generateBtn = document.getElementById('generateBtn');
+const regenerateBtn = document.getElementById('regenerateBtn');
+const outputActions = document.getElementById('outputActions');
+const loadingState = document.getElementById('loadingState');
+const emptyState = document.getElementById('emptyState');
+const outputContainer = document.getElementById('outputContainer');
+const outputText = document.getElementById('outputText');
+const errorState = document.getElementById('errorState');
+const errorMessage = document.getElementById('errorMessage');
+
+// Event listeners
+famousStylesSelect.addEventListener('change', function() {
+    const selectedStyle = this.value;
+    if (selectedStyle && famousStylesData[selectedStyle]) {
+        sampleTextArea.value = famousStylesData[selectedStyle].sample;
+        sampleTextArea.focus();
+    }
+});
+
+// Generate text function
+async function generateText() {
+    const sampleText = sampleTextArea.value.trim();
+    const topic = topicInput.value.trim();
+    const styleTone = styleToneSelect.value;
+
+    // Validation
+    if (!sampleText) {
+        showError('Please enter or select a sample text to mimic.');
+        return;
+    }
+
+    if (!topic) {
+        showError('Please enter a topic to write about.');
+        return;
+    }
+
+    // Show loading state
+    showLoading();
+
+    try {
+        const response = await fetch('/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                sample_text: sampleText,
+                topic: topic,
+                style_tone: styleTone
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            showOutput(data.generated_text);
+        } else {
+            showError(data.error || 'Failed to generate text. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showError('Network error. Please check your connection and try again.');
+    }
+}
+
+// Copy to clipboard function
+async function copyToClipboard() {
+    try {
+        await navigator.clipboard.writeText(outputText.value);
+        showToast('Text copied to clipboard!', 'success');
+    } catch (error) {
+        console.error('Failed to copy text:', error);
+        showToast('Failed to copy text. Please try manually selecting and copying.', 'error');
+    }
+}
+
+// Export text function
+async function exportText() {
+    const text = outputText.value;
+    if (!text) {
+        showToast('No text to export.', 'error');
+        return;
+    }
+
+    try {
+        const response = await fetch('/export', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: text })
+        });
+
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mimicked_text.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            showToast('Text exported successfully!', 'success');
+        } else {
+            const errorData = await response.json();
+            showError(errorData.error || 'Failed to export text.');
+        }
+    } catch (error) {
+        console.error('Export error:', error);
+        showError('Failed to export text. Please try again.');
+    }
+}
+
+// Show loading state
+function showLoading() {
+    hideAllStates();
+    loadingState.style.display = 'block';
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+}
+
+// Show output
+function showOutput(text) {
+    hideAllStates();
+    outputContainer.style.display = 'block';
+    outputActions.style.display = 'block';
+    outputText.value = text;
+    
+    // Show regenerate button
+    regenerateBtn.style.display = 'block';
+    generateBtn.style.display = 'none';
+    
+    // Add fade-in animation
+    outputContainer.classList.add('fade-in');
+    
+    // Reset generate button
+    generateBtn.disabled = false;
+    generateBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Mimicked Text';
+}
+
+// Show error
+function showError(message) {
+    hideAllStates();
+    errorState.style.display = 'block';
+    errorMessage.textContent = message;
+    
+    // Reset generate button
+    generateBtn.disabled = false;
+    generateBtn.innerHTML = '<i class="fas fa-magic me-2"></i>Generate Mimicked Text';
+}
+
+// Hide all states
+function hideAllStates() {
+    loadingState.style.display = 'none';
+    emptyState.style.display = 'none';
+    outputContainer.style.display = 'none';
+    errorState.style.display = 'none';
+    outputActions.style.display = 'none';
+}
+
+// Show toast notification
+function showToast(message, type = 'info') {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
+    
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    // Add to page
+    const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+    toastContainer.appendChild(toast);
+    
+    // Show toast
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove after hiding
+    toast.addEventListener('hidden.bs.toast', function() {
+        toast.remove();
+    });
+}
+
+// Create toast container if it doesn't exist
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+    // Show empty state initially
+    showEmptyState();
+    
+    // Add enter key support for topic input
+    topicInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            generateText();
+        }
+    });
+    
+    // Add form validation
+    sampleTextArea.addEventListener('input', validateForm);
+    topicInput.addEventListener('input', validateForm);
+});
+
+// Show empty state
+function showEmptyState() {
+    hideAllStates();
+    emptyState.style.display = 'block';
+}
+
+// Validate form
+function validateForm() {
+    const sampleText = sampleTextArea.value.trim();
+    const topic = topicInput.value.trim();
+    
+    if (sampleText && topic) {
+        generateBtn.disabled = false;
+        generateBtn.classList.remove('disabled');
+    } else {
+        generateBtn.disabled = true;
+        generateBtn.classList.add('disabled');
+    }
+}
+
+// Handle responsive design
+window.addEventListener('resize', function() {
+    // Adjust textarea heights on mobile
+    if (window.innerWidth <= 768) {
+        const textareas = document.querySelectorAll('textarea');
+        textareas.forEach(textarea => {
+            textarea.style.minHeight = '150px';
+        });
+    }
+});
+</script>
+</html>
+</body>

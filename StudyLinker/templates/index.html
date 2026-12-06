@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyLinker - AI-Powered Study Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--bg-tertiary);
+            border-left-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.sidebar-open {
+            margin-left: 280px;
+        }
+
+        .top-bar {
+            background: var(--bg-primary);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: background 0.2s ease;
+        }
+
+        .menu-toggle:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-left: auto;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .content-area {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5856eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgb(99 102 241 / 0.1);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        /* Resource Item */
+        .resource-item {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .resource-item:hover {
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .resource-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .resource-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Study Path Visualization */
+        .study-path {
+            position: relative;
+            padding: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .path-node {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .path-node.completed {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .path-node.current {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .path-node:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: var(--bg-tertiary);
+            border-radius: 1rem;
+            height: 0.5rem;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            height: 100%;
+            border-radius: 1rem;
+            transition: width 0.5s ease;
+        }
+
+        /* Sticky Notes */
+        .sticky-note {
+            background: linear-gradient(45deg, #fef3c7, #fde68a);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 0.5rem;
+            box-shadow: var(--shadow-md);
+            transform: rotate(-2deg);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .sticky-note:nth-child(even) {
+            transform: rotate(2deg);
+            background: linear-gradient(45deg, #ddd6fe, #c4b5fd);
+        }
+
+        .sticky-note:hover {
+            transform: rotate(0deg) scale(1.05);
+            z-index: 10;
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            background: var(--bg-secondary);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-option {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* AI Chat Interface */
+        .ai-chat {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            background: var(--bg-primary);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .chat-message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: 2rem;
+        }
+
+        .chat-message.ai {
+            background: var(--bg-tertiary);
+            margin-right: 2rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+            }
+            
+            .main-content.sidebar-open {
+                margin-left: 0;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Dark Mode Transitions */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    StudyLinker
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-section="resources">
+                    <i class="fas fa-folder"></i>
+                    Resources
+                </div>
+                <div class="nav-item" data-section="planner">
+                    <i class="fas fa-calendar"></i>
+                    Study Planner
+                </div>
+                <div class="nav-item" data-section="learning-path">
+                    <i class="fas fa-route"></i>
+                    Learning Path
+                </div>
+                <div class="nav-item" data-section="ai-assistant">
+                    <i class="fas fa-robot"></i>
+                    AI Assistant
+                </div>
+                <div class="nav-item" data-section="quiz">
+                    <i class="fas fa-question-circle"></i>
+                    Quiz Generator
+                </div>
+                <div class="nav-item" data-section="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    Analytics
+                </div>
+                <div class="nav-item" data-section="notes">
+                    <i class="fas fa-sticky-note"></i>
+                    Sticky Notes
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area" id="contentArea">
+                <!-- Dashboard Section -->
+                <div class="section active" id="dashboard-section">
+                    <h1 class="mb-4">Welcome to StudyLinker</h1>
+                    <div class="grid grid-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Quick Stats</h3>
+                                <i class="fas fa-chart-line text-primary"></i>
+                            </div>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="totalStudyTime">0h</div>
+                                    <div class="stat-label">Study Time</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="completedTopics">0</div>
+                                    <div class="stat-label">Topics Completed</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="currentStreak">0</div>
+                                    <div class="stat-label">Day Streak</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Today's Schedule</h3>
+                                <i class="fas fa-clock text-accent"></i>
+                            </div>
+                            <div id="todaySchedule">
+                                <div class="schedule-item">
+                                    <div class="time">9:00 AM</div>
+                                    <div class="subject">Mathematics - Calculus</div>
+                                </div>
+                                <div class="schedule-item">
+                                    <div class="time">11:00 AM</div>
+                                    <div class="subject">Physics - Mechanics</div>
+                                </div>
+                                <div class="schedule-item">
+                                    <div class="time">2:00 PM</div>
+                                    <div class="subject">Chemistry - Organic</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Recent Activity</h3>
+                                <i class="fas fa-history text-success"></i>
+                            </div>
+                            <div id="recentActivity">
+                                <div class="activity-item">
+                                    <i class="fas fa-plus text-success"></i>
+                                    Added new note: "Derivatives"
+                                </div>
+                                <div class="activity-item">
+                                    <i class="fas fa-check text-primary"></i>
+                                    Completed: Linear Algebra
+                                </div>
+                                <div class="activity-item">
+                                    <i class="fas fa-brain text-warning"></i>
+                                    Used AI Assistant for Physics
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources Section -->
+                <div class="section" id="resources-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Resource Hub</h2>
+                            <button class="btn btn-primary" onclick="showAddResourceModal()">
+                                <i class="fas fa-plus"></i>
+                                Add Resource
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <input type="text" class="form-control" placeholder="Search resources..." id="resourceSearch">
+                        </div>
+                        
+                        <div class="filter-tabs mb-3">
+                            <button class="btn btn-secondary active" data-filter="all">All</button>
+                            <button class="btn btn-secondary" data-filter="notes">Notes</button>
+                            <button class="btn btn-secondary" data-filter="pdfs">PDFs</button>
+                            <button class="btn btn-secondary" data-filter="links">Links</button>
+                        </div>
+                        
+                        <div id="resourcesList">
+                            <!-- Resources will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Planner Section -->
+                <div class="section" id="planner-section">
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Study Planner</h2>
+                                <button class="btn btn-primary" onclick="generateStudyPlan()">
+                                    <i class="fas fa-magic"></i>
+                                    Generate Plan
+                                </button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Subjects</label>
+                                <input type="text" class="form-control" id="plannerSubjects" placeholder="Math, Physics, Chemistry...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Target Date</label>
+                                <input type="date" class="form-control" id="plannerTargetDate">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Daily Study Hours</label>
+                                <input type="number" class="form-control" id="plannerDailyHours" value="3" min="1" max="12">
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Generated Plan</h3>
+                            </div>
+                            <div id="generatedPlan">
+                                <div class="text-center text-secondary">
+                                    Generate a study plan to see it here
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Path Section -->
+                <div class="section" id="learning-path-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Learning Path Visualization</h2>
+                            <button class="btn btn-primary" onclick="addPathNode()">
+                                <i class="fas fa-plus"></i>
+                                Add Topic
+                            </button>
+                        </div>
+                        
+                        <div class="study-path" id="studyPath">
+                            <div class="path-container">
+                                <!-- Learning path nodes will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Section -->
+                <div class="section" id="ai-assistant-section">
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">AI Study Assistant</h2>
+                                <i class="fas fa-robot text-primary"></i>
+                            </div>
+                            
+                            <div class="ai-chat" id="aiChat">
+                                <div class="chat-message ai">
+                                    <strong>AI Assistant:</strong> Hello! I'm here to help with your studies. Ask me anything!
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="aiQuery" placeholder="Ask me anything...">
+                                    <button class="btn btn-primary" onclick="askAI()">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">AI Tools</h3>
+                            </div>
+                            
+                            <div class="ai-tools">
+                                <div class="tool-item">
+                                    <h4>Link Generator</h4>
+                                    <input type="text" class="form-control mb-2" id="linkTopic" placeholder="Enter topic...">
+                                    <button class="btn btn-secondary" onclick="generateLinks()">
+                                        <i class="fas fa-link"></i>
+                                        Generate Links
+                                    </button>
+                                    <div id="generatedLinks" class="mt-2"></div>
+                                </div>
+                                
+                                <div class="tool-item mt-3">
+                                    <h4>Concept Simplifier</h4>
+                                    <textarea class="form-control mb-2" id="complexText" placeholder="Paste complex text here..."></textarea>
+                                    <button class="btn btn-secondary" onclick="simplifyConcept()">
+                                        <i class="fas fa-lightbulb"></i>
+                                        Simplify
+                                    </button>
+                                    <div id="simplifiedText" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Section -->
+                <div class="section" id="quiz-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quiz Generator</h2>
+                            <button class="btn btn-primary" onclick="generateQuiz()">
+                                <i class="fas fa-magic"></i>
+                                Generate Quiz
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-2">
+                            <div>
+                                <div class="form-group">
+                                    <label class="form-label">Topic</label>
+                                    <input type="text" class="form-control" id="quizTopic" placeholder="Enter topic for quiz...">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Content (Optional)</label>
+                                    <textarea class="form-control" id="quizContent" placeholder="Paste study content here..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div id="quizContainer">
+                                <div class="text-center text-secondary">
+                                    Generate a quiz to start practicing
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="section" id="analytics-section">
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Study Analytics</h2>
+                                <i class="fas fa-chart-bar text-primary"></i>
+                            </div>
+                            <canvas id="studyChart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Progress Overview</h3>
+                            </div>
+                            
+                            <div class="progress-item">
+                                <div class="progress-label">Mathematics</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 75%"></div>
+                                </div>
+                                <div class="progress-percent">75%</div>
+                            </div>
+                            
+                            <div class="progress-item">
+                                <div class="progress-label">Physics</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <div class="progress-percent">60%</div>
+                            </div>
+                            
+                            <div class="progress-item">
+                                <div class="progress-label">Chemistry</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%"></div>
+                                </div>
+                                <div class="progress-percent">85%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sticky Notes Section -->
+                <div class="section" id="notes-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Sticky Notes</h2>
+                            <button class="btn btn-primary" onclick="addStickyNote()">
+                                <i class="fas fa-plus"></i>
+                                Add Note
+                            </button>
+                        </div>
+                        
+                        <div id="stickyNotesContainer" class="sticky-notes-grid">
+                            <!-- Sticky notes will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Resource Modal -->
+    <div class="modal fade" id="addResourceModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-primary border-0">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Resource</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" id="resourceTitle">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-control" id="resourceType">
+                            <option value="notes">Notes</option>
+                            <option value="pdf">PDF</option>
+                            <option value="link">Link</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="resourceSubject">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Content/URL</label>
+                        <textarea class="form-control" id="resourceContent"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addResource()">Add Resource</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Application State
+        let appState = {
+            currentSection: 'dashboard',
+            theme: 'light',
+            sidebarOpen: false,
+            resources: [],
+            stickyNotes: [],
+            studyPath: [],
+            studyStats: {
+                totalTime: 0,
+                completedTopics: 0,
+                currentStreak: 0
+            }
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadLocalData();
+            initializeCharts();
+        });
+
+        function initializeApp() {
+            // Set initial theme
+            const savedTheme = localStorage.getItem('studylinker-theme');
+            if (savedTheme) {
+                appState.theme = savedTheme;
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                updateThemeToggle();
+            }
+
+            // Show default section
+            showSection('dashboard');
+        }
+
+        function setupEventListeners() {
+            // Menu toggle
+            document.getElementById('menuToggle').addEventListener('click', toggleSidebar);
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                    updateNavigation(this);
+                    if (window.innerWidth <= 768) {
+                        toggleSidebar();
+                    }
+                });
+            });
+
+            // AI Query input
+            document.getElementById('aiQuery').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    askAI();
+                }
+            });
+
+            // Resource search
+            document.getElementById('resourceSearch').addEventListener('input', searchResources);
+
+            // Filter buttons
+            document.querySelectorAll('[data-filter]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterResources(this.getAttribute('data-filter'));
+                    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            appState.sidebarOpen = !appState.sidebarOpen;
+            
+            if (appState.sidebarOpen) {
+                sidebar.classList.add('active');
+                if (window.innerWidth > 768) {
+                    mainContent.classList.add('sidebar-open');
+                }
+            } else {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('sidebar-open');
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', appState.theme);
+            localStorage.setItem('studylinker-theme', appState.theme);
+            updateThemeToggle();
+        }
+
+        function updateThemeToggle() {
+            const toggle = document.getElementById('themeToggle');
+            const icon = toggle.querySelector('i');
+            const text = toggle.querySelector('span');
+            
+            if (appState.theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+                section.style.display = 'none';
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(sectionName + '-section');
+            if (targetSection) {
+                targetSection.classList.add('active');
+                targetSection.style.display = 'block';
+                targetSection.classList.add('fade-in');
+            }
+
+            appState.currentSection = sectionName;
+        }
+
+        function updateNavigation(activeItem) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            activeItem.classList.add('active');
+        }
+
+        // AI Functions
+        async function askAI() {
+            const query = document.getElementById('aiQuery').value.trim();
+            if (!query) return;
+
+            const chatContainer = document.getElementById('aiChat');
+            
+            // Add user message
+            addChatMessage(query, 'user');
+            document.getElementById('aiQuery').value = '';
+
+            // Add loading message
+            const loadingMessage = addChatMessage('Thinking...', 'ai');
+            loadingMessage.innerHTML = '<strong>AI Assistant:</strong> <span class="loading"></span>';
+
+            try {
+                const response = await fetch('/api/ai-search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                
+                if (data.response) {
+                    loadingMessage.innerHTML = `<strong>AI Assistant:</strong> ${data.response}`;
+                } else {
+                    loadingMessage.innerHTML = '<strong>AI Assistant:</strong> Sorry, I encountered an error. Please try again.';
+                }
+            } catch (error) {
+                loadingMessage.innerHTML = '<strong>AI Assistant:</strong> Sorry, I encountered an error. Please try again.';
+                console.error('AI Error:', error);
+            }
+        }
+
+        function addChatMessage(message, sender) {
+            const chatContainer = document.getElementById('aiChat');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            } else {
+                messageDiv.innerHTML = `<strong>AI Assistant:</strong> ${message}`;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        async function generateLinks() {
+            const topic = document.getElementById('linkTopic').value.trim();
+            if (!topic) return;
+
+            const container = document.getElementById('generatedLinks');
+            container.innerHTML = '<div class="loading"></div>';
+
+            try {
+                const response = await fetch('/api/generate-links', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ topic: topic })
+                });
+
+                const data = await response.json();
+                
+                if (data.links) {
+                    container.innerHTML = `<div class="ai-response">${data.links.replace(/\n/g, '<br>')}</div>`;
+                } else {
+                    container.innerHTML = '<div class="text-danger">Error generating links</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="text-danger">Error generating links</div>';
+                console.error('Links Error:', error);
+            }
+        }
+
+        async function simplifyConcept() {
+            const text = document.getElementById('complexText').value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('simplifiedText');
+            container.innerHTML = '<div class="loading"></div>';
+
+            try {
+                const response = await fetch('/api/simplify-concept', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+                
+                if (data.simplified) {
+                    container.innerHTML = `<div class="ai-response">${data.simplified.replace(/\n/g, '<br>')}</div>`;
+                } else {
+                    container.innerHTML = '<div class="text-danger">Error simplifying concept</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="text-danger">Error simplifying concept</div>';
+                console.error('Simplify Error:', error);
+            }
+        }
+
+        async function generateQuiz() {
+            const topic = document.getElementById('quizTopic').value.trim();
+            const content = document.getElementById('quizContent').value.trim();
+            
+            if (!topic && !content) return;
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '<div class="text-center"><div class="loading"></div></div>';
+
+            try {
+                const response = await fetch('/api/generate-quiz', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ topic: topic, content: content })
+                });
+
+                const data = await response.json();
+                
+                if (data.quiz) {
+                    displayQuiz(data.quiz);
+                } else {
+                    container.innerHTML = '<div class="text-danger">Error generating quiz</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="text-danger">Error generating quiz</div>';
+                console.error('Quiz Error:', error);
+            }
+        }
+
+        function displayQuiz(quizContent) {
+            const container = document.getElementById('quizContainer');
+            const questions = quizContent.split('\n\n');
+            
+            let quizHTML = '<div class="quiz-questions">';
+            
+            questions.forEach((question, index) => {
+                if (question.trim()) {
+                    quizHTML += `
+                        <div class="quiz-question">
+                            <div class="question-text">${question.replace(/\n/g, '<br>')}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            quizHTML += '</div>';
+            quizHTML += '<button class="btn btn-primary mt-3" onclick="generateQuiz()">Generate New Quiz</button>';
+            
+            container.innerHTML = quizHTML;
+        }
+
+        async function generateStudyPlan() {
+            const subjects = document.getElementById('plannerSubjects').value.trim();
+            const targetDate = document.getElementById('plannerTargetDate').value;
+            const dailyHours = document.getElementById('plannerDailyHours').value;
+            
+            if (!subjects) return;
+
+            const container = document.getElementById('generatedPlan');
+            container.innerHTML = '<div class="text-center"><div class="loading"></div></div>';
+
+            try {
+                const response = await fetch('/api/study-plan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        subjects: subjects.split(',').map(s => s.trim()),
+                        target_date: targetDate,
+                        daily_hours: parseInt(dailyHours)
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.plan) {
+                    container.innerHTML = `<div class="study-plan-content">${data.plan.replace(/\n/g, '<br>')}</div>`;
+                } else {
+                    container.innerHTML = '<div class="text-danger">Error generating study plan</div>';
+                }
+            } catch (error) {
+                container.innerHTML = '<div class="text-danger">Error generating study plan</div>';
+                console.error('Study Plan Error:', error);
+            }
+        }
+
+        // Resource Management
+        function showAddResourceModal() {
+            const modal = new bootstrap.Modal(document.getElementById('addResourceModal'));
+            modal.show();
+        }
+
+        function addResource() {
+            const title = document.getElementById('resourceTitle').value.trim();
+            const type = document.getElementById('resourceType').value;
+            const subject = document.getElementById('resourceSubject').value.trim();
+            const content = document.getElementById('resourceContent').value.trim();
+
+            if (!title || !subject || !content) return;
+
+            const resource = {
+                id: Date.now(),
+                title,
+                type,
+                subject,
+                content,
+                dateAdded: new Date().toLocaleDateString()
+            };
+
+            appState.resources.push(resource);
+            saveLocalData();
+            renderResources();
+
+            // Clear form and close modal
+            document.getElementById('resourceTitle').value = '';
+            document.getElementById('resourceSubject').value = '';
+            document.getElementById('resourceContent').value = '';
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addResourceModal'));
+            modal.hide();
+        }
+
+        function renderResources() {
+            const container = document.getElementById('resourcesList');
+            
+            if (appState.resources.length === 0) {
+                container.innerHTML = '<div class="text-center text-secondary">No resources added yet</div>';
+                return;
+            }
+
+            const resourcesHTML = appState.resources.map(resource => `
+                <div class="resource-item" data-type="${resource.type}">
+                    <div class="resource-title">${resource.title}</div>
+                    <div class="resource-meta">
+                        <span><i class="fas fa-tag"></i> ${resource.subject}</span>
+                        <span><i class="fas fa-calendar"></i> ${resource.dateAdded}</span>
+                        <span><i class="fas fa-file"></i> ${resource.type}</span>
+                    </div>
+                    <div class="resource-actions mt-2">
+                        <button class="btn btn-sm btn-secondary" onclick="viewResource(${resource.id})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteResource(${resource.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = resourcesHTML;
+        }
+
+        function searchResources() {
+            const query = document.getElementById('resourceSearch').value.toLowerCase();
+            const resourceItems = document.querySelectorAll('.resource-item');
+
+            resourceItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function filterResources(type) {
+            const resourceItems = document.querySelectorAll('.resource-item');
+
+            resourceItems.forEach(item => {
+                if (type === 'all' || item.getAttribute('data-type') === type) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function deleteResource(id) {
+            appState.resources = appState.resources.filter(r => r.id !== id);
+            saveLocalData();
+            renderResources();
+        }
+
+        // Sticky Notes
+        function addStickyNote() {
+            const text = prompt('Enter note text:');
+            if (!text) return;
+
+            const note = {
+                id: Date.now(),
+                text: text,
+                color: getRandomNoteColor(),
+                dateCreated: new Date().toLocaleDateString()
+            };
+
+            appState.stickyNotes.push(note);
+            saveLocalData();
+            renderStickyNotes();
+        }
+
+        function renderStickyNotes() {
+            const container = document.getElementById('stickyNotesContainer');
+            
+            if (appState.stickyNotes.length === 0) {
+                container.innerHTML = '<div class="text-center text-secondary">No sticky notes yet</div>';
+                return;
+            }
+
+            const notesHTML = appState.stickyNotes.map(note => `
+                <div class="sticky-note" style="background: ${note.color}" onclick="editStickyNote(${note.id})">
+                    <div class="note-text">${note.text}</div>
+                    <div class="note-date">${note.dateCreated}</div>
+                    <button class="btn btn-sm btn-danger note-delete" onclick="deleteStickyNote(${note.id}); event.stopPropagation();">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            container.innerHTML = notesHTML;
+        }
+
+        function getRandomNoteColor() {
+            const colors = [
+                'linear-gradient(45deg, #fef3c7, #fde68a)',
+                'linear-gradient(45deg, #ddd6fe, #c4b5fd)',
+                'linear-gradient(45deg, #fed7d7, #feb2b2)',
+                'linear-gradient(45deg, #c6f6d5, #9ae6b4)',
+                'linear-gradient(45deg, #bee3f8, #90cdf4)'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function deleteStickyNote(id) {
+            appState.stickyNotes = appState.stickyNotes.filter(n => n.id !== id);
+            saveLocalData();
+            renderStickyNotes();
+        }
+
+        // Learning Path
+        function addPathNode() {
+            const topic = prompt('Enter topic name:');
+            if (!topic) return;
+
+            const node = {
+                id: Date.now(),
+                topic: topic,
+                completed: false,
+                position: appState.studyPath.length
+            };
+
+            appState.studyPath.push(node);
+            saveLocalData();
+            renderLearningPath();
+        }
+
+        function renderLearningPath() {
+            const container = document.querySelector('.path-container');
+            
+            if (appState.studyPath.length === 0) {
+                container.innerHTML = '<div class="text-center text-secondary">Add topics to create your learning path</div>';
+                return;
+            }
+
+            const pathHTML = appState.studyPath.map((node, index) => {
+                const isCompleted = node.completed;
+                const isCurrent = !isCompleted && appState.studyPath.slice(0, index).every(n => n.completed);
+                
+                return `
+                    <div class="path-node ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''}" 
+                         onclick="toggleNodeCompletion(${node.id})" 
+                         title="${node.topic}">
+                        <i class="fas ${isCompleted ? 'fa-check' : isCurrent ? 'fa-play' : 'fa-circle'}"></i>
+                        <div class="node-label">${node.topic}</div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = pathHTML;
+        }
+
+        function toggleNodeCompletion(id) {
+            const node = appState.studyPath.find(n => n.id === id);
+            if (node) {
+                node.completed = !node.completed;
+                saveLocalData();
+                renderLearningPath();
+                updateStats();
+            }
+        }
+
+        // Charts and Analytics
+        function initializeCharts() {
+            const ctx = document.getElementById('studyChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: [2, 3, 1, 4, 2, 5, 3],
+                        borderColor: 'rgb(99, 102, 241)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary')
+                            },
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border-color')
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary')
+                            },
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border-color')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateStats() {
+            const completedTopics = appState.studyPath.filter(node => node.completed).length;
+            
+            document.getElementById('totalStudyTime').textContent = `${appState.studyStats.totalTime}h`;
+            document.getElementById('completedTopics').textContent = completedTopics;
+            document.getElementById('currentStreak').textContent = appState.studyStats.currentStreak;
+        }
+
+        // Data Persistence
+        function saveLocalData() {
+            localStorage.setItem('studylinker-data', JSON.stringify(appState));
+        }
+
+        function loadLocalData() {
+            const savedData = localStorage.getItem('studylinker-data');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    appState = { ...appState, ...data };
+                    renderResources();
+                    renderStickyNotes();
+                    renderLearningPath();
+                    updateStats();
+                } catch (error) {
+                    console.error('Error loading saved data:', error);
+                }
+            }
+        }
+
+        // Utility Functions
+        function viewResource(id) {
+            const resource = appState.resources.find(r => r.id === id);
+            if (resource) {
+                alert(`${resource.title}\n\n${resource.content}`);
+            }
+        }
+
+        function editStickyNote(id) {
+            const note = appState.stickyNotes.find(n => n.id === id);
+            if (note) {
+                const newText = prompt('Edit note:', note.text);
+                if (newText !== null) {
+                    note.text = newText;
+                    saveLocalData();
+                    renderStickyNotes();
+                }
+            }
+        }
+
+        // Responsive handling
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && appState.sidebarOpen) {
+                document.getElementById('mainContent').classList.add('sidebar-open');
+            } else {
+                document.getElementById('mainContent').classList.remove('sidebar-open');
+            }
+        });
+    </script>
+</body>
+</html>

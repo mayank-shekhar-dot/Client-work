@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SynthSaga - AI Worldbuilding Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: rgba(30, 30, 60, 0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #8a2be2, #00bfff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.5);
+            background: linear-gradient(45deg, #9932cc, #5d1a8d);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #00bfff, #1e90ff);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+
+        /* Content Areas */
+        .content-area {
+            display: none;
+            background: rgba(30, 30, 60, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .content-area.active {
+            display: block;
+        }
+
+        .content-area h2 {
+            color: #00bfff;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            text-align: center;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b0b0;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(20, 20, 40, 0.6);
+            border: 1px solid rgba(138, 43, 226, 0.4);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00bfff;
+            box-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.5);
+            background: linear-gradient(45deg, #9932cc, #5d1a8d);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(138, 43, 226, 0.1);
+            border-top: 4px solid #8a2be2;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Output Area */
+        .output-area {
+            background: rgba(15, 15, 35, 0.7);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .output-area h3 {
+            color: #00bfff;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .output-content {
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #e0e0e0;
+            font-size: 16px;
+        }
+
+        /* Saved Content */
+        .saved-content {
+            background: rgba(15, 15, 35, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 255, 127, 0.3);
+        }
+
+        .saved-content h4 {
+            color: #00ff7f;
+            margin-bottom: 10px;
+        }
+
+        .saved-item {
+            background: rgba(20, 20, 40, 0.6);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #00ff7f;
+        }
+
+        .saved-item h5 {
+            color: #00bfff;
+            margin-bottom: 5px;
+        }
+
+        .saved-item p {
+            font-size: 14px;
+            color: #b0b0b0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-menu {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+        }
+
+        /* Glowing effects */
+        .glow {
+            text-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+
+        .border-glow {
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+        }
+
+        /* Chapter indicator */
+        .chapter-indicator {
+            display: inline-block;
+            background: linear-gradient(45deg, #00bfff, #1e90ff);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Card type indicator */
+        .card-type {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* Error messages */
+        .error-message {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid rgba(255, 107, 107, 0.5);
+            color: #ff6b6b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        /* Success messages */
+        .success-message {
+            background: rgba(0, 255, 127, 0.2);
+            border: 1px solid rgba(0, 255, 127, 0.5);
+            color: #00ff7f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="glow">SynthSaga</h1>
+            <p>AI-Powered Worldbuilding & Storytelling Platform</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showContent('world')">
+                <i class="fas fa-globe"></i> World Generator
+            </button>
+            <button class="nav-btn" onclick="showContent('character')">
+                <i class="fas fa-user"></i> Character Creator
+            </button>
+            <button class="nav-btn" onclick="showContent('saga')">
+                <i class="fas fa-book"></i> Saga Writer
+            </button>
+            <button class="nav-btn" onclick="showContent('inspiration')">
+                <i class="fas fa-cards-blank"></i> Inspiration Cards
+            </button>
+            <button class="nav-btn" onclick="showContent('faction')">
+                <i class="fas fa-crown"></i> Faction Designer
+            </button>
+            <button class="nav-btn" onclick="showContent('myth')">
+                <i class="fas fa-scroll"></i> Myth Generator
+            </button>
+            <button class="nav-btn" onclick="showContent('timeline')">
+                <i class="fas fa-timeline"></i> Timeline Generator
+            </button>
+            <button class="nav-btn" onclick="showContent('visualizer')">
+                <i class="fas fa-eye"></i> Story Visualizer
+            </button>
+        </div>
+
+        <!-- Content Areas -->
+        
+        <!-- World Generator -->
+        <div id="world" class="content-area active">
+            <h2><i class="fas fa-globe"></i> AI World Generator</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="world-genre">Genre:</label>
+                    <select id="world-genre">
+                        <option value="fantasy">Fantasy</option>
+                        <option value="sci-fi">Science Fiction</option>
+                        <option value="steampunk">Steampunk</option>
+                        <option value="post-apocalyptic">Post-Apocalyptic</option>
+                        <option value="medieval">Medieval</option>
+                        <option value="modern">Modern</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="world-seed">Seed Concept:</label>
+                    <input type="text" id="world-seed" placeholder="e.g., floating islands, ancient magic, lost civilization">
+                </div>
+            </div>
+            <button class="btn" onclick="generateContent('world')">
+                <i class="fas fa-wand-magic-sparkles"></i> Generate World
+            </button>
+        </div>
+
+        <!-- Character Creator -->
+        <div id="character" class="content-area">
+            <h2><i class="fas fa-user"></i> AI Character Creator</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="char-race">Race:</label>
+                    <select id="char-race">
+                        <option value="human">Human</option>
+                        <option value="elf">Elf</option>
+                        <option value="dwarf">Dwarf</option>
+                        <option value="halfling">Halfling</option>
+                        <option value="orc">Orc</option>
+                        <option value="tiefling">Tiefling</option>
+                        <option value="dragonborn">Dragonborn</option>
+                        <option value="gnome">Gnome</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="char-class">Class:</label>
+                    <select id="char-class">
+                        <option value="warrior">Warrior</option>
+                        <option value="mage">Mage</option>
+                        <option value="rogue">Rogue</option>
+                        <option value="cleric">Cleric</option>
+                        <option value="ranger">Ranger</option>
+                        <option value="bard">Bard</option>
+                        <option value="paladin">Paladin</option>
+                        <option value="barbarian">Barbarian</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="generateContent('character')">
+                <i class="fas fa-user-plus"></i> Create Character
+            </button>
+        </div>
+
+        <!-- Saga Writer -->
+        <div id="saga" class="content-area">
+            <h2><i class="fas fa-book"></i> AI Saga Writer</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="saga-title">Story Title:</label>
+                    <input type="text" id="saga-title" placeholder="e.g., The Crown of Shadows">
+                </div>
+                <div class="form-group">
+                    <label for="saga-theme">Theme:</label>
+                    <input type="text" id="saga-theme" placeholder="e.g., heroic journey, political intrigue, redemption">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="saga-chapter">Chapter Number:</label>
+                <input type="number" id="saga-chapter" value="1" min="1">
+            </div>
+            <button class="btn" onclick="generateContent('saga')">
+                <i class="fas fa-feather-alt"></i> Write Chapter
+            </button>
+        </div>
+
+        <!-- Inspiration Cards -->
+        <div id="inspiration" class="content-area">
+            <h2><i class="fas fa-cards-blank"></i> AI Inspiration Card Deck</h2>
+            <div class="form-group">
+                <label for="card-type">Card Type:</label>
+                <select id="card-type">
+                    <option value="random">Random</option>
+                    <option value="artifact">Artifact</option>
+                    <option value="prophecy">Prophecy</option>
+                    <option value="mystery">Mystery</option>
+                    <option value="region">Region</option>
+                </select>
+            </div>
+            <button class="btn" onclick="generateContent('inspiration')">
+                <i class="fas fa-dice"></i> Draw Card
+            </button>
+        </div>
+
+        <!-- Faction Designer -->
+        <div id="faction" class="content-area">
+            <h2><i class="fas fa-crown"></i> AI Faction & Kingdom Designer</h2>
+            <div class="form-group">
+                <label for="faction-region">Region Type:</label>
+                <select id="faction-region">
+                    <option value="kingdom">Kingdom</option>
+                    <option value="empire">Empire</option>
+                    <option value="republic">Republic</option>
+                    <option value="tribal">Tribal Confederation</option>
+                    <option value="theocracy">Theocracy</option>
+                    <option value="merchant">Merchant Guild</option>
+                    <option value="nomadic">Nomadic Clan</option>
+                </select>
+            </div>
+            <button class="btn" onclick="generateContent('faction')">
+                <i class="fas fa-chess-king"></i> Design Faction
+            </button>
+        </div>
+
+        <!-- Myth Generator -->
+        <div id="myth" class="content-area">
+            <h2><i class="fas fa-scroll"></i> Myth Generator</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="myth-culture">Culture:</label>
+                    <input type="text" id="myth-culture" placeholder="e.g., ancient elven, northern barbarian, desert nomad">
+                </div>
+                <div class="form-group">
+                    <label for="myth-type">Myth Type:</label>
+                    <select id="myth-type">
+                        <option value="creation">Creation Myth</option>
+                        <option value="hero">Hero Legend</option>
+                        <option value="origin">Origin Story</option>
+                        <option value="prophecy">Prophecy</option>
+                        <option value="tragedy">Tragedy</option>
+                        <option value="ritual">Sacred Ritual</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="generateContent('myth')">
+                <i class="fas fa-magic"></i> Generate Myth
+            </button>
+        </div>
+
+        <!-- Timeline Generator -->
+        <div id="timeline" class="content-area">
+            <h2><i class="fas fa-timeline"></i> AI Timeline Generator</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="timeline-world">World Name:</label>
+                    <input type="text" id="timeline-world" placeholder="e.g., Aethermoor, The Shattered Realms">
+                </div>
+                <div class="form-group">
+                    <label for="timeline-span">Time Span:</label>
+                    <select id="timeline-span">
+                        <option value="100 years">100 Years</option>
+                        <option value="500 years">500 Years</option>
+                        <option value="1000 years">1000 Years</option>
+                        <option value="2000 years">2000 Years</option>
+                        <option value="5000 years">5000 Years</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="generateContent('timeline')">
+                <i class="fas fa-history"></i> Generate Timeline
+            </button>
+        </div>
+
+        <!-- Story Visualizer -->
+        <div id="visualizer" class="content-area">
+            <h2><i class="fas fa-eye"></i> Story Visualizer</h2>
+            <div class="form-group">
+                <label for="visualizer-story">Story or Scene Description:</label>
+                <textarea id="visualizer-story" placeholder="Enter your story, scene, or description here..."></textarea>
+            </div>
+            <button class="btn" onclick="generateContent('visualizer')">
+                <i class="fas fa-paint-brush"></i> Visualize Scene
+            </button>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Generating creative content with AI...</p>
+        </div>
+
+        <!-- Output Area -->
+        <div id="output" class="output-area" style="display: none;">
+            <h3>Generated Content</h3>
+            <div id="output-content" class="output-content"></div>
+            <button class="btn" onclick="saveContent()" style="margin-top: 20px;">
+                <i class="fas fa-save"></i> Save Content
+            </button>
+        </div>
+
+        <!-- Saved Content -->
+        <div id="saved" class="saved-content" style="display: none;">
+            <h4><i class="fas fa-bookmark"></i> Saved Content</h4>
+            <div id="saved-list"></div>
+            <button class="btn" onclick="clearSaved()" style="margin-top: 15px;">
+                <i class="fas fa-trash"></i> Clear All
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentContent = null;
+        let currentType = null;
+
+        function showContent(contentId) {
+            // Hide all content areas
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected content area
+            document.getElementById(contentId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        async function generateContent(feature) {
+            const loadingDiv = document.getElementById('loading');
+            const outputDiv = document.getElementById('output');
+            const outputContent = document.getElementById('output-content');
+            
+            // Show loading spinner
+            loadingDiv.style.display = 'block';
+            outputDiv.style.display = 'none';
+            
+            try {
+                let params = {};
+                
+                // Collect parameters based on feature
+                switch(feature) {
+                    case 'world':
+                        params = {
+                            genre: document.getElementById('world-genre').value,
+                            seed: document.getElementById('world-seed').value || 'mysterious'
+                        };
+                        break;
+                    case 'character':
+                        params = {
+                            race: document.getElementById('char-race').value,
+                            class: document.getElementById('char-class').value
+                        };
+                        break;
+                    case 'saga':
+                        params = {
+                            title: document.getElementById('saga-title').value || 'The Lost Kingdom',
+                            theme: document.getElementById('saga-theme').value || 'heroic journey',
+                            chapter: parseInt(document.getElementById('saga-chapter').value) || 1
+                        };
+                        break;
+                    case 'inspiration':
+                        params = {
+                            type: document.getElementById('card-type').value === 'random' ? 
+                                  ['artifact', 'prophecy', 'mystery', 'region'][Math.floor(Math.random() * 4)] :
+                                  document.getElementById('card-type').value
+                        };
+                        break;
+                    case 'faction':
+                        params = {
+                            region_type: document.getElementById('faction-region').value
+                        };
+                        break;
+                    case 'myth':
+                        params = {
+                            culture: document.getElementById('myth-culture').value || 'ancient',
+                            myth_type: document.getElementById('myth-type').value
+                        };
+                        break;
+                    case 'timeline':
+                        params = {
+                            world_name: document.getElementById('timeline-world').value || 'The Realm',
+                            time_span: document.getElementById('timeline-span').value
+                        };
+                        break;
+                    case 'visualizer':
+                        params = {
+                            story: document.getElementById('visualizer-story').value
+                        };
+                        if (!params.story.trim()) {
+                            throw new Error('Please enter a story or scene description');
+                        }
+                        break;
+                }
+                
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        feature: feature,
+                        params: params
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to generate content');
+                }
+                
+                // Store current content for saving
+                currentContent = {
+                    type: data.type,
+                    content: data.content,
+                    params: params,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Display content
+                let displayContent = data.content;
+                
+                // Add special formatting based on type
+                if (data.type === 'saga' && data.chapter) {
+                    displayContent = `<div class="chapter-indicator">Chapter ${data.chapter}</div>\n${displayContent}`;
+                } else if (data.type === 'inspiration' && data.card_type) {
+                    displayContent = `<div class="card-type">${data.card_type}</div>\n${displayContent}`;
+                }
+                
+                outputContent.innerHTML = displayContent;
+                
+                // Hide loading and show output
+                loadingDiv.style.display = 'none';
+                outputDiv.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error generating content:', error);
+                
+                // Hide loading
+                loadingDiv.style.display = 'none';
+                
+                // Show error message
+                outputContent.innerHTML = `<div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Error: ${error.message}
+                </div>`;
+                outputDiv.style.display = 'block';
+            }
+        }
+
+        function saveContent() {
+            if (!currentContent) return;
+            
+            // Get existing saved content
+            let savedContent = JSON.parse(localStorage.getItem('synthsaga-content') || '[]');
+            
+            // Add current content
+            savedContent.push(currentContent);
+            
+            // Keep only last 10 items
+            if (savedContent.length > 10) {
+                savedContent = savedContent.slice(-10);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('synthsaga-content', JSON.stringify(savedContent));
+            
+            // Show success message
+            const outputDiv = document.getElementById('output');
+            const successMsg = document.createElement('div');
+            successMsg.className = 'success-message';
+            successMsg.innerHTML = '<i class="fas fa-check"></i> Content saved successfully!';
+            outputDiv.appendChild(successMsg);
+            
+            // Remove success message after 3 seconds
+            setTimeout(() => {
+                successMsg.remove();
+            }, 3000);
+            
+            // Update saved content display
+            updateSavedDisplay();
+        }
+
+        function updateSavedDisplay() {
+            const savedDiv = document.getElementById('saved');
+            const savedList = document.getElementById('saved-list');
+            const savedContent = JSON.parse(localStorage.getItem('synthsaga-content') || '[]');
+            
+            if (savedContent.length === 0) {
+                savedDiv.style.display = 'none';
+                return;
+            }
+            
+            savedDiv.style.display = 'block';
+            savedList.innerHTML = '';
+            
+            savedContent.reverse().forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'saved-item';
+                
+                const typeTitle = item.type.charAt(0).toUpperCase() + item.type.slice(1);
+                const date = new Date(item.timestamp).toLocaleDateString();
+                const preview = item.content.substring(0, 100) + '...';
+                
+                itemDiv.innerHTML = `
+                    <h5>${typeTitle} - ${date}</h5>
+                    <p>${preview}</p>
+                `;
+                
+                savedList.appendChild(itemDiv);
+            });
+        }
+
+        function clearSaved() {
+            if (confirm('Are you sure you want to clear all saved content?')) {
+                localStorage.removeItem('synthsaga-content');
+                document.getElementById('saved').style.display = 'none';
+            }
+        }
+
+        // Initialize saved content display on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSavedDisplay();
+        });
+
+        // Add some visual effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add glow effect to buttons on hover
+            document.querySelectorAll('.btn, .nav-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.classList.add('border-glow');
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.classList.remove('border-glow');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

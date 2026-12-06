@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StorySmithAI - AI Story Creation Hub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+            --bg-color: #ffffff;
+            --card-bg: #f9fafb;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --text-color: #f3f4f6;
+            --text-light: #9ca3af;
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --border-color: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .tool-card.active {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .tool-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .tool-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .main-interface {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s ease;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .tone-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tone-option {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tone-option:hover,
+        .tone-option.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: var(--bg-color);
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: var(--text-color);
+        }
+
+        .error-message {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .main-interface {
+                padding: 2rem;
+            }
+
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tone-selector {
+                flex-direction: column;
+            }
+
+            .theme-toggle {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="container">
+        <header>
+            <h1>StorySmithAI</h1>
+            <p class="subtitle">AI-Powered Story Creation Hub</p>
+        </header>
+
+        <div class="tools-grid">
+            <div class="tool-card" data-tool="story_generator">
+                <div class="tool-icon">
+                    <i class="fas fa-feather-alt"></i>
+                </div>
+                <div class="tool-title">Story Generator</div>
+                <div class="tool-description">Generate complete stories from your creative prompts</div>
+            </div>
+
+            <div class="tool-card" data-tool="story_expander">
+                <div class="tool-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="tool-title">Story Expander</div>
+                <div class="tool-description">Continue and expand your existing stories</div>
+            </div>
+
+            <div class="tool-card" data-tool="character_creator">
+                <div class="tool-icon">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="tool-title">Character Creator</div>
+                <div class="tool-description">Generate unique fictional characters with detailed profiles</div>
+            </div>
+
+            <div class="tool-card" data-tool="title_generator">
+                <div class="tool-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="tool-title">Title Generator</div>
+                <div class="tool-description">Create compelling titles for your stories</div>
+            </div>
+
+            <div class="tool-card" data-tool="style_rewriter">
+                <div class="tool-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <div class="tool-title">Style Rewriter</div>
+                <div class="tool-description">Rewrite text in different tones and styles</div>
+            </div>
+
+            <div class="tool-card" data-tool="story_summary">
+                <div class="tool-icon">
+                    <i class="fas fa-compress-alt"></i>
+                </div>
+                <div class="tool-title">Story Summary</div>
+                <div class="tool-description">Summarize long stories into concise blurbs</div>
+            </div>
+        </div>
+
+        <div class="main-interface">
+            <div class="input-section">
+                <label class="input-label" id="inputLabel">Select a tool to get started</label>
+                <textarea class="input-field" id="inputField" placeholder="Choose a tool above..." disabled></textarea>
+            </div>
+
+            <div class="tone-selector hidden" id="toneSelector">
+                <div class="tone-option active" data-tone="dramatic">Dramatic</div>
+                <div class="tone-option" data-tone="humorous">Humorous</div>
+                <div class="tone-option" data-tone="poetic">Poetic</div>
+                <div class="tone-option" data-tone="mysterious">Mysterious</div>
+                <div class="tone-option" data-tone="romantic">Romantic</div>
+                <div class="tone-option" data-tone="suspenseful">Suspenseful</div>
+            </div>
+
+            <button class="generate-btn" id="generateBtn" disabled>
+                <div class="loading-spinner" id="loadingSpinner"></div>
+                <span id="btnText">Select a Tool</span>
+            </button>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="result-section" id="resultSection">
+                <h3>Generated Content:</h3>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class StorySmithAI {
+            constructor() {
+                this.currentTool = null;
+                this.selectedTone = 'dramatic';
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadTheme();
+            }
+
+            setupEventListeners() {
+                // Tool selection
+                document.querySelectorAll('.tool-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        this.selectTool(card.dataset.tool);
+                    });
+                });
+
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+
+                // Generate button
+                document.getElementById('generateBtn').addEventListener('click', () => {
+                    this.generateContent();
+                });
+
+                // Tone selection
+                document.querySelectorAll('.tone-option').forEach(option => {
+                    option.addEventListener('click', () => {
+                        this.selectTone(option.dataset.tone);
+                    });
+                });
+
+                // Enter key to generate
+                document.getElementById('inputField').addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        this.generateContent();
+                    }
+                });
+            }
+
+            selectTool(tool) {
+                this.currentTool = tool;
+                
+                // Update UI
+                document.querySelectorAll('.tool-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+
+                // Update interface based on tool
+                this.updateInterface(tool);
+            }
+
+            updateInterface(tool) {
+                const inputField = document.getElementById('inputField');
+                const inputLabel = document.getElementById('inputLabel');
+                const generateBtn = document.getElementById('generateBtn');
+                const btnText = document.getElementById('btnText');
+                const toneSelector = document.getElementById('toneSelector');
+
+                inputField.disabled = false;
+                generateBtn.disabled = false;
+
+                const toolConfig = {
+                    story_generator: {
+                        label: 'Enter your story prompt:',
+                        placeholder: 'Write a story about a mysterious key found in an old library...',
+                        buttonText: 'Generate Story',
+                        showTone: false
+                    },
+                    story_expander: {
+                        label: 'Paste your story to continue:',
+                        placeholder: 'Paste your existing story here and I\'ll continue it...',
+                        buttonText: 'Expand Story',
+                        showTone: false
+                    },
+                    character_creator: {
+                        label: 'Describe the type of character you want:',
+                        placeholder: 'A brave knight from a small village, or a mysterious wizard...',
+                        buttonText: 'Create Character',
+                        showTone: false
+                    },
+                    title_generator: {
+                        label: 'Describe your story theme or plot:',
+                        placeholder: 'A love story set in space, or a mystery in a small town...',
+                        buttonText: 'Generate Titles',
+                        showTone: false
+                    },
+                    style_rewriter: {
+                        label: 'Enter text to rewrite:',
+                        placeholder: 'Paste the text you want to rewrite in a different style...',
+                        buttonText: 'Rewrite Text',
+                        showTone: true
+                    },
+                    story_summary: {
+                        label: 'Paste your story to summarize:',
+                        placeholder: 'Paste your long story here for a concise summary...',
+                        buttonText: 'Create Summary',
+                        showTone: false
+                    }
+                };
+
+                const config = toolConfig[tool];
+                inputLabel.textContent = config.label;
+                inputField.placeholder = config.placeholder;
+                btnText.textContent = config.buttonText;
+
+                // Show/hide tone selector
+                if (config.showTone) {
+                    toneSelector.classList.remove('hidden');
+                } else {
+                    toneSelector.classList.add('hidden');
+                }
+
+                // Clear previous results
+                document.getElementById('resultSection').classList.remove('show');
+                document.getElementById('errorMessage').style.display = 'none';
+                inputField.focus();
+            }
+
+            selectTone(tone) {
+                this.selectedTone = tone;
+                document.querySelectorAll('.tone-option').forEach(option => {
+                    option.classList.remove('active');
+                });
+                document.querySelector(`[data-tone="${tone}"]`).classList.add('active');
+            }
+
+            async generateContent() {
+                const inputField = document.getElementById('inputField');
+                const generateBtn = document.getElementById('generateBtn');
+                const loadingSpinner = document.getElementById('loadingSpinner');
+                const btnText = document.getElementById('btnText');
+                const errorMessage = document.getElementById('errorMessage');
+                const resultSection = document.getElementById('resultSection');
+                const resultContent = document.getElementById('resultContent');
+
+                const userInput = inputField.value.trim();
+                
+                if (!userInput && this.currentTool !== 'title_generator') {
+                    this.showError('Please enter some text to generate content.');
+                    return;
+                }
+
+                if (!this.currentTool) {
+                    this.showError('Please select a tool first.');
+                    return;
+                }
+
+                // Show loading state
+                generateBtn.disabled = true;
+                loadingSpinner.style.display = 'inline-block';
+                btnText.textContent = 'Generating...';
+                errorMessage.style.display = 'none';
+                resultSection.classList.remove('show');
+
+                try {
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            tool: this.currentTool,
+                            input: userInput,
+                            options: {
+                                tone: this.selectedTone
+                            }
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        resultContent.textContent = data.result;
+                        resultSection.classList.add('show');
+                    } else {
+                        this.showError(data.error || 'An error occurred while generating content.');
+                    }
+                } catch (error) {
+                    this.showError('Network error. Please check your connection and try again.');
+                    console.error('Generation error:', error);
+                } finally {
+                    // Reset loading state
+                    generateBtn.disabled = false;
+                    loadingSpinner.style.display = 'none';
+                    btnText.textContent = document.querySelector(`[data-tool="${this.currentTool}"]`) ? 
+                        this.getButtonText(this.currentTool) : 'Generate Content';
+                }
+            }
+
+            getButtonText(tool) {
+                const buttonTexts = {
+                    story_generator: 'Generate Story',
+                    story_expander: 'Expand Story',
+                    character_creator: 'Create Character',
+                    title_generator: 'Generate Titles',
+                    style_rewriter: 'Rewrite Text',
+                    story_summary: 'Create Summary'
+                };
+                return buttonTexts[tool] || 'Generate Content';
+            }
+
+            showError(message) {
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+
+            toggleTheme() {
+                const body = document.body;
+                const themeToggle = document.getElementById('themeToggle');
+                const icon = themeToggle.querySelector('i');
+
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                body.setAttribute('data-theme', newTheme);
+                icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+                localStorage.setItem('theme', newTheme);
+            }
+
+            loadTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                const body = document.body;
+                const themeToggle = document.getElementById('themeToggle');
+                const icon = themeToggle.querySelector('i');
+
+                body.setAttribute('data-theme', savedTheme);
+                icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new StorySmithAI();
+        });
+    </script>
+</body>
+</html>

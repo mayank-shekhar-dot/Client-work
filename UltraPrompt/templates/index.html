@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UltraPrompt - AI Prompt Playground</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --text-color: #333;
+            --text-light: #666;
+            --bg-color: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --border-color: #e1e5e9;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-accent: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+        }
+
+        [data-theme="dark"] {
+            --text-color: #e1e5e9;
+            --text-light: #a1a5a9;
+            --bg-color: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --border-color: #404040;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+            background: var(--gradient);
+            border-radius: 20px;
+            color: white;
+            box-shadow: var(--shadow-lg);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+            to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.6); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--gradient);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        select {
+            appearance: none;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 40px 12px 16px;
+            font-size: 14px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            animation: slideIn 0.6s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            background: var(--bg-color);
+            color: var(--text-color);
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .output-area {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 300px;
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-y: auto;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .library-panel {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .prompt-card {
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .prompt-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .prompt-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .prompt-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .prompt-card .tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loader.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .typewriter {
+            animation: typewriter 0.5s steps(1) forwards;
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        .save-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .save-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-secondary);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1002;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #10b981;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                justify-content: center;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .library-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>UltraPrompt</h1>
+            <p>AI Prompt Playground - Test, Improve, and Organize Your Prompts</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="select-wrapper">
+                    <select id="taskSelector">
+                        <option value="Test">Test Prompt</option>
+                        <option value="Improve">Improve Prompt</option>
+                        <option value="Explain">Explain Prompt</option>
+                        <option value="Rewrite">Rewrite Prompt</option>
+                        <option value="Extend">Extend Prompt</option>
+                        <option value="Shorten">Shorten Prompt</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <select id="modelSelector">
+                        <option value="meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo">Meta-Llama 3.1 8B</option>
+                    </select>
+                </div>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>✨ Prompt Input</h2>
+                <textarea id="promptInput" class="input-textarea" placeholder="Enter your prompt here..."></textarea>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="processPrompt()">🚀 Process</button>
+                    <button class="btn btn-secondary" onclick="savePrompt()">💾 Save</button>
+                    <button class="btn btn-secondary" onclick="copyPrompt()">📋 Copy</button>
+                    <button class="btn btn-secondary" onclick="downloadPrompt()">📤 Download</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>🎯 AI Output</h2>
+                <div id="outputArea" class="output-area">Your AI-generated response will appear here...</div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="copyOutput()">📋 Copy Output</button>
+                    <button class="btn btn-secondary" onclick="downloadOutput()">📤 Download Output</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="library-panel">
+            <h2>📚 Prompt Library</h2>
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="loadLibrary()">🔄 Refresh</button>
+                <button class="btn btn-secondary" onclick="clearLibrary()">🗑️ Clear All</button>
+            </div>
+            <div id="libraryGrid" class="library-grid"></div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="loader">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <p>Processing your prompt...</p>
+        </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div id="saveModal" class="save-modal">
+        <div class="modal-content">
+            <h3>Save Prompt</h3>
+            <div class="form-group">
+                <label for="promptTitle">Title</label>
+                <input type="text" id="promptTitle" placeholder="Enter prompt title">
+            </div>
+            <div class="form-group">
+                <label for="promptTags">Tags (comma-separated)</label>
+                <input type="text" id="promptTags" placeholder="ai, writing, creative">
+            </div>
+            <div class="form-group">
+                <label for="promptNotes">Notes</label>
+                <textarea id="promptNotes" rows="3" placeholder="Add any notes about this prompt"></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="confirmSave()">Save</button>
+                <button class="btn btn-secondary" onclick="closeSaveModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTheme = 'light';
+        let savedPrompts = JSON.parse(localStorage.getItem('ultraPrompts') || '[]');
+        let currentOutput = '';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            loadLibrary();
+            loadModels();
+        });
+
+        // Theme management
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('ultraTheme', currentTheme);
+            
+            const toggle = document.querySelector('.theme-toggle');
+            toggle.textContent = currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode';
+            toggle.style.animation = 'pulse 0.3s ease';
+            setTimeout(() => toggle.style.animation = '', 300);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('ultraTheme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                const toggle = document.querySelector('.theme-toggle');
+                toggle.textContent = currentTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode';
+            }
+        }
+
+        // Load available models
+        async function loadModels() {
+            try {
+                const response = await fetch('/models');
+                const data = await response.json();
+                const selector = document.getElementById('modelSelector');
+                selector.innerHTML = '';
+                
+                data.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model.split('/').pop().replace('-', ' ');
+                    selector.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading models:', error);
+            }
+        }
+
+        // Main prompt processing
+        async function processPrompt() {
+            const promptInput = document.getElementById('promptInput').value.trim();
+            const task = document.getElementById('taskSelector').value;
+            const model = document.getElementById('modelSelector').value;
+            
+            if (!promptInput) {
+                showNotification('Please enter a prompt', 'error');
+                return;
+            }
+
+            showLoader();
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        input: promptInput,
+                        task: task,
+                        model: model
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentOutput = data.result;
+                    displayOutput(data.result);
+                    showNotification('Prompt processed successfully!', 'success');
+                } else {
+                    showNotification(data.error || 'An error occurred', 'error');
+                }
+            } catch (error) {
+                showNotification('Network error. Please try again.', 'error');
+                console.error('Error:', error);
+            } finally {
+                hideLoader();
+            }
+        }
+
+        // Display output with typewriter effect
+        function displayOutput(text) {
+            const outputArea = document.getElementById('outputArea');
+            outputArea.textContent = '';
+            
+            let i = 0;
+            const typewriter = () => {
+                if (i < text.length) {
+                    outputArea.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(typewriter, 20);
+                }
+            };
+            
+            typewriter();
+        }
+
+        // Save prompt functionality
+        function savePrompt() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) {
+                showNotification('Please enter a prompt to save', 'error');
+                return;
+            }
+            
+            document.getElementById('saveModal').classList.add('active');
+        }
+
+        function confirmSave() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            const title = document.getElementById('promptTitle').value.trim();
+            const tags = document.getElementById('promptTags').value.trim();
+            const notes = document.getElementById('promptNotes').value.trim();
+            
+            if (!title) {
+                showNotification('Please enter a title', 'error');
+                return;
+            }
+            
+            const promptData = {
+                id: Date.now(),
+                title: title,
+                prompt: prompt,
+                tags: tags ? tags.split(',').map(tag => tag.trim()) : [],
+                notes: notes,
+                createdAt: new Date().toISOString(),
+                task: document.getElementById('taskSelector').value,
+                model: document.getElementById('modelSelector').value
+            };
+            
+            savedPrompts.push(promptData);
+            localStorage.setItem('ultraPrompts', JSON.stringify(savedPrompts));
+            
+            closeSaveModal();
+            loadLibrary();
+            showNotification('Prompt saved successfully!', 'success');
+        }
+
+        function closeSaveModal() {
+            document.getElementById('saveModal').classList.remove('active');
+            document.getElementById('promptTitle').value = '';
+            document.getElementById('promptTags').value = '';
+            document.getElementById('promptNotes').value = '';
+        }
+
+        // Library management
+        function loadLibrary() {
+            const libraryGrid = document.getElementById('libraryGrid');
+            libraryGrid.innerHTML = '';
+            
+            if (savedPrompts.length === 0) {
+                libraryGrid.innerHTML = '<p style="text-align: center; color: var(--text-light); grid-column: 1/-1;">No saved prompts yet. Start by saving your first prompt!</p>';
+                return;
+            }
+            
+            savedPrompts.forEach(prompt => {
+                const card = document.createElement('div');
+                card.className = 'prompt-card';
+                card.innerHTML = `
+                    <h3>${prompt.title}</h3>
+                    <p>${prompt.prompt.substring(0, 100)}${prompt.prompt.length > 100 ? '...' : ''}</p>
+                    <div class="tags">
+                        ${prompt.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadPrompt(${prompt.id})">Load</button>
+                        <button class="btn btn-secondary" onclick="deletePrompt(${prompt.id})">Delete</button>
+                    </div>
+                `;
+                libraryGrid.appendChild(card);
+            });
+        }
+
+        function loadPrompt(id) {
+            const prompt = savedPrompts.find(p => p.id === id);
+            if (prompt) {
+                document.getElementById('promptInput').value = prompt.prompt;
+                document.getElementById('taskSelector').value = prompt.task;
+                document.getElementById('modelSelector').value = prompt.model;
+                showNotification('Prompt loaded successfully!', 'success');
+            }
+        }
+
+        function deletePrompt(id) {
+            if (confirm('Are you sure you want to delete this prompt?')) {
+                savedPrompts = savedPrompts.filter(p => p.id !== id);
+                localStorage.setItem('ultraPrompts', JSON.stringify(savedPrompts));
+                loadLibrary();
+                showNotification('Prompt deleted successfully!', 'success');
+            }
+        }
+
+        function clearLibrary() {
+            if (confirm('Are you sure you want to clear all saved prompts?')) {
+                savedPrompts = [];
+                localStorage.setItem('ultraPrompts', JSON.stringify(savedPrompts));
+                loadLibrary();
+                showNotification('Library cleared successfully!', 'success');
+            }
+        }
+
+        // Copy functionality
+        function copyPrompt() {
+            const prompt = document.getElementById('promptInput').value;
+            if (!prompt) {
+                showNotification('No prompt to copy', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(prompt).then(() => {
+                showNotification('Prompt copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy prompt', 'error');
+            });
+        }
+
+        function copyOutput() {
+            if (!currentOutput) {
+                showNotification('No output to copy', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(currentOutput).then(() => {
+                showNotification('Output copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy output', 'error');
+            });
+        }
+
+        // Download functionality
+        function downloadPrompt() {
+            const prompt = document.getElementById('promptInput').value;
+            if (!prompt) {
+                showNotification('No prompt to download', 'error');
+                return;
+            }
+            
+            downloadFile(prompt, 'prompt.txt');
+        }
+
+        function downloadOutput() {
+            if (!currentOutput) {
+                showNotification('No output to download', 'error');
+                return;
+            }
+            
+            downloadFile(currentOutput, 'output.txt');
+        }
+
+        function downloadFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showNotification(`${filename} downloaded successfully!`, 'success');
+        }
+
+        // Utility functions
+        function showLoader() {
+            document.getElementById('loader').classList.add('active');
+        }
+
+        function hideLoader() {
+            document.getElementById('loader').classList.remove('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        // Modal click outside to close
+        document.getElementById('saveModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSaveModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'Enter':
+                        e.preventDefault();
+                        processPrompt();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        savePrompt();
+                        break;
+                    case 'c':
+                        if (e.shiftKey) {
+                            e.preventDefault();
+                            copyOutput();
+                        }
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

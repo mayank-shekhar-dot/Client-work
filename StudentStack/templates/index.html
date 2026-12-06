@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMaster - AI-Powered Study Management</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #4ecdc4;
+            --warning-color: #ffe066;
+            --danger-color: #ff6b6b;
+            --dark-bg: #1a1a2e;
+            --dark-secondary: #16213e;
+            --dark-text: #ffffff;
+            --light-bg: #ffffff;
+            --light-secondary: #f8f9fa;
+            --light-text: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: var(--light-text);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 20px 0;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            margin: 5px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link {
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border-radius: 10px;
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .dark-theme .topbar {
+            background: rgba(26, 26, 46, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .content-area {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .dark-theme .card {
+            background: rgba(22, 33, 62, 0.95);
+            color: var(--dark-text);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .task-item {
+            padding: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .task-item {
+            background: rgba(22, 33, 62, 0.9);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+        }
+
+        .priority-high { border-left: 4px solid var(--danger-color); }
+        .priority-medium { border-left: 4px solid var(--warning-color); }
+        .priority-low { border-left: 4px solid var(--success-color); }
+
+        .subject-tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .sticky-note {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            background: #ffeb3b;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            resize: both;
+            overflow: auto;
+            z-index: 1001;
+        }
+
+        .quote-display {
+            background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .progress-ring__circle {
+            stroke: var(--primary-color);
+            stroke-width: 8;
+            fill: transparent;
+            r: 50;
+            cx: 60;
+            cy: 60;
+        }
+
+        .ai-chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .dark-theme .ai-chat-container {
+            background: rgba(22, 33, 62, 0.9);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .chat-message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: 20%;
+        }
+
+        .chat-message.ai {
+            background: rgba(0, 0, 0, 0.05);
+            margin-right: 20%;
+        }
+
+        .dark-theme .chat-message.ai {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .hamburger {
+                display: block;
+            }
+            
+            .content-area {
+                padding: 15px;
+            }
+        }
+
+        .timetable-grid {
+            display: grid;
+            grid-template-columns: auto repeat(7, 1fr);
+            gap: 1px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .timetable-cell {
+            background: white;
+            padding: 10px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dark-theme .timetable-cell {
+            background: var(--dark-secondary);
+        }
+
+        .timetable-header {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .timetable-time {
+            background: var(--secondary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .dark-theme .flashcard {
+            background: var(--dark-secondary);
+        }
+
+        .flashcard:hover {
+            transform: rotateY(5deg);
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-graduation-cap"></i> StudyMaster
+        </div>
+        <nav>
+            <div class="nav-item active" data-section="dashboard">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </div>
+            <div class="nav-item" data-section="timetable">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i> Timetable
+                </a>
+            </div>
+            <div class="nav-item" data-section="tasks">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-tasks"></i> To-Do List
+                </a>
+            </div>
+            <div class="nav-item" data-section="notes">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-sticky-note"></i> Notes & Cards
+                </a>
+            </div>
+            <div class="nav-item" data-section="timer">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-clock"></i> Study Timer
+                </a>
+            </div>
+            <div class="nav-item" data-section="goals">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-bullseye"></i> Goals
+                </a>
+            </div>
+            <div class="nav-item" data-section="progress">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Progress
+                </a>
+            </div>
+            <div class="nav-item" data-section="assignments">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-file-alt"></i> Assignments
+                </a>
+            </div>
+            <div class="nav-item" data-section="ai-assistant">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-robot"></i> AI Assistant
+                </a>
+            </div>
+            <div class="nav-item" data-section="tools">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-toolbox"></i> Mini Tools
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="d-flex align-items-center">
+                <button class="hamburger me-3" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span id="currentDate"></span>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-primary me-3" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn btn-outline-success" onclick="exportData()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Daily Quote -->
+            <div class="quote-display" id="dailyQuote">
+                Loading inspirational quote...
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <h2 class="mb-4">📊 Dashboard</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📚 Total Subjects</h5>
+                                <h3 class="text-primary" id="totalSubjects">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">✅ Completed Tasks</h5>
+                                <h3 class="text-success" id="completedTasks">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">⏰ Study Hours Today</h5>
+                                <h3 class="text-info" id="studyHours">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>🎯 Recent Goals</h5>
+                            </div>
+                            <div class="card-body" id="recentGoals">
+                                <p class="text-muted">No goals set yet. Start by adding some goals!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>📋 Upcoming Tasks</h5>
+                            </div>
+                            <div class="card-body" id="upcomingTasks">
+                                <p class="text-muted">No upcoming tasks. Great job staying on top of things!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timetable Section -->
+            <div class="section" id="timetable">
+                <h2 class="mb-4">📅 Weekly Timetable</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <button class="btn btn-primary" onclick="addTimetableSlot()">
+                                <i class="fas fa-plus"></i> Add Time Slot
+                            </button>
+                        </div>
+                        <div class="timetable-grid" id="timetableGrid">
+                            <!-- Timetable will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div class="section" id="tasks">
+                <h2 class="mb-4">✅ To-Do List</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="taskInput" placeholder="Enter a new task...">
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="taskPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary w-100" onclick="addTask()">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tasksList">
+                            <!-- Tasks will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes & Flashcards Section -->
+            <div class="section" id="notes">
+                <h2 class="mb-4">📝 Notes & Flashcards</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>📝 Quick Notes</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <select class="form-select mb-2" id="noteSubject">
+                                        <option value="general">General</option>
+                                    </select>
+                                    <input type="text" class="form-control mb-2" id="noteTitle" placeholder="Note title...">
+                                    <textarea class="form-control mb-2" id="noteContent" rows="4" placeholder="Write your note here..."></textarea>
+                                    <button class="btn btn-primary" onclick="addNote()">
+                                        <i class="fas fa-save"></i> Save Note
+                                    </button>
+                                </div>
+                                <div id="notesList">
+                                    <!-- Notes will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>🧠 Flashcards</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control mb-2" id="flashcardQuestion" placeholder="Question...">
+                                    <textarea class="form-control mb-2" id="flashcardAnswer" rows="3" placeholder="Answer..."></textarea>
+                                    <button class="btn btn-primary me-2" onclick="addFlashcard()">
+                                        <i class="fas fa-plus"></i> Add Card
+                                    </button>
+                                    <button class="btn btn-success" onclick="generateFlashcardsAI()">
+                                        <i class="fas fa-robot"></i> AI Generate
+                                    </button>
+                                </div>
+                                <div id="flashcardsList">
+                                    <!-- Flashcards will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Section -->
+            <div class="section" id="timer">
+                <h2 class="mb-4">⏰ Study Timer</h2>
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <div class="mb-4">
+                            <button class="btn btn-success me-2" id="startTimer" onclick="startTimer()">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            <button class="btn btn-warning me-2" id="pauseTimer" onclick="pauseTimer()">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button class="btn btn-danger" id="resetTimer" onclick="resetTimer()">
+                                <i class="fas fa-stop"></i> Reset
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary w-100" onclick="setTimer(25)">
+                                    Pomodoro (25m)
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary w-100" onclick="setTimer(15)">
+                                    Short Break (15m)
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary w-100" onclick="setTimer(30)">
+                                    Long Break (30m)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Section -->
+            <div class="section" id="goals">
+                <h2 class="mb-4">🎯 Goal Tracker</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="goalInput" placeholder="Enter your goal...">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="goalType">
+                                    <option value="weekly">Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="semester">Semester</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary w-100" onclick="addGoal()">
+                                    <i class="fas fa-plus"></i> Add Goal
+                                </button>
+                            </div>
+                        </div>
+                        <div id="goalsList">
+                            <!-- Goals will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="section" id="progress">
+                <h2 class="mb-4">📊 Study Progress</h2>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Weekly Study Hours</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="progressChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Subject Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="subjectChart" width="300" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assignments Section -->
+            <div class="section" id="assignments">
+                <h2 class="mb-4">📝 Assignment Tracker</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="assignmentTitle" placeholder="Assignment title...">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="assignmentSubject">
+                                    <option value="general">General</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="date" class="form-control" id="assignmentDue">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary w-100" onclick="addAssignment()">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                        <div id="assignmentsList">
+                            <!-- Assignments will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Section -->
+            <div class="section" id="ai-assistant">
+                <h2 class="mb-4">🤖 AI Study Assistant</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="ai-chat-container mb-3" id="chatContainer">
+                            <div class="chat-message ai">
+                                <strong>AI Assistant:</strong> Hello! I'm here to help you with your studies. You can ask me questions, request study summaries, or generate flashcards. How can I assist you today?
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="aiInput" placeholder="Ask me anything about your studies...">
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select" id="aiContext">
+                                    <option value="general">General</option>
+                                    <option value="summary">Summary</option>
+                                    <option value="flashcards">Flashcards</option>
+                                    <option value="study_tips">Study Tips</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary w-100" onclick="sendAIMessage()">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Tools Section -->
+            <div class="section" id="tools">
+                <h2 class="mb-4">🧮 Mini Tools</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>🧮 Calculator</h5>
+                            </div>
+                            <div class="card-body">
+                                <input type="text" class="form-control mb-2" id="calcDisplay" readonly>
+                                <div class="row g-1">
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('7')">7</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('8')">8</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('9')">9</button></div>
+                                    <div class="col-3"><button class="btn btn-warning w-100" onclick="calcInput('/')">/</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('4')">4</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('5')">5</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('6')">6</button></div>
+                                    <div class="col-3"><button class="btn btn-warning w-100" onclick="calcInput('*')">*</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('1')">1</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('2')">2</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('3')">3</button></div>
+                                    <div class="col-3"><button class="btn btn-warning w-100" onclick="calcInput('-')">-</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('0')">0</button></div>
+                                    <div class="col-3"><button class="btn btn-light w-100" onclick="calcInput('.')">.</button></div>
+                                    <div class="col-3"><button class="btn btn-success w-100" onclick="calculate()">=</button></div>
+                                    <div class="col-3"><button class="btn btn-warning w-100" onclick="calcInput('+')">+</button></div>
+                                    <div class="col-6"><button class="btn btn-danger w-100" onclick="clearCalc()">Clear</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>📊 GPA Calculator</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control mb-1" placeholder="Course name" id="courseName">
+                                    <select class="form-select mb-1" id="courseGrade">
+                                        <option value="4.0">A+ (4.0)</option>
+                                        <option value="3.7">A (3.7)</option>
+                                        <option value="3.3">A- (3.3)</option>
+                                        <option value="3.0">B+ (3.0)</option>
+                                        <option value="2.7">B (2.7)</option>
+                                        <option value="2.3">B- (2.3)</option>
+                                        <option value="2.0">C+ (2.0)</option>
+                                        <option value="1.7">C (1.7)</option>
+                                        <option value="1.3">C- (1.3)</option>
+                                        <option value="1.0">D (1.0)</option>
+                                        <option value="0.0">F (0.0)</option>
+                                    </select>
+                                    <input type="number" class="form-control mb-1" placeholder="Credits" id="courseCredits" min="1" max="6">
+                                    <button class="btn btn-primary w-100" onclick="addCourse()">Add Course</button>
+                                </div>
+                                <div id="coursesList" class="mb-2"></div>
+                                <div class="text-center">
+                                    <h5>GPA: <span id="currentGPA">0.00</span></h5>
+                                    <button class="btn btn-danger" onclick="clearGPA()">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>🔄 Unit Converter</h5>
+                            </div>
+                            <div class="card-body">
+                                <select class="form-select mb-2" id="conversionType">
+                                    <option value="length">Length</option>
+                                    <option value="weight">Weight</option>
+                                    <option value="temperature">Temperature</option>
+                                </select>
+                                <input type="number" class="form-control mb-2" id="convertFrom" placeholder="Enter value">
+                                <select class="form-select mb-2" id="fromUnit"></select>
+                                <select class="form-select mb-2" id="toUnit"></select>
+                                <button class="btn btn-primary w-100 mb-2" onclick="convertUnits()">Convert</button>
+                                <div id="conversionResult" class="text-center fw-bold"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Notes -->
+    <div id="stickyNotesContainer"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Application State
+        let appState = {
+            subjects: JSON.parse(localStorage.getItem('subjects')) || [],
+            tasks: JSON.parse(localStorage.getItem('tasks')) || [],
+            notes: JSON.parse(localStorage.getItem('notes')) || [],
+            flashcards: JSON.parse(localStorage.getItem('flashcards')) || [],
+            goals: JSON.parse(localStorage.getItem('goals')) || [],
+            assignments: JSON.parse(localStorage.getItem('assignments')) || [],
+            timetable: JSON.parse(localStorage.getItem('timetable')) || {},
+            stickyNotes: JSON.parse(localStorage.getItem('stickyNotes')) || [],
+            studyTime: JSON.parse(localStorage.getItem('studyTime')) || { total: 0, daily: {} },
+            courses: JSON.parse(localStorage.getItem('courses')) || [],
+            theme: localStorage.getItem('theme') || 'light'
+        };
+
+        // Timer State
+        let timerState = {
+            minutes: 25,
+            seconds: 0,
+            isRunning: false,
+            interval: null
+        };
+
+        // Calculator State
+        let calcState = {
+            display: '',
+            operation: null,
+            previousValue: null
+        };
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            loadDailyQuote();
+            updateDashboard();
+            generateTimetable();
+            renderAllData();
+            initializeCharts();
+            initializeUnitConverter();
+            
+            // Apply saved theme
+            if (appState.theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        });
+
+        function initializeApp() {
+            // Set current date
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            // Add default subjects if none exist
+            if (appState.subjects.length === 0) {
+                appState.subjects = [
+                    { name: 'Mathematics', color: '#ff6b6b' },
+                    { name: 'Science', color: '#4ecdc4' },
+                    { name: 'English', color: '#45b7d1' },
+                    { name: 'History', color: '#96ceb4' },
+                    { name: 'Art', color: '#feca57' }
+                ];
+                saveToLocalStorage('subjects');
+            }
+
+            updateSubjectSelectors();
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionName = this.dataset.section;
+                showSection(sectionName);
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionName).classList.add('active');
+        }
+
+        // Sidebar Toggle
+        document.getElementById('toggleSidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        });
+
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            
+            this.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            appState.theme = isDark ? 'dark' : 'light';
+            localStorage.setItem('theme', appState.theme);
+        });
+
+        // Particles.js Background
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#667eea" },
+                shape: { type: "circle" },
+                opacity: { value: 0.3, random: false },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: "#667eea", opacity: 0.2, width: 1 },
+                move: { enable: true, speed: 2, direction: "none", random: false, straight: false, out_mode: "out", bounce: false }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: { onhover: { enable: true, mode: "repulse" }, onclick: { enable: true, mode: "push" }, resize: true },
+                modes: { repulse: { distance: 100, duration: 0.4 }, push: { particles_nb: 4 } }
+            },
+            retina_detect: true
+        });
+
+        // Daily Quote
+        async function loadDailyQuote() {
+            try {
+                const response = await fetch('/api/motivational-quote');
+                const data = await response.json();
+                document.getElementById('dailyQuote').textContent = data.quote;
+            } catch (error) {
+                console.error('Error loading quote:', error);
+                document.getElementById('dailyQuote').textContent = 'The expert in anything was once a beginner. - Helen Hayes';
+            }
+        }
+
+        // Dashboard Updates
+        function updateDashboard() {
+            document.getElementById('totalSubjects').textContent = appState.subjects.length;
+            document.getElementById('completedTasks').textContent = appState.tasks.filter(task => task.completed).length;
+            document.getElementById('studyHours').textContent = (appState.studyTime.total / 60).toFixed(1);
+            
+            updateRecentGoals();
+            updateUpcomingTasks();
+        }
+
+        function updateRecentGoals() {
+            const container = document.getElementById('recentGoals');
+            if (appState.goals.length === 0) {
+                container.innerHTML = '<p class="text-muted">No goals set yet. Start by adding some goals!</p>';
+                return;
+            }
+            
+            const recentGoals = appState.goals.slice(-3);
+            container.innerHTML = recentGoals.map(goal => `
+                <div class="mb-2">
+                    <strong>${goal.title}</strong> - ${goal.type}
+                    <div class="progress mt-1">
+                        <div class="progress-bar" style="width: ${goal.progress}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateUpcomingTasks() {
+            const container = document.getElementById('upcomingTasks');
+            const upcomingTasks = appState.tasks.filter(task => !task.completed).slice(0, 3);
+            
+            if (upcomingTasks.length === 0) {
+                container.innerHTML = '<p class="text-muted">No upcoming tasks. Great job staying on top of things!</p>';
+                return;
+            }
+            
+            container.innerHTML = upcomingTasks.map(task => `
+                <div class="mb-2 d-flex justify-content-between">
+                    <span>${task.title}</span>
+                    <span class="badge bg-${task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success'}">${task.priority}</span>
+                </div>
+            `).join('');
+        }
+
+        // Tasks Management
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const priority = document.getElementById('taskPriority');
+            
+            if (input.value.trim()) {
+                const task = {
+                    id: Date.now(),
+                    title: input.value.trim(),
+                    priority: priority.value,
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    dueDate: null
+                };
+                
+                appState.tasks.push(task);
+                saveToLocalStorage('tasks');
+                renderTasks();
+                updateDashboard();
+                
+                input.value = '';
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            if (appState.tasks.length === 0) {
+                container.innerHTML = '<p class="text-muted">No tasks yet. Add your first task above!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.tasks.map(task => `
+                <div class="task-item priority-${task.priority} ${task.completed ? 'opacity-50' : ''}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <input type="checkbox" class="form-check-input me-3" ${task.completed ? 'checked' : ''} 
+                                   onchange="toggleTask(${task.id})">
+                            <span class="${task.completed ? 'text-decoration-line-through' : ''}">${task.title}</span>
+                        </div>
+                        <div>
+                            <span class="badge bg-${task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success'} me-2">
+                                ${task.priority}
+                            </span>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteTask(${task.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleTask(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveToLocalStorage('tasks');
+                renderTasks();
+                updateDashboard();
+            }
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            saveToLocalStorage('tasks');
+            renderTasks();
+            updateDashboard();
+        }
+
+        // Notes Management
+        function addNote() {
+            const subject = document.getElementById('noteSubject').value;
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            
+            if (title.trim() && content.trim()) {
+                const note = {
+                    id: Date.now(),
+                    subject: subject,
+                    title: title.trim(),
+                    content: content.trim(),
+                    createdAt: new Date().toISOString()
+                };
+                
+                appState.notes.push(note);
+                saveToLocalStorage('notes');
+                renderNotes();
+                
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+            }
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesList');
+            if (appState.notes.length === 0) {
+                container.innerHTML = '<p class="text-muted">No notes yet. Create your first note above!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.notes.map(note => `
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title">${note.title}</h6>
+                                <span class="subject-tag" style="background: ${getSubjectColor(note.subject)}">
+                                    ${note.subject}
+                                </span>
+                                <p class="card-text mt-2">${note.content}</p>
+                                <small class="text-muted">${new Date(note.createdAt).toLocaleDateString()}</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteNote(${note.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(id) {
+            appState.notes = appState.notes.filter(n => n.id !== id);
+            saveToLocalStorage('notes');
+            renderNotes();
+        }
+
+        // Flashcards Management
+        function addFlashcard() {
+            const question = document.getElementById('flashcardQuestion').value;
+            const answer = document.getElementById('flashcardAnswer').value;
+            
+            if (question.trim() && answer.trim()) {
+                const flashcard = {
+                    id: Date.now(),
+                    question: question.trim(),
+                    answer: answer.trim(),
+                    createdAt: new Date().toISOString()
+                };
+                
+                appState.flashcards.push(flashcard);
+                saveToLocalStorage('flashcards');
+                renderFlashcards();
+                
+                document.getElementById('flashcardQuestion').value = '';
+                document.getElementById('flashcardAnswer').value = '';
+            }
+        }
+
+        async function generateFlashcardsAI() {
+            const topic = prompt('Enter a topic for AI-generated flashcards:');
+            if (!topic) return;
+            
+            try {
+                const response = await fetch('/api/ai-assistant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: topic,
+                        context: 'flashcards'
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.response) {
+                    // Try to parse JSON flashcards from AI response
+                    try {
+                        const flashcards = JSON.parse(data.response);
+                        flashcards.forEach(card => {
+                            const flashcard = {
+                                id: Date.now() + Math.random(),
+                                question: card.question,
+                                answer: card.answer,
+                                createdAt: new Date().toISOString()
+                            };
+                            appState.flashcards.push(flashcard);
+                        });
+                    } catch {
+                        // If not JSON, create a single flashcard from the response
+                        const flashcard = {
+                            id: Date.now(),
+                            question: `Study topic: ${topic}`,
+                            answer: data.response,
+                            createdAt: new Date().toISOString()
+                        };
+                        appState.flashcards.push(flashcard);
+                    }
+                    
+                    saveToLocalStorage('flashcards');
+                    renderFlashcards();
+                }
+            } catch (error) {
+                console.error('Error generating flashcards:', error);
+                alert('Failed to generate flashcards. Please try again.');
+            }
+        }
+
+        function renderFlashcards() {
+            const container = document.getElementById('flashcardsList');
+            if (appState.flashcards.length === 0) {
+                container.innerHTML = '<p class="text-muted">No flashcards yet. Create some above!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.flashcards.map(card => `
+                <div class="flashcard" onclick="flipCard(this)" data-flipped="false">
+                    <div class="card-content">
+                        <div class="question">${card.question}</div>
+                        <div class="answer d-none">${card.answer}</div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-2" 
+                            onclick="event.stopPropagation(); deleteFlashcard(${card.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(element) {
+            const isFlipped = element.dataset.flipped === 'true';
+            const question = element.querySelector('.question');
+            const answer = element.querySelector('.answer');
+            
+            if (isFlipped) {
+                question.classList.remove('d-none');
+                answer.classList.add('d-none');
+                element.dataset.flipped = 'false';
+            } else {
+                question.classList.add('d-none');
+                answer.classList.remove('d-none');
+                element.dataset.flipped = 'true';
+            }
+        }
+
+        function deleteFlashcard(id) {
+            appState.flashcards = appState.flashcards.filter(f => f.id !== id);
+            saveToLocalStorage('flashcards');
+            renderFlashcards();
+        }
+
+        // Timer Functions
+        function startTimer() {
+            if (!timerState.isRunning) {
+                timerState.isRunning = true;
+                timerState.interval = setInterval(updateTimer, 1000);
+                document.getElementById('startTimer').disabled = true;
+            }
+        }
+
+        function pauseTimer() {
+            timerState.isRunning = false;
+            clearInterval(timerState.interval);
+            document.getElementById('startTimer').disabled = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerState.minutes = 25;
+            timerState.seconds = 0;
+            updateTimerDisplay();
+        }
+
+        function setTimer(minutes) {
+            pauseTimer();
+            timerState.minutes = minutes;
+            timerState.seconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimer() {
+            if (timerState.seconds === 0) {
+                if (timerState.minutes === 0) {
+                    pauseTimer();
+                    alert('Timer finished! Take a break.');
+                    return;
+                }
+                timerState.minutes--;
+                timerState.seconds = 59;
+            } else {
+                timerState.seconds--;
+            }
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timerDisplay');
+            const minutes = timerState.minutes.toString().padStart(2, '0');
+            const seconds = timerState.seconds.toString().padStart(2, '0');
+            display.textContent = `${minutes}:${seconds}`;
+        }
+
+        // Goals Management
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            const type = document.getElementById('goalType');
+            
+            if (input.value.trim()) {
+                const goal = {
+                    id: Date.now(),
+                    title: input.value.trim(),
+                    type: type.value,
+                    progress: 0,
+                    createdAt: new Date().toISOString()
+                };
+                
+                appState.goals.push(goal);
+                saveToLocalStorage('goals');
+                renderGoals();
+                updateDashboard();
+                
+                input.value = '';
+            }
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsList');
+            if (appState.goals.length === 0) {
+                container.innerHTML = '<p class="text-muted">No goals set yet. Add your first goal above!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.goals.map(goal => `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="card-title">${goal.title}</h6>
+                                <span class="badge bg-info">${goal.type}</span>
+                                <div class="progress mt-2 mb-2">
+                                    <div class="progress-bar" style="width: ${goal.progress}%"></div>
+                                </div>
+                                <small class="text-muted">Created: ${new Date(goal.createdAt).toLocaleDateString()}</small>
+                            </div>
+                            <div class="ms-3">
+                                <input type="range" class="form-range mb-2" min="0" max="100" value="${goal.progress}" 
+                                       onchange="updateGoalProgress(${goal.id}, this.value)">
+                                <div class="text-center">${goal.progress}%</div>
+                                <button class="btn btn-sm btn-outline-danger mt-2" onclick="deleteGoal(${goal.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateGoalProgress(id, progress) {
+            const goal = appState.goals.find(g => g.id === id);
+            if (goal) {
+                goal.progress = parseInt(progress);
+                saveToLocalStorage('goals');
+                renderGoals();
+                updateDashboard();
+            }
+        }
+
+        function deleteGoal(id) {
+            appState.goals = appState.goals.filter(g => g.id !== id);
+            saveToLocalStorage('goals');
+            renderGoals();
+            updateDashboard();
+        }
+
+        // Assignments Management
+        function addAssignment() {
+            const title = document.getElementById('assignmentTitle').value;
+            const subject = document.getElementById('assignmentSubject').value;
+            const dueDate = document.getElementById('assignmentDue').value;
+            
+            if (title.trim() && dueDate) {
+                const assignment = {
+                    id: Date.now(),
+                    title: title.trim(),
+                    subject: subject,
+                    dueDate: dueDate,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                
+                appState.assignments.push(assignment);
+                saveToLocalStorage('assignments');
+                renderAssignments();
+                
+                document.getElementById('assignmentTitle').value = '';
+                document.getElementById('assignmentDue').value = '';
+            }
+        }
+
+        function renderAssignments() {
+            const container = document.getElementById('assignmentsList');
+            if (appState.assignments.length === 0) {
+                container.innerHTML = '<p class="text-muted">No assignments yet. Add your first assignment above!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.assignments.map(assignment => {
+                const dueDate = new Date(assignment.dueDate);
+                const isOverdue = dueDate < new Date() && !assignment.completed;
+                
+                return `
+                    <div class="card mb-2 ${isOverdue ? 'border-danger' : ''}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <input type="checkbox" class="form-check-input me-3" ${assignment.completed ? 'checked' : ''} 
+                                           onchange="toggleAssignment(${assignment.id})">
+                                    <div>
+                                        <h6 class="mb-1 ${assignment.completed ? 'text-decoration-line-through' : ''}">${assignment.title}</h6>
+                                        <span class="subject-tag" style="background: ${getSubjectColor(assignment.subject)}">
+                                            ${assignment.subject}
+                                        </span>
+                                        <small class="text-muted d-block">Due: ${dueDate.toLocaleDateString()}</small>
+                                        ${isOverdue ? '<span class="badge bg-danger">Overdue</span>' : ''}
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteAssignment(${assignment.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleAssignment(id) {
+            const assignment = appState.assignments.find(a => a.id === id);
+            if (assignment) {
+                assignment.completed = !assignment.completed;
+                saveToLocalStorage('assignments');
+                renderAssignments();
+            }
+        }
+
+        function deleteAssignment(id) {
+            appState.assignments = appState.assignments.filter(a => a.id !== id);
+            saveToLocalStorage('assignments');
+            renderAssignments();
+        }
+
+        // AI Assistant
+        async function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const context = document.getElementById('aiContext').value;
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage('user', message);
+            input.value = '';
+            
+            try {
+                const response = await fetch('/api/ai-assistant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        context: context
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.response) {
+                    addChatMessage('ai', data.response);
+                } else {
+                    addChatMessage('ai', 'Sorry, I encountered an error. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error sending AI message:', error);
+                addChatMessage('ai', 'Sorry, I\'m having trouble connecting. Please try again later.');
+            }
+        }
+
+        function addChatMessage(sender, message) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? 'You' : 'AI Assistant'}:</strong> ${message}`;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Allow Enter key to send AI messages
+        document.getElementById('aiInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
+        // Calculator Functions
+        function calcInput(value) {
+            calcState.display += value;
+            document.getElementById('calcDisplay').value = calcState.display;
+        }
+
+        function calculate() {
+            try {
+                const result = eval(calcState.display);
+                document.getElementById('calcDisplay').value = result;
+                calcState.display = result.toString();
+            } catch (error) {
+                document.getElementById('calcDisplay').value = 'Error';
+                calcState.display = '';
+            }
+        }
+
+        function clearCalc() {
+            calcState.display = '';
+            document.getElementById('calcDisplay').value = '';
+        }
+
+        // GPA Calculator
+        function addCourse() {
+            const name = document.getElementById('courseName').value;
+            const grade = parseFloat(document.getElementById('courseGrade').value);
+            const credits = parseInt(document.getElementById('courseCredits').value);
+            
+            if (name.trim() && credits > 0) {
+                const course = {
+                    id: Date.now(),
+                    name: name.trim(),
+                    grade: grade,
+                    credits: credits
+                };
+                
+                appState.courses.push(course);
+                saveToLocalStorage('courses');
+                renderCourses();
+                calculateGPA();
+                
+                document.getElementById('courseName').value = '';
+                document.getElementById('courseCredits').value = '';
+            }
+        }
+
+        function renderCourses() {
+            const container = document.getElementById('coursesList');
+            container.innerHTML = appState.courses.map(course => `
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <small>${course.name} (${course.credits} credits)</small>
+                    <div>
+                        <span class="badge bg-primary">${course.grade}</span>
+                        <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteCourse(${course.id})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteCourse(id) {
+            appState.courses = appState.courses.filter(c => c.id !== id);
+            saveToLocalStorage('courses');
+            renderCourses();
+            calculateGPA();
+        }
+
+        function calculateGPA() {
+            if (appState.courses.length === 0) {
+                document.getElementById('currentGPA').textContent = '0.00';
+                return;
+            }
+            
+            const totalPoints = appState.courses.reduce((sum, course) => sum + (course.grade * course.credits), 0);
+            const totalCredits = appState.courses.reduce((sum, course) => sum + course.credits, 0);
+            const gpa = totalPoints / totalCredits;
+            
+            document.getElementById('currentGPA').textContent = gpa.toFixed(2);
+        }
+
+        function clearGPA() {
+            appState.courses = [];
+            saveToLocalStorage('courses');
+            renderCourses();
+            calculateGPA();
+        }
+
+        // Unit Converter
+        function initializeUnitConverter() {
+            const conversionType = document.getElementById('conversionType');
+            conversionType.addEventListener('change', updateUnitOptions);
+            updateUnitOptions();
+        }
+
+        function updateUnitOptions() {
+            const type = document.getElementById('conversionType').value;
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            
+            let units = {};
+            
+            switch (type) {
+                case 'length':
+                    units = {
+                        'mm': 'Millimeters',
+                        'cm': 'Centimeters',
+                        'm': 'Meters',
+                        'km': 'Kilometers',
+                        'in': 'Inches',
+                        'ft': 'Feet',
+                        'yd': 'Yards',
+                        'mi': 'Miles'
+                    };
+                    break;
+                case 'weight':
+                    units = {
+                        'mg': 'Milligrams',
+                        'g': 'Grams',
+                        'kg': 'Kilograms',
+                        'oz': 'Ounces',
+                        'lb': 'Pounds'
+                    };
+                    break;
+                case 'temperature':
+                    units = {
+                        'c': 'Celsius',
+                        'f': 'Fahrenheit',
+                        'k': 'Kelvin'
+                    };
+                    break;
+            }
+            
+            fromUnit.innerHTML = '';
+            toUnit.innerHTML = '';
+            
+            Object.entries(units).forEach(([key, value]) => {
+                fromUnit.appendChild(new Option(value, key));
+                toUnit.appendChild(new Option(value, key));
+            });
+        }
+
+        function convertUnits() {
+            const value = parseFloat(document.getElementById('convertFrom').value);
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const type = document.getElementById('conversionType').value;
+            
+            if (isNaN(value)) {
+                document.getElementById('conversionResult').textContent = 'Please enter a valid number';
+                return;
+            }
+            
+            let result;
+            
+            if (type === 'length') {
+                result = convertLength(value, fromUnit, toUnit);
+            } else if (type === 'weight') {
+                result = convertWeight(value, fromUnit, toUnit);
+            } else if (type === 'temperature') {
+                result = convertTemperature(value, fromUnit, toUnit);
+            }
+            
+            document.getElementById('conversionResult').textContent = `${value} ${fromUnit} = ${result} ${toUnit}`;
+        }
+
+        function convertLength(value, from, to) {
+            const meters = {
+                'mm': 0.001, 'cm': 0.01, 'm': 1, 'km': 1000,
+                'in': 0.0254, 'ft': 0.3048, 'yd': 0.9144, 'mi': 1609.34
+            };
+            return ((value * meters[from]) / meters[to]).toFixed(4);
+        }
+
+        function convertWeight(value, from, to) {
+            const grams = {
+                'mg': 0.001, 'g': 1, 'kg': 1000,
+                'oz': 28.3495, 'lb': 453.592
+            };
+            return ((value * grams[from]) / grams[to]).toFixed(4);
+        }
+
+        function convertTemperature(value, from, to) {
+            let celsius;
+            
+            if (from === 'f') celsius = (value - 32) * 5/9;
+            else if (from === 'k') celsius = value - 273.15;
+            else celsius = value;
+            
+            if (to === 'f') return (celsius * 9/5 + 32).toFixed(2);
+            else if (to === 'k') return (celsius + 273.15).toFixed(2);
+            else return celsius.toFixed(2);
+        }
+
+        // Timetable Management
+        function generateTimetable() {
+            const container = document.getElementById('timetableGrid');
+            const days = ['Time', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const times = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+            
+            container.innerHTML = '';
+            
+            // Create headers
+            days.forEach(day => {
+                const cell = document.createElement('div');
+                cell.className = 'timetable-cell timetable-header';
+                cell.textContent = day;
+                container.appendChild(cell);
+            });
+            
+            // Create time slots
+            times.forEach(time => {
+                // Time column
+                const timeCell = document.createElement('div');
+                timeCell.className = 'timetable-cell timetable-time';
+                timeCell.textContent = time;
+                container.appendChild(timeCell);
+                
+                // Day columns
+                for (let i = 1; i < 8; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'timetable-cell';
+                    cell.contentEditable = true;
+                    cell.onclick = () => editTimetableCell(cell, time, i);
+                    
+                    const key = `${time}-${i}`;
+                    if (appState.timetable[key]) {
+                        cell.textContent = appState.timetable[key];
+                        cell.style.background = getSubjectColor(appState.timetable[key]);
+                        cell.style.color = 'white';
+                    }
+                    
+                    container.appendChild(cell);
+                }
+            });
+        }
+
+        function editTimetableCell(cell, time, day) {
+            const subject = prompt('Enter subject for this time slot:', cell.textContent);
+            if (subject !== null) {
+                const key = `${time}-${day}`;
+                if (subject.trim()) {
+                    appState.timetable[key] = subject.trim();
+                    cell.textContent = subject.trim();
+                    cell.style.background = getSubjectColor(subject.trim());
+                    cell.style.color = 'white';
+                } else {
+                    delete appState.timetable[key];
+                    cell.textContent = '';
+                    cell.style.background = '';
+                    cell.style.color = '';
+                }
+                saveToLocalStorage('timetable');
+            }
+        }
+
+        // Charts
+        function initializeCharts() {
+            // Progress Chart
+            const progressCtx = document.getElementById('progressChart').getContext('2d');
+            new Chart(progressCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: [2, 3, 1, 4, 2, 5, 3],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Subject Chart
+            const subjectCtx = document.getElementById('subjectChart').getContext('2d');
+            new Chart(subjectCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: appState.subjects.map(s => s.name),
+                    datasets: [{
+                        data: appState.subjects.map(() => Math.floor(Math.random() * 10) + 1),
+                        backgroundColor: appState.subjects.map(s => s.color)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Utility Functions
+        function saveToLocalStorage(key) {
+            localStorage.setItem(key, JSON.stringify(appState[key]));
+        }
+
+        function getSubjectColor(subjectName) {
+            const subject = appState.subjects.find(s => s.name === subjectName);
+            return subject ? subject.color : '#667eea';
+        }
+
+        function updateSubjectSelectors() {
+            const noteSubject = document.getElementById('noteSubject');
+            const assignmentSubject = document.getElementById('assignmentSubject');
+            
+            [noteSubject, assignmentSubject].forEach(select => {
+                select.innerHTML = '<option value="general">General</option>';
+                appState.subjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject.name;
+                    option.textContent = subject.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function renderAllData() {
+            renderTasks();
+            renderNotes();
+            renderFlashcards();
+            renderGoals();
+            renderAssignments();
+            renderCourses();
+            calculateGPA();
+        }
+
+        function exportData() {
+            const data = {
+                subjects: appState.subjects,
+                tasks: appState.tasks,
+                notes: appState.notes,
+                flashcards: appState.flashcards,
+                goals: appState.goals,
+                assignments: appState.assignments,
+                timetable: appState.timetable,
+                studyTime: appState.studyTime,
+                courses: appState.courses,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studymaster-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Allow Enter key for task input
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Allow Enter key for goal input
+        document.getElementById('goalInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addGoal();
+            }
+        });
+    </script>
+</body>
+</html>

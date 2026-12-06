@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Garden Story Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0033 25%, #2d1b69 50%, #0f3460 75%, #0a0a0a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 25px;
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.37),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 50px rgba(120, 119, 198, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, #ff00ff, transparent);
+            animation: borderGlow 3s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            animation: headerPulse 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes headerPulse {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.7; }
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 
+                0 0 10px rgba(0, 255, 255, 0.5),
+                0 0 20px rgba(0, 255, 255, 0.3),
+                0 0 30px rgba(255, 0, 255, 0.3);
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ff00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.3); }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.05), rgba(255, 0, 255, 0.05));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .form-section:hover {
+            border-color: rgba(0, 255, 255, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.4),
+                0 0 30px rgba(0, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .form-section:hover::before {
+            opacity: 1;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 18px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            font-size: 1rem;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.9);
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 
+                0 0 0 3px rgba(0, 255, 255, 0.1),
+                0 0 20px rgba(0, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .form-group select option {
+            background: #1a0033;
+            color: white;
+            padding: 10px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 8px 25px rgba(0, 255, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(0, 255, 255, 0.4),
+                0 0 30px rgba(255, 0, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #00ffff, #ff00ff, #00ff00);
+        }
+
+        .btn:active {
+            transform: translateY(-2px) scale(1.01);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.8s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .story-section {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 40px;
+            border-radius: 20px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: none;
+            animation: fadeInUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.03), rgba(255, 0, 255, 0.03));
+            pointer-events: none;
+        }
+
+        .story-section.visible {
+            display: block;
+        }
+
+        .story-title {
+            color: rgba(255, 255, 255, 0.95);
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            text-shadow: 
+                0 0 10px rgba(0, 255, 255, 0.5),
+                0 0 20px rgba(255, 0, 255, 0.3);
+        }
+
+        .story-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ff00);
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .story-content {
+            font-size: 1.2rem;
+            line-height: 1.9;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: justify;
+            margin-bottom: 35px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .story-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.8), rgba(255, 0, 255, 0.8));
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 6px 20px rgba(0, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.9), rgba(255, 0, 255, 0.9));
+            box-shadow: 
+                0 10px 30px rgba(0, 255, 255, 0.3),
+                0 0 20px rgba(255, 0, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .error-message {
+            background: rgba(255, 82, 82, 0.1);
+            color: #ff6b6b;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 8px 25px rgba(255, 82, 82, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: none;
+            text-shadow: 0 0 10px rgba(255, 82, 82, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.3rem;
+            font-family: 'Orbitron', monospace;
+            display: none;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            margin-left: 15px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-top: 3px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 20px;
+                max-width: 95%;
+            }
+
+            .header {
+                padding: 35px 25px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .content {
+                padding: 30px 25px;
+            }
+
+            .form-section {
+                padding: 25px;
+            }
+
+            .story-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn,
+            .btn-secondary {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+
+        .garden-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            vertical-align: middle;
+            filter: drop-shadow(0 0 5px rgba(0, 255, 255, 0.5));
+        }
+
+        .magic-sparkle {
+            position: absolute;
+            font-size: 1.8rem;
+            animation: sparkle 3s infinite;
+            pointer-events: none;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0; 
+                transform: scale(0.5) rotate(0deg); 
+                filter: hue-rotate(0deg);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.2) rotate(180deg); 
+                filter: hue-rotate(180deg);
+            }
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #00ffff, transparent);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .particle:nth-child(2n) {
+            background: radial-gradient(circle, #ff00ff, transparent);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            animation-duration: 8s;
+        }
+
+        .particle:nth-child(3n) {
+            background: radial-gradient(circle, #00ff00, transparent);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            animation-duration: 10s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .form-section h2 {
+            color: rgba(255, 255, 255, 0.95);
+            font-family: 'Orbitron', monospace;
+            text-shadow: 
+                0 0 10px rgba(0, 255, 255, 0.5),
+                0 0 20px rgba(255, 0, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 0.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 1.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 15%; animation-delay: 3.5s;"></div>
+        <div class="particle" style="left: 25%; animation-delay: 4.5s;"></div>
+        <div class="particle" style="left: 35%; animation-delay: 5.5s;"></div>
+        <div class="particle" style="left: 45%; animation-delay: 0.3s;"></div>
+        <div class="particle" style="left: 55%; animation-delay: 1.3s;"></div>
+        <div class="particle" style="left: 65%; animation-delay: 2.3s;"></div>
+        <div class="particle" style="left: 75%; animation-delay: 3.3s;"></div>
+        <div class="particle" style="left: 85%; animation-delay: 4.3s;"></div>
+        <div class="particle" style="left: 95%; animation-delay: 5.3s;"></div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🌺 Magical Garden Story Generator 🌺</h1>
+            <p>Create enchanting tales of magical gardens, mystical creatures, and botanical adventures!</p>
+        </div>
+
+        <div class="content">
+            <div class="error-message" id="errorMessage"></div>
+
+            <form id="storyForm" class="form-section">
+                <h2 style="color: rgba(255, 255, 255, 0.95); margin-bottom: 20px; text-align: center;">
+                    <span class="garden-icon">🧙‍♀️</span>Create Your Garden Adventure
+                </h2>
+
+                <div class="form-group">
+                    <label for="characterName">
+                        <span class="garden-icon">👤</span>Character Name *
+                    </label>
+                    <input type="text" id="characterName" name="characterName" placeholder="Enter your hero's name..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">
+                        <span class="garden-icon">📚</span>Story Style
+                    </label>
+                    <select id="genre" name="genre">
+                        <option value="fantasy">Fantasy Adventure</option>
+                        <option value="whimsical">Whimsical Tale</option>
+                        <option value="magical">Magical Realism</option>
+                        <option value="fairy-tale">Fairy Tale</option>
+                        <option value="nature">Nature Mystery</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="setting">
+                        <span class="garden-icon">🏰</span>Magical Setting (Optional)
+                    </label>
+                    <input type="text" id="setting" name="setting" placeholder="Leave blank for a surprise location, or describe your dream garden realm...">
+                </div>
+
+                <div class="form-group">
+                    <label for="goal">
+                        <span class="garden-icon">⭐</span>Character's Dream/Goal *
+                    </label>
+                    <textarea id="goal" name="goal" placeholder="What does your character hope to achieve in their magical garden? (e.g., 'save the dying flowers', 'find the legendary rainbow seeds', 'create a sanctuary for magical creatures')" required></textarea>
+                </div>
+
+                <button type="submit" class="btn">
+                    <span class="garden-icon">✨</span>Generate My Magical Story
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                Growing your magical story...
+            </div>
+
+            <div class="story-section" id="storySection">
+                <h2 class="story-title" id="storyTitle">Your Magical Garden Adventure</h2>
+                <div class="story-content" id="storyContent"></div>
+                <div class="story-actions">
+                    <button type="button" class="btn btn-secondary" onclick="generateNewStory()">
+                        <span class="garden-icon">🌱</span>Plant Another Story
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="downloadPDF()">
+                        <span class="garden-icon">📖</span>Download as Magical Scroll (PDF)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStory = null;
+        let currentCharacterName = '';
+
+        document.getElementById('storyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                character_name: formData.get('characterName'),
+                genre: formData.get('genre'),
+                setting: formData.get('setting'),
+                goal: formData.get('goal')
+            };
+
+            // Validate required fields
+            if (!data.character_name.trim()) {
+                showError('Please enter a character name.');
+                return;
+            }
+
+            if (!data.goal.trim()) {
+                showError('Please describe your character\'s dream or goal.');
+                return;
+            }
+
+            await generateStory(data);
+        });
+
+        async function generateStory(data) {
+            try {
+                showLoading(true);
+                hideError();
+                hideStory();
+
+                const response = await fetch('/generate_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to generate story');
+                }
+
+                currentStory = result.story;
+                currentCharacterName = result.character_name;
+
+                displayStory(result);
+                addSparkleEffect();
+
+            } catch (error) {
+                console.error('Error generating story:', error);
+                showError(error.message || 'An unexpected error occurred. Please try again.');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayStory(storyData) {
+            const storyTitle = document.getElementById('storyTitle');
+            const storyContent = document.getElementById('storyContent');
+            const storySection = document.getElementById('storySection');
+
+            storyTitle.textContent = `The Magical Garden Adventures of ${storyData.character_name}`;
+            storyContent.textContent = storyData.story;
+            
+            storySection.classList.add('visible');
+            storySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function generateNewStory() {
+            hideStory();
+            document.getElementById('storyForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function downloadPDF() {
+            if (!currentStory) {
+                showError('No story to download. Please generate a story first.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/download_pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        story: currentStory,
+                        character_name: currentCharacterName
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to download PDF');
+                }
+
+                // Create blob and download
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `magical_garden_story_${currentCharacterName.replace(' ', '_').toLowerCase()}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+            } catch (error) {
+                console.error('Error downloading PDF:', error);
+                showError(error.message || 'Failed to download PDF. Please try again.');
+            }
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError() {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.style.display = 'none';
+        }
+
+        function showLoading(show) {
+            const loadingElement = document.getElementById('loading');
+            loadingElement.style.display = show ? 'block' : 'none';
+        }
+
+        function hideStory() {
+            const storySection = document.getElementById('storySection');
+            storySection.classList.remove('visible');
+        }
+
+        function addSparkleEffect() {
+            // Add magical sparkle effects
+            const container = document.querySelector('.container');
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'magic-sparkle';
+                    sparkle.textContent = '✨';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    container.appendChild(sparkle);
+                    
+                    setTimeout(() => {
+                        sparkle.remove();
+                    }, 3000);
+                }, i * 200);
+            }
+        }
+    </script>
+</body>
+</html>

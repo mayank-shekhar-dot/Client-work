@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThoughtPilot - AI Thinking Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #0066cc;
+            --accent-color: #ff6b6b;
+            --dark-bg: #0a0a0a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-light: #e0e0e0;
+            --text-muted: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 107, 107, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(0, 212, 255, 0.5); }
+            to { text-shadow: 0 0 20px rgba(0, 212, 255, 0.8); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .template-selector {
+            margin-bottom: 30px;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .template-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .template-card.active {
+            border-color: var(--primary-color);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .template-card h5 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .template-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: var(--text-light);
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 15px;
+            padding: 12px 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-primary:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover:before {
+            left: 100%;
+        }
+
+        .response-section {
+            min-height: 200px;
+        }
+
+        .ai-response {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            color: var(--primary-color);
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .typing-indicator.show {
+            display: flex;
+        }
+
+        .dots {
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .thoughts-timeline {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) transparent;
+        }
+
+        .thoughts-timeline::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .thoughts-timeline::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .thoughts-timeline::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .thought-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .thought-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .thought-meta {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .thought-content {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .thought-response {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 10px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error-message {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 127, 0.1);
+            border: 1px solid rgba(0, 255, 127, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #00ff7f;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-brain"></i> ThoughtPilot</h1>
+            <p class="subtitle">Your AI-powered thinking assistant for structured brainstorming and problem-solving</p>
+        </div>
+
+        <!-- Template Selector -->
+        <div class="glass-card">
+            <h3><i class="fas fa-layer-group"></i> Choose Your Thinking Mode</h3>
+            <div class="template-selector">
+                <div class="template-grid" id="templateGrid">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="glass-card">
+            <h3><i class="fas fa-lightbulb"></i> Share Your Thoughts</h3>
+            <div class="input-section">
+                <div class="input-group">
+                    <textarea 
+                        class="form-control" 
+                        id="thoughtInput" 
+                        rows="4" 
+                        placeholder="What's on your mind? Describe your problem, idea, or question..."
+                    ></textarea>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="processBtn">
+                        <i class="fas fa-rocket"></i> Process Thought
+                    </button>
+                    <button class="btn btn-outline-primary" id="expandBtn">
+                        <i class="fas fa-expand-arrows-alt"></i> Expand Idea
+                    </button>
+                    <button class="btn btn-outline-primary" id="synthesizeBtn">
+                        <i class="fas fa-magic"></i> Synthesize Recent
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Section -->
+        <div class="glass-card response-section">
+            <h3><i class="fas fa-robot"></i> AI Analysis</h3>
+            <div class="typing-indicator" id="typingIndicator">
+                <i class="fas fa-brain"></i>
+                <span>ThoughtPilot is processing your thoughts</span>
+                <div class="dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+            <div id="responseContainer">
+                <div class="text-center" style="color: var(--text-muted); padding: 40px;">
+                    <i class="fas fa-comments fa-3x" style="margin-bottom: 20px;"></i>
+                    <p>Your AI-powered insights will appear here...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thoughts Timeline -->
+        <div class="glass-card">
+            <h3><i class="fas fa-history"></i> Thought Timeline</h3>
+            <div class="thoughts-timeline" id="thoughtsTimeline">
+                <div class="text-center" style="color: var(--text-muted); padding: 40px;">
+                    <i class="fas fa-clock fa-2x" style="margin-bottom: 20px;"></i>
+                    <p>Your thinking journey will be tracked here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class ThoughtPilot {
+            constructor() {
+                this.selectedTemplate = 'general';
+                this.thoughts = [];
+                this.templates = {};
+                this.init();
+            }
+
+            async init() {
+                await this.loadTemplates();
+                this.setupEventListeners();
+                this.loadThoughts();
+            }
+
+            async loadTemplates() {
+                try {
+                    const response = await fetch('/api/templates');
+                    this.templates = await response.json();
+                    this.renderTemplates();
+                } catch (error) {
+                    console.error('Error loading templates:', error);
+                }
+            }
+
+            renderTemplates() {
+                const grid = document.getElementById('templateGrid');
+                
+                // Add general template
+                const generalCard = this.createTemplateCard('general', {
+                    name: 'General Thinking',
+                    description: 'Open-ended thinking assistance'
+                });
+                grid.appendChild(generalCard);
+
+                // Add specific templates
+                Object.entries(this.templates).forEach(([key, template]) => {
+                    const card = this.createTemplateCard(key, template);
+                    grid.appendChild(card);
+                });
+
+                // Set general as active by default
+                document.querySelector('[data-template="general"]').classList.add('active');
+            }
+
+            createTemplateCard(key, template) {
+                const card = document.createElement('div');
+                card.className = 'template-card';
+                card.dataset.template = key;
+                card.innerHTML = `
+                    <h5>${template.name}</h5>
+                    <p>${template.description}</p>
+                `;
+                
+                card.addEventListener('click', () => this.selectTemplate(key));
+                return card;
+            }
+
+            selectTemplate(templateKey) {
+                // Remove active class from all cards
+                document.querySelectorAll('.template-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+                
+                // Add active class to selected card
+                document.querySelector(`[data-template="${templateKey}"]`).classList.add('active');
+                
+                this.selectedTemplate = templateKey;
+                
+                // Update placeholder text
+                const input = document.getElementById('thoughtInput');
+                const placeholders = {
+                    general: "What's on your mind? Describe your problem, idea, or question...",
+                    swot: "Enter the topic you'd like to analyze with SWOT framework...",
+                    decision: "Describe the decision you need to make...",
+                    problem_solution: "What problem are you trying to solve?",
+                    brainstorm: "What topic would you like to brainstorm ideas for?",
+                    startup_validator: "Describe your startup idea for validation..."
+                };
+                
+                input.placeholder = placeholders[templateKey] || placeholders.general;
+            }
+
+            setupEventListeners() {
+                document.getElementById('processBtn').addEventListener('click', () => this.processThought());
+                document.getElementById('expandBtn').addEventListener('click', () => this.expandThought());
+                document.getElementById('synthesizeBtn').addEventListener('click', () => this.synthesizeThoughts());
+                
+                // Enter key to process
+                document.getElementById('thoughtInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        this.processThought();
+                    }
+                });
+            }
+
+            async processThought() {
+                const input = document.getElementById('thoughtInput');
+                const thoughtText = input.value.trim();
+                
+                if (!thoughtText) {
+                    this.showError('Please enter your thoughts first.');
+                    return;
+                }
+
+                this.showLoading(true);
+                
+                try {
+                    const response = await fetch('/api/process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            input: thoughtText,
+                            template: this.selectedTemplate
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.displayResponse(result.response);
+                        this.addToTimeline(thoughtText, result.response, result.timestamp);
+                        input.value = '';
+                        this.showSuccess('Thought processed successfully!');
+                    } else {
+                        this.showError(result.error || 'Failed to process thought');
+                    }
+                } catch (error) {
+                    console.error('Error processing thought:', error);
+                    this.showError('Network error. Please try again.');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async expandThought() {
+                const input = document.getElementById('thoughtInput');
+                const thoughtText = input.value.trim();
+                
+                if (!thoughtText) {
+                    this.showError('Please enter a thought to expand.');
+                    return;
+                }
+
+                this.showLoading(true);
+                
+                try {
+                    const response = await fetch('/api/expand', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            thought: thoughtText
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.displayResponse(result.expanded_response);
+                        this.addToTimeline(`[EXPANDED] ${thoughtText}`, result.expanded_response, new Date().toISOString());
+                        input.value = '';
+                        this.showSuccess('Thought expanded successfully!');
+                    } else {
+                        this.showError(result.error || 'Failed to expand thought');
+                    }
+                } catch (error) {
+                    console.error('Error expanding thought:', error);
+                    this.showError('Network error. Please try again.');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async synthesizeThoughts() {
+                if (this.thoughts.length < 2) {
+                    this.showError('You need at least 2 thoughts to synthesize.');
+                    return;
+                }
+
+                // Use the most recent 3 thoughts for synthesis
+                const recentThoughts = this.thoughts.slice(0, 3);
+                const thoughtIds = recentThoughts.map(t => t.id);
+
+                this.showLoading(true);
+                
+                try {
+                    const response = await fetch('/api/synthesize', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            thought_ids: thoughtIds
+                        })
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.displayResponse(result.synthesis);
+                        this.addToTimeline(`[SYNTHESIS] Combined ${result.synthesized_count} thoughts`, result.synthesis, new Date().toISOString());
+                        this.showSuccess(`Successfully synthesized ${result.synthesized_count} thoughts!`);
+                    } else {
+                        this.showError(result.error || 'Failed to synthesize thoughts');
+                    }
+                } catch (error) {
+                    console.error('Error synthesizing thoughts:', error);
+                    this.showError('Network error. Please try again.');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            displayResponse(response) {
+                const container = document.getElementById('responseContainer');
+                container.innerHTML = `
+                    <div class="ai-response">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-robot text-primary me-2"></i>
+                            <strong>ThoughtPilot Analysis</strong>
+                        </div>
+                        <div class="response-content">${this.formatResponse(response)}</div>
+                    </div>
+                `;
+            }
+
+            formatResponse(response) {
+                // Convert line breaks to HTML and add basic formatting
+                return response
+                    .replace(/\n\n/g, '</p><p>')
+                    .replace(/\n/g, '<br>')
+                    .replace(/^/, '<p>')
+                    .replace(/$/, '</p>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+            }
+
+            addToTimeline(content, response, timestamp) {
+                const thought = {
+                    id: Date.now(),
+                    content,
+                    response,
+                    timestamp: new Date(timestamp)
+                };
+                
+                this.thoughts.unshift(thought);
+                this.renderTimeline();
+            }
+
+            async loadThoughts() {
+                try {
+                    const response = await fetch('/api/thoughts');
+                    const thoughts = await response.json();
+                    this.thoughts = thoughts.map(t => ({
+                        id: t.id,
+                        content: t.content,
+                        response: t.ai_response,
+                        timestamp: new Date(t.timestamp)
+                    }));
+                    this.renderTimeline();
+                } catch (error) {
+                    console.error('Error loading thoughts:', error);
+                }
+            }
+
+            renderTimeline() {
+                const timeline = document.getElementById('thoughtsTimeline');
+                
+                if (this.thoughts.length === 0) {
+                    timeline.innerHTML = `
+                        <div class="text-center" style="color: var(--text-muted); padding: 40px;">
+                            <i class="fas fa-clock fa-2x" style="margin-bottom: 20px;"></i>
+                            <p>Your thinking journey will be tracked here...</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                timeline.innerHTML = this.thoughts.map(thought => `
+                    <div class="thought-item">
+                        <div class="thought-meta">
+                            <i class="fas fa-clock"></i>
+                            ${thought.timestamp.toLocaleString()}
+                        </div>
+                        <div class="thought-content">
+                            <strong>You:</strong> ${thought.content}
+                        </div>
+                        <div class="thought-response">
+                            <strong>ThoughtPilot:</strong> ${this.truncateText(thought.response, 200)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            truncateText(text, maxLength) {
+                if (text.length <= maxLength) return text;
+                return text.substring(0, maxLength) + '...';
+            }
+
+            showLoading(show) {
+                const indicator = document.getElementById('typingIndicator');
+                const processBtn = document.getElementById('processBtn');
+                const expandBtn = document.getElementById('expandBtn');
+                const synthesizeBtn = document.getElementById('synthesizeBtn');
+                
+                if (show) {
+                    indicator.classList.add('show');
+                    processBtn.disabled = true;
+                    expandBtn.disabled = true;
+                    synthesizeBtn.disabled = true;
+                    document.body.classList.add('loading');
+                } else {
+                    indicator.classList.remove('show');
+                    processBtn.disabled = false;
+                    expandBtn.disabled = false;
+                    synthesizeBtn.disabled = false;
+                    document.body.classList.remove('loading');
+                }
+            }
+
+            showError(message) {
+                const container = document.getElementById('responseContainer');
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        ${message}
+                    </div>
+                `;
+            }
+
+            showSuccess(message) {
+                const container = document.getElementById('responseContainer');
+                const existingContent = container.innerHTML;
+                container.innerHTML = `
+                    <div class="success-message">
+                        <i class="fas fa-check-circle me-2"></i>
+                        ${message}
+                    </div>
+                    ${existingContent}
+                `;
+                
+                // Remove success message after 3 seconds
+                setTimeout(() => {
+                    const successMsg = container.querySelector('.success-message');
+                    if (successMsg) successMsg.remove();
+                }, 3000);
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new ThoughtPilot();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextGlowAI - Enhance Your Text</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            min-height: 0;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .glow-box {
+            background: rgba(20, 20, 20, 0.8);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glow-box:hover {
+            border-color: rgba(0, 245, 255, 0.6);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #00f5ff;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .style-select {
+            flex: 1;
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .style-select:focus {
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        .style-select option {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .text-area {
+            flex: 1;
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            color: #ffffff;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            transition: all 0.3s ease;
+            min-height: 200px;
+        }
+
+        .text-area:focus {
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        .text-area::placeholder {
+            color: #666;
+        }
+
+        .output-area {
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid rgba(255, 0, 245, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            color: #ffffff;
+            font-size: 1rem;
+            line-height: 1.6;
+            min-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .output-area.empty {
+            color: #666;
+            font-style: italic;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            background: linear-gradient(45deg, rgba(0, 245, 255, 0.2), rgba(255, 0, 245, 0.2));
+            border: 2px solid rgba(0, 245, 255, 0.5);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-width: 120px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, rgba(0, 245, 255, 0.3), rgba(255, 0, 245, 0.3));
+            border-color: rgba(0, 245, 255, 0.8);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            background: linear-gradient(45deg, rgba(0, 245, 255, 0.2), rgba(255, 0, 245, 0.2));
+            border-color: rgba(0, 245, 255, 0.5);
+            box-shadow: none;
+        }
+
+        .btn.primary {
+            background: linear-gradient(45deg, #00f5ff, #ff00f5);
+            border-color: transparent;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .btn.primary:hover {
+            background: linear-gradient(45deg, #33f7ff, #ff33f7);
+            box-shadow: 0 0 40px rgba(0, 245, 255, 0.5);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00f5ff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .success {
+            color: #44ff44;
+            background: rgba(68, 255, 68, 0.1);
+            border: 1px solid rgba(68, 255, 68, 0.3);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+                gap: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .glow-box {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TextGlowAI</h1>
+            <p>Enhance your text with AI-powered style transformation</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <div class="glow-box">
+                    <h2 class="section-title">Input Text</h2>
+                    <div class="controls">
+                        <select id="styleSelect" class="style-select">
+                            <option value="casual">Casual</option>
+                            <option value="formal">Formal</option>
+                            <option value="poetic">Poetic</option>
+                            <option value="friendly">Friendly</option>
+                            <option value="professional_email">Professional Email</option>
+                        </select>
+                    </div>
+                    <textarea 
+                        id="inputText" 
+                        class="text-area" 
+                        placeholder="Enter your text here to enhance it with AI..."
+                    ></textarea>
+                    <div class="button-group">
+                        <button id="enhanceBtn" class="btn primary">Enhance Text</button>
+                        <button id="clearBtn" class="btn">Clear</button>
+                    </div>
+                    <div id="errorMessage" class="error" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <div class="glow-box">
+                    <h2 class="section-title">Enhanced Text</h2>
+                    <div id="outputText" class="output-area empty">
+                        Your enhanced text will appear here...
+                    </div>
+                    <div class="button-group">
+                        <button id="copyBtn" class="btn" disabled>Copy Output</button>
+                    </div>
+                    <div id="successMessage" class="success" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const styleSelect = document.getElementById('styleSelect');
+        const enhanceBtn = document.getElementById('enhanceBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+
+        // State
+        let isProcessing = false;
+
+        // Event Listeners
+        enhanceBtn.addEventListener('click', enhanceText);
+        clearBtn.addEventListener('click', clearText);
+        copyBtn.addEventListener('click', copyOutput);
+        inputText.addEventListener('input', handleInputChange);
+
+        // Functions
+        function handleInputChange() {
+            const hasText = inputText.value.trim().length > 0;
+            enhanceBtn.disabled = !hasText || isProcessing;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            successMessage.style.display = 'none';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            errorMessage.style.display = 'none';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        async function enhanceText() {
+            const text = inputText.value.trim();
+            const style = styleSelect.value;
+
+            if (!text) {
+                showError('Please enter some text to enhance.');
+                return;
+            }
+
+            isProcessing = true;
+            enhanceBtn.disabled = true;
+            enhanceBtn.innerHTML = '<span class="loading"></span>Enhancing...';
+
+            try {
+                const response = await fetch('/enhance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        style: style
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    outputText.textContent = data.enhanced_text;
+                    outputText.classList.remove('empty');
+                    copyBtn.disabled = false;
+                    showSuccess('Text enhanced successfully!');
+                } else {
+                    throw new Error(data.error || 'Failed to enhance text');
+                }
+            } catch (error) {
+                console.error('Error enhancing text:', error);
+                showError(error.message || 'Failed to enhance text. Please try again.');
+            } finally {
+                isProcessing = false;
+                enhanceBtn.disabled = false;
+                enhanceBtn.innerHTML = 'Enhance Text';
+            }
+        }
+
+        function clearText() {
+            inputText.value = '';
+            outputText.textContent = 'Your enhanced text will appear here...';
+            outputText.classList.add('empty');
+            copyBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            enhanceBtn.disabled = true;
+        }
+
+        async function copyOutput() {
+            if (outputText.classList.contains('empty')) {
+                showError('No text to copy.');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText.textContent);
+                showSuccess('Text copied to clipboard!');
+            } catch (error) {
+                console.error('Failed to copy text:', error);
+                showError('Failed to copy text. Please try selecting and copying manually.');
+            }
+        }
+
+        // Initialize
+        handleInputChange();
+    </script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyXpress - Learn Fast. Learn Smart. Learn Your Way.</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fas fa-brain me-2"></i>StudyXpress
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#study-buddy">AI Buddy</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#notes">Notes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#quiz">Quiz</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tools">Tools</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        Learn Fast. Learn Smart. <span class="text-primary">Learn Your Way.</span>
+                    </h1>
+                    <p class="lead mb-4">
+                        AI-powered study companion that helps you understand concepts, generate notes, create quizzes, and accelerate your learning journey.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-primary btn-lg" onclick="scrollToSection('study-buddy')">
+                            <i class="fas fa-robot me-2"></i>Start Learning
+                        </button>
+                        <button class="btn btn-outline-secondary btn-lg" onclick="scrollToSection('tools')">
+                            <i class="fas fa-tools me-2"></i>Explore Tools
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="hero-illustration">
+                        <i class="fas fa-graduation-cap hero-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Study Buddy Section -->
+    <section id="study-buddy" class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="text-center mb-5">
+                        <h2 class="display-5 fw-bold">
+                            <i class="fas fa-robot text-primary me-3"></i>AI Study Buddy
+                        </h2>
+                        <p class="lead">Ask any question and get instant, clear explanations</p>
+                    </div>
+                    
+                    <div class="card shadow-lg">
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="studyQuestion" class="form-label">What would you like to learn?</label>
+                                <textarea class="form-control" id="studyQuestion" rows="3" 
+                                    placeholder="e.g., Explain photosynthesis in simple terms"></textarea>
+                            </div>
+                            <button class="btn btn-primary w-100" onclick="askStudyBuddy()">
+                                <i class="fas fa-paper-plane me-2"></i>Ask AI Buddy
+                            </button>
+                            
+                            <div id="studyBuddyLoading" class="text-center mt-3 d-none">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Processing...</span>
+                                </div>
+                                <p class="mt-2">AI is thinking...</p>
+                            </div>
+                            
+                            <div id="studyBuddyResponse" class="mt-4 d-none">
+                                <div class="alert alert-info">
+                                    <h6><i class="fas fa-robot me-2"></i>AI Study Buddy Response:</h6>
+                                    <div id="studyBuddyContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notes Generation Section -->
+    <section id="notes" class="py-5 bg-dark">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="text-center mb-5">
+                        <h2 class="display-5 fw-bold">
+                            <i class="fas fa-sticky-note text-warning me-3"></i>Instant Topic Notes
+                        </h2>
+                        <p class="lead">Generate comprehensive study notes on any topic</p>
+                    </div>
+                    
+                    <div class="card shadow-lg">
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label for="noteTopic" class="form-label">Enter a topic</label>
+                                <input type="text" class="form-control" id="noteTopic" 
+                                    placeholder="e.g., World War II, Calculus Derivatives, DNA Structure">
+                            </div>
+                            <button class="btn btn-warning w-100" onclick="generateNotes()">
+                                <i class="fas fa-magic me-2"></i>Generate Notes
+                            </button>
+                            
+                            <div id="notesLoading" class="text-center mt-3 d-none">
+                                <div class="spinner-border text-warning" role="status">
+                                    <span class="visually-hidden">Generating notes...</span>
+                                </div>
+                                <p class="mt-2">Creating your study notes...</p>
+                            </div>
+                            
+                            <div id="notesResponse" class="mt-4 d-none">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6><i class="fas fa-file-alt me-2"></i>Generated Notes:</h6>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="exportPDF('notes')">
+                                        <i class="fas fa-download me-1"></i>Export PDF
+                                    </button>
+                                </div>
+                                <div id="notesContent" class="notes-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz Builder Section -->
+    <section id="quiz" class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="text-center mb-5">
+                        <h2 class="display-5 fw-bold">
+                            <i class="fas fa-question-circle text-success me-3"></i>Smart Quiz Builder
+                        </h2>
+                        <p class="lead">Create interactive quizzes to test your knowledge</p>
+                    </div>
+                    
+                    <div class="card shadow-lg">
+                        <div class="card-body p-4">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <label for="quizTopic" class="form-label">Quiz topic</label>
+                                    <input type="text" class="form-control" id="quizTopic" 
+                                        placeholder="e.g., American History, Algebra, Biology">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="numQuestions" class="form-label">Questions</label>
+                                    <select class="form-select" id="numQuestions">
+                                        <option value="3">3 Questions</option>
+                                        <option value="5" selected>5 Questions</option>
+                                        <option value="10">10 Questions</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-success w-100 mt-3" onclick="createQuiz()">
+                                <i class="fas fa-plus-circle me-2"></i>Create Quiz
+                            </button>
+                            
+                            <div id="quizLoading" class="text-center mt-3 d-none">
+                                <div class="spinner-border text-success" role="status">
+                                    <span class="visually-hidden">Creating quiz...</span>
+                                </div>
+                                <p class="mt-2">Building your quiz...</p>
+                            </div>
+                            
+                            <div id="quizResponse" class="mt-4 d-none">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6><i class="fas fa-list-alt me-2"></i>Your Quiz:</h6>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="exportPDF('quiz')">
+                                        <i class="fas fa-download me-1"></i>Export PDF
+                                    </button>
+                                </div>
+                                <div id="quizContent" class="quiz-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section id="tools" class="py-5 bg-dark">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold">
+                    <i class="fas fa-tools text-info me-3"></i>Learning Tools
+                </h2>
+                <p class="lead">Additional AI-powered tools to enhance your study experience</p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Web Summarizer -->
+                <div class="col-lg-6">
+                    <div class="card h-100 shadow-lg">
+                        <div class="card-body p-4">
+                            <h5 class="card-title">
+                                <i class="fas fa-globe text-info me-2"></i>Web Snippet Summarizer
+                            </h5>
+                            <p class="card-text">Paste any article URL and get a study-ready summary</p>
+                            
+                            <div class="mb-3">
+                                <input type="url" class="form-control" id="webUrl" 
+                                    placeholder="https://example.com/article">
+                            </div>
+                            <button class="btn btn-info w-100" onclick="summarizeUrl()">
+                                <i class="fas fa-compress-alt me-2"></i>Summarize
+                            </button>
+                            
+                            <div id="urlLoading" class="text-center mt-3 d-none">
+                                <div class="spinner-border text-info" role="status">
+                                    <span class="visually-hidden">Summarizing...</span>
+                                </div>
+                            </div>
+                            
+                            <div id="urlResponse" class="mt-3 d-none">
+                                <div class="alert alert-info">
+                                    <h6><i class="fas fa-file-text me-2"></i>Summary:</h6>
+                                    <div id="urlContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- YouTube Explainer -->
+                <div class="col-lg-6">
+                    <div class="card h-100 shadow-lg">
+                        <div class="card-body p-4">
+                            <h5 class="card-title">
+                                <i class="fab fa-youtube text-danger me-2"></i>YouTube Explainer
+                            </h5>
+                            <p class="card-text">Get study guidance for educational YouTube videos</p>
+                            
+                            <div class="mb-3">
+                                <input type="url" class="form-control" id="youtubeUrl" 
+                                    placeholder="https://youtube.com/watch?v=...">
+                            </div>
+                            <button class="btn btn-danger w-100" onclick="explainYoutube()">
+                                <i class="fas fa-play me-2"></i>Analyze Video
+                            </button>
+                            
+                            <div id="youtubeLoading" class="text-center mt-3 d-none">
+                                <div class="spinner-border text-danger" role="status">
+                                    <span class="visually-hidden">Analyzing...</span>
+                                </div>
+                            </div>
+                            
+                            <div id="youtubeResponse" class="mt-3 d-none">
+                                <div class="alert alert-danger">
+                                    <h6><i class="fab fa-youtube me-2"></i>Study Guide:</h6>
+                                    <div id="youtubeContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Footer -->
+    <footer class="bg-dark py-4 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">
+                        <i class="fas fa-brain me-2"></i>StudyXpress
+                    </h5>
+                    <p class="text-muted small mb-0">No delay. Just express study with AI every day.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted small mb-0">
+                        Powered by AI • Built for Students
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+<style>/* Custom styles for StudyXpress */
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #02040c 0%, #d3cadb 100%);
+    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+/* Hero section */
+.hero-section {
+    background: var(--primary-gradient);
+    color: white;
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+}
+
+.hero-illustration {
+    animation: float 3s ease-in-out infinite;
+}
+
+.hero-icon {
+    font-size: 8rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Loading animations */
+.spinner-border {
+    animation: spin 1s linear infinite;
+}
+
+/* Content areas */
+.notes-content, .quiz-content {
+    background: var(--bs-gray-800);
+    border-radius: 10px;
+    padding: 1.5rem;
+    border-left: 4px solid var(--bs-primary);
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Progress cards */
+.card .fa-2x {
+    transition: transform 0.3s ease;
+}
+
+.card:hover .fa-2x {
+    transform: scale(1.1);
+}
+
+/* Navigation */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .hero-icon {
+        font-size: 4rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .display-5 {
+        font-size: 1.8rem;
+    }
+}
+
+/* Alert styles */
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+/* Form controls */
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 2px solid var(--bs-gray-600);
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Section spacing */
+section {
+    scroll-margin-top: 80px;
+}
+</style>
+<script>// StudyXpress Frontend JavaScript
+
+// Global variables for tracking progress
+let progress = {
+    questionsAsked: 0,
+    notesGenerated: 0,
+    quizzesCreated: 0,
+    pdfsExported: 0
+};
+
+// Load progress from localStorage on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadProgress();
+    updateProgressDisplay();
+});
+
+// Save progress to localStorage
+function saveProgress() {
+    localStorage.setItem('studyxpress-progress', JSON.stringify(progress));
+}
+
+// Load progress from localStorage
+function loadProgress() {
+    const saved = localStorage.getItem('studyxpress-progress');
+    if (saved) {
+        progress = { ...progress, ...JSON.parse(saved) };
+    }
+}
+
+// Update progress display
+function updateProgressDisplay() {
+    document.getElementById('questionsAsked').textContent = progress.questionsAsked;
+    document.getElementById('notesGenerated').textContent = progress.notesGenerated;
+    document.getElementById('quizzesCreated').textContent = progress.quizzesCreated;
+    document.getElementById('pdfsExported').textContent = progress.pdfsExported;
+}
+
+// Smooth scroll to section
+function scrollToSection(sectionId) {
+    document.getElementById(sectionId).scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+// Show loading state
+function showLoading(loadingId) {
+    document.getElementById(loadingId).classList.remove('d-none');
+}
+
+// Hide loading state
+function hideLoading(loadingId) {
+    document.getElementById(loadingId).classList.add('d-none');
+}
+
+// Show response
+function showResponse(responseId, content, contentId) {
+    document.getElementById(contentId).innerHTML = content;
+    document.getElementById(responseId).classList.remove('d-none');
+}
+
+// AI Study Buddy functionality
+async function askStudyBuddy() {
+    const question = document.getElementById('studyQuestion').value.trim();
+    
+    if (!question) {
+        alert('Please enter a question first!');
+        return;
+    }
+    
+    showLoading('studyBuddyLoading');
+    
+    try {
+        const response = await fetch('/api/study-buddy', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ question: question })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.response) {
+            showResponse('studyBuddyResponse', data.response, 'studyBuddyContent');
+            progress.questionsAsked++;
+            saveProgress();
+            updateProgressDisplay();
+        } else {
+            alert('⚠️ Study Buddy failed to respond: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        ;
+    } finally {
+        hideLoading('studyBuddyLoading');
+    }
+}
+
+
+// Generate Notes functionality
+async function generateNotes() {
+    const topic = document.getElementById('noteTopic').value.trim();
+    
+    if (!topic) {
+        alert('Please enter a topic first!');
+        return;
+    }
+    
+    showLoading('notesLoading');
+    
+    try {
+        const response = await fetch('/api/generate-notes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ topic: topic })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResponse('notesResponse', data.notes, 'notesContent');
+            progress.notesGenerated++;
+            saveProgress();
+            updateProgressDisplay();
+            
+            // Store notes for PDF export
+            window.lastGeneratedNotes = {
+                title: `Notes: ${topic}`,
+                content: data.notes,
+                type: 'notes'
+            };
+        } else {
+;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        ;
+    } finally {
+        hideLoading('notesLoading');
+    }
+}
+
+// Create Quiz functionality
+async function createQuiz() {
+    const topic = document.getElementById('quizTopic').value.trim();
+    const numQuestions = document.getElementById('numQuestions').value;
+    
+    if (!topic) {
+        alert('Please enter a quiz topic first!');
+        return;
+    }
+    
+    showLoading('quizLoading');
+    
+    try {
+        const response = await fetch('/api/create-quiz', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                topic: topic,
+                num_questions: numQuestions
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResponse('quizResponse', data.quiz, 'quizContent');
+            progress.quizzesCreated++;
+            saveProgress();
+            updateProgressDisplay();
+            
+            // Store quiz for PDF export
+            window.lastGeneratedQuiz = {
+                title: `Quiz: ${topic}`,
+                content: data.quiz,
+                type: 'quiz'
+            };
+        } else {
+           ;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+       ;
+    } finally {
+        hideLoading('quizLoading');
+    }
+}
+
+// Summarize URL functionality
+async function summarizeUrl() {
+    const url = document.getElementById('webUrl').value.trim();
+    
+    if (!url) {
+        alert('Please enter a URL first!');
+        return;
+    }
+    
+    // Basic URL validation
+    if (!isValidUrl(url)) {
+        alert('Please enter a valid URL!');
+        return;
+    }
+    
+    showLoading('urlLoading');
+    
+    try {
+        const response = await fetch('/api/summarize-url', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ url: url })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResponse('urlResponse', data.summary, 'urlContent');
+        } else {
+           ;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+       ;
+    } finally {
+        hideLoading('urlLoading');
+    }
+}
+
+// YouTube Explainer functionality
+async function explainYoutube() {
+    const url = document.getElementById('youtubeUrl').value.trim();
+    
+    if (!url) {
+        alert('Please enter a YouTube URL first!');
+        return;
+    }
+    
+    // Basic YouTube URL validation
+    if (!isValidYouTubeUrl(url)) {
+        alert('Please enter a valid YouTube URL!');
+        return;
+    }
+    
+    showLoading('youtubeLoading');
+    
+    try {
+        const response = await fetch('/api/explain-youtube', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ url: url })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showResponse('youtubeResponse', data.explanation, 'youtubeContent');
+        } else {
+           ;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        ;
+    } finally {
+        hideLoading('youtubeLoading');
+    }
+}
+
+// Export PDF functionality
+async function exportPDF(type) {
+    let exportData;
+    
+    if (type === 'notes' && window.lastGeneratedNotes) {
+        exportData = window.lastGeneratedNotes;
+    } else if (type === 'quiz' && window.lastGeneratedQuiz) {
+        exportData = window.lastGeneratedQuiz;
+    } else {
+        alert('No content available to export. Please generate some content first!');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/export-pdf', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(exportData)
+        });
+        
+        if (response.ok) {
+            // Create a blob from the response and download it
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${exportData.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            progress.pdfsExported++;
+            saveProgress();
+            updateProgressDisplay();
+        } else {
+            const data = await response.json();
+          ;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        ;
+    }
+}
+
+// Utility functions
+function isValidUrl(string) {
+    try {
+        new URL(string);
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+function isValidYouTubeUrl(url) {
+    const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+/;
+    return youtubeRegex.test(url);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(event) {
+    // Ctrl/Cmd + Enter to submit forms
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        const activeElement = document.activeElement;
+        
+        if (activeElement.id === 'studyQuestion') {
+            askStudyBuddy();
+        } else if (activeElement.id === 'noteTopic') {
+            generateNotes();
+        } else if (activeElement.id === 'quizTopic') {
+            createQuiz();
+        } else if (activeElement.id === 'webUrl') {
+            summarizeUrl();
+        } else if (activeElement.id === 'youtubeUrl') {
+            explainYoutube();
+        }
+    }
+});
+
+// Auto-resize textareas
+document.addEventListener('input', function(event) {
+    if (event.target.tagName === 'TEXTAREA') {
+        event.target.style.height = 'auto';
+        event.target.style.height = event.target.scrollHeight + 'px';
+    }
+});
+
+// Show success messages for better UX
+function showSuccessMessage(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-bg-success border-0 position-fixed top-0 end-0 m-3';
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-check-circle me-2"></i>${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    // Remove toast element after it's hidden
+    toast.addEventListener('hidden.bs.toast', function() {
+        document.body.removeChild(toast);
+    });
+}
+
+// Add success notifications for completed actions
+const originalShowResponse = showResponse;
+showResponse = function(responseId, content, contentId) {
+    originalShowResponse(responseId, content, contentId);
+    
+    let message = '';
+    if (responseId.includes('studyBuddy')) {
+        message = 'Question answered successfully!';
+    } else if (responseId.includes('notes')) {
+        message = 'Notes generated successfully!';
+    } else if (responseId.includes('quiz')) {
+        message = 'Quiz created successfully!';
+    } else if (responseId.includes('url')) {
+        message = 'URL summarized successfully!';
+    } else if (responseId.includes('youtube')) {
+        message = 'Video analyzed successfully!';
+    }
+    
+    if (message) {
+        showSuccessMessage(message);
+    }
+};
+</script>
+</body>
+</html>

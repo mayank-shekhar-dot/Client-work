@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕓 TimeCrate - Smart Productivity & Time Management</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-bg: #1f2937;
+            --light-bg: #f8fafc;
+            --text-dark: #1f2937;
+            --text-light: #f8fafc;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.dark-theme {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+        }
+
+        body.light-theme {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+        }
+
+        .dark-theme .sidebar {
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateX(5px);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .dark-theme .card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.3);
+        }
+
+        .crate-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crate-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .crate-emoji {
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .timer-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0deg, rgba(99, 102, 241, 0.2) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .timer-ring::before {
+            content: '';
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .timer-display {
+            position: relative;
+            z-index: 1;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -8px rgba(99, 102, 241, 0.5);
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), var(--accent-color));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .time-left-bar {
+            background: linear-gradient(90deg, var(--danger-color), var(--accent-color));
+        }
+
+        .goal-card {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .utility-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .utility-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .utility-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .calendar-day:hover {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        .calendar-day.today {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .calendar-day.has-tasks {
+            background: rgba(245, 158, 11, 0.3);
+        }
+
+        .ai-suggestion {
+            border: 2px dashed var(--secondary-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            
+            .nav-item {
+                display: inline-flex;
+                margin: 4px;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div id="particles-js"></div>
+    
+    <div class="main-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🕓 TimeCrate</h1>
+                <p style="font-size: 0.9rem; opacity: 0.8; margin: 0;">Organize your day, one smart crate at a time</p>
+            </div>
+            
+            <nav>
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-section="tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tasks</span>
+                </div>
+                <div class="nav-item" data-section="crates">
+                    <i class="fas fa-box"></i>
+                    <span>Crates</span>
+                </div>
+                <div class="nav-item" data-section="goals">
+                    <i class="fas fa-target"></i>
+                    <span>Goals</span>
+                </div>
+                <div class="nav-item" data-section="calendar">
+                    <i class="fas fa-calendar"></i>
+                    <span>Calendar</span>
+                </div>
+                <div class="nav-item" data-section="tools">
+                    <i class="fas fa-tools"></i>
+                    <span>Tools</span>
+                </div>
+                <div class="nav-item" data-section="ai">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Assistant</span>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <div class="header">
+                <div>
+                    <h2 id="section-title">Dashboard</h2>
+                    <p id="current-time" style="opacity: 0.7; margin: 0;"></p>
+                </div>
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                    <span id="theme-text">Dark</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section">
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Pomodoro Timer -->
+                        <div class="card crate-card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">🍅</span>
+                                <h4>Pomodoro Timer</h4>
+                            </div>
+                            <div class="timer-ring" id="timer-ring">
+                                <div class="timer-display" id="timer-display">25:00</div>
+                            </div>
+                            <div class="text-center">
+                                <button class="btn btn-primary me-2" onclick="startTimer()">
+                                    <i class="fas fa-play"></i> Start
+                                </button>
+                                <button class="btn btn-outline-secondary me-2" onclick="pauseTimer()">
+                                    <i class="fas fa-pause"></i> Pause
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="resetTimer()">
+                                    <i class="fas fa-stop"></i> Reset
+                                </button>
+                            </div>
+                            <div class="mt-3">
+                                <small>Session: <span id="session-type">Focus</span> | Sessions today: <span id="sessions-count">0</span></small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <!-- Time Left Today -->
+                        <div class="card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">⏰</span>
+                                <h4>Time Left Today</h4>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill time-left-bar" id="time-left-progress" style="width: 75%;"></div>
+                            </div>
+                            <p id="time-left-text">18 hours 30 minutes remaining</p>
+                        </div>
+
+                        <!-- Quick Stats -->
+                        <div class="card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">📊</span>
+                                <h4>Today's Stats</h4>
+                            </div>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="h3" id="tasks-completed">0</div>
+                                    <small>Tasks Done</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h3" id="focus-time">0h</div>
+                                    <small>Focus Time</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="h3" id="productivity-score">85%</div>
+                                    <small>Productivity</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div id="tasks-section" class="section hidden">
+                <div class="card">
+                    <div class="crate-header">
+                        <span class="crate-emoji">✅</span>
+                        <h4>Daily Task Crate</h4>
+                        <button class="btn btn-sm btn-primary ms-auto" onclick="showAISuggestions()">
+                            🧠 Suggest my day
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="new-task-input" placeholder="Add a new task...">
+                            <button class="btn btn-primary" onclick="addTask()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ai-suggestions" class="hidden">
+                        <h5>🧠 AI Suggestions</h5>
+                        <div id="ai-suggestions-list"></div>
+                    </div>
+
+                    <div id="tasks-list">
+                        <!-- Tasks will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crates Section -->
+            <div id="crates-section" class="section hidden">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card crate-card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">🎯</span>
+                                <h4>Focus Crate</h4>
+                            </div>
+                            <div id="focus-crate-tasks">
+                                <p class="text-muted">No focus tasks yet</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="startCrateSession('focus')">
+                                Start Focus Session
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card crate-card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">🏃</span>
+                                <h4>Errands Crate</h4>
+                            </div>
+                            <div id="errands-crate-tasks">
+                                <p class="text-muted">No errands yet</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="startCrateSession('errands')">
+                                Start Errands Session
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card crate-card">
+                            <div class="crate-header">
+                                <span class="crate-emoji">👤</span>
+                                <h4>Personal Crate</h4>
+                            </div>
+                            <div id="personal-crate-tasks">
+                                <p class="text-muted">No personal tasks yet</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="startCrateSession('personal')">
+                                Start Personal Session
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Section -->
+            <div id="goals-section" class="section hidden">
+                <div class="card goal-card">
+                    <div class="crate-header">
+                        <span class="crate-emoji">🎯</span>
+                        <h4>Goal Tracker</h4>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="new-goal-input" placeholder="Add a new goal...">
+                            <select class="form-select" id="goal-type" style="max-width: 150px;">
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="addGoal()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="goals-list">
+                        <!-- Goals will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Section -->
+            <div id="calendar-section" class="section hidden">
+                <div class="card">
+                    <div class="crate-header">
+                        <span class="crate-emoji">📅</span>
+                        <h4>Mini Calendar</h4>
+                    </div>
+                    
+                    <div class="calendar-header text-center mb-3">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="previousMonth()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="h5 mx-3" id="calendar-month-year">July 2025</span>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="nextMonth()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="calendar-weekdays">
+                        <div class="row text-center small mb-2">
+                            <div class="col">Sun</div>
+                            <div class="col">Mon</div>
+                            <div class="col">Tue</div>
+                            <div class="col">Wed</div>
+                            <div class="col">Thu</div>
+                            <div class="col">Fri</div>
+                            <div class="col">Sat</div>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Calendar days will be generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools Section -->
+            <div id="tools-section" class="section hidden">
+                <div class="utility-grid">
+                    <div class="card utility-item" onclick="openQuickNotes()">
+                        <span class="crate-emoji">📝</span>
+                        <h5>Quick Notes</h5>
+                        <p>Jot down ideas quickly</p>
+                    </div>
+                    
+                    <div class="card utility-item" onclick="openCountdownTimer()">
+                        <span class="crate-emoji">⏲️</span>
+                        <h5>Countdown Timer</h5>
+                        <p>Set custom timers</p>
+                    </div>
+                    
+                    <div class="card utility-item" onclick="openStopwatch()">
+                        <span class="crate-emoji">⏱️</span>
+                        <h5>Stopwatch</h5>
+                        <p>Track elapsed time</p>
+                    </div>
+                    
+                    <div class="card utility-item" onclick="openTimeAudit()">
+                        <span class="crate-emoji">📊</span>
+                        <h5>Time Audit</h5>
+                        <p>Visualize time spent</p>
+                    </div>
+                    
+                    <div class="card utility-item" onclick="exportData()">
+                        <span class="crate-emoji">📦</span>
+                        <h5>Export Data</h5>
+                        <p>Backup your progress</p>
+                    </div>
+                    
+                    <div class="card utility-item" onclick="openFocusMusic()">
+                        <span class="crate-emoji">🎵</span>
+                        <h5>Focus Music</h5>
+                        <p>Background sounds</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Section -->
+            <div id="ai-section" class="section hidden">
+                <div class="card">
+                    <div class="crate-header">
+                        <span class="crate-emoji">🧠</span>
+                        <h4>AI Reflect Bot</h4>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <textarea class="form-control" id="reflection-input" rows="3" placeholder="How did your day go? What did you accomplish?"></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="getAIReflection()">
+                        🧠 Get AI Reflection
+                    </button>
+                    
+                    <div id="ai-reflection-result" class="mt-3"></div>
+                </div>
+                
+                <div class="card">
+                    <div class="crate-header">
+                        <span class="crate-emoji">📈</span>
+                        <h4>Time Audit Visualization</h4>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="time-audit-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="quickNotesModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📝 Quick Notes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="form-control" id="quick-notes-textarea" rows="8" placeholder="Write your notes here..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="saveQuickNotes()">Save Notes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTheme = 'light';
+        let currentSection = 'dashboard';
+        let timerInterval = null;
+        let timerSeconds = 25 * 60; // 25 minutes
+        let isTimerRunning = false;
+        let currentSessionType = 'focus';
+        let sessionsCompleted = 0;
+        let tasksData = [];
+        let goalsData = [];
+        let currentDate = new Date();
+        let timeAuditChart = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeParticles();
+            loadData();
+            updateCurrentTime();
+            generateCalendar();
+            initializeTimeAudit();
+            
+            // Update time every minute
+            setInterval(updateCurrentTime, 60000);
+            setInterval(updateTimeLeftToday, 60000);
+            
+            // Auto-save data every 5 minutes
+            setInterval(saveData, 300000);
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchSection(this.dataset.section);
+                });
+            });
+            
+            // Add task on Enter key
+            document.getElementById('new-task-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+            
+            // Add goal on Enter key
+            document.getElementById('new-goal-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addGoal();
+                }
+            });
+        });
+
+        // Particles.js initialization
+        function initializeParticles() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: "#6366f1" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: false },
+                    size: { value: 3, random: true },
+                    line_linked: { enable: true, distance: 150, color: "#6366f1", opacity: 0.4, width: 1 },
+                    move: { enable: true, speed: 6, direction: "none", random: false, straight: false, out_mode: "out", bounce: false }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: { onhover: { enable: true, mode: "repulse" }, onclick: { enable: true, mode: "push" }, resize: true },
+                    modes: { grab: { distance: 400, line_linked: { opacity: 1 } }, bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 }, repulse: { distance: 200, duration: 0.4 }, push: { particles_nb: 4 }, remove: { particles_nb: 2 } }
+                },
+                retina_detect: true
+            });
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.className = currentTheme + '-theme';
+            
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            
+            if (currentTheme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark';
+            }
+            
+            saveData();
+        }
+
+        // Section switching
+        function switchSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(section + '-section').classList.remove('hidden');
+            document.getElementById(section + '-section').classList.add('fade-in');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+            
+            // Update title
+            const titles = {
+                dashboard: 'Dashboard',
+                tasks: 'Daily Tasks',
+                crates: 'Task Crates',
+                goals: 'Goals',
+                calendar: 'Calendar',
+                tools: 'Utility Tools',
+                ai: 'AI Assistant'
+            };
+            document.getElementById('section-title').textContent = titles[section];
+            
+            currentSection = section;
+        }
+
+        // Time functions
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('current-time').textContent = timeString;
+        }
+
+        function updateTimeLeftToday() {
+            const now = new Date();
+            const endOfDay = new Date(now);
+            endOfDay.setHours(23, 59, 59, 999);
+            
+            const msLeft = endOfDay - now;
+            const hoursLeft = Math.floor(msLeft / (1000 * 60 * 60));
+            const minutesLeft = Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60));
+            
+            document.getElementById('time-left-text').textContent = `${hoursLeft} hours ${minutesLeft} minutes remaining`;
+            
+            const totalMs = 24 * 60 * 60 * 1000;
+            const progressPercent = ((totalMs - msLeft) / totalMs) * 100;
+            document.getElementById('time-left-progress').style.width = progressPercent + '%';
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                timerInterval = setInterval(updateTimer, 1000);
+                updateTimerDisplay();
+            }
+        }
+
+        function pauseTimer() {
+            if (isTimerRunning) {
+                isTimerRunning = false;
+                clearInterval(timerInterval);
+            }
+        }
+
+        function resetTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            timerSeconds = currentSessionType === 'break' ? 5 * 60 : 25 * 60;
+            updateTimerDisplay();
+            updateTimerRing(0);
+        }
+
+        function updateTimer() {
+            if (timerSeconds > 0) {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                const totalSeconds = currentSessionType === 'break' ? 5 * 60 : 25 * 60;
+                const progress = ((totalSeconds - timerSeconds) / totalSeconds) * 360;
+                updateTimerRing(progress);
+            } else {
+                // Session completed
+                isTimerRunning = false;
+                clearInterval(timerInterval);
+                sessionCompleted();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerRing(degrees) {
+            const ring = document.getElementById('timer-ring');
+            ring.style.background = `conic-gradient(var(--primary-color) ${degrees}deg, rgba(99, 102, 241, 0.2) ${degrees}deg)`;
+        }
+
+        function sessionCompleted() {
+            if (currentSessionType === 'focus') {
+                sessionsCompleted++;
+                document.getElementById('sessions-count').textContent = sessionsCompleted;
+                
+                // Switch to break
+                currentSessionType = 'break';
+                timerSeconds = 5 * 60;
+                document.getElementById('session-type').textContent = 'Break';
+            } else {
+                // Switch back to focus
+                currentSessionType = 'focus';
+                timerSeconds = 25 * 60;
+                document.getElementById('session-type').textContent = 'Focus';
+            }
+            
+            updateTimerDisplay();
+            updateTimerRing(0);
+            
+            // Show notification
+            showNotification(`${currentSessionType === 'focus' ? 'Break' : 'Focus session'} completed! Time for ${currentSessionType}.`);
+        }
+
+        function startCrateSession(crateType) {
+            currentSessionType = crateType;
+            document.getElementById('session-type').textContent = crateType.charAt(0).toUpperCase() + crateType.slice(1);
+            resetTimer();
+            startTimer();
+            switchSection('dashboard');
+        }
+
+        // Task management
+        function addTask() {
+            const input = document.getElementById('new-task-input');
+            const taskText = input.value.trim();
+            
+            if (taskText) {
+                const task = {
+                    id: Date.now(),
+                    text: taskText,
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    category: 'general'
+                };
+                
+                tasksData.push(task);
+                input.value = '';
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function toggleTask(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    task.completedAt = new Date().toISOString();
+                    updateStats();
+                }
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function deleteTask(taskId) {
+            tasksData = tasksData.filter(t => t.id !== taskId);
+            renderTasks();
+            saveData();
+        }
+
+        function renderTasks() {
+            const tasksList = document.getElementById('tasks-list');
+            tasksList.innerHTML = '';
+            
+            if (tasksData.length === 0) {
+                tasksList.innerHTML = '<p class="text-muted">No tasks yet. Add your first task above!</p>';
+                return;
+            }
+            
+            tasksData.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-item ${task.completed ? 'completed' : ''}`;
+                taskElement.innerHTML = `
+                    <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                           onchange="toggleTask(${task.id})" class="form-check-input">
+                    <span class="flex-grow-1">${task.text}</span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTask(${task.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                tasksList.appendChild(taskElement);
+            });
+        }
+
+        // AI Functions
+        async function showAISuggestions() {
+            const suggestionsDiv = document.getElementById('ai-suggestions');
+            const suggestionsList = document.getElementById('ai-suggestions-list');
+            
+            suggestionsDiv.classList.remove('hidden');
+            suggestionsList.innerHTML = '<div class="loading"></div> Getting AI suggestions...';
+            
+            try {
+                const response = await fetch('/api/ai/suggest-tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        current_time: new Date().toLocaleTimeString(),
+                        current_tasks: tasksData,
+                        user_context: "Daily productivity planning"
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.tasks) {
+                    suggestionsList.innerHTML = '';
+                    data.tasks.forEach(task => {
+                        const suggestionElement = document.createElement('div');
+                        suggestionElement.className = 'ai-suggestion';
+                        suggestionElement.innerHTML = `
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>${task.task}</strong>
+                                    <div class="small text-muted">
+                                        Priority: ${task.priority} | Category: ${task.category} | 
+                                        Est. time: ${task.estimated_time} min
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-primary" onclick="addAISuggestedTask('${task.task}', '${task.category}')">
+                                    Add Task
+                                </button>
+                            </div>
+                        `;
+                        suggestionsList.appendChild(suggestionElement);
+                    });
+                } else {
+                    suggestionsList.innerHTML = '<p class="text-muted">Unable to get AI suggestions at the moment.</p>';
+                }
+            } catch (error) {
+                console.error('Error getting AI suggestions:', error);
+                suggestionsList.innerHTML = '<p class="text-muted">Error getting AI suggestions. Please try again.</p>';
+            }
+        }
+
+        function addAISuggestedTask(taskText, category) {
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                createdAt: new Date().toISOString(),
+                category: category || 'general'
+            };
+            
+            tasksData.push(task);
+            renderTasks();
+            saveData();
+            showNotification('Task added from AI suggestion!');
+        }
+
+        async function getAIReflection() {
+            const input = document.getElementById('reflection-input');
+            const resultDiv = document.getElementById('ai-reflection-result');
+            
+            if (!input.value.trim()) {
+                showNotification('Please write something about your day first.');
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading"></div> Generating reflection...';
+            
+            try {
+                const completedTasks = tasksData.filter(t => t.completed);
+                const response = await fetch('/api/ai/reflect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        completed_tasks: completedTasks,
+                        time_spent: { focus: sessionsCompleted * 25 },
+                        user_notes: input.value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.reflection) {
+                    resultDiv.innerHTML = `
+                        <div class="ai-suggestion">
+                            <h5>🧠 Your AI Reflection</h5>
+                            <p>${data.reflection}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<p class="text-muted">Unable to generate reflection at the moment.</p>';
+                }
+            } catch (error) {
+                console.error('Error getting AI reflection:', error);
+                resultDiv.innerHTML = '<p class="text-muted">Error generating reflection. Please try again.</p>';
+            }
+        }
+
+        // Goal management
+        function addGoal() {
+            const input = document.getElementById('new-goal-input');
+            const typeSelect = document.getElementById('goal-type');
+            const goalText = input.value.trim();
+            
+            if (goalText) {
+                const goal = {
+                    id: Date.now(),
+                    text: goalText,
+                    type: typeSelect.value,
+                    progress: 0,
+                    target: 100,
+                    createdAt: new Date().toISOString()
+                };
+                
+                goalsData.push(goal);
+                input.value = '';
+                renderGoals();
+                saveData();
+            }
+        }
+
+        function updateGoalProgress(goalId, progress) {
+            const goal = goalsData.find(g => g.id === goalId);
+            if (goal) {
+                goal.progress = Math.min(100, Math.max(0, progress));
+                renderGoals();
+                saveData();
+            }
+        }
+
+        function deleteGoal(goalId) {
+            goalsData = goalsData.filter(g => g.id !== goalId);
+            renderGoals();
+            saveData();
+        }
+
+        function renderGoals() {
+            const goalsList = document.getElementById('goals-list');
+            goalsList.innerHTML = '';
+            
+            if (goalsData.length === 0) {
+                goalsList.innerHTML = '<p class="text-muted">No goals yet. Set your first goal above!</p>';
+                return;
+            }
+            
+            goalsData.forEach(goal => {
+                const goalElement = document.createElement('div');
+                goalElement.className = 'goal-item mb-3 p-3 border rounded';
+                goalElement.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong>${goal.text}</strong>
+                        <div>
+                            <span class="badge bg-primary">${goal.type}</span>
+                            <button class="btn btn-sm btn-outline-danger ms-2" onclick="deleteGoal(${goal.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="progress-bar mb-2">
+                        <div class="progress-fill" style="width: ${goal.progress}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small>${goal.progress}% complete</small>
+                        <div class="input-group" style="width: 150px;">
+                            <input type="number" class="form-control form-control-sm" 
+                                   value="${goal.progress}" min="0" max="100"
+                                   onchange="updateGoalProgress(${goal.id}, this.value)">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                `;
+                goalsList.appendChild(goalElement);
+            });
+        }
+
+        // Calendar functions
+        function generateCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthYear = document.getElementById('calendar-month-year');
+            
+            const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                          'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            monthYear.textContent = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const today = new Date();
+            
+            grid.innerHTML = '';
+            
+            // Add empty cells for days before the first day of the month
+            for (let i = 0; i < firstDay.getDay(); i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day';
+                grid.appendChild(emptyDay);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+                
+                const dayDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+                
+                if (dayDate.toDateString() === today.toDateString()) {
+                    dayElement.classList.add('today');
+                }
+                
+                // Check if day has tasks (simplified)
+                if (Math.random() > 0.7) { // Simulate some days having tasks
+                    dayElement.classList.add('has-tasks');
+                }
+                
+                dayElement.onclick = () => showDayTasks(dayDate);
+                grid.appendChild(dayElement);
+            }
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            generateCalendar();
+        }
+
+        function showDayTasks(date) {
+            showNotification(`Viewing tasks for ${date.toDateString()}`);
+            // Here you would show tasks for the selected date
+        }
+
+        // Utility functions
+        function openQuickNotes() {
+            const modal = new bootstrap.Modal(document.getElementById('quickNotesModal'));
+            const textarea = document.getElementById('quick-notes-textarea');
+            textarea.value = localStorage.getItem('quickNotes') || '';
+            modal.show();
+        }
+
+        function saveQuickNotes() {
+            const textarea = document.getElementById('quick-notes-textarea');
+            localStorage.setItem('quickNotes', textarea.value);
+            showNotification('Notes saved!');
+            bootstrap.Modal.getInstance(document.getElementById('quickNotesModal')).hide();
+        }
+
+        function openCountdownTimer() {
+            const minutes = prompt('Enter countdown time in minutes:');
+            if (minutes && !isNaN(minutes)) {
+                showNotification(`Countdown timer set for ${minutes} minutes`);
+                // Implement countdown timer
+            }
+        }
+
+        function openStopwatch() {
+            showNotification('Stopwatch feature coming soon!');
+        }
+
+        function openTimeAudit() {
+            switchSection('ai');
+            updateTimeAuditChart();
+        }
+
+        function exportData() {
+            const data = {
+                tasks: tasksData,
+                goals: goalsData,
+                sessions: sessionsCompleted,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `timecrate-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully!');
+        }
+
+        function openFocusMusic() {
+            showNotification('Focus music player coming soon!');
+        }
+
+        // Chart functions
+        function initializeTimeAudit() {
+            const ctx = document.getElementById('time-audit-chart').getContext('2d');
+            timeAuditChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Focus Time', 'Break Time', 'Tasks', 'Other'],
+                    datasets: [{
+                        data: [sessionsCompleted * 25, sessionsCompleted * 5, tasksData.filter(t => t.completed).length * 15, 120],
+                        backgroundColor: ['#6366f1', '#8b5cf6', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTimeAuditChart() {
+            if (timeAuditChart) {
+                const completedTasks = tasksData.filter(t => t.completed).length;
+                timeAuditChart.data.datasets[0].data = [
+                    sessionsCompleted * 25,
+                    sessionsCompleted * 5,
+                    completedTasks * 15,
+                    Math.max(0, 480 - (sessionsCompleted * 30) - (completedTasks * 15))
+                ];
+                timeAuditChart.update();
+            }
+        }
+
+        // Stats functions
+        function updateStats() {
+            const completedTasks = tasksData.filter(t => t.completed).length;
+            const focusTime = Math.floor(sessionsCompleted * 25 / 60);
+            
+            document.getElementById('tasks-completed').textContent = completedTasks;
+            document.getElementById('focus-time').textContent = focusTime + 'h';
+            
+            // Simple productivity score calculation
+            const productivity = Math.min(100, (completedTasks * 10) + (sessionsCompleted * 15));
+            document.getElementById('productivity-score').textContent = productivity + '%';
+        }
+
+        // Data persistence
+        function saveData() {
+            const data = {
+                theme: currentTheme,
+                tasks: tasksData,
+                goals: goalsData,
+                sessions: sessionsCompleted,
+                lastSaved: new Date().toISOString()
+            };
+            localStorage.setItem('timecrate-data', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('timecrate-data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    tasksData = data.tasks || [];
+                    goalsData = data.goals || [];
+                    sessionsCompleted = data.sessions || 0;
+                    
+                    if (data.theme) {
+                        currentTheme = data.theme;
+                        if (currentTheme === 'dark') {
+                            toggleTheme();
+                        }
+                    }
+                    
+                    renderTasks();
+                    renderGoals();
+                    updateStats();
+                    document.getElementById('sessions-count').textContent = sessionsCompleted;
+                } catch (error) {
+                    console.error('Error loading saved data:', error);
+                }
+            }
+        }
+
+        // Utility functions
+        function showNotification(message) {
+            // Simple notification - could be enhanced with a proper notification system
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-success position-fixed';
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Auto-reset tasks at midnight
+        function checkMidnightReset() {
+            const now = new Date();
+            const lastReset = localStorage.getItem('lastTaskReset');
+            const today = now.toDateString();
+            
+            if (lastReset !== today) {
+                // Reset daily tasks
+                tasksData.forEach(task => {
+                    if (task.completed) {
+                        task.completed = false;
+                        delete task.completedAt;
+                    }
+                });
+                
+                localStorage.setItem('lastTaskReset', today);
+                renderTasks();
+                saveData();
+                showNotification('Daily tasks have been reset!');
+            }
+        }
+
+        // Check for midnight reset every hour
+        setInterval(checkMidnightReset, 3600000);
+
+        // Initialize midnight check on load
+        setTimeout(checkMidnightReset, 1000);
+    </script>
+</body>
+</html>

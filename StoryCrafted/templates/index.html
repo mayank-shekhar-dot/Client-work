@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryCrafted - AI-Powered Story Creation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --text-color: #e2e8f0;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.3);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+            50% { transform: translateY(-20px) scale(1.1); opacity: 1; }
+        }
+
+        /* Glassmorphism effects */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Intro screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        .intro-content {
+            text-align: center;
+            color: var(--text-color);
+        }
+
+        .intro-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .intro-subtitle {
+            font-size: 1.5rem;
+            opacity: 0.8;
+            animation: fadeInUp 1s ease 0.5s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 0.8;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation tabs */
+        .nav-tabs {
+            border: none;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs .nav-link {
+            background: var(--glass-bg);
+            color: var(--text-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            margin: 0 0.5rem;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Form controls */
+        .form-control, .form-select {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--glass-bg);
+            border-color: var(--primary-color);
+            color: var(--text-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: rgba(226, 232, 240, 0.5);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Floating action buttons */
+        .floating-actions {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 1000;
+        }
+
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Output area */
+        .output-area {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            min-height: 400px;
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.6;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* Typing animation */
+        .typing-animation {
+            position: relative;
+        }
+
+        .typing-animation::after {
+            content: '|';
+            animation: blink 1s infinite;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Template cards */
+        .template-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-color);
+        }
+
+        .template-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .template-card:hover::before {
+            left: 100%;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .intro-title {
+                font-size: 2rem;
+            }
+            
+            .floating-actions {
+                bottom: 1rem;
+                right: 1rem;
+            }
+            
+            .floating-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Voice controls */
+        .voice-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .voice-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .voice-btn.active {
+            background: var(--primary-color);
+            color: white;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        /* Progress indicators */
+        .progress-indicator {
+            background: var(--glass-bg);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.3s ease;
+        }
+
+        /* Character and world builder specific styles */
+        .builder-section {
+            margin: 2rem 0;
+        }
+
+        .builder-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .output-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .output-area::-webkit-scrollbar-track {
+            background: var(--glass-bg);
+            border-radius: 10px;
+        }
+
+        .output-area::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .output-area::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated particles background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Intro screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-content">
+            <h1 class="intro-title">🧠 Crafting Worlds with Words...</h1>
+            <p class="intro-subtitle">AI-Powered Story Creation Platform</p>
+        </div>
+    </div>
+
+    <!-- Main application -->
+    <div class="main-container" id="mainApp" style="display: none;">
+        <div class="header">
+            <h1>📚 StoryCrafted</h1>
+            <p>Where imagination meets artificial intelligence</p>
+        </div>
+
+        <!-- Navigation tabs -->
+        <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="story-tab" data-bs-toggle="tab" data-bs-target="#story" type="button" role="tab">
+                    <i class="fas fa-book"></i> Story Generator
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="plot-tab" data-bs-toggle="tab" data-bs-target="#plot" type="button" role="tab">
+                    <i class="fas fa-sitemap"></i> Plot Builder
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="character-tab" data-bs-toggle="tab" data-bs-target="#character" type="button" role="tab">
+                    <i class="fas fa-users"></i> Character Creator
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="world-tab" data-bs-toggle="tab" data-bs-target="#world" type="button" role="tab">
+                    <i class="fas fa-globe"></i> World Builder
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tools-tab" data-bs-toggle="tab" data-bs-target="#tools" type="button" role="tab">
+                    <i class="fas fa-tools"></i> Advanced Tools
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab content -->
+        <div class="tab-content" id="mainTabContent">
+            <!-- Story Generator Tab -->
+            <div class="tab-pane fade show active" id="story" role="tabpanel">
+                <div class="glass-card">
+                    <h3><i class="fas fa-magic"></i> Story Generator</h3>
+                    <p>Enter your story idea and let AI create a complete narrative with characters, plot, and chapters.</p>
+                    
+                    <div class="mb-3">
+                        <label for="storyPrompt" class="form-label">Story Prompt</label>
+                        <textarea class="form-control" id="storyPrompt" rows="4" placeholder="Enter your story idea... (e.g., A young wizard discovers a hidden magical academy in modern Tokyo)"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-primary w-100" onclick="generateStory()">
+                                <i class="fas fa-wand-magic-sparkles"></i> Generate Story
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-secondary w-100" onclick="showTemplates()">
+                                <i class="fas fa-file-alt"></i> Use Template
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Story Templates -->
+                <div class="glass-card" id="templatesSection" style="display: none;">
+                    <h4><i class="fas fa-file-alt"></i> Story Templates</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="template-card" onclick="selectTemplate('hero_journey')">
+                                <h5>🦸 Hero's Journey</h5>
+                                <p>Classic adventure following the monomyth structure</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="template-card" onclick="selectTemplate('sci_fi')">
+                                <h5>🚀 Sci-Fi World Conflict</h5>
+                                <p>Futuristic stories with advanced technology and space travel</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="template-card" onclick="selectTemplate('mystery')">
+                                <h5>🕵️ Mystery in a Locked Room</h5>
+                                <p>Classic detective story with impossible crime</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="template-card" onclick="selectTemplate('slice_of_life')">
+                                <h5>🎭 Slice of Life Teenage Drama</h5>
+                                <p>Coming-of-age stories with realistic characters</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Story Output -->
+                <div class="glass-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4><i class="fas fa-scroll"></i> Generated Story</h4>
+                        <div class="voice-controls">
+                            <button class="voice-btn" id="playBtn" onclick="toggleNarration()" title="Play/Pause Narration">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="voice-btn" onclick="stopNarration()" title="Stop Narration">
+                                <i class="fas fa-stop"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="output-area" id="storyOutput">
+                        Your generated story will appear here...
+                    </div>
+                    <div class="progress-indicator">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plot Builder Tab -->
+            <div class="tab-pane fade" id="plot" role="tabpanel">
+                <div class="glass-card">
+                    <h3><i class="fas fa-sitemap"></i> Interactive Plot Builder</h3>
+                    <p>Build your story structure section by section.</p>
+                    
+                    <div class="mb-3">
+                        <label for="plotPrompt" class="form-label">Story Concept</label>
+                        <textarea class="form-control" id="plotPrompt" rows="3" placeholder="Enter your basic story concept..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="plotSection" class="form-label">Section to Build</label>
+                        <select class="form-select" id="plotSection">
+                            <option value="introduction">Introduction</option>
+                            <option value="conflict">Conflict</option>
+                            <option value="climax">Climax</option>
+                            <option value="resolution">Resolution</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100" onclick="buildPlot()">
+                        <i class="fas fa-hammer"></i> Build Plot Section
+                    </button>
+                </div>
+
+                <div class="glass-card">
+                    <h4><i class="fas fa-layer-group"></i> Plot Structure</h4>
+                    <div class="output-area" id="plotOutput">
+                        Your plot sections will appear here...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Creator Tab -->
+            <div class="tab-pane fade" id="character" role="tabpanel">
+                <div class="glass-card">
+                    <h3><i class="fas fa-users"></i> Character Creator</h3>
+                    <p>Create detailed character profiles with backstories, motivations, and flaws.</p>
+                    
+                    <div class="mb-3">
+                        <label for="characterBrief" class="form-label">Character Brief</label>
+                        <textarea class="form-control" id="characterBrief" rows="3" placeholder="Describe your character... (e.g., A shy librarian who secretly has fire magic)"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="storyContext" class="form-label">Story Context</label>
+                        <textarea class="form-control" id="storyContext" rows="2" placeholder="What story will this character be in?"></textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100" onclick="createCharacter()">
+                        <i class="fas fa-user-plus"></i> Create Character
+                    </button>
+                </div>
+
+                <div class="glass-card">
+                    <h4><i class="fas fa-id-card"></i> Character Profile</h4>
+                    <div class="output-area" id="characterOutput">
+                        Your character profile will appear here...
+                    </div>
+                </div>
+            </div>
+
+            <!-- World Builder Tab -->
+            <div class="tab-pane fade" id="world" role="tabpanel">
+                <div class="glass-card">
+                    <h3><i class="fas fa-globe"></i> World Builder</h3>
+                    <p>Create immersive worlds with geography, culture, politics, and magic systems.</p>
+                    
+                    <div class="mb-3">
+                        <label for="worldBrief" class="form-label">World Concept</label>
+                        <textarea class="form-control" id="worldBrief" rows="3" placeholder="Describe your world... (e.g., A floating city powered by crystal technology)"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="worldGenre" class="form-label">Genre</label>
+                        <select class="form-select" id="worldGenre">
+                            <option value="fantasy">Fantasy</option>
+                            <option value="sci-fi">Science Fiction</option>
+                            <option value="cyberpunk">Cyberpunk</option>
+                            <option value="steampunk">Steampunk</option>
+                            <option value="modern">Modern</option>
+                            <option value="historical">Historical</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100" onclick="buildWorld()">
+                        <i class="fas fa-mountain"></i> Build World
+                    </button>
+                </div>
+
+                <div class="glass-card">
+                    <h4><i class="fas fa-map"></i> World Details</h4>
+                    <div class="output-area" id="worldOutput">
+                        Your world details will appear here...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Tools Tab -->
+            <div class="tab-pane fade" id="tools" role="tabpanel">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">✨</div>
+                        <h5>Story Enhancer</h5>
+                        <p>Improve basic prompts with AI suggestions</p>
+                        <textarea class="form-control mb-3" id="enhancePrompt" rows="3" placeholder="Enter your basic story idea..."></textarea>
+                        <button class="btn btn-primary w-100" onclick="enhanceStory()">
+                            <i class="fas fa-magic"></i> Enhance
+                        </button>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">📄</div>
+                        <h5>Script Converter</h5>
+                        <p>Convert stories to screenplay format</p>
+                        <textarea class="form-control mb-3" id="scriptText" rows="3" placeholder="Enter your story text..."></textarea>
+                        <button class="btn btn-primary w-100" onclick="convertToScript()">
+                            <i class="fas fa-film"></i> Convert
+                        </button>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h5>Style Switcher</h5>
+                        <p>Rewrite in different author styles</p>
+                        <textarea class="form-control mb-3" id="styleText" rows="3" placeholder="Enter your story text..."></textarea>
+                        <select class="form-select mb-3" id="authorStyle">
+                            <option value="J.K. Rowling">J.K. Rowling</option>
+                            <option value="George R.R. Martin">George R.R. Martin</option>
+                            <option value="Edgar Allan Poe">Edgar Allan Poe</option>
+                            <option value="Manga style">Manga Style</option>
+                        </select>
+                        <button class="btn btn-primary w-100" onclick="changeStyle()">
+                            <i class="fas fa-palette"></i> Restyle
+                        </button>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">➡️</div>
+                        <h5>Auto-Continue</h5>
+                        <p>Continue where your story left off</p>
+                        <textarea class="form-control mb-3" id="continueText" rows="3" placeholder="Enter your existing story..."></textarea>
+                        <select class="form-select mb-3" id="continueTone">
+                            <option value="consistent">Consistent</option>
+                            <option value="dramatic">More Dramatic</option>
+                            <option value="humorous">More Humorous</option>
+                            <option value="dark">Darker</option>
+                        </select>
+                        <button class="btn btn-primary w-100" onclick="continueStory()">
+                            <i class="fas fa-forward"></i> Continue
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h4><i class="fas fa-cogs"></i> Tool Output</h4>
+                    <div class="output-area" id="toolOutput">
+                        Tool results will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating action buttons -->
+    <div class="floating-actions">
+        <button class="floating-btn" onclick="clearOutput()" title="Clear All">
+            <i class="fas fa-trash"></i>
+        </button>
+        <button class="floating-btn" onclick="downloadStory()" title="Download Story">
+            <i class="fas fa-download"></i>
+        </button>
+        <button class="floating-btn" onclick="copyToClipboard()" title="Copy to Clipboard">
+            <i class="fas fa-copy"></i>
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentOutput = '';
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let isNarrating = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            showIntroAnimation();
+        });
+
+        // Create animated particles
+        function createParticles() {
+            const particles = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particles.appendChild(particle);
+            }
+        }
+
+        // Show intro animation
+        function showIntroAnimation() {
+            setTimeout(() => {
+                document.getElementById('introScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('introScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                }, 800);
+            }, 3000);
+        }
+
+        // Show/hide templates
+        function showTemplates() {
+            const templatesSection = document.getElementById('templatesSection');
+            templatesSection.style.display = templatesSection.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Select template
+        function selectTemplate(templateType) {
+            const userInput = prompt('Enter your story idea to apply to this template:');
+            if (userInput) {
+                generateFromTemplate(templateType, userInput);
+            }
+        }
+
+        // Generate story from template
+        async function generateFromTemplate(templateType, userInput) {
+            try {
+                showLoading('storyOutput');
+                
+                const response = await fetch('/generate_template', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        template_type: templateType,
+                        user_input: userInput
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('storyOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.template_story;
+                    typeWriter('storyOutput', data.template_story);
+                }
+            } catch (error) {
+                document.getElementById('storyOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Generate story
+        async function generateStory() {
+            const prompt = document.getElementById('storyPrompt').value;
+            if (!prompt.trim()) {
+                alert('Please enter a story prompt');
+                return;
+            }
+
+            try {
+                showLoading('storyOutput');
+                
+                const response = await fetch('/generate_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('storyOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.story;
+                    typeWriter('storyOutput', data.story);
+                }
+            } catch (error) {
+                document.getElementById('storyOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Build plot
+        async function buildPlot() {
+            const prompt = document.getElementById('plotPrompt').value;
+            const section = document.getElementById('plotSection').value;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a story concept');
+                return;
+            }
+
+            try {
+                showLoading('plotOutput');
+                
+                const response = await fetch('/build_plot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        section: section
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('plotOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    const currentContent = document.getElementById('plotOutput').innerHTML;
+                    const newContent = currentContent + `\n\n--- ${data.section.toUpperCase()} ---\n${data.plot_section}`;
+                    currentOutput = newContent;
+                    typeWriter('plotOutput', newContent);
+                }
+            } catch (error) {
+                document.getElementById('plotOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Create character
+        async function createCharacter() {
+            const characterBrief = document.getElementById('characterBrief').value;
+            const storyContext = document.getElementById('storyContext').value;
+            
+            if (!characterBrief.trim()) {
+                alert('Please enter a character brief');
+                return;
+            }
+
+            try {
+                showLoading('characterOutput');
+                
+                const response = await fetch('/create_character', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        character_brief: characterBrief,
+                        story_context: storyContext
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('characterOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.character;
+                    typeWriter('characterOutput', data.character);
+                }
+            } catch (error) {
+                document.getElementById('characterOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Build world
+        async function buildWorld() {
+            const worldBrief = document.getElementById('worldBrief').value;
+            const genre = document.getElementById('worldGenre').value;
+            
+            if (!worldBrief.trim()) {
+                alert('Please enter a world concept');
+                return;
+            }
+
+            try {
+                showLoading('worldOutput');
+                
+                const response = await fetch('/build_world', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        world_brief: worldBrief,
+                        genre: genre
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('worldOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.world;
+                    typeWriter('worldOutput', data.world);
+                }
+            } catch (error) {
+                document.getElementById('worldOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Enhance story
+        async function enhanceStory() {
+            const prompt = document.getElementById('enhancePrompt').value;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a story prompt to enhance');
+                return;
+            }
+
+            try {
+                showLoading('toolOutput');
+                
+                const response = await fetch('/enhance_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        original_prompt: prompt
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.enhancement;
+                    typeWriter('toolOutput', data.enhancement);
+                }
+            } catch (error) {
+                document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Convert to script
+        async function convertToScript() {
+            const storyText = document.getElementById('scriptText').value;
+            
+            if (!storyText.trim()) {
+                alert('Please enter story text to convert');
+                return;
+            }
+
+            try {
+                showLoading('toolOutput');
+                
+                const response = await fetch('/convert_to_script', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        story_text: storyText
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.script;
+                    typeWriter('toolOutput', data.script);
+                }
+            } catch (error) {
+                document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Change style
+        async function changeStyle() {
+            const storyText = document.getElementById('styleText').value;
+            const style = document.getElementById('authorStyle').value;
+            
+            if (!storyText.trim()) {
+                alert('Please enter story text to restyle');
+                return;
+            }
+
+            try {
+                showLoading('toolOutput');
+                
+                const response = await fetch('/change_style', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        story_text: storyText,
+                        style: style
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.styled_story;
+                    typeWriter('toolOutput', data.styled_story);
+                }
+            } catch (error) {
+                document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Continue story
+        async function continueStory() {
+            const existingStory = document.getElementById('continueText').value;
+            const tone = document.getElementById('continueTone').value;
+            
+            if (!existingStory.trim()) {
+                alert('Please enter existing story text');
+                return;
+            }
+
+            try {
+                showLoading('toolOutput');
+                
+                const response = await fetch('/continue_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        existing_story: existingStory,
+                        tone: tone
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                } else {
+                    currentOutput = data.continuation;
+                    typeWriter('toolOutput', data.continuation);
+                }
+            } catch (error) {
+                document.getElementById('toolOutput').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Show loading spinner
+        function showLoading(outputId) {
+            const output = document.getElementById(outputId);
+            output.innerHTML = '<div class="spinner"></div><p class="text-center mt-3">Generating content...</p>';
+            updateProgress(0);
+        }
+
+        // Update progress bar
+        function updateProgress(percent) {
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        // Typewriter effect
+        function typeWriter(elementId, text, speed = 30) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '';
+            let i = 0;
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    updateProgress((i / text.length) * 100);
+                    setTimeout(type, speed);
+                } else {
+                    element.classList.remove('typing-animation');
+                    updateProgress(100);
+                }
+            }
+            
+            element.classList.add('typing-animation');
+            type();
+        }
+
+        // Voice narration
+        function toggleNarration() {
+            const playBtn = document.getElementById('playBtn');
+            
+            if (isNarrating) {
+                speechSynthesis.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                playBtn.classList.remove('active');
+                isNarrating = false;
+            } else {
+                if (speechSynthesis.paused) {
+                    speechSynthesis.resume();
+                } else {
+                    if (currentOutput) {
+                        currentUtterance = new SpeechSynthesisUtterance(currentOutput);
+                        currentUtterance.rate = 0.8;
+                        currentUtterance.pitch = 1;
+                        speechSynthesis.speak(currentUtterance);
+                    }
+                }
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                playBtn.classList.add('active');
+                isNarrating = true;
+            }
+        }
+
+        function stopNarration() {
+            speechSynthesis.cancel();
+            document.getElementById('playBtn').innerHTML = '<i class="fas fa-play"></i>';
+            document.getElementById('playBtn').classList.remove('active');
+            isNarrating = false;
+        }
+
+        // Utility functions
+        function clearOutput() {
+            const activeTab = document.querySelector('.tab-pane.active');
+            const outputArea = activeTab.querySelector('.output-area');
+            if (outputArea) {
+                outputArea.innerHTML = 'Output cleared...';
+                currentOutput = '';
+                updateProgress(0);
+            }
+        }
+
+        function copyToClipboard() {
+            if (currentOutput) {
+                navigator.clipboard.writeText(currentOutput).then(() => {
+                    alert('Content copied to clipboard!');
+                });
+            } else {
+                alert('No content to copy');
+            }
+        }
+
+        async function downloadStory() {
+            if (!currentOutput) {
+                alert('No content to download');
+                return;
+            }
+
+            try {
+                const response = await fetch('/download_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        story_content: currentOutput,
+                        filename: 'story.txt'
+                    })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'story.txt';
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                }
+            } catch (error) {
+                alert('Error downloading file: ' + error.message);
+            }
+        }
+
+        // Handle speech synthesis events
+        speechSynthesis.onvoiceschanged = () => {
+            // Set preferred voice if available
+            const voices = speechSynthesis.getVoices();
+            if (voices.length > 0 && currentUtterance) {
+                currentUtterance.voice = voices[0];
+            }
+        };
+    </script>
+</body>
+</html>
