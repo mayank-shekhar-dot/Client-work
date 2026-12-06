@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainMate - Your AI Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Light theme */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-accent: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-accent: #3b82f6;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-accent: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-accent: #60a5fa;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            --gradient: linear-gradient(135deg, #4c1d95 0%, #1e1b4b 100%);
+        }
+
+        [data-theme="zen"] {
+            --bg-primary: #faf7f2;
+            --bg-secondary: #f5f1e8;
+            --bg-accent: #e8e1d3;
+            --text-primary: #3c3530;
+            --text-secondary: #6b5b47;
+            --text-accent: #8b7355;
+            --border-color: #e8e1d3;
+            --shadow: 0 4px 6px -1px rgba(60, 53, 48, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(60, 53, 48, 0.1);
+            --gradient: linear-gradient(135deg, #d2b48c 0%, #8b7355 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-btn.active {
+            background: var(--text-accent);
+            color: white;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .input-section {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .output-section {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            min-height: 400px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .task-selector {
+            margin-bottom: 20px;
+        }
+
+        .task-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .task-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .task-dropdown:focus {
+            outline: none;
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .prompt-input:focus {
+            outline: none;
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .prompt-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .copy-btn {
+            padding: 8px 16px;
+            background: var(--bg-accent);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--text-accent);
+            color: white;
+        }
+
+        .output-content {
+            background: var(--bg-primary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            min-height: 200px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .output-content.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #fecaca;
+            margin-top: 20px;
+        }
+
+        .success-message {
+            background: #f0fdf4;
+            color: #16a34a;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #bbf7d0;
+            margin-top: 20px;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding: 8px 12px;
+            background: var(--bg-accent);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .thinking-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-accent);
+            font-style: italic;
+            margin-top: 15px;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-accent);
+            border-radius: 50%;
+            animation: thinking 1.4s infinite ease-in-out;
+        }
+
+        .thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes thinking {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .input-section,
+            .output-section {
+                padding: 20px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .theme-toggle {
+                top: 15px;
+                right: 15px;
+            }
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--text-accent);
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="container">
+        <div class="theme-toggle">
+            <button class="theme-btn active" data-theme="light" title="Light Mode">
+                <i class="fas fa-sun"></i>
+            </button>
+            <button class="theme-btn" data-theme="dark" title="Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="theme-btn" data-theme="zen" title="Zen Mode">
+                <i class="fas fa-leaf"></i>
+            </button>
+        </div>
+
+        <div class="header">
+            <div class="logo">🧠 BrainMate</div>
+            <div class="tagline">Your Intelligent AI Assistant</div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">What can I help you with?</h2>
+                
+                <div class="task-selector">
+                    <label for="taskType">Choose a task:</label>
+                    <select id="taskType" class="task-dropdown">
+                        <option value="chat">💬 Smart Chat Assistant</option>
+                        <option value="brainstorm">💡 Brainstorming Tool</option>
+                        <option value="eli5">🎓 ELI5 Mode (Simplify)</option>
+                        <option value="focus">🎯 Focus Planner</option>
+                        <option value="summarize">📝 Summarizer</option>
+                        <option value="reframe">🔄 Reframer (Positive)</option>
+                        <option value="code">💻 Code Assistant</option>
+                    </select>
+                </div>
+
+                <textarea 
+                    id="promptInput" 
+                    class="prompt-input" 
+                    placeholder="Type your message, question, or content here..."
+                    rows="6"
+                ></textarea>
+
+                <button id="generateBtn" class="generate-btn">
+                    <span class="loading-spinner"></span>
+                    <span class="btn-text">Generate Response</span>
+                </button>
+
+                <div class="thinking-indicator" id="thinkingIndicator">
+                    <span>🧠 BrainMate is thinking</span>
+                    <div class="thinking-dots">
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                        <div class="thinking-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <div class="output-header">
+                    <h2 class="section-title">Response</h2>
+                    <button id="copyBtn" class="copy-btn" style="display: none;">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+
+                <div id="taskInfo" class="task-info" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="taskInfoText"></span>
+                </div>
+
+                <div id="outputContent" class="output-content empty">
+                    Select a task and enter your prompt to get started!
+                </div>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <div class="feature-title">Smart Chat</div>
+                <div class="feature-description">Have intelligent conversations with your AI assistant</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <div class="feature-title">Brainstorming</div>
+                <div class="feature-description">Generate creative ideas and innovative solutions</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎓</div>
+                <div class="feature-title">ELI5 Mode</div>
+                <div class="feature-description">Simplify complex topics for easy understanding</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <div class="feature-title">Focus Planner</div>
+                <div class="feature-description">Create structured plans and study schedules</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <div class="feature-title">Summarizer</div>
+                <div class="feature-description">Extract key points from long content</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <div class="feature-title">Reframer</div>
+                <div class="feature-description">Turn negative thoughts into positive perspectives</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class BrainMate {
+            constructor() {
+                this.currentTheme = 'light';
+                this.isGenerating = false;
+                this.initializeEventListeners();
+                this.updateTaskInfo();
+            }
+
+            initializeEventListeners() {
+                // Theme toggle buttons
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.setTheme(btn.dataset.theme));
+                });
+
+                // Generate button
+                document.getElementById('generateBtn').addEventListener('click', () => this.generateResponse());
+
+                // Copy button
+                document.getElementById('copyBtn').addEventListener('click', () => this.copyToClipboard());
+
+                // Task selector
+                document.getElementById('taskType').addEventListener('change', () => this.updateTaskInfo());
+
+                // Enter key in textarea
+                document.getElementById('promptInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        this.generateResponse();
+                    }
+                });
+            }
+
+            setTheme(theme) {
+                this.currentTheme = theme;
+                document.body.dataset.theme = theme;
+                
+                // Update active theme button
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.theme === theme);
+                });
+            }
+
+            updateTaskInfo() {
+                const taskType = document.getElementById('taskType').value;
+                const taskInfo = document.getElementById('taskInfo');
+                const taskInfoText = document.getElementById('taskInfoText');
+                
+                const taskDescriptions = {
+                    'chat': 'General conversation and questions',
+                    'brainstorm': 'Creative idea generation',
+                    'eli5': 'Simple explanations for complex topics',
+                    'focus': 'Structured planning and scheduling',
+                    'summarize': 'Key points extraction',
+                    'reframe': 'Positive perspective transformation',
+                    'code': 'Programming assistance and solutions'
+                };
+
+                if (taskDescriptions[taskType]) {
+                    taskInfoText.textContent = `Mode: ${taskDescriptions[taskType]}`;
+                    taskInfo.style.display = 'flex';
+                } else {
+                    taskInfo.style.display = 'none';
+                }
+
+                // Update placeholder text
+                const placeholders = {
+                    'chat': 'Ask me anything! I\'m here to help with questions, advice, or conversation.',
+                    'brainstorm': 'What topic would you like to brainstorm? I\'ll generate creative ideas for you.',
+                    'eli5': 'Enter a complex topic or concept you\'d like me to explain in simple terms.',
+                    'focus': 'Tell me about your goals or tasks, and I\'ll create a structured plan for you.',
+                    'summarize': 'Paste the content you\'d like me to summarize into key points.',
+                    'reframe': 'Share a negative thought or situation you\'d like me to help reframe positively.',
+                    'code': 'Describe the programming problem or feature you need help with.'
+                };
+
+                document.getElementById('promptInput').placeholder = placeholders[taskType] || 'Type your message here...';
+            }
+
+            async generateResponse() {
+                if (this.isGenerating) return;
+
+                const prompt = document.getElementById('promptInput').value.trim();
+                const taskType = document.getElementById('taskType').value;
+
+                if (!prompt) {
+                    this.showError('Please enter a prompt before generating a response.');
+                    return;
+                }
+
+                this.setGeneratingState(true);
+
+                try {
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            task: taskType,
+                            prompt: prompt
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayResponse(data.result, data.task, data.model);
+                    } else {
+                        this.showError(data.error || 'Failed to generate response');
+                    }
+                } catch (error) {
+                    console.error('Error generating response:', error);
+                    this.showError('Network error. Please check your connection and try again.');
+                } finally {
+                    this.setGeneratingState(false);
+                }
+            }
+
+            setGeneratingState(isGenerating) {
+                this.isGenerating = isGenerating;
+                const generateBtn = document.getElementById('generateBtn');
+                const loadingSpinner = generateBtn.querySelector('.loading-spinner');
+                const btnText = generateBtn.querySelector('.btn-text');
+                const thinkingIndicator = document.getElementById('thinkingIndicator');
+
+                if (isGenerating) {
+                    generateBtn.disabled = true;
+                    loadingSpinner.style.display = 'inline-block';
+                    btnText.textContent = 'Generating...';
+                    thinkingIndicator.style.display = 'flex';
+                } else {
+                    generateBtn.disabled = false;
+                    loadingSpinner.style.display = 'none';
+                    btnText.textContent = 'Generate Response';
+                    thinkingIndicator.style.display = 'none';
+                }
+            }
+
+            displayResponse(response, task, model) {
+                const outputContent = document.getElementById('outputContent');
+                const copyBtn = document.getElementById('copyBtn');
+                const taskInfo = document.getElementById('taskInfo');
+                const taskInfoText = document.getElementById('taskInfoText');
+
+                outputContent.textContent = response;
+                outputContent.classList.remove('empty');
+                copyBtn.style.display = 'block';
+
+                // Update task info with model information
+                taskInfoText.textContent = `Mode: ${task.toUpperCase()} • Model: ${model.split('/').pop()}`;
+                taskInfo.style.display = 'flex';
+
+                // Scroll to output on mobile
+                if (window.innerWidth <= 768) {
+                    outputContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            showError(message) {
+                const outputContent = document.getElementById('outputContent');
+                outputContent.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${message}</div>`;
+                outputContent.classList.remove('empty');
+                document.getElementById('copyBtn').style.display = 'none';
+            }
+
+            async copyToClipboard() {
+                const outputContent = document.getElementById('outputContent');
+                const text = outputContent.textContent;
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this.showCopySuccess();
+                } catch (error) {
+                    console.error('Failed to copy text:', error);
+                    // Fallback for older browsers
+                    this.fallbackCopyToClipboard(text);
+                }
+            }
+
+            fallbackCopyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    document.execCommand('copy');
+                    this.showCopySuccess();
+                } catch (error) {
+                    console.error('Fallback copy failed:', error);
+                } finally {
+                    document.body.removeChild(textArea);
+                }
+            }
+
+            showCopySuccess() {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                copyBtn.style.background = '#10b981';
+                copyBtn.style.color = 'white';
+
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.background = '';
+                    copyBtn.style.color = '';
+                }, 2000);
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            new BrainMate();
+        });
+    </script>
+</body>
+</html>

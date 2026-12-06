@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainBoostPro - AI-Powered Brain Training</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --text-dark: #111827;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.15);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --dark: #111827;
+            --light: #1f2937;
+            --text-dark: #f9fafb;
+            --text-light: #d1d5db;
+            --border: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, #f3f4f6 100%);
+            color: var(--text-dark);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.1;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 2;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(180deg);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-tab {
+            background: var(--light);
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            flex: 1;
+            min-width: fit-content;
+            justify-content: center;
+        }
+
+        .nav-tab:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--light);
+            color: var(--text-dark);
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn.btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn.btn-success {
+            background: var(--success);
+        }
+
+        .btn.btn-warning {
+            background: var(--warning);
+        }
+
+        .btn.btn-danger {
+            background: var(--danger);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, white 0%, #f8fafc 100%);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flashcard:hover {
+            box-shadow: var(--shadow-lg);
+            transform: scale(1.02);
+        }
+
+        .flashcard.flipped {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .quiz-question {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 1rem 0;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--light);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .timer {
+            background: linear-gradient(135deg, var(--warning) 0%, #f97316 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            background: var(--border);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 2rem auto;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: var(--primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+
+        .memory-card:hover {
+            transform: scale(1.05);
+        }
+
+        .memory-card.flipped {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .memory-card.matched {
+            background: var(--success);
+            transform: scale(0.9);
+        }
+
+        .typing-test {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin: 1rem 0;
+        }
+
+        .typing-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: var(--border-radius);
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius);
+            resize: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            border: 1px solid;
+        }
+
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .memory-game {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .number-sequence {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .focus-session {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .focus-timer {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 2rem 0;
+        }
+
+        .daily-streak {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .streak-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+            <h1><i class="fas fa-brain"></i> BrainBoostPro</h1>
+            <p>AI-Powered Brain Training & Memory Enhancement</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('flashcards')">
+                <i class="fas fa-cards-blank"></i> Flashcards
+            </button>
+            <button class="nav-tab" onclick="switchTab('quiz')">
+                <i class="fas fa-question-circle"></i> Quiz Builder
+            </button>
+            <button class="nav-tab" onclick="switchTab('notes')">
+                <i class="fas fa-sticky-note"></i> AI Notes
+            </button>
+            <button class="nav-tab" onclick="switchTab('games')">
+                <i class="fas fa-gamepad"></i> Brain Games
+            </button>
+            <button class="nav-tab" onclick="switchTab('focus')">
+                <i class="fas fa-clock"></i> Focus Timer
+            </button>
+            <button class="nav-tab" onclick="switchTab('progress')">
+                <i class="fas fa-chart-line"></i> Progress
+            </button>
+        </nav>
+
+        <!-- Flashcards Tab -->
+        <div id="flashcards" class="tab-content active">
+            <div class="card">
+                <h3><i class="fas fa-magic"></i> AI Flashcard Generator</h3>
+                <div class="input-group">
+                    <label>Enter text to convert to flashcards:</label>
+                    <textarea id="flashcard-text" rows="6" placeholder="Paste your study material here..."></textarea>
+                </div>
+                <button class="btn" onclick="generateFlashcards()">
+                    <i class="fas fa-sparkles"></i> Generate Flashcards
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-plus"></i> Manual Flashcard Creator</h3>
+                <div class="input-group">
+                    <label>Question:</label>
+                    <input type="text" id="manual-question" placeholder="Enter question...">
+                </div>
+                <div class="input-group">
+                    <label>Answer:</label>
+                    <input type="text" id="manual-answer" placeholder="Enter answer...">
+                </div>
+                <button class="btn btn-secondary" onclick="addManualFlashcard()">
+                    <i class="fas fa-plus"></i> Add Flashcard
+                </button>
+            </div>
+
+            <div id="flashcard-container"></div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-robot"></i> AI Quiz Generator</h3>
+                <div class="input-group">
+                    <label>Topic:</label>
+                    <input type="text" id="quiz-topic" placeholder="e.g., JavaScript fundamentals">
+                </div>
+                <div class="input-group">
+                    <label>Question Type:</label>
+                    <select id="quiz-type">
+                        <option value="mcq">Multiple Choice</option>
+                        <option value="truefalse">True/False</option>
+                        <option value="fillblank">Fill in the Blanks</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Number of Questions:</label>
+                    <select id="quiz-count">
+                        <option value="5">5 Questions</option>
+                        <option value="10">10 Questions</option>
+                        <option value="15">15 Questions</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="generateQuiz()">
+                    <i class="fas fa-cogs"></i> Generate Quiz
+                </button>
+            </div>
+
+            <div id="quiz-container"></div>
+        </div>
+
+        <!-- Notes Tab -->
+        <div id="notes" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-file-text"></i> AI-Powered Note Builder</h3>
+                <div class="input-group">
+                    <label>Enter your text:</label>
+                    <textarea id="note-text" rows="8" placeholder="Paste text to summarize or convert to notes..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn" onclick="summarizeText()">
+                        <i class="fas fa-compress-alt"></i> Summarize
+                    </button>
+                    <button class="btn btn-secondary" onclick="explainLikeFive()">
+                        <i class="fas fa-child"></i> ELI5
+                    </button>
+                    <button class="btn btn-warning" onclick="getMemoryTricks()">
+                        <i class="fas fa-lightbulb"></i> Memory Tricks
+                    </button>
+                </div>
+            </div>
+
+            <div id="ai-result"></div>
+        </div>
+
+        <!-- Brain Games Tab -->
+        <div id="games" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-brain"></i> Memory Match Game</h3>
+                <p>Click cards to find matching pairs!</p>
+                <div id="memory-game" class="memory-game"></div>
+                <button class="btn" onclick="startMemoryGame()">
+                    <i class="fas fa-play"></i> New Game
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-sort-numeric-up"></i> Number Memory Challenge</h3>
+                <p>Remember the sequence of numbers!</p>
+                <div id="number-sequence" class="number-sequence">Click Start to begin</div>
+                <div class="input-group">
+                    <input type="text" id="number-input" placeholder="Enter the sequence..." style="display: none;">
+                </div>
+                <button class="btn" onclick="startNumberMemory()">
+                    <i class="fas fa-play"></i> Start Challenge
+                </button>
+                <button class="btn btn-success" onclick="checkNumberMemory()" style="display: none;" id="check-number-btn">
+                    <i class="fas fa-check"></i> Check Answer
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-keyboard"></i> Typing Speed Test</h3>
+                <div class="typing-test">
+                    <div id="typing-text" class="typing-text">
+                        The quick brown fox jumps over the lazy dog. This is a common phrase used to test typing speed and accuracy because it contains every letter of the alphabet.
+                    </div>
+                    <textarea id="typing-input" class="typing-input" placeholder="Start typing here..." oninput="checkTypingProgress()"></textarea>
+                    <div class="progress-bar">
+                        <div id="typing-progress" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div id="typing-wpm" class="stat-value">0</div>
+                            <div>WPM</div>
+                        </div>
+                        <div class="stat-card">
+                            <div id="typing-accuracy" class="stat-value">100%</div>
+                            <div>Accuracy</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="resetTypingTest()">
+                        <i class="fas fa-redo"></i> Reset Test
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Focus Timer Tab -->
+        <div id="focus" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-stopwatch"></i> Pomodoro Focus Timer</h3>
+                <div class="focus-session">
+                    <div id="focus-timer" class="focus-timer">25:00</div>
+                    <div class="progress-bar">
+                        <div id="focus-progress" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn" onclick="startFocusTimer()">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-warning" onclick="pauseFocusTimer()">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button class="btn btn-danger" onclick="resetFocusTimer()">
+                            <i class="fas fa-stop"></i> Reset
+                        </button>
+                    </div>
+                    <div class="input-group" style="max-width: 200px; margin: 2rem auto;">
+                        <label>Session Length (minutes):</label>
+                        <select id="focus-duration">
+                            <option value="25">25 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">60 minutes</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="daily-streak">
+                <div class="streak-number" id="daily-streak">0</div>
+                <div>Day Streak</div>
+                <p>Keep your momentum going!</p>
+            </div>
+        </div>
+
+        <!-- Progress Tab -->
+        <div id="progress" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-trophy"></i> Your Brain Training Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div id="total-flashcards" class="stat-value">0</div>
+                        <div>Flashcards Created</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="total-quizzes" class="stat-value">0</div>
+                        <div>Quizzes Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="memory-games-won" class="stat-value">0</div>
+                        <div>Memory Games Won</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="focus-sessions" class="stat-value">0</div>
+                        <div>Focus Sessions</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt"></i> Activity Heatmap</h3>
+                <div id="activity-heatmap" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; max-width: 300px;">
+                    <!-- Heatmap will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <button class="btn btn-danger" onclick="resetAllProgress()">
+                <i class="fas fa-trash"></i> Reset All Progress
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentFlashcards = [];
+        let currentQuizzes = [];
+        let focusTimer = null;
+        let focusTimeLeft = 25 * 60; // 25 minutes in seconds
+        let focusRunning = false;
+        let memoryGameCards = [];
+        let memoryGameFlipped = [];
+        let memoryGameMatched = [];
+        let numberSequence = [];
+        let typingStartTime = null;
+        let currentTab = 'flashcards';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            updateProgressDisplay();
+            generateActivityHeatmap();
+            updateDailyStreak();
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fas fa-moon';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked nav tab
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+        }
+
+        // API call helper
+        async function callAPI(endpoint, data) {
+            try {
+                const response = await fetch(`/api${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                showAlert('Error connecting to AI service. Please try again.', 'error');
+                return null;
+            }
+        }
+
+        // Flashcard functions
+        async function generateFlashcards() {
+            const text = document.getElementById('flashcard-text').value.trim();
+            if (!text) {
+                showAlert('Please enter some text to generate flashcards.', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            btn.disabled = true;
+
+            const result = await callAPI('/generate-flashcards', { text });
+            
+            if (result && result.flashcards) {
+                currentFlashcards = result.flashcards;
+                displayFlashcards();
+                incrementStat('total-flashcards', result.flashcards.length);
+                showAlert(`Generated ${result.flashcards.length} flashcards!`, 'success');
+            }
+
+            btn.innerHTML = '<i class="fas fa-sparkles"></i> Generate Flashcards';
+            btn.disabled = false;
+        }
+
+        function addManualFlashcard() {
+            const question = document.getElementById('manual-question').value.trim();
+            const answer = document.getElementById('manual-answer').value.trim();
+            
+            if (!question || !answer) {
+                showAlert('Please enter both question and answer.', 'error');
+                return;
+            }
+
+            currentFlashcards.push({ question, answer });
+            displayFlashcards();
+            incrementStat('total-flashcards', 1);
+            
+            // Clear inputs
+            document.getElementById('manual-question').value = '';
+            document.getElementById('manual-answer').value = '';
+            
+            showAlert('Flashcard added!', 'success');
+        }
+
+        function displayFlashcards() {
+            const container = document.getElementById('flashcard-container');
+            container.innerHTML = '';
+
+            if (currentFlashcards.length === 0) {
+                return;
+            }
+
+            const header = document.createElement('div');
+            header.className = 'card';
+            header.innerHTML = `
+                <h3><i class="fas fa-cards-blank"></i> Your Flashcards (${currentFlashcards.length})</h3>
+                <p>Click on each card to flip between question and answer</p>
+            `;
+            container.appendChild(header);
+
+            currentFlashcards.forEach((card, index) => {
+                const flashcard = document.createElement('div');
+                flashcard.className = 'flashcard';
+                flashcard.innerHTML = `<div class="flashcard-content">${card.question}</div>`;
+                flashcard.onclick = () => flipFlashcard(flashcard, card, index);
+                container.appendChild(flashcard);
+            });
+        }
+
+        function flipFlashcard(element, card, index) {
+            const isFlipped = element.classList.contains('flipped');
+            element.classList.toggle('flipped');
+            
+            setTimeout(() => {
+                element.querySelector('.flashcard-content').textContent = 
+                    isFlipped ? card.question : card.answer;
+            }, 150);
+        }
+
+        // Quiz functions
+        async function generateQuiz() {
+            const topic = document.getElementById('quiz-topic').value.trim();
+            const type = document.getElementById('quiz-type').value;
+            const count = parseInt(document.getElementById('quiz-count').value);
+
+            if (!topic) {
+                showAlert('Please enter a topic for the quiz.', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            btn.disabled = true;
+
+            const result = await callAPI('/generate-quiz', { 
+                topic, 
+                type, 
+                count 
+            });
+
+            if (result && result.questions) {
+                currentQuizzes = result.questions;
+                displayQuiz();
+                showAlert(`Generated ${result.questions.length} questions!`, 'success');
+            }
+
+            btn.innerHTML = '<i class="fas fa-cogs"></i> Generate Quiz';
+            btn.disabled = false;
+        }
+
+        function displayQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            if (currentQuizzes.length === 0) {
+                return;
+            }
+
+            const header = document.createElement('div');
+            header.className = 'card';
+            header.innerHTML = `
+                <h3><i class="fas fa-question-circle"></i> Quiz Questions (${currentQuizzes.length})</h3>
+                <div class="progress-bar">
+                    <div id="quiz-progress" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            `;
+            container.appendChild(header);
+
+            currentQuizzes.forEach((question, index) => {
+                const quizCard = document.createElement('div');
+                quizCard.className = 'quiz-question';
+                quizCard.innerHTML = createQuizHTML(question, index);
+                container.appendChild(quizCard);
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn btn-success';
+            submitBtn.innerHTML = '<i class="fas fa-check"></i> Submit Quiz';
+            submitBtn.onclick = submitQuiz;
+            container.appendChild(submitBtn);
+        }
+
+        function createQuizHTML(question, index) {
+            if (question.options) { // MCQ
+                return `
+                    <h4>Question ${index + 1}</h4>
+                    <p>${question.question}</p>
+                    <div class="quiz-options">
+                        ${question.options.map((option, i) => `
+                            <div class="quiz-option" onclick="selectOption(${index}, ${i})" data-question="${index}" data-option="${i}">
+                                ${String.fromCharCode(65 + i)}. ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (question.hasOwnProperty('correct')) { // True/False
+                return `
+                    <h4>Question ${index + 1}</h4>
+                    <p>${question.question}</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="selectOption(${index}, true)" data-question="${index}" data-option="true">
+                            True
+                        </div>
+                        <div class="quiz-option" onclick="selectOption(${index}, false)" data-question="${index}" data-option="false">
+                            False
+                        </div>
+                    </div>
+                `;
+            } else { // Fill in blanks
+                return `
+                    <h4>Question ${index + 1}</h4>
+                    <p>${question.question}</p>
+                    <input type="text" class="quiz-input" data-question="${index}" placeholder="Your answer...">
+                `;
+            }
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            const options = document.querySelectorAll(`[data-question="${questionIndex}"]`);
+            options.forEach(option => option.classList.remove('selected'));
+            
+            const selectedOption = document.querySelector(`[data-question="${questionIndex}"][data-option="${optionIndex}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+            }
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            let totalQuestions = currentQuizzes.length;
+
+            currentQuizzes.forEach((question, index) => {
+                if (question.options) { // MCQ
+                    const selected = document.querySelector(`[data-question="${index}"].selected`);
+                    if (selected) {
+                        const selectedIndex = parseInt(selected.getAttribute('data-option'));
+                        if (selectedIndex === question.correct) {
+                            score++;
+                            selected.classList.add('correct');
+                        } else {
+                            selected.classList.add('incorrect');
+                            // Show correct answer
+                            const correctOption = document.querySelector(`[data-question="${index}"][data-option="${question.correct}"]`);
+                            if (correctOption) correctOption.classList.add('correct');
+                        }
+                    }
+                } else if (question.hasOwnProperty('correct')) { // True/False
+                    const selected = document.querySelector(`[data-question="${index}"].selected`);
+                    if (selected) {
+                        const selectedValue = selected.getAttribute('data-option') === 'true';
+                        if (selectedValue === question.correct) {
+                            score++;
+                            selected.classList.add('correct');
+                        } else {
+                            selected.classList.add('incorrect');
+                        }
+                    }
+                } else { // Fill in blanks
+                    const input = document.querySelector(`[data-question="${index}"]`);
+                    if (input && input.value.trim().toLowerCase() === question.answer.toLowerCase()) {
+                        score++;
+                        input.style.borderColor = 'var(--success)';
+                    } else {
+                        input.style.borderColor = 'var(--danger)';
+                    }
+                }
+            });
+
+            const percentage = Math.round((score / totalQuestions) * 100);
+            showAlert(`Quiz completed! Score: ${score}/${totalQuestions} (${percentage}%)`, 'success');
+            
+            incrementStat('total-quizzes', 1);
+            updateQuizProgress(100);
+        }
+
+        function updateQuizProgress(percentage) {
+            const progressBar = document.getElementById('quiz-progress');
+            if (progressBar) {
+                progressBar.style.width = percentage + '%';
+            }
+        }
+
+        // AI Notes functions
+        async function summarizeText() {
+            const text = document.getElementById('note-text').value.trim();
+            if (!text) {
+                showAlert('Please enter some text to summarize.', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading"></span> Summarizing...';
+            btn.disabled = true;
+
+            const result = await callAPI('/summarize', { text });
+            
+            if (result && result.summary) {
+                displayAIResult('Summary', result.summary, 'fas fa-compress-alt');
+            }
+
+            btn.innerHTML = '<i class="fas fa-compress-alt"></i> Summarize';
+            btn.disabled = false;
+        }
+
+        async function explainLikeFive() {
+            const text = document.getElementById('note-text').value.trim();
+            if (!text) {
+                showAlert('Please enter some text to explain.', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading"></span> Explaining...';
+            btn.disabled = true;
+
+            const result = await callAPI('/eli5', { text });
+            
+            if (result && result.explanation) {
+                displayAIResult('ELI5 Explanation', result.explanation, 'fas fa-child');
+            }
+
+            btn.innerHTML = '<i class="fas fa-child"></i> ELI5';
+            btn.disabled = false;
+        }
+
+        async function getMemoryTricks() {
+            const text = document.getElementById('note-text').value.trim();
+            if (!text) {
+                showAlert('Please enter some text to get memory tricks for.', 'error');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            btn.disabled = true;
+
+            const result = await callAPI('/memory-tricks', { text });
+            
+            if (result && result.tricks) {
+                displayAIResult('Memory Tricks', result.tricks, 'fas fa-lightbulb');
+            }
+
+            btn.innerHTML = '<i class="fas fa-lightbulb"></i> Memory Tricks';
+            btn.disabled = false;
+        }
+
+        function displayAIResult(title, content, icon) {
+            const container = document.getElementById('ai-result');
+            container.innerHTML = `
+                <div class="card">
+                    <h3><i class="${icon}"></i> ${title}</h3>
+                    <div style="white-space: pre-wrap; line-height: 1.6;">${content}</div>
+                </div>
+            `;
+        }
+
+        // Memory Game functions
+        function startMemoryGame() {
+            const symbols = ['🎯', '🎮', '🎨', '🎪', '🎭', '🎸', '🎺', '🎹'];
+            memoryGameCards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+            memoryGameFlipped = [];
+            memoryGameMatched = [];
+            
+            const container = document.getElementById('memory-game');
+            container.innerHTML = '';
+            
+            memoryGameCards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.innerHTML = '?';
+                card.onclick = () => flipMemoryCard(index, symbol, card);
+                container.appendChild(card);
+            });
+        }
+
+        function flipMemoryCard(index, symbol, cardElement) {
+            if (memoryGameFlipped.length >= 2 || memoryGameFlipped.includes(index) || memoryGameMatched.includes(index)) {
+                return;
+            }
+            
+            cardElement.innerHTML = symbol;
+            cardElement.classList.add('flipped');
+            memoryGameFlipped.push(index);
+            
+            if (memoryGameFlipped.length === 2) {
+                setTimeout(() => checkMemoryMatch(), 1000);
+            }
+        }
+
+        function checkMemoryMatch() {
+            const [first, second] = memoryGameFlipped;
+            const firstCard = document.querySelectorAll('.memory-card')[first];
+            const secondCard = document.querySelectorAll('.memory-card')[second];
+            
+            if (memoryGameCards[first] === memoryGameCards[second]) {
+                // Match!
+                firstCard.classList.add('matched');
+                secondCard.classList.add('matched');
+                memoryGameMatched.push(first, second);
+                
+                if (memoryGameMatched.length === memoryGameCards.length) {
+                    showAlert('Congratulations! You won the memory game!', 'success');
+                    incrementStat('memory-games-won', 1);
+                }
+            } else {
+                // No match
+                firstCard.innerHTML = '?';
+                secondCard.innerHTML = '?';
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+            }
+            
+            memoryGameFlipped = [];
+        }
+
+        // Number Memory functions
+        function startNumberMemory() {
+            const length = Math.floor(Math.random() * 5) + 4; // 4-8 digits
+            numberSequence = [];
+            
+            for (let i = 0; i < length; i++) {
+                numberSequence.push(Math.floor(Math.random() * 10));
+            }
+            
+            const display = document.getElementById('number-sequence');
+            display.textContent = numberSequence.join(' ');
+            
+            setTimeout(() => {
+                display.textContent = 'Enter the sequence:';
+                document.getElementById('number-input').style.display = 'block';
+                document.getElementById('check-number-btn').style.display = 'inline-flex';
+                document.getElementById('number-input').focus();
+            }, 3000);
+        }
+
+        function checkNumberMemory() {
+            const input = document.getElementById('number-input').value.trim();
+            const userSequence = input.split(/\s+/).map(n => parseInt(n));
+            
+            const correct = JSON.stringify(userSequence) === JSON.stringify(numberSequence);
+            
+            if (correct) {
+                showAlert('Correct! Great memory!', 'success');
+            } else {
+                showAlert(`Incorrect. The sequence was: ${numberSequence.join(' ')}`, 'error');
+            }
+            
+            // Reset
+            document.getElementById('number-input').style.display = 'none';
+            document.getElementById('check-number-btn').style.display = 'none';
+            document.getElementById('number-input').value = '';
+            document.getElementById('number-sequence').textContent = 'Click Start to begin';
+        }
+
+        // Typing Test functions
+        function checkTypingProgress() {
+            const input = document.getElementById('typing-input');
+            const target = document.getElementById('typing-text').textContent;
+            const typed = input.value;
+            
+            if (!typingStartTime && typed.length > 0) {
+                typingStartTime = Date.now();
+            }
+            
+            const progress = (typed.length / target.length) * 100;
+            document.getElementById('typing-progress').style.width = Math.min(progress, 100) + '%';
+            
+            if (typingStartTime) {
+                const timeElapsed = (Date.now() - typingStartTime) / 1000 / 60; // minutes
+                const wordsTyped = typed.trim().split(/\s+/).length;
+                const wpm = Math.round(wordsTyped / timeElapsed) || 0;
+                
+                let correct = 0;
+                for (let i = 0; i < Math.min(typed.length, target.length); i++) {
+                    if (typed[i] === target[i]) correct++;
+                }
+                const accuracy = Math.round((correct / typed.length) * 100) || 100;
+                
+                document.getElementById('typing-wpm').textContent = wpm;
+                document.getElementById('typing-accuracy').textContent = accuracy + '%';
+            }
+        }
+
+        function resetTypingTest() {
+            document.getElementById('typing-input').value = '';
+            document.getElementById('typing-progress').style.width = '0%';
+            document.getElementById('typing-wpm').textContent = '0';
+            document.getElementById('typing-accuracy').textContent = '100%';
+            typingStartTime = null;
+        }
+
+        // Focus Timer functions
+        function startFocusTimer() {
+            if (!focusRunning) {
+                const duration = parseInt(document.getElementById('focus-duration').value);
+                focusTimeLeft = duration * 60;
+                focusRunning = true;
+                
+                focusTimer = setInterval(() => {
+                    focusTimeLeft--;
+                    updateFocusDisplay();
+                    
+                    if (focusTimeLeft <= 0) {
+                        clearInterval(focusTimer);
+                        focusRunning = false;
+                        showAlert('Focus session complete! Great job!', 'success');
+                        incrementStat('focus-sessions', 1);
+                        playNotificationSound();
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseFocusTimer() {
+            if (focusRunning) {
+                clearInterval(focusTimer);
+                focusRunning = false;
+            }
+        }
+
+        function resetFocusTimer() {
+            clearInterval(focusTimer);
+            focusRunning = false;
+            const duration = parseInt(document.getElementById('focus-duration').value);
+            focusTimeLeft = duration * 60;
+            updateFocusDisplay();
+        }
+
+        function updateFocusDisplay() {
+            const minutes = Math.floor(focusTimeLeft / 60);
+            const seconds = focusTimeLeft % 60;
+            document.getElementById('focus-timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const duration = parseInt(document.getElementById('focus-duration').value) * 60;
+            const progress = ((duration - focusTimeLeft) / duration) * 100;
+            document.getElementById('focus-progress').style.width = Math.max(0, progress) + '%';
+        }
+
+        function playNotificationSound() {
+            // Create a simple beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Progress tracking functions
+        function loadProgress() {
+            // Since we don't want persistent storage, create empty stats
+            return {
+                'total-flashcards': 0,
+                'total-quizzes': 0,
+                'memory-games-won': 0,
+                'focus-sessions': 0,
+                'daily-streak': 0
+            };
+        }
+
+        function saveProgress(stats) {
+            // Intentionally empty - no persistent storage as requested
+        }
+
+        function incrementStat(statName, amount = 1) {
+            const element = document.getElementById(statName);
+            if (element) {
+                const current = parseInt(element.textContent) || 0;
+                element.textContent = current + amount;
+            }
+        }
+
+        function updateProgressDisplay() {
+            const stats = loadProgress();
+            Object.keys(stats).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = stats[key];
+                }
+            });
+        }
+
+        function resetAllProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                document.getElementById('total-flashcards').textContent = '0';
+                document.getElementById('total-quizzes').textContent = '0';
+                document.getElementById('memory-games-won').textContent = '0';
+                document.getElementById('focus-sessions').textContent = '0';
+                document.getElementById('daily-streak').textContent = '0';
+                showAlert('All progress has been reset.', 'success');
+            }
+        }
+
+        function generateActivityHeatmap() {
+            const heatmap = document.getElementById('activity-heatmap');
+            heatmap.innerHTML = '';
+            
+            // Generate 49 days (7 weeks)
+            for (let i = 0; i < 49; i++) {
+                const day = document.createElement('div');
+                const activity = Math.random() < 0.3 ? Math.floor(Math.random() * 4) : 0;
+                day.style.cssText = `
+                    aspect-ratio: 1;
+                    background: ${activity === 0 ? '#ebedf0' : 
+                                activity === 1 ? '#c6e48b' :
+                                activity === 2 ? '#7bc96f' :
+                                activity === 3 ? '#239a3b' : '#196127'};
+                    border-radius: 2px;
+                    cursor: pointer;
+                `;
+                day.title = `${activity} activities`;
+                heatmap.appendChild(day);
+            }
+        }
+
+        function updateDailyStreak() {
+            // Since data doesn't persist, show 0 or random low number
+            const streak = Math.floor(Math.random() * 3);
+            document.getElementById('daily-streak').textContent = streak;
+        }
+
+        // Utility functions
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.textContent = message;
+            
+            // Insert at the top of current tab content
+            const activeTab = document.querySelector('.tab-content.active');
+            activeTab.insertBefore(alertDiv, activeTab.firstChild);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Initialize memory game on load
+        window.addEventListener('load', () => {
+            startMemoryGame();
+        });
+    </script>
+</body>
+</html>

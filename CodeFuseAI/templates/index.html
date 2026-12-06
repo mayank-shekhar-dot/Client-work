@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFuseAI - AI Code Assistant</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .task-card {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .task-card:hover {
+            transform: translateY(-5px);
+        }
+        .task-card.active {
+            border: 2px solid var(--bs-primary);
+        }
+        .loading {
+            display: none;
+        }
+        .code-output {
+            background-color: var(--bs-dark);
+            border: 1px solid var(--bs-gray-600);
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0.7;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-code me-3"></i>CodeFuseAI
+                    </h1>
+                    <p class="lead mb-4">
+                        Your intelligent code assistant powered by advanced AI. Generate, fix, explain, and optimize code with ease.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-robot" style="font-size: 6rem; opacity: 0.8;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Task Selection -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="mb-4">Choose Your Task</h2>
+                <div class="row g-3">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="generate">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-primary">
+                                    <i class="fas fa-magic"></i>
+                                </div>
+                                <h5 class="card-title">Code Generator</h5>
+                                <p class="card-text">Generate complete code from description</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="fix">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-success">
+                                    <i class="fas fa-wrench"></i>
+                                </div>
+                                <h5 class="card-title">Bug Fixer</h5>
+                                <p class="card-text">Fix bugs in your code</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="explain">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-info">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <h5 class="card-title">Code Explainer</h5>
+                                <p class="card-text">Understand what code does</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="rewrite">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-warning">
+                                    <i class="fas fa-edit"></i>
+                                </div>
+                                <h5 class="card-title">Code Rewriter</h5>
+                                <p class="card-text">Improve code style and structure</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="convert">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-danger">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </div>
+                                <h5 class="card-title">Language Converter</h5>
+                                <p class="card-text">Convert between programming languages</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="docstring">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-secondary">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <h5 class="card-title">Docstring Generator</h5>
+                                <p class="card-text">Add documentation to code</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="test">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-primary">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                                <h5 class="card-title">Unit Test Generator</h5>
+                                <p class="card-text">Create tests for your code</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card task-card h-100" data-task="error">
+                            <div class="card-body text-center">
+                                <div class="feature-icon text-danger">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h5 class="card-title">Error Explainer</h5>
+                                <p class="card-text">Understand error messages</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title mb-3">
+                            <span id="task-title">Select a task above</span>
+                        </h3>
+                        
+                        <div id="input-section" style="display: none;">
+                            <div class="mb-3">
+                                <label for="inputText" class="form-label">
+                                    <span id="input-label">Input:</span>
+                                </label>
+                                <textarea id="inputText" class="form-control" rows="6" placeholder="Enter your code or description here..."></textarea>
+                            </div>
+                            
+                            <div id="language-select" class="mb-3" style="display: none;">
+                                <label for="targetLanguage" class="form-label">Target Language:</label>
+                                <select id="targetLanguage" class="form-select">
+                                    <option value="">Select Language</option>
+                                    <option value="Python">Python</option>
+                                    <option value="JavaScript">JavaScript</option>
+                                    <option value="Java">Java</option>
+                                    <option value="C++">C++</option>
+                                    <option value="C#">C#</option>
+                                    <option value="PHP">PHP</option>
+                                    <option value="Ruby">Ruby</option>
+                                    <option value="Go">Go</option>
+                                    <option value="Rust">Rust</option>
+                                    <option value="TypeScript">TypeScript</option>
+                                </select>
+                            </div>
+                            
+                            <button id="processBtn" class="btn btn-primary btn-lg">
+                                <i class="fas fa-play me-2"></i>Process
+                            </button>
+                            
+                            <div id="loading" class="loading mt-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border text-primary me-3" role="status"></div>
+                                    <span>Processing your request...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="card-title mb-0" id="result-title">Result</h3>
+                            <button id="copyBtn" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-copy me-1"></i>Copy Code
+                            </button>
+                        </div>
+                        
+                        <div id="explanation" class="alert alert-info mb-3">
+                            <h5><i class="fas fa-info-circle me-2"></i>Explanation</h5>
+                            <p id="explanation-text"></p>
+                        </div>
+                        
+                        <div class="position-relative">
+                            <pre id="code-output" class="code-output p-3"><code id="code-content"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div id="error-section" class="row mb-4" style="display: none;">
+            <div class="col-12">
+                <div class="alert alert-danger">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Error</h5>
+                    <p id="error-message"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 CodeFuseAI - Powered by CodeFuseAI</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <script>
+        let currentTask = null;
+        
+        // Task configurations
+        const taskConfigs = {
+            generate: {
+                title: 'Code Generator',
+                inputLabel: 'Describe what you want to code:',
+                placeholder: 'Create a function that calculates the factorial of a number...'
+            },
+            fix: {
+                title: 'Bug Fixer',
+                inputLabel: 'Paste your broken code:',
+                placeholder: 'Paste the code that has bugs...'
+            },
+            explain: {
+                title: 'Code Explainer',
+                inputLabel: 'Paste the code to explain:',
+                placeholder: 'Paste the code you want to understand...'
+            },
+            rewrite: {
+                title: 'Code Rewriter',
+                inputLabel: 'Paste code to improve:',
+                placeholder: 'Paste the code you want to improve...'
+            },
+            convert: {
+                title: 'Language Converter',
+                inputLabel: 'Paste code to convert:',
+                placeholder: 'Paste the code you want to convert...',
+                showLanguageSelect: true
+            },
+            docstring: {
+                title: 'Docstring Generator',
+                inputLabel: 'Paste code to document:',
+                placeholder: 'Paste the code you want to add documentation to...'
+            },
+            test: {
+                title: 'Unit Test Generator',
+                inputLabel: 'Paste code to test:',
+                placeholder: 'Paste the code you want to create tests for...'
+            },
+            error: {
+                title: 'Error Explainer',
+                inputLabel: 'Paste your error message:',
+                placeholder: 'Paste the error message you want to understand...'
+            }
+        };
+
+        // Task card click handlers
+        document.querySelectorAll('.task-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const taskType = this.dataset.task;
+                selectTask(taskType);
+            });
+        });
+
+        function selectTask(taskType) {
+            currentTask = taskType;
+            
+            // Update active card
+            document.querySelectorAll('.task-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-task="${taskType}"]`).classList.add('active');
+            
+            // Update UI
+            const config = taskConfigs[taskType];
+            document.getElementById('task-title').textContent = config.title;
+            document.getElementById('input-label').textContent = config.inputLabel;
+            document.getElementById('inputText').placeholder = config.placeholder;
+            
+            // Show/hide language select
+            const languageSelect = document.getElementById('language-select');
+            if (config.showLanguageSelect) {
+                languageSelect.style.display = 'block';
+            } else {
+                languageSelect.style.display = 'none';
+            }
+            
+            // Show input section
+            document.getElementById('input-section').style.display = 'block';
+            
+            // Clear previous results
+            hideResults();
+            hideError();
+        }
+
+        // Process button click handler
+        document.getElementById('processBtn').addEventListener('click', function() {
+            if (!currentTask) {
+                showError('Please select a task first');
+                return;
+            }
+
+            const inputText = document.getElementById('inputText').value.trim();
+            if (!inputText) {
+                showError('Please enter some input text');
+                return;
+            }
+
+            if (currentTask === 'convert') {
+                const targetLanguage = document.getElementById('targetLanguage').value;
+                if (!targetLanguage) {
+                    showError('Please select a target language');
+                    return;
+                }
+            }
+
+            processRequest();
+        });
+
+        async function processRequest() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const targetLanguage = document.getElementById('targetLanguage').value;
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('processBtn').disabled = true;
+            hideResults();
+            hideError();
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        task_type: currentTask,
+                        input_text: inputText,
+                        target_language: targetLanguage
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResults(data);
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('processBtn').disabled = false;
+            }
+        }
+
+        function showResults(data) {
+            document.getElementById('result-title').textContent = data.title;
+            document.getElementById('explanation-text').textContent = data.explanation;
+            document.getElementById('code-content').textContent = data.code;
+            
+            // Apply syntax highlighting
+            Prism.highlightAll();
+            
+            document.getElementById('results-section').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-section').style.display = 'block';
+        }
+
+        function hideResults() {
+            document.getElementById('results-section').style.display = 'none';
+        }
+
+        function hideError() {
+            document.getElementById('error-section').style.display = 'none';
+        }
+
+        // Copy button functionality
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const codeContent = document.getElementById('code-content').textContent;
+            navigator.clipboard.writeText(codeContent).then(() => {
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                btn.classList.remove('btn-outline-secondary');
+                btn.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-secondary');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        });
+
+        // Auto-resize textarea
+        document.getElementById('inputText').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    </script>
+</body>
+</html>

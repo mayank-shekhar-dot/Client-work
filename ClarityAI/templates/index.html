@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClarityAI - AI Text Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #5855eb;
+            --secondary-color: #f3f4f6;
+            --text-color: #1f2937;
+            --text-secondary: #6b7280;
+            --background: #ffffff;
+            --surface: #f9fafb;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --text-color: #f9fafb;
+            --text-secondary: #9ca3af;
+            --background: #111827;
+            --surface: #1f2937;
+            --secondary-color: #374151;
+            --border: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--background);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            50% { transform: translateX(0%) translateY(0%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 2;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+            transition: var(--transition);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .form-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--background);
+            color: var(--text-color);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--background);
+            color: var(--text-color);
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: var(--text-color);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .history-item {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-item-task {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 12px;
+        }
+
+        .history-item-date {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .history-item-preview {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+        }
+
+        .output-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .output-content {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Typing animation */
+        .typing-cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Error message */
+        .error-message {
+            background: var(--error);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Success message */
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .input-section, .output-section, .sidebar {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ClarityAI</h1>
+            <p>AI-powered text processing assistant</p>
+            <button class="theme-toggle" id="themeToggle">
+                <svg id="sunIcon" viewBox="0 0 24 24">
+                    <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"/>
+                </svg>
+                <svg id="moonIcon" viewBox="0 0 24 24" style="display: none;">
+                    <path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <form id="clarityForm">
+                    <div class="form-controls">
+                        <div class="form-group">
+                            <label for="taskSelect">Task:</label>
+                            <select id="taskSelect" name="task">
+                                <option value="Clarify">Clarify</option>
+                                <option value="Simplify">Simplify</option>
+                                <option value="Summarize">Summarize</option>
+                                <option value="Explain">Explain</option>
+                                <option value="Rewrite">Rewrite</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="styleSelect">Style:</label>
+                            <select id="styleSelect" name="style">
+                                <option value="Simple">Simple</option>
+                                <option value="Academic">Academic</option>
+                                <option value="Formal">Formal</option>
+                                <option value="Conversational">Conversational</option>
+                                <option value="Friendly">Friendly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="textInput">Input Text:</label>
+                        <textarea id="textInput" name="input" placeholder="Enter your text here..." required></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary" id="processBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                            Process Text
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="clearBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/>
+                            </svg>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        <div class="output-section">
+            <div class="output-header">
+                <h3>Result</h3>
+                <div class="output-actions">
+                    <button class="btn btn-secondary btn-small" id="copyBtn" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                        Copy
+                    </button>
+                    <button class="btn btn-secondary btn-small" id="downloadBtn" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Download
+                    </button>
+                </div>
+            </div>
+            <div class="output-content" id="outputContent">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                    </svg>
+                    <p>Processed text will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <div class="sidebar">
+                <h3>History</h3>
+                <div id="historyContainer">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3h18v18H3zM9 9l6 6m0-6l-6 6"/>
+                        </svg>
+                        <p>No history yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Processing with AI...</div>
+    </div>
+
+    <script>
+        class ClarityAI {
+            constructor() {
+                this.currentResult = '';
+                this.history = this.loadHistory();
+                this.theme = localStorage.getItem('clarityai-theme') || 'light';
+                this.maxHistorySize = 50; // Maximum number of history items
+                this.maxStorageSize = 4.5 * 1024 * 1024; // 4.5MB limit (leaving buffer for other data)
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.applyTheme();
+                this.renderHistory();
+            }
+
+            initializeElements() {
+                this.form = document.getElementById('clarityForm');
+                this.textInput = document.getElementById('textInput');
+                this.taskSelect = document.getElementById('taskSelect');
+                this.styleSelect = document.getElementById('styleSelect');
+                this.processBtn = document.getElementById('processBtn');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.copyBtn = document.getElementById('copyBtn');
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.outputContent = document.getElementById('outputContent');
+                this.historyContainer = document.getElementById('historyContainer');
+                this.loadingOverlay = document.getElementById('loadingOverlay');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.successMessage = document.getElementById('successMessage');
+                this.themeToggle = document.getElementById('themeToggle');
+            }
+
+            setupEventListeners() {
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                this.clearBtn.addEventListener('click', () => this.clearForm());
+                this.copyBtn.addEventListener('click', () => this.copyResult());
+                this.downloadBtn.addEventListener('click', () => this.downloadResult());
+                this.themeToggle.addEventListener('click', () => this.toggleTheme());
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this.form);
+                const data = {
+                    input: formData.get('input').trim(),
+                    task: formData.get('task'),
+                    style: formData.get('style')
+                };
+
+                if (!data.input) {
+                    this.showError('Please enter some text to process.');
+                    return;
+                }
+
+                try {
+                    this.showLoading();
+                    this.hideMessages();
+                    
+                    const response = await fetch('/process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(result.error || `HTTP error! status: ${response.status}`);
+                    }
+
+                    this.currentResult = result.result;
+                    this.displayResult(result.result);
+                    this.saveToHistory(data, result.result);
+                    this.enableOutputActions();
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.showError(error.message || 'An error occurred while processing your text.');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            showLoading() {
+                this.loadingOverlay.classList.add('active');
+                this.processBtn.disabled = true;
+            }
+
+            hideLoading() {
+                this.loadingOverlay.classList.remove('active');
+                this.processBtn.disabled = false;
+            }
+
+            showError(message) {
+                this.errorMessage.textContent = message;
+                this.errorMessage.classList.add('show');
+                setTimeout(() => this.errorMessage.classList.remove('show'), 5000);
+            }
+
+            showSuccess(message) {
+                this.successMessage.textContent = message;
+                this.successMessage.classList.add('show');
+                setTimeout(() => this.successMessage.classList.remove('show'), 3000);
+            }
+
+            hideMessages() {
+                this.errorMessage.classList.remove('show');
+                this.successMessage.classList.remove('show');
+            }
+
+            displayResult(text) {
+                this.outputContent.innerHTML = '';
+                this.typeWriter(text, this.outputContent);
+            }
+
+            typeWriter(text, element, speed = 30) {
+                let i = 0;
+                const cursor = document.createElement('span');
+                cursor.className = 'typing-cursor';
+                cursor.textContent = '|';
+                element.appendChild(cursor);
+
+                function type() {
+                    if (i < text.length) {
+                        element.insertBefore(document.createTextNode(text.charAt(i)), cursor);
+                        i++;
+                        setTimeout(type, speed);
+                    } else {
+                        cursor.remove();
+                    }
+                }
+                
+                type();
+            }
+
+            clearForm() {
+                this.textInput.value = '';
+                this.outputContent.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                        </svg>
+                        <p>Processed text will appear here</p>
+                    </div>
+                `;
+                this.currentResult = '';
+                this.disableOutputActions();
+            }
+
+            copyResult() {
+                if (this.currentResult) {
+                    navigator.clipboard.writeText(this.currentResult).then(() => {
+                        this.showSuccess('Text copied to clipboard!');
+                    }).catch(() => {
+                        this.showError('Failed to copy text to clipboard.');
+                    });
+                }
+            }
+
+            downloadResult() {
+                if (this.currentResult) {
+                    const blob = new Blob([this.currentResult], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `clarityai-result-${new Date().toISOString().split('T')[0]}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    this.showSuccess('File downloaded successfully!');
+                }
+            }
+
+            enableOutputActions() {
+                this.copyBtn.disabled = false;
+                this.downloadBtn.disabled = false;
+            }
+
+            disableOutputActions() {
+                this.copyBtn.disabled = true;
+                this.downloadBtn.disabled = true;
+            }
+
+            toggleTheme() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                this.applyTheme();
+                localStorage.setItem('clarityai-theme', this.theme);
+            }
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.theme);
+                const sunIcon = document.getElementById('sunIcon');
+                const moonIcon = document.getElementById('moonIcon');
+                
+                if (this.theme === 'dark') {
+                    sunIcon.style.display = 'none';
+                    moonIcon.style.display = 'block';
+                } else {
+                    sunIcon.style.display = 'block';
+                    moonIcon.style.display = 'none';
+                }
+            }
+
+            // Storage management with quota handling
+            getStorageUsage() {
+                let total = 0;
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        total += localStorage[key].length + key.length;
+                    }
+                }
+                return total;
+            }
+
+            canStore(data) {
+                const dataSize = JSON.stringify(data).length;
+                const currentUsage = this.getStorageUsage();
+                return (currentUsage + dataSize) < this.maxStorageSize;
+            }
+
+            cleanupOldHistory() {
+                // Remove oldest entries if we have too many
+                if (this.history.length > this.maxHistorySize) {
+                    this.history = this.history.slice(-this.maxHistorySize);
+                }
+                
+                // Remove entries until we can store new data
+                while (this.history.length > 0 && !this.canStore(this.history)) {
+                    this.history.shift(); // Remove oldest entry
+                }
+            }
+
+            saveToHistory(request, response) {
+                const historyItem = {
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    request: request,
+                    response: response,
+                    preview: response.substring(0, 100) + (response.length > 100 ? '...' : '')
+                };
+
+                this.history.unshift(historyItem);
+                
+                // Clean up old entries if needed
+                this.cleanupOldHistory();
+                
+                try {
+                    localStorage.setItem('clarityai-history', JSON.stringify(this.history));
+                    this.renderHistory();
+                } catch (error) {
+                    console.error('Storage error:', error);
+                    
+                    // If storage fails, try to clean up more aggressively
+                    this.history = this.history.slice(0, Math.floor(this.history.length / 2));
+                    
+                    try {
+                        localStorage.setItem('clarityai-history', JSON.stringify(this.history));
+                        this.renderHistory();
+                        this.showError('Storage limit reached. Some history entries were removed.');
+                    } catch (secondError) {
+                        console.error('Critical storage error:', secondError);
+                        this.history = [];
+                        localStorage.removeItem('clarityai-history');
+                        this.renderHistory();
+                        this.showError('Storage limit exceeded. History has been cleared.');
+                    }
+                }
+            }
+
+            loadHistory() {
+                try {
+                    const saved = localStorage.getItem('clarityai-history');
+                    return saved ? JSON.parse(saved) : [];
+                } catch (error) {
+                    console.error('Error loading history:', error);
+                    // Clear corrupted data
+                    localStorage.removeItem('clarityai-history');
+                    return [];
+                }
+            }
+
+            renderHistory() {
+                if (this.history.length === 0) {
+                    this.historyContainer.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 3h18v18H3zM9 9l6 6m0-6l-6 6"/>
+                            </svg>
+                            <p>No history yet</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const historyHTML = this.history.map(item => `
+                    <div class="history-item" data-id="${item.id}">
+                        <div class="history-item-header">
+                            <span class="history-item-task">${item.request.task} - ${item.request.style}</span>
+                            <span class="history-item-date">${new Date(item.timestamp).toLocaleDateString()}</span>
+                        </div>
+                        <div class="history-item-preview">${item.preview}</div>
+                        <div class="history-actions">
+                            <button class="btn btn-secondary btn-small" onclick="clarityAI.loadFromHistory(${item.id})">Load</button>
+                            <button class="btn btn-secondary btn-small" onclick="clarityAI.deleteFromHistory(${item.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                this.historyContainer.innerHTML = historyHTML;
+            }
+
+            loadFromHistory(id) {
+                const item = this.history.find(h => h.id === id);
+                if (item) {
+                    this.textInput.value = item.request.input;
+                    this.taskSelect.value = item.request.task;
+                    this.styleSelect.value = item.request.style;
+                    this.currentResult = item.response;
+                    this.displayResult(item.response);
+                    this.enableOutputActions();
+                }
+            }
+
+            deleteFromHistory(id) {
+                this.history = this.history.filter(h => h.id !== id);
+                try {
+                    localStorage.setItem('clarityai-history', JSON.stringify(this.history));
+                    this.renderHistory();
+                    this.showSuccess('History item deleted.');
+                } catch (error) {
+                    console.error('Error saving history:', error);
+                    this.showError('Failed to delete history item.');
+                }
+            }
+        }
+
+        // Initialize the application
+        const clarityAI = new ClarityAI();
+    </script>
+</body>
+</html>

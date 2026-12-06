@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassQuest - Turn Learning into an Adventure</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #fd7e14;
+            --success-color: #198754;
+            --adventure-gold: #ffd700;
+            --quest-blue: #0d6efd;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--adventure-gold);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .main-container {
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .quest-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quest-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .quest-card.completed {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .quest-card.locked {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            opacity: 0.7;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .xp-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .xp-progress {
+            background: linear-gradient(90deg, var(--adventure-gold) 0%, #ffed4e 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .achievement-badge {
+            background: var(--adventure-gold);
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .assignment-card {
+            border-left: 4px solid var(--quest-blue);
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-quest {
+            background: linear-gradient(135deg, var(--adventure-gold) 0%, #ffed4e 100%);
+            border: none;
+            color: #333;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-quest:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            color: #333;
+        }
+
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .chat-message.user {
+            background: var(--quest-blue);
+            color: white;
+            text-align: right;
+        }
+
+        .chat-message.bot {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .level-indicator {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8e44ad 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .role-switcher {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .weekly-challenge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .progress-chart {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                top: 0;
+                margin-bottom: 20px;
+            }
+            
+            .main-container {
+                margin-top: 80px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-compass"></i> ClassQuest
+            </a>
+            <span class="navbar-text">
+                <small class="text-muted">Every class is a quest. Every topic is a mission.</small>
+            </span>
+            <div class="role-switcher d-none d-lg-block">
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid main-container">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 col-md-4">
+                <div class="sidebar">
+                    <!-- User Stats -->
+                    <div class="level-indicator">
+                        <i class="fas fa-star"></i> Level <span id="user-level">1</span>
+                        <div class="xp-bar mt-2">
+                            <div class="xp-progress" id="xp-progress" style="width: 0%"></div>
+                        </div>
+                        <small><span id="user-xp">0</span> XP</small>
+                    </div>
+
+                    <!-- Mobile Role Switcher -->
+                    <div class="role-switcher d-lg-none">
+                        <form method="POST" action="/switch_role">
+                            <label class="form-label"><strong>Switch Role:</strong></label>
+                            <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="student">🎓 Student</option>
+                                <option value="teacher">👩‍🏫 Teacher</option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <!-- Navigation -->
+                    <ul class="nav nav-pills flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('subjects')">
+                                <i class="fas fa-book"></i> Subjects
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('quests')">
+                                <i class="fas fa-compass"></i> Quests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('assignments')">
+                                <i class="fas fa-clipboard-list"></i> Assignments
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('schedule')">
+                                <i class="fas fa-calendar"></i> Schedule
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('classbot')">
+                                <i class="fas fa-robot"></i> ClassBot
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('progress')">
+                                <i class="fas fa-chart-line"></i> Progress
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSection('challenges')">
+                                <i class="fas fa-trophy"></i> Challenges
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Achievement Badges -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-medal"></i> Achievements</h6>
+                        <div class="badge-container" id="badges-container">
+                            <span class="achievement-badge">🌟 Explorer</span>
+                            <span class="achievement-badge">📚 Scholar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="content-area">
+                    <!-- Dashboard Section -->
+                    <div id="dashboard-section" class="content-section">
+                        <h2><i class="fas fa-home"></i> Quest Dashboard</h2>
+                        <p class="lead">Welcome to your learning adventure! Track your progress and continue your quests.</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-primary">
+                                            <i class="fas fa-compass"></i> Quests Completed
+                                        </h5>
+                                        <h3 id="completed-quests-count">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-success">
+                                            <i class="fas fa-star"></i> Total XP
+                                        </h5>
+                                        <h3 id="total-xp-display">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-warning">
+                                            <i class="fas fa-trophy"></i> Current Level
+                                        </h5>
+                                        <h3 id="current-level-display">1</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-bolt"></i> Quick Start Quest</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Jump into your next available quest and continue your learning journey!</p>
+                                        <button class="btn btn-quest" onclick="showSection('quests')">
+                                            <i class="fas fa-play"></i> Start Quest
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-robot"></i> Get AI Help</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Need help with a topic? Ask ClassBot for assistance and guidance!</p>
+                                        <button class="btn btn-quest" onclick="showSection('classbot')">
+                                            <i class="fas fa-question-circle"></i> Ask ClassBot
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subjects Section -->
+                    <div id="subjects-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-book"></i> Subjects</h2>
+                        <p class="lead">Explore your subjects and track your progress in each area.</p>
+                        <div id="subjects-container" class="row">
+                            <!-- Subjects will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Quests Section -->
+                    <div id="quests-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-compass"></i> Quests</h2>
+                        <p class="lead">Embark on educational quests and unlock new adventures!</p>
+                        
+                        <!-- AI Quest Generator -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5><i class="fas fa-magic"></i> AI Quest Generator</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <input type="text" id="quest-topic" class="form-control" placeholder="Enter a topic...">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <select id="quest-subject" class="form-select">
+                                            <option value="math">Mathematics</option>
+                                            <option value="science">Science</option>
+                                            <option value="english">English</option>
+                                            <option value="history">History</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-quest w-100" onclick="generateQuest()">
+                                            <i class="fas fa-sparkles"></i> Generate Quest
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="generated-quest" class="mt-3" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Subject Selection -->
+                        <div class="mb-3">
+                            <label class="form-label">Select Subject:</label>
+                            <select id="quest-subject-filter" class="form-select" onchange="loadQuests()">
+                                <option value="math">📐 Mathematics</option>
+                                <option value="science">🔬 Science</option>
+                                <option value="english">📚 English</option>
+                                <option value="history">🏛️ History</option>
+                            </select>
+                        </div>
+
+                        <div id="quests-container">
+                            <!-- Quests will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Assignments Section -->
+                    <div id="assignments-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-clipboard-list"></i> Assignment Crate</h2>
+                        <p class="lead">Manage your assignments and track submission deadlines.</p>
+                        
+                        <div id="assignments-container">
+                            <!-- Assignments will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Schedule Section -->
+                    <div id="schedule-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-calendar"></i> Class Schedule</h2>
+                        <p class="lead">View your daily schedule and upcoming classes.</p>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>📅 Today's Schedule</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="schedule-item mb-3 p-3 border-start border-primary border-4">
+                                    <h6>🔬 Science - Physics Lab</h6>
+                                    <small class="text-muted">9:00 AM - 10:30 AM</small>
+                                    <p class="mb-0">Explore motion and forces through hands-on experiments.</p>
+                                </div>
+                                <div class="schedule-item mb-3 p-3 border-start border-success border-4">
+                                    <h6>📐 Mathematics - Algebra</h6>
+                                    <small class="text-muted">11:00 AM - 12:30 PM</small>
+                                    <p class="mb-0">Solve linear equations and practice problem-solving.</p>
+                                </div>
+                                <div class="schedule-item mb-3 p-3 border-start border-warning border-4">
+                                    <h6>📚 English - Literature</h6>
+                                    <small class="text-muted">2:00 PM - 3:30 PM</small>
+                                    <p class="mb-0">Analyze themes in classic literature works.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ClassBot Section -->
+                    <div id="classbot-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-robot"></i> ClassBot AI Assistant</h2>
+                        <p class="lead">Get help with any topic or question from your AI tutor!</p>
+                        
+                        <div class="chat-container" id="chat-container">
+                            <div class="chat-message bot">
+                                <strong>ClassBot:</strong> Hello! I'm here to help you with any questions about your subjects. What would you like to learn about today?
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <select id="chat-subject" class="form-select" style="max-width: 150px;">
+                                <option value="general">General</option>
+                                <option value="math">Math</option>
+                                <option value="science">Science</option>
+                                <option value="english">English</option>
+                                <option value="history">History</option>
+                            </select>
+                            <input type="text" id="chat-input" class="form-control" placeholder="Ask me anything..." onkeypress="if(event.key==='Enter') sendMessage()">
+                            <button class="btn btn-quest" onclick="sendMessage()">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Section -->
+                    <div id="progress-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-chart-line"></i> Progress Tracker</h2>
+                        <p class="lead">Visualize your learning progress and achievements.</p>
+                        
+                        <div class="progress-chart">
+                            <canvas id="progressChart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>📊 Weekly Activity</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="progress-chart">
+                                            <canvas id="weeklyChart" width="300" height="150"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>🏆 Achievement Stats</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Quests Completed:</span>
+                                            <strong><span id="stats-quests">0</span></strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Total XP Earned:</span>
+                                            <strong><span id="stats-xp">0</span></strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span>Current Level:</span>
+                                            <strong><span id="stats-level">1</span></strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span>Assignments Submitted:</span>
+                                            <strong>2</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Challenges Section -->
+                    <div id="challenges-section" class="content-section" style="display: none;">
+                        <h2><i class="fas fa-trophy"></i> Weekly Challenges</h2>
+                        <p class="lead">Take on special challenges and compete with your classmates!</p>
+                        
+                        <div id="challenges-container">
+                            <!-- Challenges will be loaded here -->
+                        </div>
+                        
+                        <!-- Quest Reflection -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5><i class="fas fa-journal-whills"></i> Quest Reflection</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Reflect on your recent quest and get AI-powered feedback!</p>
+                                <div class="mb-3">
+                                    <label class="form-label">What did you learn?</label>
+                                    <textarea id="reflection-learned" class="form-control" rows="2" placeholder="Describe what you learned..."></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">What was challenging?</label>
+                                    <textarea id="reflection-challenging" class="form-control" rows="2" placeholder="Describe what was difficult..."></textarea>
+                                </div>
+                                <button class="btn btn-quest" onclick="submitReflection()">
+                                    <i class="fas fa-brain"></i> Get AI Feedback
+                                </button>
+                                <div id="reflection-feedback" class="mt-3" style="display: none;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let currentUserStats = { xp: 0, level: 1, completed_quests: 0, role: 'student' };
+        let completedQuests = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeParticles();
+            loadUserStats();
+            loadSubjects();
+            loadQuests();
+            loadAssignments();
+            loadChallenges();
+            updateActiveNavigation('dashboard');
+        });
+
+        // Initialize particles.js background
+        function initializeParticles() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: "#ffffff" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: false },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#ffffff",
+                        opacity: 0.4,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 6,
+                        direction: "none",
+                        random: false,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" },
+                        resize: true
+                    }
+                },
+                retina_detect: true
+            });
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            updateActiveNavigation(sectionName);
+            
+            // Load section-specific data
+            if (sectionName === 'progress') {
+                loadProgressCharts();
+            }
+        }
+
+        function updateActiveNavigation(activeSection) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[onclick="showSection('${activeSection}')"]`).classList.add('active');
+        }
+
+        // Load user statistics
+        async function loadUserStats() {
+            try {
+                const response = await fetch('/api/user_stats');
+                const stats = await response.json();
+                currentUserStats = stats;
+                updateUserDisplay();
+            } catch (error) {
+                console.error('Error loading user stats:', error);
+            }
+        }
+
+        function updateUserDisplay() {
+            document.getElementById('user-level').textContent = currentUserStats.level;
+            document.getElementById('user-xp').textContent = currentUserStats.xp;
+            document.getElementById('completed-quests-count').textContent = currentUserStats.completed_quests;
+            document.getElementById('total-xp-display').textContent = currentUserStats.xp;
+            document.getElementById('current-level-display').textContent = currentUserStats.level;
+            
+            // Update stats in progress section
+            document.getElementById('stats-quests').textContent = currentUserStats.completed_quests;
+            document.getElementById('stats-xp').textContent = currentUserStats.xp;
+            document.getElementById('stats-level').textContent = currentUserStats.level;
+            
+            // Update XP progress bar
+            const xpInCurrentLevel = currentUserStats.xp % 500;
+            const progressPercent = (xpInCurrentLevel / 500) * 100;
+            document.getElementById('xp-progress').style.width = progressPercent + '%';
+        }
+
+        // Load subjects
+        async function loadSubjects() {
+            try {
+                const response = await fetch('/api/subjects');
+                const subjects = await response.json();
+                const container = document.getElementById('subjects-container');
+                container.innerHTML = '';
+                
+                Object.keys(subjects).forEach(key => {
+                    const subject = subjects[key];
+                    const subjectCard = `
+                        <div class="col-md-6 mb-3">
+                            <div class="subject-card" onclick="loadSubjectQuests('${key}')">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3" style="font-size: 2rem;">${subject.icon}</div>
+                                    <div>
+                                        <h5 class="mb-1">${subject.name}</h5>
+                                        <small class="text-muted">Click to view quests</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += subjectCard;
+                });
+            } catch (error) {
+                console.error('Error loading subjects:', error);
+            }
+        }
+
+        // Load quests for selected subject
+        async function loadQuests() {
+            const subject = document.getElementById('quest-subject-filter').value;
+            loadSubjectQuests(subject);
+        }
+
+        async function loadSubjectQuests(subject) {
+            try {
+                const response = await fetch(`/api/quests/${subject}`);
+                const quests = await response.json();
+                const container = document.getElementById('quests-container');
+                container.innerHTML = '';
+                
+                quests.forEach((quest, index) => {
+                    const isCompleted = completedQuests.includes(`${subject}_${quest.id}`);
+                    const isLocked = index > 0 && !completedQuests.includes(`${subject}_${quests[index-1].id}`);
+                    
+                    let cardClass = 'quest-card';
+                    let buttonText = 'Start Quest';
+                    let buttonClass = 'btn-quest';
+                    let buttonDisabled = '';
+                    
+                    if (isCompleted) {
+                        cardClass += ' completed';
+                        buttonText = 'Completed ✓';
+                    } else if (isLocked) {
+                        cardClass += ' locked';
+                        buttonText = 'Locked 🔒';
+                        buttonDisabled = 'disabled';
+                    }
+                    
+                    const questCard = `
+                        <div class="${cardClass}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h5>${quest.title}</h5>
+                                    <p class="mb-2">${quest.description}</p>
+                                    <small><i class="fas fa-star"></i> ${quest.xp} XP</small>
+                                </div>
+                                <div class="ms-3">
+                                    <button class="btn ${buttonClass}" ${buttonDisabled} 
+                                            onclick="startQuest('${subject}', ${quest.id}, ${quest.xp})">
+                                        ${buttonText}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += questCard;
+                });
+            } catch (error) {
+                console.error('Error loading quests:', error);
+            }
+        }
+
+        // Start a quest
+        async function startQuest(subject, questId, xp) {
+            if (confirm('Are you ready to start this quest?')) {
+                try {
+                    const response = await fetch('/api/complete_quest', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ quest_id: questId, subject: subject, xp: xp })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        completedQuests.push(`${subject}_${questId}`);
+                        showSuccessMessage(result.message);
+                        loadUserStats();
+                        loadSubjectQuests(subject);
+                    } else {
+                        showErrorMessage(result.message);
+                    }
+                } catch (error) {
+                    console.error('Error completing quest:', error);
+                    showErrorMessage('Error completing quest. Please try again.');
+                }
+            }
+        }
+
+        // Load assignments
+        async function loadAssignments() {
+            try {
+                const response = await fetch('/api/assignments');
+                const assignments = await response.json();
+                const container = document.getElementById('assignments-container');
+                container.innerHTML = '';
+                
+                assignments.forEach(assignment => {
+                    const dueDate = new Date(assignment.due_date);
+                    const isOverdue = dueDate < new Date();
+                    const statusColor = assignment.status === 'submitted' ? 'success' : (isOverdue ? 'danger' : 'warning');
+                    
+                    const assignmentCard = `
+                        <div class="assignment-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6>${assignment.title}</h6>
+                                    <p class="mb-1">Subject: ${assignment.subject}</p>
+                                    <small class="text-muted">Due: ${dueDate.toLocaleDateString()}</small>
+                                </div>
+                                <div class="ms-3">
+                                    <span class="badge bg-${statusColor}">${assignment.status}</span>
+                                    ${assignment.status === 'pending' ? 
+                                        `<button class="btn btn-sm btn-quest ms-2" onclick="submitAssignment(${assignment.id})">Submit</button>` 
+                                        : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += assignmentCard;
+                });
+            } catch (error) {
+                console.error('Error loading assignments:', error);
+            }
+        }
+
+        // Submit assignment
+        async function submitAssignment(assignmentId) {
+            if (confirm('Submit this assignment?')) {
+                try {
+                    const response = await fetch('/api/submit_assignment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ assignment_id: assignmentId })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        showSuccessMessage(result.message);
+                        loadUserStats();
+                        loadAssignments();
+                    } else {
+                        showErrorMessage(result.message);
+                    }
+                } catch (error) {
+                    console.error('Error submitting assignment:', error);
+                }
+            }
+        }
+
+        // Load weekly challenges
+        async function loadChallenges() {
+            try {
+                const response = await fetch('/api/weekly_challenges');
+                const challenges = await response.json();
+                const container = document.getElementById('challenges-container');
+                container.innerHTML = '';
+                
+                challenges.forEach(challenge => {
+                    const challengeCard = `
+                        <div class="weekly-challenge">
+                            <h5><i class="fas fa-trophy"></i> ${challenge.title}</h5>
+                            <p>${challenge.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small>Subject: ${challenge.subject}</small>
+                                <div>
+                                    <span class="badge bg-light text-dark me-2">${challenge.xp} XP</span>
+                                    <button class="btn btn-light btn-sm">Accept Challenge</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += challengeCard;
+                });
+            } catch (error) {
+                console.error('Error loading challenges:', error);
+            }
+        }
+
+        // Generate AI quest
+        async function generateQuest() {
+            const topic = document.getElementById('quest-topic').value;
+            const subject = document.getElementById('quest-subject').value;
+            
+            if (!topic.trim()) {
+                showErrorMessage('Please enter a topic for the quest.');
+                return;
+            }
+            
+            const generateBtn = event.target;
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            
+            try {
+                const response = await fetch('/api/generate_quest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic, subject: subject })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayGeneratedQuest(result.quest);
+                } else {
+                    showErrorMessage(result.error || 'Failed to generate quest.');
+                }
+            } catch (error) {
+                console.error('Error generating quest:', error);
+                showErrorMessage('Error generating quest. Please try again.');
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-sparkles"></i> Generate Quest';
+            }
+        }
+
+        function displayGeneratedQuest(quest) {
+            const container = document.getElementById('generated-quest');
+            container.style.display = 'block';
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="fas fa-magic"></i> ${quest.title}</h6>
+                    </div>
+                    <div class="card-body">
+                        <p>${quest.description}</p>
+                        <div class="row">
+                            ${quest.parts.map(part => `
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6>${part.name}</h6>
+                                            <p class="small">${part.description}</p>
+                                            <small class="text-muted">${part.content}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-3">
+                            <span class="badge bg-warning">${quest.xp_reward} XP Reward</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ClassBot chat functionality
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const subject = document.getElementById('chat-subject').value;
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            // Add user message to chat
+            addChatMessage('user', question);
+            input.value = '';
+            
+            try {
+                const response = await fetch('/api/classbot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question, subject: subject })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    addChatMessage('bot', result.response);
+                } else {
+                    addChatMessage('bot', 'Sorry, I encountered an error. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addChatMessage('bot', 'Sorry, I\'m having trouble connecting. Please try again.');
+            }
+        }
+
+        function addChatMessage(sender, message) {
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            messageDiv.innerHTML = `<strong>${sender === 'user' ? 'You' : 'ClassBot'}:</strong> ${message}`;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Quest reflection functionality
+        async function submitReflection() {
+            const learned = document.getElementById('reflection-learned').value.trim();
+            const challenging = document.getElementById('reflection-challenging').value.trim();
+            
+            if (!learned || !challenging) {
+                showErrorMessage('Please fill in both reflection fields.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/reflection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ learned: learned, challenging: challenging })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayReflectionFeedback(result.feedback);
+                } else {
+                    showErrorMessage('Failed to get feedback. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error submitting reflection:', error);
+                showErrorMessage('Error submitting reflection. Please try again.');
+            }
+        }
+
+        function displayReflectionFeedback(feedback) {
+            const container = document.getElementById('reflection-feedback');
+            container.style.display = 'block';
+            container.innerHTML = `
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-brain"></i> AI Mentor Feedback:</h6>
+                    <p>${feedback}</p>
+                </div>
+            `;
+        }
+
+        // Progress charts
+        function loadProgressCharts() {
+            // Main progress chart
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'XP Earned',
+                        data: [100, 250, 400, currentUserStats.xp],
+                        borderColor: '#ffd700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.2)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' }
+                    }
+                }
+            });
+            
+            // Weekly activity chart
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                    datasets: [{
+                        label: 'Quests Completed',
+                        data: [1, 2, 0, 3, 1],
+                        backgroundColor: '#6f42c1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Utility functions
+        function showSuccessMessage(message) {
+            // Create and show success toast/alert
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+            alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+
+        function showErrorMessage(message) {
+            // Create and show error toast/alert
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger alert-dismissible fade show position-fixed';
+            alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CodeSketchAI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: monospace;
+      background-color: #1e1e1e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 10px 20px;
+      background: #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .editor {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    textarea {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
+      background: #1e1e1e;
+      color: white;
+      border: none;
+      resize: none;
+      outline: none;
+    }
+    select, button {
+      background: #444;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      margin-right: 10px;
+    }
+    .output {
+      background: #252526;
+      border-left: 1px solid #333;
+    }
+    footer {
+      padding: 10px;
+      background: #333;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <select id="task">
+      <option value="Generate">Generate Code</option>
+      <option value="Explain">Explain Code</option>
+      <option value="Debug">Debug Code</option>
+      <option value="Optimize">Optimize Code</option>
+    </select>
+    <button onclick="runTask()">Run</button>
+    <button onclick="clearAll()">Clear</button>
+    <button onclick="downloadCode()">Download</button>
+  </div>
+  <div>
+    <button onclick="toggleTheme()">Toggle Theme</button>
+  </div>
+</header>
+
+<div class="editor">
+  <textarea id="input" placeholder="Enter your prompt or code..."></textarea>
+  <textarea id="output" class="output" placeholder="AI result..." readonly></textarea>
+</div>
+
+<script>
+  async function runTask() {
+    const input = document.getElementById("input").value.trim();
+    const task = document.getElementById("task").value;
+    if (!input) return alert("Enter some input first!");
+
+    document.getElementById("output").value = "Processing...";
+
+    const res = await fetch("http://127.0.0.1:5000/process", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ input, task })
+    });
+
+    const data = await res.json();
+    document.getElementById("output").value = data.result || data.error;
+  }
+
+  function clearAll() {
+    document.getElementById("input").value = "";
+    document.getElementById("output").value = "";
+  }
+
+  function downloadCode() {
+    const code = document.getElementById("output").value;
+    const blob = new Blob([code], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "code.txt";
+    a.click();
+  }
+
+  function toggleTheme() {
+    const body = document.body;
+    const isDark = body.style.backgroundColor === "white";
+    body.style.backgroundColor = isDark ? "#1e1e1e" : "white";
+    body.style.color = isDark ? "white" : "black";
+    document.querySelectorAll("textarea").forEach(t => {
+      t.style.backgroundColor = isDark ? "#1e1e1e" : "#f0f0f0";
+      t.style.color = isDark ? "white" : "black";
+    });
+  }
+</script>
+
+</body>
+</html>

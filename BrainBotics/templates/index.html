@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainBotics - AI-Powered Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00d4ff;
+            --secondary-color: #ff006e;
+            --accent-color: #7209b7;
+            --background-dark: #0a0a0a;
+            --background-light: #1a1a1a;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --background-dark: #f0f0f0;
+            --background-light: #ffffff;
+            --glass-bg: rgba(0, 0, 0, 0.1);
+            --glass-border: rgba(0, 0, 0, 0.2);
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--background-light) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px var(--primary-color)); }
+            to { filter: drop-shadow(0 0 20px var(--secondary-color)); }
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 10px 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            animation: fadeInUp 0.3s ease-out;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 16px;
+            padding: 10px;
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 15px;
+            padding: 10px 20px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .tools-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tool-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 10px 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            font-size: 14px;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .tool-panel {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tool-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 15px;
+            padding: 12px 25px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-border);
+        }
+
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            backdrop-filter: blur(20px);
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--glass-border);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .success {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .chat-section {
+                height: 60vh;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .theme-toggle {
+                position: relative;
+                margin: 10px auto;
+            }
+            
+            .tool-tabs {
+                justify-content: center;
+            }
+            
+            .tab-button {
+                font-size: 12px;
+                padding: 8px 15px;
+            }
+            
+            .button-group {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">🧠 BrainBotics</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">Your AI-Powered Assistant for Everything</p>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+        </header>
+
+        <div class="main-content">
+            <!-- Chat Section -->
+            <div class="chat-section glass">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot">
+                            👋 Hello! I'm BrainBotics, your AI assistant. Ask me anything or use the tools on the right to get started!
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything..." maxlength="1000">
+                    <button class="send-button" id="sendButton" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tools Section -->
+            <div class="tools-section">
+                <div class="tool-tabs">
+                    <button class="tab-button active" onclick="switchTab('text-generator')">
+                        <i class="fas fa-edit"></i> Text Generator
+                    </button>
+                    <button class="tab-button" onclick="switchTab('prompt-generator')">
+                        <i class="fas fa-lightbulb"></i> Prompt Generator
+                    </button>
+                    <button class="tab-button" onclick="switchTab('brainstorm')">
+                        <i class="fas fa-brain"></i> Brainstorm
+                    </button>
+                    <button class="tab-button" onclick="switchTab('code-helper')">
+                        <i class="fas fa-code"></i> Code Helper
+                    </button>
+                    <button class="tab-button" onclick="switchTab('toolbox')">
+                        <i class="fas fa-toolbox"></i> Toolbox
+                    </button>
+                </div>
+
+                <!-- Text Generator Panel -->
+                <div class="tool-panel glass active" id="text-generator">
+                    <h3><i class="fas fa-edit"></i> AI Text Generator</h3>
+                    <div class="form-group">
+                        <label class="form-label">What would you like me to write about?</label>
+                        <textarea class="form-textarea" id="textPrompt" placeholder="Enter your topic or request..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tone</label>
+                        <select class="form-select" id="textTone">
+                            <option value="professional">Professional</option>
+                            <option value="casual">Casual</option>
+                            <option value="creative">Creative</option>
+                            <option value="technical">Technical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Length</label>
+                        <select class="form-select" id="textLength">
+                            <option value="short">Short (200 words)</option>
+                            <option value="medium">Medium (500 words)</option>
+                            <option value="long">Long (1000 words)</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="generateText()">
+                            <i class="fas fa-magic"></i> Generate Text
+                        </button>
+                    </div>
+                    <div class="result-container" id="textResult">Your generated text will appear here...</div>
+                </div>
+
+                <!-- Prompt Generator Panel -->
+                <div class="tool-panel glass" id="prompt-generator">
+                    <h3><i class="fas fa-lightbulb"></i> AI Prompt Generator</h3>
+                    <div class="form-group">
+                        <label class="form-label">Topic</label>
+                        <input type="text" class="form-input" id="promptTopic" placeholder="What do you want to create a prompt for?">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="promptCategory">
+                            <option value="general">General</option>
+                            <option value="creative-writing">Creative Writing</option>
+                            <option value="business">Business</option>
+                            <option value="technical">Technical</option>
+                            <option value="educational">Educational</option>
+                            <option value="marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="generatePrompt()">
+                            <i class="fas fa-wand-magic-sparkles"></i> Generate Prompt
+                        </button>
+                    </div>
+                    <div class="result-container" id="promptResult">Your optimized prompt will appear here...</div>
+                </div>
+
+                <!-- Brainstorming Panel -->
+                <div class="tool-panel glass" id="brainstorm">
+                    <h3><i class="fas fa-brain"></i> Brainstorming Tool</h3>
+                    <div class="form-group">
+                        <label class="form-label">What would you like to brainstorm about?</label>
+                        <input type="text" class="form-input" id="brainstormTopic" placeholder="Enter your topic or challenge...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Number of Ideas</label>
+                        <select class="form-select" id="ideaCount">
+                            <option value="3">3 Ideas</option>
+                            <option value="5">5 Ideas</option>
+                            <option value="8">8 Ideas</option>
+                            <option value="10">10 Ideas</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="brainstormIdeas()">
+                            <i class="fas fa-rocket"></i> Generate Ideas
+                        </button>
+                    </div>
+                    <div class="result-container" id="brainstormResult">Your creative ideas will appear here...</div>
+                </div>
+
+                <!-- Code Helper Panel -->
+                <div class="tool-panel glass" id="code-helper">
+                    <h3><i class="fas fa-code"></i> Code Helper</h3>
+                    <div class="form-group">
+                        <label class="form-label">What do you need help with?</label>
+                        <textarea class="form-textarea" id="codeRequest" placeholder="Describe what you want to do or paste code you need help with..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Code (if any)</label>
+                        <textarea class="form-textarea" id="codeSnippet" placeholder="Paste your code here (optional)..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Action</label>
+                        <select class="form-select" id="codeAction">
+                            <option value="explain">Explain Code</option>
+                            <option value="generate">Generate Code</option>
+                            <option value="improve">Improve Code</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="helpWithCode()">
+                            <i class="fas fa-terminal"></i> Get Help
+                        </button>
+                    </div>
+                    <div class="result-container" id="codeResult">Code assistance will appear here...</div>
+                </div>
+
+                <!-- Toolbox Panel -->
+                <div class="tool-panel glass" id="toolbox">
+                    <h3><i class="fas fa-toolbox"></i> Text Utilities</h3>
+                    <div class="form-group">
+                        <label class="form-label">Text to Process</label>
+                        <textarea class="form-textarea" id="toolboxText" placeholder="Enter the text you want to process..."></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="processText('summarize')">
+                            <i class="fas fa-compress-alt"></i> Summarize
+                        </button>
+                        <button class="btn" onclick="processText('paraphrase')">
+                            <i class="fas fa-sync-alt"></i> Paraphrase
+                        </button>
+                        <button class="btn" onclick="processText('grammar')">
+                            <i class="fas fa-spell-check"></i> Fix Grammar
+                        </button>
+                    </div>
+                    <div class="result-container" id="toolboxResult">Processed text will appear here...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let chatHistory = [];
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setTheme(currentTheme);
+            createParticles();
+            
+            // Enter key for chat
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(currentTheme);
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            const icon = document.getElementById('theme-icon');
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Particle animation
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 1 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.opacity = Math.random() * 0.5 + 0.2;
+                container.appendChild(particle);
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            // Hide all panels
+            document.querySelectorAll('.tool-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected panel and activate tab
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Chat functionality
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const sendButton = document.getElementById('sendButton');
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Disable send button and show loading
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        history: chatHistory.slice(-10) // Last 10 messages for context
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    addMessage(`Error: ${data.error}`, 'bot error');
+                } else {
+                    addMessage(data.response, 'bot');
+                    
+                    // Update chat history
+                    chatHistory.push(
+                        { role: 'user', content: message },
+                        { role: 'assistant', content: data.response }
+                    );
+                }
+            } catch (error) {
+                addMessage(`Connection error: ${error.message}`, 'bot error');
+            } finally {
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            }
+        }
+
+        function addMessage(content, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = content;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Text generation
+        async function generateText() {
+            const prompt = document.getElementById('textPrompt').value.trim();
+            const tone = document.getElementById('textTone').value;
+            const length = document.getElementById('textLength').value;
+            const resultContainer = document.getElementById('textResult');
+            
+            if (!prompt) {
+                resultContainer.innerHTML = '<span class="error">Please enter a prompt.</span>';
+                return;
+            }
+            
+            resultContainer.innerHTML = '<div class="loading"></div> Generating text...';
+            
+            try {
+                const response = await fetch('/api/generate-text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        tone: tone,
+                        length: length
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `<span class="error">Error: ${data.error}</span>`;
+                } else {
+                    resultContainer.innerHTML = data.generated_text;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `<span class="error">Connection error: ${error.message}</span>`;
+            }
+        }
+
+        // Prompt generation
+        async function generatePrompt() {
+            const topic = document.getElementById('promptTopic').value.trim();
+            const category = document.getElementById('promptCategory').value;
+            const resultContainer = document.getElementById('promptResult');
+            
+            if (!topic) {
+                resultContainer.innerHTML = '<span class="error">Please enter a topic.</span>';
+                return;
+            }
+            
+            resultContainer.innerHTML = '<div class="loading"></div> Generating prompt...';
+            
+            try {
+                const response = await fetch('/api/generate-prompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        category: category
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `<span class="error">Error: ${data.error}</span>`;
+                } else {
+                    resultContainer.innerHTML = data.generated_prompt;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `<span class="error">Connection error: ${error.message}</span>`;
+            }
+        }
+
+        // Brainstorming
+        async function brainstormIdeas() {
+            const topic = document.getElementById('brainstormTopic').value.trim();
+            const count = document.getElementById('ideaCount').value;
+            const resultContainer = document.getElementById('brainstormResult');
+            
+            if (!topic) {
+                resultContainer.innerHTML = '<span class="error">Please enter a topic.</span>';
+                return;
+            }
+            
+            resultContainer.innerHTML = '<div class="loading"></div> Brainstorming ideas...';
+            
+            try {
+                const response = await fetch('/api/brainstorm', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        count: parseInt(count)
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `<span class="error">Error: ${data.error}</span>`;
+                } else {
+                    resultContainer.innerHTML = data.brainstorm_result;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `<span class="error">Connection error: ${error.message}</span>`;
+            }
+        }
+
+        // Code helper
+        async function helpWithCode() {
+            const codeRequest = document.getElementById('codeRequest').value.trim();
+            const codeSnippet = document.getElementById('codeSnippet').value.trim();
+            const action = document.getElementById('codeAction').value;
+            const resultContainer = document.getElementById('codeResult');
+            
+            if (!codeRequest && !codeSnippet) {
+                resultContainer.innerHTML = '<span class="error">Please enter a code request or code snippet.</span>';
+                return;
+            }
+            
+            resultContainer.innerHTML = '<div class="loading"></div> Processing code...';
+            
+            try {
+                const response = await fetch('/api/code-helper', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        code_request: codeRequest,
+                        code: codeSnippet,
+                        action: action
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `<span class="error">Error: ${data.error}</span>`;
+                } else {
+                    resultContainer.innerHTML = data.code_result;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `<span class="error">Connection error: ${error.message}</span>`;
+            }
+        }
+
+        // Toolbox utilities
+        async function processText(tool) {
+            const text = document.getElementById('toolboxText').value.trim();
+            const resultContainer = document.getElementById('toolboxResult');
+            
+            if (!text) {
+                resultContainer.innerHTML = '<span class="error">Please enter text to process.</span>';
+                return;
+            }
+            
+            const toolNames = {
+                'summarize': 'Summarizing',
+                'paraphrase': 'Paraphrasing',
+                'grammar': 'Fixing grammar'
+            };
+            
+            resultContainer.innerHTML = `<div class="loading"></div> ${toolNames[tool]}...`;
+            
+            try {
+                const response = await fetch('/api/toolbox', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        tool: tool
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    resultContainer.innerHTML = `<span class="error">Error: ${data.error}</span>`;
+                } else {
+                    resultContainer.innerHTML = data.result;
+                }
+            } catch (error) {
+                resultContainer.innerHTML = `<span class="error">Connection error: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
