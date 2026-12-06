@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LEARN LANGUAGE - Learn & Test Languages</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Baloo 2', cursive, Arial, sans-serif;
+    background: #5ce47d;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 30px 20px;
+    color: #333;
+  }
+
+  header {
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    margin: 0;
+    letter-spacing: 2px;
+    text-shadow: 0 0 6px rgba(0,0,0,0.15);
+  }
+
+  .subtitle {
+    color: #d1f7c4;
+    font-weight: 600;
+    margin-top: 4px;
+    font-size: 1.2rem;
+  }
+
+  #language-selection {
+    margin-bottom: 30px;
+    max-width: 320px;
+    width: 100%;
+  }
+
+  select {
+    padding: 14px 16px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 28px;
+    border: 2px solid #58cc02;
+    color: #144a00;
+    font-family: 'Baloo 2', cursive;
+    cursor: pointer;
+    outline: none;
+    background-color: #e6ffe2;
+    transition: border-color 0.3s ease;
+    width: 100%;
+  }
+
+  select:hover, select:focus {
+    border-color: #44a800;
+  }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 24px;
+  }
+
+  nav button {
+    background: transparent;
+    border: none;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: white;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 30px;
+    transition: background-color 0.3s ease;
+    font-family: 'Baloo 2', cursive;
+  }
+
+  nav button.active, nav button:hover {
+    background-color: #44a800cc;
+    box-shadow: 0 6px 15px rgba(68,168,0,0.5);
+  }
+
+  section {
+    background: white;
+    border-radius: 32px;
+    box-shadow: 0 10px 40px rgba(19, 151, 41, 0.35);
+    width: 100%;
+    max-width: 560px;
+    padding: 40px 50px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  section.active {
+    display: flex;
+  }
+
+  /* Learning Section Styles */
+
+  #learning-section h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #145a00;
+    margin-bottom: 24px;
+  }
+
+  .flashcard {
+    background: #cbfbb9;
+    border-radius: 32px;
+    padding: 40px 30px;
+    box-shadow: 0 6px 20px rgba(0, 128, 0, 0.2);
+    text-align: center;
+    width: 100%;
+    max-width: 440px;
+    user-select: none;
+  }
+
+  .flashcard .word {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #267b01;
+    margin-bottom: 10px;
+  }
+
+  .flashcard .meaning {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #145a00;
+    margin-bottom: 28px;
+  }
+
+  .flashcard-controls {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+  }
+
+  .flashcard-controls button {
+    background-color: #58cc02;
+    color: white;
+    border-radius: 36px;
+    border: none;
+    padding: 14px 36px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 7px 25px rgba(88,204,2,0.7);
+    transition: background-color 0.4s ease;
+    font-family: 'Baloo 2', cursive;
+  }
+
+  .flashcard-controls button:hover {
+    background-color: #44a800;
+  }
+
+  /* Grammar Notes Section */
+
+  #grammar-notes {
+    margin-top: 30px;
+    background: #e6ffe2;
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(68,168,0,0.25);
+    width: 100%;
+    max-width: 560px;
+    padding: 20px 30px;
+    color: #145a00;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  #grammar-notes h3 {
+    margin-top: 0;
+    font-weight: 700;
+  }
+
+  /* Testing Section Styles */
+
+  #testing-section .question {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 36px;
+    text-align: center;
+    color: #144a00;
+  }
+
+  .options {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  @media(min-width: 420px) {
+    .options {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .option-btn {
+    background-color: #cbfbb9;
+    color: #145a00;
+    border-radius: 28px;
+    padding: 18px 30px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: 3px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.35s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+    text-align: center;
+    font-family: 'Baloo 2', cursive;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background-color: #abf27a;
+    border-color: #4e8c00;
+  }
+
+  .option-btn.correct {
+    background-color: #7edef0;
+    border-color: #0077a3;
+    color: #003745;
+    cursor: default;
+    box-shadow: 0 0 10px #00bfff;
+  }
+
+  .option-btn.incorrect {
+    background-color: #fc6c6c;
+    border-color: #990000;
+    color: #610000;
+    cursor: default;
+    box-shadow: 0 0 10px #ff2121;
+  }
+
+  .feedback {
+    margin-bottom: 28px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    min-height: 32px;
+    color: #144a00;
+    text-align: center;
+    user-select: none;
+  }
+
+  .progress {
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #267b01;
+  }
+
+  .score {
+    font-size: 2.3rem;
+    font-weight: 900;
+    color: #145a00;
+    margin-bottom: 24px;
+    letter-spacing: 1.4px;
+    user-select: none;
+  }
+
+  #testing-section button {
+    margin-top: 20px;
+    background-color: #58cc02;
+    color: white;
+    border: none;
+    border-radius: 36px;
+    padding: 12px 30px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    cursor: pointer;
+    font-family: 'Baloo 2', cursive;
+    box-shadow: 0 7px 25px rgba(88,204,2,0.7);
+    transition: background-color 0.4s ease;
+  }
+
+  #testing-section button:disabled {
+    background-color: #a5d487;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  footer.footer {
+    margin-top: 40px;
+    color: #144a00aa;
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+
+</style>
+</head>
+<body>
+  <header>
+    <h1>LEARN LANGUAGE</h1>
+    <p class="subtitle">Your fun language learning and testing app</p>
+  </header>
+
+  <div id="language-selection">
+    <select id="language-select" aria-label="Select language">
+      <option value="" disabled selected>Select Language</option>
+      <option value="english">English</option>
+      <option value="hindi">Hindi</option>
+      <option value="spanish">Spanish</option>
+      <option value="french">French</option>
+      <option value="german">German</option>
+      <option value="italian">Italian</option>
+      <option value="portuguese">Portuguese</option>
+      <option value="japanese">Japanese</option>
+      <option value="chinese">Chinese</option>
+      <option value="russian">Russian</option>
+      <option value="arabic">Arabic</option>
+    </select>
+  </div>
+
+  <nav aria-label="Main navigation">
+    <button id="nav-learn" class="active" aria-controls="learning-section" aria-selected="true">Learn</button>
+    <button id="nav-test" aria-controls="testing-section" aria-selected="false">Test</button>
+  </nav>
+
+  <!-- Learning Section -->
+  <section id="learning-section" class="active" role="region" aria-live="polite" aria-label="Learning Section">
+    <h2>Learning: <span id="language-name">--</span></h2>
+    <div class="flashcard" role="group" aria-label="Flashcard">
+      <div class="word" id="flash-word">Select a language above</div>
+      <div class="meaning" id="flash-meaning"></div>
+      <div class="flashcard-controls">
+        <button id="prev-word" aria-label="Previous word" disabled>Previous</button>
+        <button id="next-word" aria-label="Next word" disabled>Next</button>
+      </div>
+    </div>
+
+    <div id="grammar-notes" aria-live="polite" aria-atomic="true" hidden>
+      <!-- Grammar notes for each language will appear here -->
+    </div>
+  </section>
+
+  <!-- Testing Section -->
+  <section id="testing-section" role="region" aria-live="polite" aria-label="Testing Section">
+    <h2>Test Yourself: <span id="test-language-name">--</span></h2>
+    <div class="question" id="test-question">Please select a language and switch to Test</div>
+    <div class="options" id="test-options" role="list" aria-label="Answer options"></div>
+    <div class="feedback" id="test-feedback"></div>
+    <div class="progress" id="test-progress"></div>
+    <button id="next-question-btn" disabled>Next Question</button>
+    <div class="score" id="test-score" hidden></div>
+  </section>
+
+  <footer class="footer">
+    Powered by your language learning AI assistant.
+  </footer>
+
+<script>
+  (() => {
+    // Vocabulary data for each language with at least 10 words per example. Add more words to reach 100+ as needed.
+    // Structure: { word: "", meaning: "", notes: "" (optional grammar notes) }
+    const vocabulary = {
+      english: [
+        { word: "apple", meaning: "A fruit", notes: "Noun" },
+        { word: "run", meaning: "To move fast by foot", notes: "Verb" },
+        { word: "happy", meaning: "Feeling joy", notes: "Adjective" },
+        { word: "he", meaning: "A male pronoun", notes: "Pronoun" },
+        { word: "and", meaning: "A conjunction", notes: "Conjunction" },
+        { word: "quickly", meaning: "In a fast manner", notes: "Adverb" },
+        { word: "beautiful", meaning: "Pleasant to look at", notes: "Adjective" },
+        { word: "they", meaning: "Plural pronoun", notes: "Pronoun" },
+        { word: "jump", meaning: "To leap off the ground", notes: "Verb" },
+        { word: "the", meaning: "Definite article", notes: "Article" },
+        // Add more words here to reach 100+
+      ],
+      hindi: [
+        { word: "खाना", meaning: "Food", notes: "संज्ञा (Noun)" },
+        { word: "चलना", meaning: "To walk", notes: "क्रिया (Verb)" },
+        { word: "सुंदर", meaning: "Beautiful", notes: "विशेषण (Adjective)" },
+        { word: "वह", meaning: "He/She/That", notes: "सर्वनाम (Pronoun)" },
+        { word: "और", meaning: "And", notes: "संयोजक (Conjunction)" },
+        { word: "तेजी से", meaning: "Quickly", notes: "क्रिया विशेषण (Adverb)" },
+        { word: "खेल", meaning: "Game", notes: "संज्ञा (Noun)" },
+        { word: "मैं", meaning: "I", notes: "सर्वनाम (Pronoun)" },
+        { word: "देखना", meaning: "To see", notes: "क्रिया (Verb)" },
+        { word: "यह", meaning: "This", notes: "सर्वनाम (Pronoun)" },
+        // Add more words here to reach 100+
+      ],
+      spanish: [
+        { word: "manzana", meaning: "Apple" },
+        { word: "correr", meaning: "To run" },
+        { word: "feliz", meaning: "Happy" },
+        { word: "él", meaning: "He" },
+        { word: "y", meaning: "And" },
+        { word: "rápidamente", meaning: "Quickly" },
+        { word: "hermoso", meaning: "Beautiful" },
+        { word: "ellos", meaning: "They" },
+        { word: "saltar", meaning: "To jump" },
+        { word: "el", meaning: "The" },
+      ],
+      french: [
+        { word: "pomme", meaning: "Apple" },
+        { word: "courir", meaning: "To run" },
+        { word: "heureux", meaning: "Happy" },
+        { word: "il", meaning: "He" },
+        { word: "et", meaning: "And" },
+        { word: "rapidement", meaning: "Quickly" },
+        { word: "beau", meaning: "Beautiful" },
+        { word: "ils", meaning: "They" },
+        { word: "sauter", meaning: "To jump" },
+        { word: "le", meaning: "The" },
+      ],
+      // You can add more languages similarly here
+    };
+
+    // Grammar notes for English and Hindi - to show in learning mode
+    const grammarNotes = {
+      english: `
+        <h3>English Grammar Notes</h3>
+        <ul>
+          <li><strong>Noun:</strong> A person, place, or thing (e.g., apple, dog).</li>
+          <li><strong>Pronoun:</strong> Replaces a noun (e.g., he, she, they).</li>
+          <li><strong>Adjective:</strong> Describes a noun (e.g., happy, blue).</li>
+          <li><strong>Verb:</strong> Action or state (e.g., run, is).</li>
+          <li><strong>Adverb:</strong> Describes a verb, adjective or other adverb (e.g., quickly, very).</li>
+          <li><strong>Conjunction:</strong> Connects words or phrases (e.g., and, but).</li>
+          <li><strong>Article:</strong> Defines a noun as specific or unspecific (e.g., the, a).</li>
+        </ul>
+      `,
+      hindi: `
+        <h3>हिन्दी व्याकरण (Hindi Grammar Notes)</h3>
+        <ul>
+          <li><strong>संज्ञा:</strong> व्यक्ति, स्थान या वस्तु (जैसे: खाना, खेल)</li>
+          <li><strong>सर्वनाम:</strong> संज्ञा का स्थान (जैसे: वह, मैं)</li>
+          <li><strong>विशेषण:</strong> संज्ञा का वर्णन करता है (जैसे: सुंदर)</li>
+          <li><strong>क्रिया:</strong> क्रिया या क्रिया की अवस्था (जैसे: चलना, देखना)</li>
+          <li><strong>क्रिया विशेषण:</strong> क्रिया का वर्णन करता है (जैसे: तेजी से)</li>
+          <li><strong>संयोजक:</strong> शब्दों को जोड़ता है (जैसे: और)</li>
+        </ul>
+      `,
+    };
+
+    // DOM references
+    const languageSelect = document.getElementById('language-select');
+    const languageName = document.getElementById('language-name');
+    const testLanguageName = document.getElementById('test-language-name');
+    const navLearnBtn = document.getElementById('nav-learn');
+    const navTestBtn = document.getElementById('nav-test');
+    const learningSection = document.getElementById('learning-section');
+    const testingSection = document.getElementById('testing-section');
+    const flashWord = document.getElementById('flash-word');
+    const flashMeaning = document.getElementById('flash-meaning');
+    const prevWordBtn = document.getElementById('prev-word');
+    const nextWordBtn = document.getElementById('next-word');
+    const grammarNotesDiv = document.getElementById('grammar-notes');
+
+    const testQuestion = document.getElementById('test-question');
+    const testOptions = document.getElementById('test-options');
+    const testFeedback = document.getElementById('test-feedback');
+    const testProgress = document.getElementById('test-progress');
+    const nextQuestionBtn = document.getElementById('next-question-btn');
+    const testScoreDiv = document.getElementById('test-score');
+
+    // State
+    let selectedLanguage = null;
+    let currentLearnIndex = 0;
+    let testData = [];
+    let currentTestIndex = 0;
+    let score = 0;
+    let testAnswered = false;
+
+    // Update UI for language selection
+    languageSelect.addEventListener('change', () => {
+      selectedLanguage = languageSelect.value;
+      languageName.textContent = capitalizeFirstLetter(selectedLanguage);
+      testLanguageName.textContent = capitalizeFirstLetter(selectedLanguage);
+      resetLearning();
+      resetTesting();
+      showGrammarNotes(selectedLanguage);
+    });
+
+    // Navigation buttons
+    navLearnBtn.addEventListener('click', () => {
+      if (!selectedLanguage) return alert('Please select a language first!');
+      showSection('learning');
+    });
+
+    navTestBtn.addEventListener('click', () => {
+      if (!selectedLanguage) return alert('Please select a language first!');
+      startTest();
+      showSection('testing');
+    });
+
+    // Show grammar notes if available
+    function showGrammarNotes(lang) {
+      if (grammarNotes[lang]) {
+        grammarNotesDiv.innerHTML = grammarNotes[lang];
+        grammarNotesDiv.hidden = false;
+      } else {
+        grammarNotesDiv.innerHTML = '';
+        grammarNotesDiv.hidden = true;
+      }
+    }
+
+    // Show the section (learning or testing)
+    function showSection(section) {
+      if (section === 'learning') {
+        learningSection.classList.add('active');
+        testingSection.classList.remove('active');
+        navLearnBtn.classList.add('active');
+        navLearnBtn.setAttribute('aria-selected', 'true');
+        navTestBtn.classList.remove('active');
+        navTestBtn.setAttribute('aria-selected', 'false');
+      } else {
+        testingSection.classList.add('active');
+        learningSection.classList.remove('active');
+        navTestBtn.classList.add('active');
+        navTestBtn.setAttribute('aria-selected', 'true');
+        navLearnBtn.classList.remove('active');
+        navLearnBtn.setAttribute('aria-selected', 'false');
+      }
+    }
+
+    // Learning navigation buttons
+    prevWordBtn.addEventListener('click', () => {
+      if (currentLearnIndex > 0) {
+        currentLearnIndex--;
+        updateLearningCard();
+      }
+    });
+
+    nextWordBtn.addEventListener('click', () => {
+      if (currentLearnIndex < vocabulary[selectedLanguage].length - 1) {
+        currentLearnIndex++;
+        updateLearningCard();
+      }
+    });
+
+    // Update learning flashcard display
+    function updateLearningCard() {
+      if (!selectedLanguage) {
+        flashWord.textContent = "Select a language above";
+        flashMeaning.textContent = "";
+        prevWordBtn.disabled = true;
+        nextWordBtn.disabled = true;
+        return;
+      }
+      const wordObj = vocabulary[selectedLanguage][currentLearnIndex];
+      flashWord.textContent = wordObj.word;
+      flashMeaning.textContent = wordObj.meaning;
+      prevWordBtn.disabled = currentLearnIndex === 0;
+      nextWordBtn.disabled = currentLearnIndex === vocabulary[selectedLanguage].length - 1;
+    }
+
+    // Reset learning state
+    function resetLearning() {
+      currentLearnIndex = 0;
+      updateLearningCard();
+    }
+
+    // Testing: prepare questions with 4 options (one correct + 3 random)
+    function prepareTestData(lang) {
+      const vocabList = vocabulary[lang];
+      const questions = [];
+
+      for (let i = 0; i < vocabList.length; i++) {
+        const correctWord = vocabList[i].word;
+        const correctMeaning = vocabList[i].meaning;
+
+        // Choose 3 random wrong meanings from vocabList
+        const wrongOptions = [];
+        while (wrongOptions.length < 3) {
+          const randIndex = Math.floor(Math.random() * vocabList.length);
+          if (randIndex !== i) {
+            const wrongMeaning = vocabList[randIndex].meaning;
+            if (!wrongOptions.includes(wrongMeaning)) {
+              wrongOptions.push(wrongMeaning);
+            }
+          }
+        }
+
+        // Shuffle options
+        const options = shuffleArray([correctMeaning, ...wrongOptions]);
+
+        questions.push({
+          question: correctWord,
+          correctAnswer: correctMeaning,
+          options
+        });
+      }
+
+      return questions;
+    }
+
+    // Shuffle utility
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Start the test
+    function startTest() {
+      testData = prepareTestData(selectedLanguage);
+      currentTestIndex = 0;
+      score = 0;
+      testAnswered = false;
+      testScoreDiv.hidden = true;
+      testFeedback.textContent = '';
+      nextQuestionBtn.disabled = true;
+      renderTestQuestion();
+    }
+
+    // Render current test question
+    function renderTestQuestion() {
+      if (currentTestIndex >= testData.length) {
+        // Test finished
+        testQuestion.textContent = "Test Complete!";
+        testOptions.innerHTML = '';
+        testProgress.textContent = '';
+        nextQuestionBtn.disabled = true;
+        showFinalScore();
+        return;
+      }
+
+      const q = testData[currentTestIndex];
+      testQuestion.textContent = `What is the meaning of: "${q.question}"?`;
+      testOptions.innerHTML = '';
+      testFeedback.textContent = '';
+      nextQuestionBtn.disabled = true;
+      testAnswered = false;
+
+      q.options.forEach((option) => {
+        const btn = document.createElement('button');
+        btn.classList.add('option-btn');
+        btn.setAttribute('role', 'listitem');
+        btn.textContent = option;
+        btn.disabled = false;
+        btn.addEventListener('click', () => {
+          if (testAnswered) return;
+          testAnswered = true;
+          if (option === q.correctAnswer) {
+            btn.classList.add('correct');
+            testFeedback.textContent = "Correct! 🎉";
+            score++;
+          } else {
+            btn.classList.add('incorrect');
+            testFeedback.textContent = `Incorrect! The correct answer was "${q.correctAnswer}".`;
+            // Mark the correct option too
+            [...testOptions.children].forEach(child => {
+              if (child.textContent === q.correctAnswer) {
+                child.classList.add('correct');
+              }
+            });
+          }
+          // Disable all buttons after answer
+          [...testOptions.children].forEach(b => b.disabled = true);
+          nextQuestionBtn.disabled = false;
+          updateTestProgress();
+        });
+        testOptions.appendChild(btn);
+      });
+
+      updateTestProgress();
+    }
+
+    // Update test progress text
+    function updateTestProgress() {
+      testProgress.textContent = `Question ${currentTestIndex + 1} of ${testData.length} | Score: ${score}`;
+    }
+
+    // Next question button handler
+    nextQuestionBtn.addEventListener('click', () => {
+      if (!testAnswered) return;
+      currentTestIndex++;
+      renderTestQuestion();
+    });
+
+    // Show final score
+    function showFinalScore() {
+      testScoreDiv.textContent = `Your final score is ${score} out of ${testData.length}.`;
+      testScoreDiv.hidden = false;
+      nextQuestionBtn.textContent = "Restart Test";
+      nextQuestionBtn.disabled = false;
+      nextQuestionBtn.onclick = () => {
+        nextQuestionBtn.textContent = "Next Question";
+        startTest();
+      };
+    }
+
+    // Reset testing UI when language changes or returning to learning
+    function resetTesting() {
+      testQuestion.textContent = 'Please select a language and switch to Test';
+      testOptions.innerHTML = '';
+      testFeedback.textContent = '';
+      testProgress.textContent = '';
+      nextQuestionBtn.disabled = true;
+      testScoreDiv.hidden = true;
+      nextQuestionBtn.textContent = "Next Question";
+      nextQuestionBtn.onclick = () => {
+        if (testAnswered) {
+          currentTestIndex++;
+          renderTestQuestion();
+        }
+      };
+    }
+
+    // Utility to capitalize first letter
+    function capitalizeFirstLetter(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Initialize (disable learning/test until language selected)
+    resetLearning();
+    resetTesting();
+
+  })();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

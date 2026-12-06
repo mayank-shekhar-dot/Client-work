@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Powered Resume Builder</title>
+  <style>
+    :root {
+      --bg-light: #ffffff;
+      --bg-dark: #121212;
+      --text-light: #000000;
+      --text-dark: #ffffff;
+      --primary: #1e50a1;
+    }
+
+    html[data-theme='light'] {
+      background-color: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    html[data-theme='dark'] {
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 2rem;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary);
+    }
+
+    form {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .section {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      background-color: inherit;
+      color: inherit;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      background: var(--primary);
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    .dynamic-list-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .dynamic-list-item input {
+      flex: 1;
+      margin-right: 0.5rem;
+    }
+
+    .remove-btn {
+      background: crimson;
+      padding: 0.25rem 0.5rem;
+    }
+
+    #loading {
+      display: none;
+      font-size: 0.8rem;
+      color: orange;
+      margin-left: 8px;
+    }
+
+    #message {
+      color: red;
+      margin-top: 0.5rem;
+    }
+
+    #themeToggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: #888;
+    }
+  </style>
+</head>
+<body>
+  <button id="themeToggle">Toggle Theme</button>
+  <h1>AI Powered Resume Builder</h1>
+  <form id="resumeForm" autocomplete="off">
+    <!-- All inputs remain the same as in the working version -->
+    <div class="section">
+      <label for="fullName">Full Name *</label>
+      <input type="text" id="fullName" name="fullName" required placeholder="John Doe" />
+    </div>
+    <div class="section">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required placeholder="john@example.com" />
+    </div>
+    <div class="section">
+      <label for="phone">Phone</label>
+      <input type="text" id="phone" name="phone" placeholder="+1 123 456 7890" />
+    </div>
+    <div class="section">
+      <label for="summary">Professional Summary</label>
+      <textarea id="summary" name="summary" rows="4" placeholder="Write a brief professional summary..."></textarea>
+    </div>
+
+    <div class="section">
+      <label>Work Experience</label>
+      <div id="workExperienceList" class="dynamic-list"></div>
+      <button type="button" id="addWorkBtn">+ Add Work Experience</button>
+    </div>
+
+    <div class="section">
+      <label>Education</label>
+      <div id="educationList" class="dynamic-list"></div>
+      <button type="button" id="addEducationBtn">+ Add Education</button>
+    </div>
+
+    <div class="section">
+      <label>Skills</label>
+      <div style="display: flex; align-items: center;">
+        <input type="text" id="skillInput" placeholder="Enter skill" style="flex: 1;" />
+        <button type="button" id="addSkillBtn">Add Skill</button>
+        <button type="button" id="aiSkillBtn" title="Generate skill suggestions">AI</button>
+        <span id="loading">Loading...</span>
+      </div>
+      <div id="skillsList" class="dynamic-list"></div>
+    </div>
+
+    <button type="submit">Download PDF Resume</button>
+    <div id="message"></div>
+  </form>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const { jsPDF } = window.jspdf;
+
+      const workList = document.getElementById('workExperienceList');
+      const eduList = document.getElementById('educationList');
+      const skillsList = document.getElementById('skillsList');
+      const skillInput = document.getElementById('skillInput');
+      const messageEl = document.getElementById('message');
+      const loadingIndicator = document.getElementById('loading');
+
+      function createInputRow(placeholder1, placeholder2) {
+        const div = document.createElement('div');
+        div.className = 'dynamic-list-item';
+        const input1 = document.createElement('input');
+        const input2 = document.createElement('input');
+        input1.type = input2.type = 'text';
+        input1.placeholder = placeholder1;
+        input2.placeholder = placeholder2;
+        input1.style.flex = '3';
+        input2.style.flex = '1';
+        input2.style.marginLeft = '8px';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '×';
+        btn.className = 'remove-btn';
+        btn.addEventListener('click', () => div.remove());
+        div.append(input1, input2, btn);
+        return div;
+      }
+
+      function createSkillItem(skill) {
+        const div = document.createElement('div');
+        div.className = 'dynamic-list-item';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = skill;
+        input.readOnly = true;
+        input.style.flex = '1';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '×';
+        btn.className = 'remove-btn';
+        btn.addEventListener('click', () => div.remove());
+        div.append(input, btn);
+        return div;
+      }
+
+      document.getElementById('addWorkBtn').addEventListener('click', () => {
+        workList.appendChild(createInputRow('Company - Role', 'Years'));
+      });
+
+      document.getElementById('addEducationBtn').addEventListener('click', () => {
+        eduList.appendChild(createInputRow('School - Degree', 'Years'));
+      });
+
+      document.getElementById('addSkillBtn').addEventListener('click', () => {
+        const val = skillInput.value.trim();
+        if (val) {
+          skillsList.appendChild(createSkillItem(val));
+          skillInput.value = '';
+        }
+      });
+
+      document.getElementById('aiSkillBtn').addEventListener('click', () => {
+        messageEl.textContent = '';
+        loadingIndicator.style.display = 'inline';
+        const summary = document.getElementById('summary').value.trim();
+        const existing = Array.from(skillsList.querySelectorAll('input')).map(el => el.value);
+
+        try {
+          if (!summary) throw new Error('Please enter your summary first.');
+          const allSkills = ['Teamwork', 'Python', 'Leadership', 'Design', 'Communication', 'React', 'Problem Solving'];
+          const suggestions = allSkills.filter(skill => !existing.includes(skill)).sort(() => Math.random() - 0.5).slice(0, 3);
+          suggestions.forEach(skill => skillsList.appendChild(createSkillItem(skill)));
+        } catch (e) {
+          messageEl.textContent = e.message;
+        } finally {
+          loadingIndicator.style.display = 'none';
+        }
+      });
+
+      document.getElementById('resumeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        messageEl.textContent = '';
+        const name = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const summary = document.getElementById('summary').value.trim();
+        if (!name || !email) {
+          messageEl.textContent = 'Full Name and Email are required.';
+          return;
+        }
+
+        const doc = new jsPDF();
+        let y = 20;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.setTextColor(30, 80, 161);
+        doc.text(name, 20, y);
+        y += 10;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`${email}${phone ? ' | ' + phone : ''}`, 20, y);
+        y += 20;
+
+        if (summary) {
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(30, 80, 161);
+          doc.text('Professional Summary', 20, y);
+          y += 10;
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(0, 0, 0);
+          const lines = doc.splitTextToSize(summary, 170);
+          doc.text(lines, 20, y);
+          y += lines.length * 10;
+        }
+
+        const sections = [
+          { title: 'Work Experience', list: workList },
+          { title: 'Education', list: eduList },
+          { title: 'Skills', list: skillsList },
+        ];
+
+        sections.forEach(({ title, list }) => {
+          const items = list.querySelectorAll('.dynamic-list-item');
+          if (items.length) {
+            y += 10;
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(30, 80, 161);
+            doc.text(title, 20, y);
+            y += 10;
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(0, 0, 0);
+            items.forEach(item => {
+              const inputs = item.querySelectorAll('input');
+              const left = inputs[0]?.value || '';
+              const right = inputs[1]?.value || '';
+              doc.text(`${left} ${right ? ' (' + right + ')' : ''}`, 20, y);
+              y += 10;
+            });
+          }
+        });
+
+        doc.save(`${name.replace(/\s+/g, '_')}_Resume.pdf`);
+      });
+
+      // THEME TOGGLE
+      const toggleBtn = document.getElementById('themeToggle');
+      const html = document.documentElement;
+      const stored = localStorage.getItem('theme');
+      if (stored) html.setAttribute('data-theme', stored);
+
+      toggleBtn.addEventListener('click', () => {
+        const theme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+      });
+    });
+  </script>
+   <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

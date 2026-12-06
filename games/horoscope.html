@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fun Horoscope</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+    .dark body {
+      background-color: #111827;
+      color: #f9fafb;
+    }
+    .title {
+      font-family: 'Playfair Display', serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-6 flex flex-col items-center bg-gradient-to-br from-indigo-100 to-pink-100 dark:from-gray-900 dark:to-gray-800">
+
+  <div class="w-full max-w-5xl space-y-10 text-center">
+    <!-- Header -->
+    <header class="flex justify-between items-center w-full">
+      <h1 class="text-4xl title font-bold text-indigo-700 dark:text-yellow-300">Your Fun Horoscope ✨</h1>
+      <button onclick="toggleTheme()" class="bg-white dark:bg-gray-700 border dark:border-gray-500 px-4 py-2 rounded-lg text-gray-700 dark:text-gray-200 shadow hover:scale-105 transition">
+        Toggle Theme
+      </button>
+    </header>
+
+    <!-- Zodiac Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div class="bg-white dark:bg-gray-700 rounded-2xl p-6 shadow-xl hover:scale-105 transition">
+        <h2 class="text-2xl font-bold text-indigo-600 dark:text-yellow-200">♈ Aries</h2>
+        <p class="mt-2 text-sm">You're a firecracker today! Expect spontaneous adventures and loud laughter. Go chase the spark.</p>
+      </div>
+      <div class="bg-white dark:bg-gray-700 rounded-2xl p-6 shadow-xl hover:scale-105 transition">
+        <h2 class="text-2xl font-bold text-pink-500 dark:text-pink-300">♉ Taurus</h2>
+        <p class="mt-2 text-sm">Luxury and snacks call to you. Treat yourself and enjoy cozy moments — you’ve earned it.</p>
+      </div>
+      <div class="bg-white dark:bg-gray-700 rounded-2xl p-6 shadow-xl hover:scale-105 transition">
+        <h2 class="text-2xl font-bold text-yellow-500 dark:text-yellow-300">♊ Gemini</h2>
+        <p class="mt-2 text-sm">Your words are your superpower today. Start conversations and make someone smile!</p>
+      </div>
+    </div>
+
+    <!-- Upload & Toggle Section -->
+    <div class="bg-white dark:bg-gray-700 p-6 rounded-xl shadow-xl text-left space-y-4 w-full max-w-2xl mx-auto">
+      <h2 class="text-2xl font-bold text-indigo-700 dark:text-yellow-300">🔐 Personal Media</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-300">Upload your private photo or video. Only you can toggle it.</p>
+
+      <input type="file" id="mediaInput" class="block w-full p-2 border rounded-lg text-sm dark:bg-gray-800 dark:text-white dark:border-gray-600" accept="image/*,video/*" onchange="previewMedia()">
+
+      <button onclick="toggleMedia()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition">
+        Show / Hide Media
+      </button>
+
+      <div id="mediaPreview" class="mt-4 hidden">
+        <p class="text-sm text-gray-400 dark:text-gray-300 mb-2">Your Media:</p>
+        <img id="imgPreview" class="max-w-full rounded-xl hidden" />
+        <video id="videoPreview" class="w-full rounded-xl hidden" controls></video>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleMedia() {
+      const mediaSection = document.getElementById("mediaPreview");
+      mediaSection.classList.toggle("hidden");
+    }
+
+    function previewMedia() {
+      const fileInput = document.getElementById('mediaInput');
+      const file = fileInput.files[0];
+      const img = document.getElementById('imgPreview');
+      const video = document.getElementById('videoPreview');
+
+      img.classList.add("hidden");
+      video.classList.add("hidden");
+
+      if (!file) return;
+
+      const url = URL.createObjectURL(file);
+
+      if (file.type.startsWith('image/')) {
+        img.src = url;
+        img.classList.remove("hidden");
+      } else if (file.type.startsWith('video/')) {
+        video.src = url;
+        video.classList.remove("hidden");
+      }
+
+      document.getElementById("mediaPreview").classList.remove("hidden");
+    }
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer
+</body>
+</html>

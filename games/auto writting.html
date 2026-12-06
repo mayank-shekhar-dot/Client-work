@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Writing App - Letter, Diary, Article</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+    background: linear-gradient(45deg, black, transparent);
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+  }
+  select, input[type=text], textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    font-size: 18px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  #templateFields > div {
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Writing App - Formal/Informal Letter, Diary, Article</h1>
+
+<label for="writingType">Choose Writing Type:</label>
+<select id="writingType">
+  <option value="">-- Select --</option>
+  <option value="formalLetter">Formal Letter</option>
+  <option value="informalLetter">Informal Letter</option>
+  <option value="diary">Diary Entry</option>
+  <option value="article">Article</option>
+</select>
+
+<form id="writingForm" style="margin-top:20px; display:none;">
+  <div id="templateFields"></div>
+  <button type="button" id="savePdfBtn">Save as PDF</button>
+</form>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const writingType = document.getElementById('writingType');
+  const templateFields = document.getElementById('templateFields');
+  const writingForm = document.getElementById('writingForm');
+  const savePdfBtn = document.getElementById('savePdfBtn');
+
+  // Templates with fields for each writing type
+  const templates = {
+    formalLetter: [
+      { label: "Sender's Address", name: "senderAddress", type: "textarea", placeholder: "Enter your address here..." },
+      { label: "Date", name: "date", type: "text", placeholder: "DD/MM/YYYY" },
+      { label: "Recipient's Address", name: "recipientAddress", type: "textarea", placeholder: "Enter recipient's address..." },
+      { label: "Subject", name: "subject", type: "text", placeholder: "Subject of the letter" },
+      { label: "Salutation", name: "salutation", type: "text", placeholder: "Dear Mr./Ms. ..." },
+      { label: "Body", name: "body", type: "textarea", placeholder: "Write the content here..." },
+      { label: "Closing", name: "closing", type: "text", placeholder: "Yours sincerely / faithfully," },
+      { label: "Sender's Name", name: "senderName", type: "text", placeholder: "Your full name" },
+    ],
+    informalLetter: [
+      { label: "Date", name: "date", type: "text", placeholder: "DD/MM/YYYY" },
+      { label: "Greeting", name: "greeting", type: "text", placeholder: "Hi / Hello / Dear ..." },
+      { label: "Body", name: "body", type: "textarea", placeholder: "Write your message here..." },
+      { label: "Closing", name: "closing", type: "text", placeholder: "Cheers / Best wishes," },
+      { label: "Your Name", name: "senderName", type: "text", placeholder: "Your name/nickname" },
+    ],
+    diary: [
+      { label: "Date", name: "date", type: "text", placeholder: "DD/MM/YYYY" },
+      { label: "Title", name: "title", type: "text", placeholder: "Diary entry title" },
+      { label: "Entry", name: "entry", type: "textarea", placeholder: "Write your diary entry..." },
+    ],
+    article: [
+      { label: "Title", name: "title", type: "text", placeholder: "Article title" },
+      { label: "Author", name: "author", type: "text", placeholder: "Author's name" },
+      { label: "Content", name: "content", type: "textarea", placeholder: "Write your article content..." },
+    ],
+  };
+
+  // Generate form fields for selected writing type
+  writingType.addEventListener('change', () => {
+    const type = writingType.value;
+    templateFields.innerHTML = '';
+    if (!type) {
+      writingForm.style.display = 'none';
+      return;
+    }
+    writingForm.style.display = 'block';
+
+    templates[type].forEach(field => {
+      const fieldDiv = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = field.label;
+      label.htmlFor = field.name;
+
+      let input;
+      if (field.type === 'textarea') {
+        input = document.createElement('textarea');
+      } else {
+        input = document.createElement('input');
+        input.type = field.type;
+      }
+      input.id = field.name;
+      input.name = field.name;
+      input.placeholder = field.placeholder;
+
+      fieldDiv.appendChild(label);
+      fieldDiv.appendChild(input);
+      templateFields.appendChild(fieldDiv);
+    });
+  });
+
+  // Save form content as PDF
+  savePdfBtn.addEventListener('click', () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const type = writingType.value;
+    if (!type) {
+      alert('Please select a writing type');
+      return;
+    }
+
+    let y = 20; // vertical position on PDF
+
+    function addText(text, options = {}) {
+      const { fontSize = 12, fontStyle = 'normal', maxWidth = 170, lineHeight = 7 } = options;
+      doc.setFontSize(fontSize);
+      doc.setFont(undefined, fontStyle);
+      const lines = doc.splitTextToSize(text, maxWidth);
+      lines.forEach(line => {
+        doc.text(line, 20, y);
+        y += lineHeight;
+      });
+      y += 5;
+    }
+
+    // Format PDF content based on writing type
+    if (type === 'formalLetter') {
+      addText(document.getElementById('senderAddress').value.trim());
+      addText(document.getElementById('date').value.trim());
+      y += 5;
+      addText(document.getElementById('recipientAddress').value.trim());
+      y += 10;
+      addText('Subject: ' + document.getElementById('subject').value.trim(), { fontSize: 14, fontStyle: 'bold' });
+      y += 10;
+      addText(document.getElementById('salutation').value.trim() + ',');
+      addText(document.getElementById('body').value.trim());
+      y += 10;
+      addText(document.getElementById('closing').value.trim() + ',');
+      y += 20;
+      addText(document.getElementById('senderName').value.trim());
+    } else if (type === 'informalLetter') {
+      addText(document.getElementById('date').value.trim());
+      y += 10;
+      addText(document.getElementById('greeting').value.trim() + ',');
+      y += 5;
+      addText(document.getElementById('body').value.trim());
+      y += 10;
+      addText(document.getElementById('closing').value.trim() + ',');
+      y += 20;
+      addText(document.getElementById('senderName').value.trim());
+    } else if (type === 'diary') {
+      addText(document.getElementById('date').value.trim(), { fontSize: 14, fontStyle: 'bold' });
+      y += 10;
+      addText(document.getElementById('title').value.trim(), { fontSize: 16, fontStyle: 'bold' });
+      y += 10;
+      addText(document.getElementById('entry').value.trim());
+    } else if (type === 'article') {
+      addText(document.getElementById('title').value.trim(), { fontSize: 18, fontStyle: 'bold' });
+      y += 10;
+      addText('By ' + document.getElementById('author').value.trim(), { fontStyle: 'italic' });
+      y += 15;
+      addText(document.getElementById('content').value.trim());
+    }
+
+    doc.save('writing.pdf');
+  });
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

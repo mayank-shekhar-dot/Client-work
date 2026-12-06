@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Scheduler</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #121212;
+      color: #f0f0f0;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #1e1e1e;
+      padding: 1.5rem;
+      border-radius: 10px;
+    }
+    input, button {
+      padding: 0.75rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    input {
+      background: #2a2a2a;
+      color: #fff;
+    }
+    button {
+      background: #00bcd4;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #calendar {
+      margin-top: 2rem;
+      background: #fff;
+      color: #000;
+      padding: 1rem;
+      border-radius: 10px;
+    }
+    .toggle-dark {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button class="toggle-dark" onclick="toggleDarkMode()">Toggle Theme</button>
+  <div class="container">
+    <h1>📚 Study Scheduler</h1>
+    <form id="studyForm">
+      <input type="text" id="subject" placeholder="Subject (e.g., Math)" required />
+      <input type="date" id="examDate" required />
+      <input type="number" id="hoursPerDay" placeholder="Hours per day" required min="1" />
+      <button type="submit">Add to Calendar</button>
+    </form>
+    <div id="calendar"></div>
+  </div>
+  <div class="help-section" aria-label="Help Section">
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h6>Follow Us</h6>
+    <div class="social-links">
+        <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo" />
+        </a>
+        
+    </div>
+    <p>Instagram: <strong>MD_coder</strong></p>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script>
+    let calendar;
+    document.addEventListener('DOMContentLoaded', function () {
+      const calendarEl = document.getElementById('calendar');
+      calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        editable: true,
+        selectable: true,
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek'
+        },
+        events: []
+      });
+      calendar.render();
+    });
+
+    document.getElementById('studyForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const subject = document.getElementById('subject').value;
+      const examDate = document.getElementById('examDate').value;
+      const hoursPerDay = parseInt(document.getElementById('hoursPerDay').value);
+
+      // Add study events 5 days before the exam
+      const exam = new Date(examDate);
+      for (let i = 5; i > 0; i--) {
+        const studyDate = new Date(exam);
+        studyDate.setDate(studyDate.getDate() - i);
+        calendar.addEvent({
+          title: `${subject} Study (${hoursPerDay} hrs)`,
+          start: studyDate.toISOString().split('T')[0],
+          allDay: true
+        });
+      }
+      this.reset();
+    });
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('light-mode');
+      if (document.body.classList.contains('light-mode')) {
+        document.body.style.backgroundColor = '#fff';
+        document.body.style.color = '#000';
+      } else {
+        document.body.style.backgroundColor = '#121212';
+        document.body.style.color = '#f0f0f0';
+      }
+    }
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

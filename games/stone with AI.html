@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rock Paper Scissors</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      background: #111;
+      color: #eee;
+      padding: 2rem;
+    }
+
+    h1 {
+      color: #61dafb;
+      margin-bottom: 1rem;
+    }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 3rem;
+      margin-bottom: 2rem;
+    }
+
+    .choices span {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .choices span:hover {
+      transform: scale(1.2);
+    }
+
+    .result {
+      font-size: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .scores {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .history {
+      margin-top: 2rem;
+      font-size: 1rem;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid #444;
+      padding-top: 1rem;
+    }
+
+    .game-over {
+      margin-top: 2rem;
+      font-size: 1.8rem;
+      color: #f39c12;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 10px 20px;
+      border: none;
+      background: #61dafb;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Rock ✊ Paper ✋ Scissors ✌️</h1>
+
+  <div class="choices">
+    <span data-choice="rock">✊</span>
+    <span data-choice="paper">✋</span>
+    <span data-choice="scissors">✌️</span>
+  </div>
+
+  <div class="result" id="result">Make your move!</div>
+  <div class="scores" id="scores">You: 0 | Computer: 0 | Draws: 0</div>
+  <div class="history" id="history"></div>
+  <div class="game-over" id="game-over"></div>
+  <button id="reset-btn" style="display:none;">Restart Game</button>
+
+  <script>
+    const choices = ['rock', 'paper', 'scissors'];
+    const emojis = { rock: '✊', paper: '✋', scissors: '✌️' };
+    let round = 0, userScore = 0, compScore = 0, draws = 0;
+
+    const resultDiv = document.getElementById('result');
+    const scoresDiv = document.getElementById('scores');
+    const historyDiv = document.getElementById('history');
+    const gameOverDiv = document.getElementById('game-over');
+    const resetBtn = document.getElementById('reset-btn');
+
+    document.querySelectorAll('.choices span').forEach(span => {
+      span.addEventListener('click', () => {
+        if (round >= 10) return;
+        const user = span.dataset.choice;
+        const comp = choices[Math.floor(Math.random() * 3)];
+        let outcome = '';
+
+        if (user === comp) {
+          outcome = 'Draw';
+          draws++;
+        } else if (
+          (user === 'rock' && comp === 'scissors') ||
+          (user === 'paper' && comp === 'rock') ||
+          (user === 'scissors' && comp === 'paper')
+        ) {
+          outcome = 'You Win';
+          userScore++;
+        } else {
+          outcome = 'You Lose';
+          compScore++;
+        }
+
+        round++;
+        resultDiv.textContent = `Round ${round}: You chose ${emojis[user]} - Computer chose ${emojis[comp]} → ${outcome}`;
+        scoresDiv.textContent = `You: ${userScore} | Computer: ${compScore} | Draws: ${draws}`;
+        historyDiv.innerHTML += `<div>Round ${round}: ${outcome}</div>`;
+
+        if (round === 10) {
+          let finalMessage = '';
+          if (userScore > compScore) finalMessage = "🎉 You won the game!";
+          else if (compScore > userScore) finalMessage = "😞 You lost the game.";
+          else finalMessage = "🤝 It's a draw!";
+          gameOverDiv.textContent = `Game Over! ${finalMessage}`;
+          resetBtn.style.display = 'inline-block';
+        }
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      round = userScore = compScore = draws = 0;
+      resultDiv.textContent = 'Make your move!';
+      scoresDiv.textContent = 'You: 0 | Computer: 0 | Draws: 0';
+      historyDiv.innerHTML = '';
+      gameOverDiv.textContent = '';
+      resetBtn.style.display = 'none';
+    });
+  </script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

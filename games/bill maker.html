@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bill Maker - Professional Invoice Generator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f7f9fc;
+      color: #23395d;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px 15px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2c3e50;
+      text-shadow: 1px 1px 4px #b0c4de;
+    }
+
+    main {
+      max-width: 900px;
+      background: white;
+      margin: 0 auto;
+      padding: 30px 35px 40px;
+      border-radius: 18px;
+      box-shadow: 0 20px 35px rgba(44, 62, 80, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    #item-form {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    #item-form div {
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #34495e;
+    }
+
+    input[type="text"], input[type="number"] {
+      padding: 12px 14px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid #ccd6f6;
+    }
+
+    button#add-item-btn {
+      min-width: 140px;
+      padding: 14px 0;
+      background: #4a90e2;
+      color: white;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(74,144,226,0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    thead {
+      background: #4a90e2;
+      color: white;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f0f6ff;
+    }
+
+    tbody tr:hover {
+      background: #d6e6ff;
+    }
+
+    button.remove-btn {
+      background: #e74c3c;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 4px 14px;
+      border-radius: 60px;
+      cursor: pointer;
+    }
+
+    #summary {
+      margin-top: 12px;
+      max-width: 330px;
+      margin-left: auto;
+    }
+
+    #summary div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 1.15rem;
+    }
+
+    #summary input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid #ccd6f6;
+    }
+
+    #clear-btn {
+      margin-top: 28px;
+      padding: 14px 0;
+      width: 100%;
+      background: #e74c3c;
+      color: white;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding: 25px 20px;
+      }
+
+      #item-form div {
+        flex: 1 1 100%;
+      }
+
+      button#add-item-btn {
+        width: 100%;
+        min-width: auto;
+      }
+
+      #summary {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>Bill Maker - Professional Invoice Generator</header>
+
+  <main>
+    <form id="item-form">
+      <div>
+        <label for="desc">Item Description</label>
+        <input type="text" id="desc" placeholder="Enter item description" />
+      </div>
+      <div>
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" placeholder="0" min="1" step="1" />
+      </div>
+      <div>
+        <label for="price">Price per Unit ($)</label>
+        <input type="number" id="price" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <button type="submit" id="add-item-btn">Add Item</button>
+    </form>
+
+    <table id="items-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Unit Price</th>
+          <th>Total</th>
+          <th>Remove</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <section id="summary">
+      <div><span>Subtotal:</span> <span id="subtotal">$0.00</span></div>
+      <div>
+        <label for="tax">Tax Percentage (%)</label>
+        <input type="number" id="tax" min="0" max="100" step="0.01" value="0" />
+      </div>
+      <div><span>Tax:</span> <span id="tax-amount">$0.00</span></div>
+      <div><span>Total:</span> <span id="grand-total">$0.00</span></div>
+      <button id="clear-btn">Clear All</button>
+    </section>
+  </main>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section h3 {
+      font-weight: bold;
+    }
+    .section a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+    .follow-us {
+      font-size: 0.9em;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .youtube-logo {
+      width: 300px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <h3>Contact Information</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Customer Service</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Download Options</h3>
+    <p>Coming soon! Stay tuned for updates.</p>
+  </div>
+
+  <div class="section">
+    <h3>Partnership</h3>
+    <p>For partnership inquiries, please contact us via email.</p>
+  </div>
+
+  <div class="section follow-us">
+    Follow Us
+  </div>
+
+  <div class="section">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo" class="youtube-logo" />
+  </div>
+
+  <div class="section">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+</body>
+</html>
+
+
+  <script>
+    const form = document.getElementById('item-form');
+    const desc = document.getElementById('desc');
+    const qty = document.getElementById('qty');
+    const price = document.getElementById('price');
+    const taxInput = document.getElementById('tax');
+
+    const tbody = document.querySelector('tbody');
+    const subtotalEl = document.getElementById('subtotal');
+    const taxAmountEl = document.getElementById('tax-amount');
+    const grandTotalEl = document.getElementById('grand-total');
+    const clearBtn = document.getElementById('clear-btn');
+
+    let items = [];
+
+    const formatCurrency = val => `$${val.toFixed(2)}`;
+
+    function updateSummary() {
+      const subtotal = items.reduce((acc, cur) => acc + cur.qty * cur.price, 0);
+      const taxRate = parseFloat(taxInput.value) || 0;
+      const taxAmount = subtotal * taxRate / 100;
+      const grandTotal = subtotal + taxAmount;
+
+      subtotalEl.textContent = formatCurrency(subtotal);
+      taxAmountEl.textContent = formatCurrency(taxAmount);
+      grandTotalEl.textContent = formatCurrency(grandTotal);
+    }
+
+    function renderTable() {
+      tbody.innerHTML = '';
+      items.forEach((item, index) => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${item.desc}</td>
+          <td>${item.qty}</td>
+          <td>${formatCurrency(item.price)}</td>
+          <td>${formatCurrency(item.qty * item.price)}</td>
+          <td><button class="remove-btn" onclick="removeItem(${index})">×</button></td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function removeItem(index) {
+      items.splice(index, 1);
+      renderTable();
+      updateSummary();
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const description = desc.value.trim();
+      const quantity = parseInt(qty.value);
+      const unitPrice = parseFloat(price.value);
+
+      if (!description || isNaN(quantity) || quantity <= 0 || isNaN(unitPrice) || unitPrice < 0) {
+        alert('Please enter valid item details');
+        return;
+      }
+
+      items.push({ desc: description, qty: quantity, price: unitPrice });
+      renderTable();
+      updateSummary();
+
+      form.reset();
+      desc.focus();
+    });
+
+    taxInput.addEventListener('input', updateSummary);
+
+    clearBtn.addEventListener('click', () => {
+      if (confirm("Clear all items?")) {
+        items = [];
+        renderTable();
+        updateSummary();
+        form.reset();
+      }
+    });
+
+    // Initial summary
+    updateSummary();
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

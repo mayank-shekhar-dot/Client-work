@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Dice Roller & Coin Flip</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: linear-gradient(#ff00003b,blue);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+    h1 {
+      color: #00ff37;
+    }
+    .options {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .option-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #444;
+      color: #fff;
+      cursor: pointer;
+    }
+    .option-btn.active {
+      background: #1512a7;
+      color: #000;
+    }
+    .result-area {
+      margin-top: 2rem;
+      padding: 2rem;
+      background: #333;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+    .hidden {
+      display: none;
+    }
+    .big-text {
+      font-size: 4rem;
+      margin: 1rem 0;
+    }
+    button.action {
+      padding: 10px 20px;
+      font-size: 1rem;
+      margin-top: 1rem;
+      background: #61dafb;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #reset-btn {
+      background: transparent;
+      color: #61dafb;
+      border: 1px solid #61dafb;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Virtual Dice & Coin</h1>
+
+  <div class="options">
+    <button class="option-btn active" id="dice-option">Dice</button>
+    <button class="option-btn" id="coin-option">Coin</button>
+  </div>
+
+  <div class="result-area">
+    <div id="dice-area">
+      <div id="dice-face" class="big-text">⚀</div>
+      <button class="action" id="roll-dice">Roll Dice</button>
+    </div>
+
+    <div id="coin-area" class="hidden">
+      <div id="coin-result" class="big-text">Heads</div>
+      <button class="action" id="flip-coin">Flip Coin</button>
+    </div>
+  </div>
+
+  <button id="reset-btn" class="action hidden">Reset</button>
+
+  <script>
+    const diceBtn = document.getElementById('dice-option');
+    const coinBtn = document.getElementById('coin-option');
+    const diceArea = document.getElementById('dice-area');
+    const coinArea = document.getElementById('coin-area');
+    const rollDice = document.getElementById('roll-dice');
+    const flipCoin = document.getElementById('flip-coin');
+    const diceFace = document.getElementById('dice-face');
+    const coinResult = document.getElementById('coin-result');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    function showDice() {
+      diceBtn.classList.add('active');
+      coinBtn.classList.remove('active');
+      diceArea.classList.remove('hidden');
+      coinArea.classList.add('hidden');
+      resetBtn.classList.remove('hidden');
+    }
+
+    function showCoin() {
+      coinBtn.classList.add('active');
+      diceBtn.classList.remove('active');
+      coinArea.classList.remove('hidden');
+      diceArea.classList.add('hidden');
+      resetBtn.classList.remove('hidden');
+    }
+
+    diceBtn.onclick = showDice;
+    coinBtn.onclick = showCoin;
+
+    rollDice.onclick = () => {
+      const roll = Math.floor(Math.random() * 6);
+      diceFace.textContent = diceFaces[roll];
+    };
+
+    flipCoin.onclick = () => {
+      const side = Math.random() < 0.5 ? 'Heads' : 'Tails';
+      coinResult.textContent = side;
+    };
+
+    resetBtn.onclick = () => {
+      diceFace.textContent = '⚀';
+      coinResult.textContent = 'Heads';
+    };
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

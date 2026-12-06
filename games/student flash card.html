@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Q&A & Notes Sharing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(red,blue
+      )
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0 12px;
+      box-sizing: border-box;
+      font-size: 2rem;
+      border-radius: 2pc;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 100px;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0);
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-shadow: 0 0 5px #ccc;
+    }
+    .post {
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+    .post:last-child {
+      border-bottom: none;
+    }
+    .post-type {
+      font-weight: bold;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Student Q&A & Notes Sharing</h1>
+
+  <div class="container">
+    <h2>Ask a Question</h2>
+    <textarea id="questionInput" rows="3" placeholder="    Type your question here..."></textarea>
+    <button onclick="postContent('question')">Post Question</button>
+  </div>
+
+  <div class="container">
+    <h2>Share Your Notes</h2>
+    <textarea id="noteInput" rows="5" placeholder="     Type your notes here..."></textarea>
+    <button onclick="postContent('note')">Share Notes</button>
+  </div>
+
+  <div class="container">
+    <h2>All Shared Questions & Notes</h2>
+    <div id="postsContainer">
+      <!-- Posts will appear here -->
+    </div>
+  </div>
+
+<script>
+  const postsKey = 'studentPosts';
+
+  // Load posts from localStorage or empty array
+  let posts = JSON.parse(localStorage.getItem(postsKey)) || [];
+
+  function savePosts() {
+    localStorage.setItem(postsKey, JSON.stringify(posts));
+  }
+
+  function postContent(type) {
+    let content = '';
+    if(type === 'question') {
+      content = document.getElementById('questionInput').value.trim();
+      if(!content) return alert('Please enter a question.');
+      document.getElementById('questionInput').value = '';
+    } else if(type === 'note') {
+      content = document.getElementById('noteInput').value.trim();
+      if(!content) return alert('Please enter notes.');
+      document.getElementById('noteInput').value = '';
+    }
+    const post = {
+      id: Date.now(),
+      type,
+      content,
+      date: new Date().toLocaleString()
+    };
+    posts.unshift(post); // newest on top
+    savePosts();
+    renderPosts();
+  }
+
+  function renderPosts() {
+    const container = document.getElementById('postsContainer');
+    if(posts.length === 0) {
+      container.innerHTML = '<p>No questions or notes shared yet.</p>';
+      return;
+    }
+    container.innerHTML = posts.map(post => `
+      <div class="post">
+        <div class="post-type">${post.type === 'question' ? '❓ Question' : '📝 Note'}</div>
+        <div>${post.content.replace(/\n/g, '<br>')}</div>
+        <small><i>Posted on ${post.date}</i></small>
+      </div>
+    `).join('');
+  }
+
+  // Initial render
+  renderPosts();
+</script>
+ <div class="help-section" aria-label="Help Section">
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h6>Follow Us</h6>
+    <div class="social-links">
+        <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo" />
+        </a>
+        
+    </div>
+    <p>Instagram: <strong>MD_coder</strong></p>
+     <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

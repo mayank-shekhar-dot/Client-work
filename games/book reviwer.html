@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Classic Literature and More</title>
+  <style>
+    /* Base styling */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(rgba(0, 0, 0, 0.37),rgb(100, 204, 223));
+      color: #333;
+      line-height: 1.6;
+    }
+    header {
+      background-color: #004d99;
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+    header p {
+      margin-top: 0.5rem;
+      font-size: 1.2rem;
+      color: #cce0ff;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    main {
+      max-width: 1080px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+    #search-container {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    #search-input {
+      width: 100%;
+      max-width: 480px;
+      padding: 0.75rem 1rem;
+      font-size: 1.1rem;
+      border: 2px solid #004d99;
+      border-radius: 30px;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+    }
+    #search-input:focus {
+      border-color: #0066cc;
+    }
+    .genre-section {
+      margin-bottom: 3rem;
+    }
+    .genre-title {
+      font-size: 2rem;
+      color: #004d99;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid #004d99;
+      padding-bottom: 6px;
+    }
+    .book-card {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.6rem;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .book-card:hover {
+      box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+      transform: translateY(-6px);
+    }
+    .book-title {
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #004d99;
+      margin: 0 0 0.3rem 0;
+    }
+    .book-author {
+      font-style: italic;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 0.7rem;
+    }
+    .book-meta {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 1rem;
+    }
+    .book-summary, .book-review {
+      font-size: 1rem;
+      color: #444;
+      margin-bottom: 1rem;
+    }
+    .book-label {
+      font-weight: 700;
+      color: #004d99;
+      margin-bottom: 0.2rem;
+      display: inline-block;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: #666;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 1.8rem;
+      }
+      .book-card {
+        padding: 1.2rem 1.3rem;
+      }
+    }
+    .no-results {
+      text-align: center;
+      margin-top: 2rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #b23c17;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Classic Literature and More</h1>
+    <p>Explore timeless classics, historical narratives, fantasy adventures, and thrilling mysteries.</p>
+  </header>
+  <main>
+    <div id="search-container">
+      <input type="search" id="search-input" placeholder="Search books by title, author, summary, review or genre..." aria-label="Search books" autocomplete="off" />
+    </div>
+
+    <section class="genre-section" id="classicLiterature">
+      <h2 class="genre-title">📚 Classic Literature</h2>
+      <div id="classicList"></div>
+    </section>
+
+    <section class="genre-section" id="historicalPolitical">
+      <h2 class="genre-title">🔍 Historical & Political</h2>
+      <div id="historicalList"></div>
+    </section>
+
+    <section class="genre-section" id="fantasyScifi">
+      <h2 class="genre-title">✨ Fantasy & Sci-Fi</h2>
+      <div id="fantasyList"></div>
+    </section>
+
+    <section class="genre-section" id="mysteryThriller">
+      <h2 class="genre-title">🕵️ Mystery & Thriller</h2>
+      <div id="mysteryList"></div>
+    </section>
+
+    <p id="noResultsMsg" class="no-results" style="display:none;">No matching books found.</p>
+  </main>
+  <footer>
+    &copy; 2024 Classic Literature Digest
+  </footer>
+
+<script>
+  // Book data with all details
+  const books = {
+    classic: [
+      {
+        title: "Pride and Prejudice",
+        author: "Jane Austen",
+        published: "1813",
+        genre: "Romance, Classic",
+        summary: "A witty exploration of manners, marriage, and social class through Elizabeth Bennet’s romance with Mr. Darcy.",
+        review: "Timeless, clever, and full of memorable characters. Austen's social commentary is sharp and delightful."
+      },
+      {
+        title: "1984",
+        author: "George Orwell",
+        published: "1949",
+        genre: "Dystopian, Political Fiction",
+        summary: "A grim vision of a totalitarian future where Big Brother watches all.",
+        review: "Disturbingly prophetic and chilling; a must-read warning about surveillance and authoritarianism."
+      },
+      {
+        title: "To Kill a Mockingbird",
+        author: "Harper Lee",
+        published: "1960",
+        genre: "Social Justice, Coming-of-Age",
+        summary: "A young girl witnesses racial injustice in the Deep South, told through innocent eyes.",
+        review: "Powerful and compassionate, highlighting racism and moral courage."
+      },
+      {
+        title: "The Great Gatsby",
+        author: "F. Scott Fitzgerald",
+        published: "1925",
+        genre: "Classic, American Dream",
+        summary: "A critique of the American Dream set in the Roaring Twenties.",
+        review: "Elegant prose with tragic undertones; a classic American tale of love and illusion."
+      },
+      {
+        title: "Moby-Dick",
+        author: "Herman Melville",
+        published: "1851",
+        genre: "Adventure, Philosophical",
+        summary: "Captain Ahab's obsessive hunt for the white whale symbolizes man's struggle with fate.",
+        review: "Dense but rewarding; a profound exploration of obsession and nature."
+      },
+      {
+        title: "Jane Eyre",
+        author: "Charlotte Brontë",
+        published: "1847",
+        genre: "Gothic, Romance",
+        summary: "The story of an orphan’s resilience and love amid dark secrets.",
+        review: "Emotional, feminist, and gothic; a powerful tale of self-respect and love."
+      },
+      {
+        title: "Wuthering Heights",
+        author: "Emily Brontë",
+        published: "1847",
+        genre: "Gothic, Tragedy",
+        summary: "A passionate and destructive love story on the Yorkshire moors.",
+        review: "Dark, brooding, and unforgettable."
+      },
+      {
+        title: "Crime and Punishment",
+        author: "Fyodor Dostoevsky",
+        published: "1866",
+        genre: "Psychological, Philosophical",
+        summary: "The mental anguish of a man who commits murder and seeks redemption.",
+        review: "A deep psychological dive into morality, guilt, and conscience."
+      },
+      {
+        title: "War and Peace",
+        author: "Leo Tolstoy",
+        published: "1869",
+        genre: "Historical, Epic",
+        summary: "Interwoven stories during Napoleonic wars reflecting Russian society.",
+        review: "Epic in scale, rich with characters and philosophy."
+      },
+      {
+        title: "The Catcher in the Rye",
+        author: "J.D. Salinger",
+        published: "1951",
+        genre: "Coming-of-Age, Literary",
+        summary: "A teenager’s cynical journey through post-WWII New York City.",
+        review: "Iconic for its voice and portrayal of adolescent angst."
+      }
+    ],
+    historical: [
+      {
+        title: "The Diary of a Young Girl",
+        author: "Anne Frank",
+        published: "1947",
+        genre: "Memoir, Holocaust",
+        summary: "Diary of a Jewish girl hiding from Nazis.",
+        review: "Heartbreaking and hopeful; a human face on historical horror."
+      },
+      {
+        title: "Night",
+        author: "Elie Wiesel",
+        published: "1960",
+        genre: "Memoir, Holocaust",
+        summary: "Wiesel’s survival in Nazi concentration camps.",
+        review: "A powerful testimony to human suffering and faith."
+      },
+      {
+        title: "The Gulag Archipelago",
+        author: "Aleksandr Solzhenitsyn",
+        published: "1973",
+        genre: "Historical, Political",
+        summary: "Expose of Soviet labor camps.",
+        review: "Harrowing and courageous; a groundbreaking political indictment."
+      },
+      {
+        title: "The Prince",
+        author: "Niccolò Machiavelli",
+        published: "1532",
+        genre: "Political Philosophy",
+        summary: "A guide to political power and rule.",
+        review: "Influential and controversial insights on leadership."
+      },
+      {
+        title: "The Art of War",
+        author: "Sun Tzu",
+        published: "~5th century BC",
+        genre: "Strategy, Philosophy",
+        summary: "Ancient military strategies with broad applications.",
+        review: "Timeless wisdom beyond warfare."
+      },
+      {
+        title: "Man’s Search for Meaning",
+        author: "Viktor E. Frankl",
+        published: "1946",
+        genre: "Psychology, Memoir",
+        summary: "Finding purpose amid Holocaust suffering.",
+        review: "Inspiring and profound exploration of meaning."
+      },
+      {
+        title: "A People's History of the United States",
+        author: "Howard Zinn",
+        published: "1980",
+        genre: "History, Political",
+        summary: "History told from marginalized perspectives.",
+        review: "Eye-opening and critical reevaluation of U.S. history."
+      },
+      {
+        title: "Long Walk to Freedom",
+        author: "Nelson Mandela",
+        published: "1994",
+        genre: "Memoir, Political",
+        summary: "Mandela’s journey from prisoner to president.",
+        review: "Inspirational tale of courage and forgiveness."
+      },
+      {
+        title: "The Rise and Fall of the Third Reich",
+        author: "William L. Shirer",
+        published: "1960",
+        genre: "History, Political",
+        summary: "Comprehensive Nazi Germany history.",
+        review: "Detailed, chilling, essential reading on totalitarianism."
+      },
+      {
+        title: "Team of Rivals",
+        author: "Doris Kearns Goodwin",
+        published: "2005",
+        genre: "Biography, Political",
+        summary: "Lincoln’s leadership through Civil War challenges.",
+        review: "Insightful and inspiring leadership study."
+      }
+    ],
+    fantasy: [
+      {
+        title: "The Hobbit",
+        author: "J.R.R. Tolkien",
+        published: "1937",
+        genre: "Fantasy, Adventure",
+        summary: "Bilbo Baggins’ journey to reclaim a treasure guarded by a dragon.",
+        review: "Whimsical, adventurous, and foundational fantasy."
+      },
+      {
+        title: "The Lord of the Rings",
+        author: "J.R.R. Tolkien",
+        published: "1954-55",
+        genre: "Fantasy, Epic",
+        summary: "The quest to destroy the One Ring and defeat evil.",
+        review: "Epic, richly detailed, and deeply influential."
+      },
+      {
+        title: "Harry Potter series",
+        author: "J.K. Rowling",
+        published: "1997-2007",
+        genre: "Fantasy, Young Adult",
+        summary: "The story of a young wizard fighting dark forces.",
+        review: "Magical, captivating, and culturally iconic."
+      },
+      {
+        title: "Dune",
+        author: "Frank Herbert",
+        published: "1965",
+        genre: "Sci-Fi, Political",
+        summary: "Power struggles on desert planet Arrakis.",
+        review: "Complex, visionary sci-fi classic."
+      },
+      {
+        title: "A Song of Ice and Fire",
+        author: "George R.R. Martin",
+        published: "1996–ongoing",
+        genre: "Fantasy, Political",
+        summary: "Political intrigue and war in a medieval fantasy world.",
+        review: "Gritty, complex, and epic storytelling."
+      },
+      {
+        title: "Ender’s Game",
+        author: "Orson Scott Card",
+        published: "1985",
+        genre: "Sci-Fi, Military",
+        summary: "Child genius trained to fight alien invasion.",
+        review: "Smart, thrilling, and thought-provoking."
+      },
+      {
+        title: "The Left Hand of Darkness",
+        author: "Ursula K. Le Guin",
+        published: "1969",
+        genre: "Sci-Fi, Sociological",
+        summary: "Exploration of gender and society on a distant planet.",
+        review: "Innovative and insightful."
+      },
+      {
+        title: "Brave New World",
+        author: "Aldous Huxley",
+        published: "1932",
+        genre: "Dystopian",
+        summary: "A future world of controlled happiness and conformity.",
+        review: "Provocative critique of technology and society."
+      },
+      {
+        title: "Fahrenheit 451",
+        author: "Ray Bradbury",
+        published: "1953",
+        genre: "Dystopian",
+        summary: "Society burns books to suppress ideas.",
+        review: "A warning about censorship and conformity."
+      },
+      {
+        title: "The Martian",
+        author: "Andy Weir",
+        published: "2011",
+        genre: "Sci-Fi, Survival",
+        summary: "An astronaut stranded on Mars fights to survive.",
+        review: "Engaging, realistic, and humorous survival story."
+      }
+    ],
+    mystery: [
+      {
+        title: "Gone Girl",
+        author: "Gillian Flynn",
+        published: "2012",
+        genre: "Thriller, Psychological",
+        summary: "A woman’s disappearance leads to dark revelations.",
+        review: "Twisty, gripping, and chilling."
+      },
+      {
+        title: "The Da Vinci Code",
+        author: "Dan Brown",
+        published: "2003",
+        genre: "Thriller, Mystery",
+        summary: "A symbologist uncovers secrets behind religious history.",
+        review: "Fast-paced and controversial."
+      },
+      {
+        title: "And Then There Were None",
+        author: "Agatha Christie",
+        published: "1939",
+        genre: "Mystery",
+        summary: "Ten strangers trapped and killed one by one.",
+        review: "Masterful suspense and classic whodunit."
+      },
+      {
+        title: "The Girl with the Dragon Tattoo",
+        author: "Stieg Larsson",
+        published: "2005",
+        genre: "Thriller, Mystery",
+        summary: "Journalist and hacker investigate a cold case.",
+        review: "Dark, complex, and compelling."
+      },
+      {
+        title: "In Cold Blood",
+        author: "Truman Capote",
+        published: "1966",
+        genre: "True Crime, Nonfiction",
+        summary: "Investigation into a brutal family murder.",
+        review: "Groundbreaking narrative nonfiction."
+      },
+      {
+        title: "The Silence of the Lambs",
+        author: "Thomas Harris",
+        published: "1988",
+        genre: "Thriller, Horror",
+        summary: "FBI trainee consults a cannibalistic serial killer.",
+        review: "Intense and psychologically chilling."
+      },
+      {
+        title: "Big Little Lies",
+        author: "Liane Moriarty",
+        published: "2014",
+        genre: "Thriller, Drama",
+        summary: "Secrets unravel in a suburban community.",
+        review: "Sharp social commentary and suspenseful."
+      },
+      {
+        title: "The Woman in White",
+        author: "Wilkie Collins",
+        published: "1859",
+        genre: "Mystery, Gothic",
+        summary: "A governess uncovers a conspiracy.",
+        review: "Early sensation novel full of twists."
+      },
+      {
+        title: "Sherlock Holmes series",
+        author: "Arthur Conan Doyle",
+        published: "1887–1927",
+        genre: "Mystery, Detective",
+        summary: "Adventures of the brilliant detective Sherlock Holmes.",
+        review: "Iconic, intelligent mysteries."
+      },
+      {
+        title: "The Name of the Rose",
+        author: "Umberto Eco",
+        published: "1980",
+        genre: "Historical Mystery",
+        summary: "Murder investigation in a medieval monastery.",
+        review: "Dense, intellectual, and atmospheric."
+      }
+    ]
+  };
+
+  const classicList = document.getElementById('classicList');
+  const historicalList = document.getElementById('historicalList');
+  const fantasyList = document.getElementById('fantasyList');
+  const mysteryList = document.getElementById('mysteryList');
+  const searchInput = document.getElementById('search-input');
+  const noResultsMsg = document.getElementById('noResultsMsg');
+
+  function renderBooks(booksArray, container) {
+    container.innerHTML = '';
+    for (const book of booksArray) {
+      const card = document.createElement('article');
+      card.className = 'book-card';
+
+      card.innerHTML = `
+        <h3 class="book-title">${escapeHtml(book.title)}</h3>
+        <div class="book-author">By ${escapeHtml(book.author)}</div>
+        <div class="book-meta"><span class="book-label">Published:</span> ${escapeHtml(book.published)} | <span class="book-label">Genre:</span> ${escapeHtml(book.genre)}</div>
+        <div class="book-summary"><span class="book-label">Summary:</span> ${escapeHtml(book.summary)}</div>
+        <div class="book-review"><span class="book-label">Review:</span> ${escapeHtml(book.review)}</div>
+      `;
+
+      container.appendChild(card);
+    }
+  }
+
+  function escapeHtml(text) { // simple HTML escaping to prevent injection
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function filterBooks(term) {
+    term = term.toLowerCase();
+    let anyFound = false;
+
+    function filterCategory(category) {
+      return books[category].filter(book => {
+        return (
+          book.title.toLowerCase().includes(term) ||
+          book.author.toLowerCase().includes(term) ||
+          book.published.toLowerCase().includes(term) ||
+          book.genre.toLowerCase().includes(term) ||
+          book.summary.toLowerCase().includes(term) ||
+          book.review.toLowerCase().includes(term)
+        );
+      });
+    }
+
+    const filteredClassic = filterCategory('classic');
+    const filteredHistorical = filterCategory('historical');
+    const filteredFantasy = filterCategory('fantasy');
+    const filteredMystery = filterCategory('mystery');
+
+    renderBooks(filteredClassic, classicList);
+    renderBooks(filteredHistorical, historicalList);
+    renderBooks(filteredFantasy, fantasyList);
+    renderBooks(filteredMystery, mysteryList);
+
+    if (
+      filteredClassic.length === 0 &&
+      filteredHistorical.length === 0 &&
+      filteredFantasy.length === 0 &&
+      filteredMystery.length === 0
+    ) {
+      noResultsMsg.style.display = 'block';
+    } else {
+      noResultsMsg.style.display = 'none';
+      anyFound = true;
+    }
+  }
+
+  // Initial render showing all books
+  renderBooks(books.classic, classicList);
+  renderBooks(books.historical, historicalList);
+  renderBooks(books.fantasy, fantasyList);
+  renderBooks(books.mystery, mysteryList);
+
+  searchInput.addEventListener('input', () => {
+    const term = searchInput.value.trim();
+    if(term === '') {
+      renderBooks(books.classic, classicList);
+      renderBooks(books.historical, historicalList);
+      renderBooks(books.fantasy, fantasyList);
+      renderBooks(books.mystery, mysteryList);
+      noResultsMsg.style.display = 'none';
+    } else {
+      filterBooks(term);
+    }
+  });
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

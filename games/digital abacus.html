@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Digital Abacus - High Quality UI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #7bc6cc, #be93c5);
+    font-family: 'Roboto Slab', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+    color: #2e2e2e;
+  }
+
+  h1 {
+    margin-bottom: 24px;
+    font-weight: 700;
+    font-size: 2.5rem;
+    color: #fff;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .abacus-container {
+    background: #f7f3f0;
+    border-radius: 30px;
+    box-shadow:
+      inset 0 4px 10px #d0ccc9,
+      0 12px 30px rgba(0,0,0,0.25);
+    padding: 30px 20px 40px;
+    display: flex;
+    gap: 20px;
+    user-select: none;
+  }
+
+  .rod {
+    position: relative;
+    width: 40px;
+    height: 300px;
+    background: #8b5e3c;
+    border-radius: 20px;
+    box-shadow: inset 0 3px 8px #643d1e;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 0;
+  }
+
+  .rod::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 4px;
+    height: 100%;
+    background: #5d3a14;
+    border-radius: 4px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(0,0,0,0.15);
+  }
+
+  .bead {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(145deg, #ffd166, #f4a261);
+    border-radius: 50%;
+    box-shadow:
+      0 2px 5px #bf7f26,
+      inset 0 2px 6px #ffe5a1;
+    cursor: pointer;
+    margin: 4px auto;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Beads "up" state */
+  .bead.up {
+    transform: translateY(-40px);
+    background: linear-gradient(145deg, #f4a261, #e76f51);
+    box-shadow:
+      0 3px 8px #d14a26,
+      inset 0 3px 8px #ffb98c;
+    z-index: 10;
+  }
+
+  /* Rod base line for beads */
+  .rod .base-line {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: #5d3a14;
+    border-radius: 3px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.2);
+    z-index: 1;
+  }
+
+  /* Numeric value display */
+  .value-display {
+    margin-top: 32px;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+    letter-spacing: 2px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .abacus-container {
+      gap: 12px;
+      padding: 20px 10px 30px;
+    }
+    .rod {
+      width: 30px;
+      height: 250px;
+      padding: 8px 0;
+    }
+    .bead {
+      width: 24px;
+      height: 24px;
+      margin: 3px auto;
+    }
+    .bead.up {
+      transform: translateY(-30px);
+    }
+    .value-display {
+      font-size: 1.5rem;
+      margin-top: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>Digital Abacus</h1>
+  <div class="abacus-container" aria-label="Digital abacus with 10 rods and beads">
+    <!-- 10 rods here via JS -->
+  </div>
+  <div class="value-display" aria-live="polite" aria-atomic="true">
+    Value: 0
+  </div>
+
+<script>
+  const rodsCount = 10;
+  const beadsPerRod = 10;
+  const abacusContainer = document.querySelector('.abacus-container');
+  const valueDisplay = document.querySelector('.value-display');
+
+  // Create rods and beads
+  for (let r = 0; r < rodsCount; r++) {
+    const rod = document.createElement('div');
+    rod.classList.add('rod');
+    rod.setAttribute('role', 'list');
+    rod.setAttribute('aria-label', `Rod ${r+1}`);
+
+    // base line for bead resting
+    const baseLine = document.createElement('div');
+    baseLine.className = 'base-line';
+    rod.appendChild(baseLine);
+
+    for (let b = 0; b < beadsPerRod; b++) {
+      const bead = document.createElement('div');
+      bead.classList.add('bead');
+      bead.setAttribute('role', 'listitem');
+      bead.setAttribute('tabindex', '0');
+      bead.setAttribute('aria-pressed', 'false');
+      bead.dataset.rod = r;
+      bead.dataset.index = b;
+      // Click toggles bead position
+      bead.addEventListener('click', toggleBead);
+      bead.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleBead.call(bead);
+        }
+      });
+      rod.appendChild(bead);
+    }
+
+    abacusContainer.appendChild(rod);
+  }
+
+  function toggleBead() {
+    const rod = parseInt(this.dataset.rod);
+    const index = parseInt(this.dataset.index);
+
+    // Beads lower than or equal to this index go UP, rest DOWN
+    const rodBeads = Array.from(abacusContainer.children[rod].querySelectorAll('.bead'));
+
+    // Check if this bead is already UP - if yes, reset all above it down
+    if (this.classList.contains('up')) {
+      for(let i = index; i < beadsPerRod; i++) {
+        rodBeads[i].classList.remove('up');
+        rodBeads[i].setAttribute('aria-pressed', 'false');
+      }
+    } else {
+      // Move all beads <= index UP
+      for(let i = 0; i < beadsPerRod; i++) {
+        if(i <= index) {
+          rodBeads[i].classList.add('up');
+          rodBeads[i].setAttribute('aria-pressed', 'true');
+        } else {
+          rodBeads[i].classList.remove('up');
+          rodBeads[i].setAttribute('aria-pressed', 'false');
+        }
+      }
+    }
+
+    updateValue();
+  }
+
+  function updateValue() {
+    let total = 0;
+    for(let r = 0; r < rodsCount; r++) {
+      const rodBeads = Array.from(abacusContainer.children[r].querySelectorAll('.bead'));
+      // Count how many beads are UP on this rod
+      const countUp = rodBeads.filter(b => b.classList.contains('up')).length;
+      // Each rod is place value (rightmost rod = units = 10^0)
+      const placeValue = Math.pow(10, rodsCount - 1 - r);
+      total += countUp * placeValue;
+    }
+    valueDisplay.textContent = `Value: ${total.toLocaleString()}`;
+  }
+
+  // Initialize with zero value
+  updateValue();
+</script>
+<h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

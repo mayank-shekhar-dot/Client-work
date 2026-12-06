@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scramble Words Game - 100 Levels</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+  /* Reset and base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #6e8efb, #a777e3);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+  }
+  .container {
+    background: rgba(0,0,0,0.25);
+    border-radius: 20px;
+    padding: 40px;
+    width: 90vw;
+    max-width: 480px;
+    box-shadow: 0 0 40px rgba(255,255,255,0.15);
+    text-align: center;
+  }
+  h1 {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px #f9f9f9;
+  }
+  #scoreboard {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  #scrambled-word {
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    margin: 30px 0;
+    user-select: none;
+    color: #ffd700;
+    text-shadow:
+      0 0 8px #ffd700,
+      0 0 12px #ff9300,
+      0 0 15px #ff9300;
+    animation: flicker 2s infinite alternate;
+    min-height: 70px;
+  }
+  @keyframes flicker {
+    0%, 100% {text-shadow:
+      0 0 6px #ffd700,
+      0 0 10px #ff9300,
+      0 0 14px #ff9300;}
+    50% {text-shadow:
+      0 0 12px #ffff33,
+      0 0 18px #ffbb00,
+      0 0 28px #ffbb00;}
+  }
+  input[type="text"] {
+    padding: 12px 20px;
+    width: 100%;
+    max-width: 400px;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    transition: box-shadow 0.3s ease;
+  }
+  input[type="text"]:focus {
+    box-shadow: 0 0 8px #ffd700;
+    background: #222;
+    color: #fff;
+  }
+  button {
+    background: linear-gradient(45deg, #ff9300, #ffd700);
+    border: none;
+    padding: 14px 30px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #221900;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+    box-shadow:
+      0 4px 10px rgba(255, 147, 0, 0.7);
+    user-select: none;
+  }
+  button:hover {
+    background: linear-gradient(45deg, #ffd700, #ff9300);
+    transform: scale(1.05);
+    box-shadow:
+      0 6px 15px rgba(255, 180, 0, 0.9);
+  }
+  #feedback {
+    font-size: 1.4rem;
+    min-height: 36px;
+    margin-top: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  #feedback.correct {
+    color: #32cd32;
+    text-shadow: 0 0 10px #32cd32;
+    animation: popIn 0.6s forwards;
+  }
+  #feedback.incorrect {
+    color: #ff4444;
+    text-shadow: 0 0 10px #ff4444;
+    animation: shake 0.5s;
+  }
+  @keyframes popIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes shake {
+    0%, 100% {transform: translateX(0);}
+    25% {transform: translateX(-6px);}
+    75% {transform: translateX(6px);}
+  }
+  #next-button {
+    margin-top: 20px;
+    background: #3b3b98;
+    box-shadow: 0 4px 10px rgba(59, 59, 152, 0.7);
+    color: #eee;
+  }
+  #next-button:hover {
+    background: #5961f9;
+    box-shadow: 0 6px 15px rgba(89, 97, 249, 0.9);
+  }
+  footer {
+    margin-top: 25px;
+    font-size: 0.9rem;
+    color: #ddd;
+    opacity: 0.8;
+  }
+  @media (max-width: 520px) {
+    #scrambled-word {
+      font-size: 2.5rem;
+      letter-spacing: 3px;
+    }
+    input[type="text"] {
+      font-size: 1.1rem;
+    }
+    button {
+      font-size: 1.1rem;
+      padding: 12px 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <h1>Scramble Words Game</h1>
+  <div id="scoreboard" aria-live="polite" aria-atomic="true">Score: 0 | Level: 1/100</div>
+  <div id="scrambled-word" aria-label="Scrambled word" aria-live="polite" aria-atomic="true"></div>
+  <input type="text" id="guess-input" aria-label="Type your guess here" autocomplete="off" maxlength="30" />
+  <button id="submit-btn" aria-label="Submit your guess">Submit</button>
+  <div id="feedback" role="alert" aria-live="assertive"></div>
+  <button id="next-button" style="display:none;" aria-label="Next word">Next Word</button>
+  <footer>Made with 💙 by BlackboxAI</footer>
+</div>
+
+<script>
+  (() => {
+    const words = [
+      'javascript','stylish','improve','vibrant','dynamic',
+      'interactive','developer','animation','modern','cool',
+      'function','challenge','puzzle','correct','score',
+      'feedback','level','interface','design','responsive',
+      'algorithm','variable','constant','parameter','argument',
+      'iteration','condition','operator','expression','statement',
+      'array','object','string','number','boolean',
+      'null','undefined','symbol','class','constructor',
+      'inheritance','polymorphism','encapsulation','abstraction','prototype',
+      'callback','promise','async','await','generator',
+      'closure','scope','context','hoisting','event',
+      'listener','handler','dispatch','bubble','capture',
+      'dom','node','element','attribute','stylesheet',
+      'selector','mediaquery','flexbox','grid','animationkeyframes',
+      'transition','transform','opacity','visibility','zindex',
+      'viewport','responsive','mobile','desktop','tablet',
+      'framework','library','module','package','dependency',
+      'version','repository','commit','branch','merge',
+      'conflict','deployment','performance','optimization','debugging',
+      'testing','coverage','integration','continuous','delivery',
+      'security','authentication','authorization','encryption','firewall'
+    ];
+
+    let score = 0;
+    let level = 1;
+    const maxLevel = 100;
+    let currentWord = '';
+    let scrambled = '';
+    let gameActive = false;
+
+    const scrambledEl = document.getElementById('scrambled-word');
+    const inputEl = document.getElementById('guess-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const scoreboardEl = document.getElementById('scoreboard');
+    const nextBtn = document.getElementById('next-button');
+
+    // Fisher-Yates shuffle algorithm for scrambling letters
+    function shuffleWord(word) {
+      let arr = word.split('');
+      for (let i = arr.length -1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i+1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      // Prevent scrambled word from being the same as original
+      if (arr.join('') === word) {
+        return shuffleWord(word);
+      }
+      return arr.join('');
+    }
+
+    // Start a new round
+    function newRound() {
+      feedbackEl.textContent = '';
+      feedbackEl.className = '';
+      inputEl.value = '';
+      inputEl.disabled = false;
+      submitBtn.disabled = false;
+      nextBtn.style.display = 'none';
+
+      if (level > maxLevel) {
+        scoreboardEl.textContent = `🎉 You completed all ${maxLevel} levels! Final Score: ${score}`;
+        scrambledEl.textContent = '🎉🎉🎉';
+        inputEl.style.display = 'none';
+        submitBtn.style.display = 'none';
+        return;
+      }
+
+      currentWord = words[level - 1];
+      scrambled = shuffleWord(currentWord);
+      scrambledEl.textContent = scrambled;
+
+      updateScoreboard();
+      inputEl.style.display = '';
+      submitBtn.style.display = '';
+      inputEl.focus();
+      gameActive = true;
+      animateScrambledWord();
+    }
+
+    // Animate scrambled word flicker and shuffle effect
+    async function animateScrambledWord() {
+      let iterations = 10;
+      for (let i = 0; i < iterations; i++) {
+        scrambledEl.style.opacity = '0.4';
+        await delay(80);
+        scrambledEl.style.opacity = '1';
+        await delay(80);
+      }
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function updateScoreboard() {
+      scoreboardEl.textContent = `Score: ${score} | Level: ${level}/${maxLevel}`;
+    }
+
+    function checkGuess() {
+      const guess = inputEl.value.trim().toLowerCase();
+      if (!guess) {
+        feedbackEl.textContent = 'Enter your guess!';
+        feedbackEl.className = 'incorrect';
+        return;
+      }
+      if (!gameActive) return;
+
+      if (guess === currentWord) {
+        score += 10 * level;
+        feedbackEl.textContent = 'Correct!';
+        feedbackEl.className = 'correct';
+        gameActive = false;
+        inputEl.disabled = true;
+        submitBtn.disabled = true;
+        nextBtn.style.display = 'inline-block';
+        level++;
+        updateScoreboard();
+      } else {
+        feedbackEl.textContent = 'Incorrect, try again!';
+        feedbackEl.className = 'incorrect';
+        inputEl.focus();
+      }
+    }
+
+    submitBtn.addEventListener('click', checkGuess);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkGuess();
+      }
+    });
+
+    nextBtn.addEventListener('click', newRound);
+
+    // Start initial round
+    newRound();
+  })();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sudoku Fun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #ffeaa7, #fab1a0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #6c5ce7;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 50px);
+      grid-template-rows: repeat(9, 50px);
+      gap: 5px;
+      background: #ffeaa7;
+      padding: 10px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    input {
+      width: 100%;
+      height: 100%;
+      font-size: 1.5rem;
+      text-align: center;
+      border: none;
+      border-radius: 10px;
+      background-color: #fdcb6e;
+      font-family: 'Fredoka One', cursive;
+      color: #2d3436;
+    }
+
+    input:focus {
+      outline: 3px solid #00cec9;
+      background-color: #ffeaa7;
+    }
+
+    input[readonly] {
+      background-color: #74b9ff;
+      color: #fff;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      background-color: #55efc4;
+      border: none;
+      font-size: 1rem;
+      font-family: 'Fredoka One', cursive;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #00b894;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sudoku Fun 🧩</h1>
+  <div class="board" id="sudokuBoard"></div>
+  <button onclick="loadRandomPuzzle()">🔄 New Puzzle</button>
+
+  <script>
+    // Example puzzle set (can be expanded with more for variety)
+    const puzzles = [
+      [
+        [5, 3, '', '', 7, '', '', '', ''],
+        [6, '', '', 1, 9, 5, '', '', ''],
+        ['', 9, 8, '', '', '', '', 6, ''],
+        [8, '', '', '', 6, '', '', '', 3],
+        [4, '', '', 8, '', 3, '', '', 1],
+        [7, '', '', '', 2, '', '', '', 6],
+        ['', 6, '', '', '', '', 2, 8, ''],
+        ['', '', '', 4, 1, 9, '', '', 5],
+        ['', '', '', '', 8, '', '', 7, 9]
+      ],
+      [
+        [3, '', '', 8, '', '', '', '', 2],
+        ['', 9, '', '', '', 1, '', 4, ''],
+        ['', '', 1, 2, '', '', '', '', ''],
+        [8, '', '', '', '', '', '', 5, ''],
+        ['', 7, '', 1, '', 6, '', 2, ''],
+        ['', 1, '', '', '', '', '', '', 6],
+        ['', '', '', '', '', 8, 7, '', ''],
+        ['', 6, '', 9, '', '', '', 1, ''],
+        [7, '', '', '', '', 2, '', '', 4]
+      ]
+    ];
+
+    function loadRandomPuzzle() {
+      const board = document.getElementById('sudokuBoard');
+      board.innerHTML = '';
+
+      const puzzle = puzzles[Math.floor(Math.random() * puzzles.length)];
+
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          const cell = document.createElement('input');
+          cell.maxLength = 1;
+          const value = puzzle[row][col];
+
+          if (value !== '') {
+            cell.value = value;
+            cell.readOnly = true;
+          } else {
+            cell.placeholder = '?';
+            cell.oninput = () => {
+              const val = cell.value;
+              if (!/^[1-9]$/.test(val)) {
+                cell.value = '';
+              }
+            };
+          }
+
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    // Load a puzzle when the page loads
+    loadRandomPuzzle();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

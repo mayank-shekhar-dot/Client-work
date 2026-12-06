@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pomodoro Timer + Hidden Media</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 30px;
+
+      ;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .timer {
+      font-size: 60px;
+      margin: 20px 0;
+    }
+
+    .btn-group {
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .start { background: #28a745; color: white; }
+    .pause { background: #ffc107; color: white; }
+    .reset { background: #dc3545; color: white; }
+    .upload, .toggle, .set-time { background: #007bff; color: white; }
+
+    input[type="file"],
+    input[type="number"] {
+      margin-top: 10px;
+    }
+
+    #hiddenImage {
+      display: none;
+      max-width: 100%;
+      margin-top: 10px;
+      border-radius: 15px;
+    }
+
+    .hide-media-container {
+      background: white;
+      padding: 20px;
+      border-radius: 20px;
+      color: #333;
+      max-width: 500px;
+      width: 100%;
+      display: block;
+      margin-bottom: 30px;
+    
+    }
+
+    .hide-media-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .hide-media-items {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hide-media-items img,
+    .hide-media-items video {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .hide-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: #6f42c1;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .footer-image {
+      max-width: 90%;
+      margin-top: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Pomodoro Timer</h1>
+    <div>
+      <label>Set Timer (minutes): </label>
+      <input type="number" id="customMinutes" min="1" value="25" />
+      <button class="set-time" onclick="setCustomTime()">Set</button>
+      
+    </div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="btn-group">
+      <button class="start" onclick="startTimer()">Start</button>
+      <button class="pause" onclick="pauseTimer()">Pause</button>
+      <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <h3>📸 Upload & Hide Your Photo</h3>
+    <input type="file" id="photoUpload" accept="image/*" />
+    <button class="toggle" onclick="togglePhoto()">Show/Hide Uploaded Photo</button>
+    <img id="hiddenImage" alt="Uploaded Photo"/>
+  </div>
+
+  
+
+ <div><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Footer Contact Card</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #0f1123;
+      font-family: 'Segoe UI', sans-serif;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .footer-card {
+      background-color: #1e2038;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 0 20px rgba(100, 100, 255, 0.3);
+    }
+
+    .footer-card h2 {
+      margin-top: 0;
+      color: #72b0ff;
+    }
+
+    .footer-card p {
+      margin: 6px 0 16px;
+    }
+
+    .footer-card a {
+      color: #72b0ff;
+      text-decoration: none;
+    }
+
+    .footer-card a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-section {
+      margin-bottom: 20px;
+    }
+
+    .social-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .social-icons img {
+      width: 35px;
+      height: 35px;
+      border-radius: 8px;
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .social-icons img:hover {
+      transform: scale(1.1);
+    }
+
+    .footer-card b {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="footer-card">
+    <div class="footer-section">
+      <h2>Contact Information</h2>
+      <p>Email: <a href="mailto:contactmayank@gmail.com">mayank@gmail.com</a></p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Customer Service</h2>
+      <p>Email: <a href="mailto:comtactmayank@gmail.com">mayank@gmail.com</a></p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Download Options</h2>
+      <p>Coming soon! Stay tuned for updates.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Partnership</h2>
+      <p>For partnership inquiries, please contact us via email.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Follow Us</h2>
+      <div class="social-icons">
+        <a href="#"><img src="https://img.icons8.com/color/48/000000/youtube-play.png" alt="YouTube"></a>
+        <a href="#"><img src="https://img.icons8.com/fluency/48/000000/instagram-new.png" alt="Instagram"></a>
+      </div>
+      <p>Instagram: <b>MD_coder</b></p>
+    </div>
+  </div>
+
+</body>
+</html>
+</div>
+
+    <div class="footer-section">
+      <h2>Customer Service</h2>
+      <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Download Options</h2>
+      <p>Coming soon! Stay tuned for updates.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Partnership</h2>
+      <p>For partnership inquiries, please contact us via email.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Follow Us</h2>
+      <div class="social-icons">
+        <a href="#"><img src="https://img.icons8.com/color/48/000000/youtube-play.png" alt="YouTube"></a>
+        <a href="#"><img src="https://img.icons8.com/fluency/48/000000/instagram-new.png" alt="Instagram"></a>
+      </div>
+      <p>Instagram: <b>MD_coder</b></p>
+    </div>
+  </div>
+</div>
+
+  <script>
+    // Timer Logic
+    let timer;
+    let isRunning = false;
+    let timeLeft = 25 * 60;
+
+    const timerEl = document.getElementById('timer');
+
+    function updateDisplay() {
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      timerEl.textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      timer = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateDisplay();
+        } else {
+          clearInterval(timer);
+          alert("Time's up!");
+          isRunning = false;
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timer);
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = 25 * 60;
+      updateDisplay();
+    }
+
+    function setCustomTime() {
+      const inputMin = parseInt(document.getElementById('customMinutes').value);
+      if (!isNaN(inputMin) && inputMin > 0) {
+        pauseTimer();
+        timeLeft = inputMin * 60;
+        updateDisplay();
+      } else {
+        alert("Please enter a valid number greater than 0.");
+      }
+    }
+
+    updateDisplay();
+
+    // Upload Photo Logic
+    const photoInput = document.getElementById('photoUpload');
+    const hiddenImage = document.getElementById('hiddenImage');
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          hiddenImage.src = reader.result;
+          hiddenImage.style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function togglePhoto() {
+      if (hiddenImage.src && hiddenImage.src !== window.location.href) {
+        hiddenImage.style.display = hiddenImage.style.display === "none" ? "block" : "none";
+      } else {
+        alert("Please upload a photo first.");
+      }
+    }
+
+    // Toggle Media Gallery
+    function toggleMediaGallery() {
+      const gallery = document.getElementById("hide-media-container");
+      const btn = document.getElementById("toggle-hide-btn");
+      if (gallery.style.display === "none") {
+        gallery.style.display = "block";
+        btn.textContent = "Hide";
+      } else {
+        gallery.style.display = "none";
+        btn.textContent = "Show";
+      }
+    }
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart To-Do Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'revert-layer',revert-layer;
+      background: #f9fafb;
+      color: #111827;
+      transition: background 0.3s, color 0.3s;
+      font-size: xx-large;
+    }
+    .dark {
+      background: #111827;
+      color: #f9fafb;
+    }
+    .container { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 273px;
+      background:linear-gradient(red,blue);
+      color: white;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .sidebar a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin: 0.5rem 0;
+      padding: 0.5rem;
+      border-radius: 6px;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      background: #374151;
+    }
+    .main {
+      flex: 1;
+      padding: 2rem;
+      background: linear-gradient(45deg,transparent, #000000);
+};
+    
+    .dark .main {
+      background: #1e293b;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .header h1 { font-size: 1.75rem; }
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      font-size: xx-large;
+    }
+    .tabs button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+    .tabs button.active {
+      background: #3b82f6;
+      color: white;
+    }
+    .task-input {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .task-input input, .task-input select {
+      padding: 0.6rem;
+      flex: 1;
+      min-width: 200px;
+      border-radius: 145px;
+      font-size: x-large;
+    }
+    .task-input button {
+      padding: 0.6rem 1.2rem;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .dark table {
+background: linear-gradient(white);      color: white;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .status {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .in-progress { background-color: #fef3c7; color: #b45309; }
+    .completed { background-color: #bbf7d0; color: #15803d; }
+    .new { background-color: #e0e7ff; color: #1100ff; }
+    .actions button {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    #quoteBox {
+      background: #f3f4f6;
+      border-left: 5px solid #3b82f6;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+      border-radius: 50px;
+      background: linear-gradient(#b45309,rgba(80, 243, 59, 0.267));
+    }
+    .task-item:hover {
+      background-color: #f9fafb;
+    }
+    .task-item { transition: background-color 0.3s ease; }
+    .dashboard-tasks ul {
+      padding-left: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <aside class="sidebar">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="24" height="24" rx="4" fill="#4F46E5"/>
+    <path d="M7 7H17M7 12H17M7 17H13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <h4 style="margin: 0;">Smart Tasks<br/>MANAGER</h4>
+</div>
+
+           
+    <a href="#" class="active" onclick="showTab('dashboard')">Dashboard</a>
+    <a href="#" onclick="showTab('tasks')">My Tasks</a>
+    
+    
+    <a href="#" onclick="showTab('settings')">Settings</a>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h1 id="tabTitle">Dashboard</h1>
+    </div>
+
+    <div id="quoteBox"></div>
+
+    <div id="dashboardContent" class="dashboard-tasks"></div>
+
+    <div class="tabs" style="display:none" id="tabs">
+      <button onclick="filterTasks('all')" class="active">All</button>
+      <button onclick="filterTasks('new')">New</button>
+      <button onclick="filterTasks('in-progress')">In Progress</button>
+      <button onclick="filterTasks('completed')">Completed</button>
+    </div>
+
+    <div class="task-input" id="taskForm" style="display:none">
+      <input type="text" id="taskName" placeholder="Task name">
+      <input type="datetime-local" id="taskDate">
+      <select id="taskStatus">
+        <option value="new">New</option>
+        <option value="in-progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <table id="taskTable" style="display:none">
+      <thead>
+        <tr><th>Task</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="taskList"></tbody>
+    </table>
+
+    <div id="teamContent" style="display:none">
+      <p><strong>Team:</strong></p>
+      <ul>
+        <li>👩 Sofia - Designer <button onclick="alert('Invite link copied!')">Share</button></li>
+        <li>🧑 David - Developer <button onclick="alert('Invite link copied!')">Share</button></li>
+        <li>👨‍💼 Michael - Project Manager <button onclick="alert('Invite link copied!')">Share</button></li>
+      </ul>
+    </div>
+
+    <div id="settingsContent" style="display:none">
+      <p><strong>Settings:</strong></p>
+      <ul>
+        <li><button onclick="toggleTheme()">Toggle Theme</button></li>
+        <li>
+          <label>
+            <input type="checkbox" id="notifyToggle" onchange="toggleNotifications()">
+            Enable Notifications
+          </label>
+        </li>
+      </ul>
+    </div>
+  </main>
+</div>
+<!-- Help Section -->
+<div class="help-section" aria-label="Help Section">
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h6>Follow Us</h6>
+    <div class="social-links">
+        <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo" />
+        </a>
+        
+    </div>
+    <p>Instagram: <strong>MD_coder</strong></p>
+    
+</div>
+<script>
+  const tasks = [];
+  let currentFilter = 'all';
+  const quotes = [
+    "Stay hungry. Stay foolish.",
+    "Your limitation—it's only your imagination.",
+    "Push yourself, because no one else is going to do it for you.",
+    "Great things never come from comfort zones.",
+    "Dream it. Wish it. Do it.",
+    "Success doesn't just find you. You have to go out and get it.",
+    "The harder you work for something, the greater you'll feel when you achieve it."
+  ];
+
+  function showTab(tab) {
+    document.getElementById('tabTitle').innerText = tab.charAt(0).toUpperCase() + tab.slice(1);
+    document.getElementById('taskForm').style.display = tab === 'tasks' ? 'flex' : 'none';
+    document.getElementById('taskTable').style.display = tab === 'tasks' ? 'table' : 'none';
+    document.getElementById('tabs').style.display = tab === 'tasks' ? 'flex' : 'none';
+    document.getElementById('teamContent').style.display = tab === 'team' ? 'block' : 'none';
+    document.getElementById('settingsContent').style.display = tab === 'settings' ? 'block' : 'none';
+    document.getElementById('dashboardContent').style.display = tab === 'dashboard' ? 'block' : 'none';
+
+    document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
+    [...document.querySelectorAll('.sidebar a')].find(a => a.textContent.toLowerCase().includes(tab)).classList.add('active');
+
+    if (tab === 'tasks') renderTasks();
+    if (tab === 'dashboard') renderDashboard();
+  }
+
+  function addTask() {
+    const name = document.getElementById('taskName').value.trim();
+    const status = document.getElementById('taskStatus').value;
+    const datetime = document.getElementById('taskDate').value;
+    if (!name || !datetime) return alert('Enter task name and date/time.');
+    tasks.push({ name, status, datetime });
+    document.getElementById('taskName').value = '';
+    document.getElementById('taskDate').value = '';
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    renderTasks();
+  }
+
+  function filterTasks(type) {
+    currentFilter = type;
+    document.querySelectorAll('.tabs button').forEach(btn => btn.classList.remove('active'));
+    [...document.querySelectorAll('.tabs button')].find(btn => btn.textContent.toLowerCase().includes(type.replace('-', ' '))).classList.add('active');
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const tbody = document.getElementById('taskList');
+    tbody.innerHTML = '';
+    tasks.forEach((task, index) => {
+      if (currentFilter !== 'all' && task.status !== currentFilter) return;
+      tbody.innerHTML += `
+        <tr class="task-item">
+          <td>${task.name}</td>
+          <td>${new Date(task.datetime).toLocaleString()}</td>
+          <td><span class="status ${task.status}">${task.status.replace('-', ' ')}</span></td>
+          <td class="actions"><button onclick="deleteTask(${index})">🗑️</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  function renderDashboard() {
+    const dash = document.getElementById('dashboardContent');
+    const filtered = tasks.filter(t => t.status === 'new' || t.status === 'in-progress');
+    if (filtered.length === 0) {
+      dash.innerHTML = '<p>No active tasks.</p>';
+      return;
+    }
+    dash.innerHTML = '<h3>Active Tasks:</h3><ul>' + filtered.map(t => `<li>📌 ${t.name} (${t.status})</li>`).join('') + '</ul>';
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const mode = document.body.classList.contains('dark') ? 'Dark' : 'Light';
+    alert(`Theme set to ${mode}`);
+  }
+
+  function toggleNotifications() {
+    const enabled = document.getElementById('notifyToggle').checked;
+    alert(`Notifications ${enabled ? 'enabled' : 'disabled'}`);
+  }
+
+  function showRandomQuote() {
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('quoteBox').textContent = quote;
+  }
+
+  showTab('dashboard');
+  showRandomQuote();
+</script>
+<body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

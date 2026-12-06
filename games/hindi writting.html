@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>हिंदी लेखन सहायक</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background: #f0f0f0;
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      font-size: 16px;
+    }
+    textarea {
+      height: 300px;
+      resize: vertical;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+<h1>हिंदी लेखन सहायक</h1>
+
+<select id="templateSelect">
+  <option value="message">संदेश लेखन</option>
+  <option value="formal">औपचारिक पत्र</option>
+  <option value="informal">अनौपचारिक पत्र</option>
+  <option value="diary">डायरी लेखन</option>
+  <option value="article">लेख लेखन</option>
+</select>
+
+<textarea id="contentArea"></textarea>
+
+<button onclick="downloadPDF()">PDF डाउनलोड करें</button>
+
+<script>
+  const templates = {
+    message: `प्रिय मित्र,\n\nमैं यह संदेश भेज रहा हूँ यह बताने के लिए कि...\n\nआपका मित्र,\n[आपका नाम]`,
+    formal: `सेवा में,\nप्रधानाचार्य महोदय/महोदया,\n[विद्यालय का नाम]\n\nविषय: [यहाँ विषय लिखें]\n\nमहोदय/महोदया,\n\nमैं [आपका नाम], कक्षा [कक्षा] का छात्र/छात्रा, आपसे निवेदन करता/करती हूँ कि...\n\nधन्यवाद।\n\nआपका आज्ञाकारी छात्र/छात्रा\n[आपका नाम]`,
+    informal: `प्रिय [मित्र/रिश्तेदार का नाम],\n\nनमस्ते!\nकैसे हो? मैं यहाँ सब कुशल हूँ और आशा करता/करती हूँ कि तुम भी ठीक होगे।\n\n[मुख्य विषय]\n\nजल्द ही मिलेंगे।\n\nतुम्हारा/तुम्हारी\n[आपका नाम]`,
+    diary: `दिनांक: [यहाँ तारीख लिखें]\n\nप्रिय डायरी,\n\nआज का दिन बहुत खास रहा...\n\n[यहाँ अपनी बातें लिखें]\n\n- [आपका नाम]`,
+    article: `शीर्षक: [लेख का शीर्षक]\n\n[परिचय]\n\n[मुख्य विचार/शरीर]\n\n[निष्कर्ष]`
+  };
+
+  const templateSelect = document.getElementById('templateSelect');
+  const contentArea = document.getElementById('contentArea');
+
+  // Load default template
+  contentArea.value = templates[templateSelect.value];
+
+  templateSelect.addEventListener('change', () => {
+    contentArea.value = templates[templateSelect.value];
+  });
+
+  async function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const content = contentArea.value;
+
+    const lines = doc.splitTextToSize(content, 180);
+    doc.setFont("Helvetica");
+    doc.setFontSize(14);
+    doc.text(lines, 15, 20);
+    doc.save("hindi-writing.pdf");
+  }
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

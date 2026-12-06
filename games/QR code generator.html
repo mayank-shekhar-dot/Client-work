@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Code Generator</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7ff, #ffffff);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #fff;
+      display: flex;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      width: 850px;
+      max-width: 95%;
+    }
+
+    .left {
+      flex: 1;
+      padding: 40px;
+      background: #f4faff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .left h2 {
+      font-size: 2rem;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    .left input {
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .right {
+      flex: 1;
+      background: #1e3c72;
+      background: linear-gradient(135deg, #2a5298, #1e3c72);
+      color: white;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    canvas {
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .right button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      margin: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .generate {
+      background: #00d2ff;
+      color: #003366;
+    }
+
+    .download {
+      background: #f39c12;
+      color: white;
+    }
+
+    .right button:hover {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        height: auto;
+      }
+
+      .left, .right {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <h2>Enter your text</h2>
+      <input type="text" id="textInput" placeholder="Type something...">
+    </div>
+    <div class="right">
+      <canvas id="qrCanvas"></canvas>
+      <button class="generate" onclick="generateQRCode()">Generate</button>
+      <button class="download" onclick="downloadQRCode()">Download</button>
+    </div>
+  </div>
+<footer><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section h3 {
+      font-weight: bold;
+    }
+    .section a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+    .follow-us {
+      font-size: 0.9em;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .youtube-logo {
+      width: 300px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <h3>Contact Information</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Customer Service</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Download Options</h3>
+    <p>Coming soon! Stay tuned for updates.</p>
+  </div>
+
+  <div class="section">
+    <h3>Partnership</h3>
+    <p>For partnership inquiries, please contact us via email.</p>
+  </div>
+
+  <div class="section follow-us">
+    Follow Us
+  </div>
+
+  <div class="section">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo" class="youtube-logo" />
+  </div>
+
+  <div class="section">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+</body>
+</html>
+</footer>
+  
+
+  <script>
+    // Load QRious dynamically via CDN (or you can include it inline if needed)
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js';
+    document.head.appendChild(script);
+
+    script.onload = () => {
+      window.qr = new QRious({
+        element: document.getElementById('qrCanvas'),
+        size: 200,
+        value: ''
+      });
+    };
+
+    function generateQRCode() {
+      const text = document.getElementById('textInput').value.trim();
+      if (!text) return alert("Please enter some text.");
+      qr.set({
+        value: text
+      });
+    }
+
+    function downloadQRCode() {
+      const link = document.createElement('a');
+      link.download = 'qr-code.png';
+      link.href = document.getElementById('qrCanvas').toDataURL();
+      link.click();
+    }
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

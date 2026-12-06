@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tic Tac Toe - Play vs Computer or Friend</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap');
+
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #1c92d2, #f2fcfe);
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    user-select: none;
+  }
+
+  h1 {
+    color: #064663;
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px #1976d2aa;
+  }
+
+  #game {
+    background: #e3f2fd;
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: 0 10px 35px rgba(2, 62, 138, 0.3);
+    width: 340px;
+  }
+
+  #modeSelector {
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .mode-btn {
+    padding: 8px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 25px;
+    cursor: pointer;
+    border: none;
+    background: #1976d2cc;
+    color: white;
+    box-shadow: 0 4px 15px #1976d299;
+    transition: background 0.3s ease;
+    user-select:none;
+  }
+
+  .mode-btn.active,
+  .mode-btn:hover {
+    background: #0d47a1;
+  }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 95px);
+    grid-template-rows: repeat(3, 95px);
+    gap: 10px;
+  }
+
+  .cell {
+    background: white;
+    border-radius: 15px;
+    box-shadow:
+      0 6px 12px -4px rgba(0,0,0,0.2),
+      inset 0 3px 5px rgba(0,0,0,0.05);
+    font-size: 3rem;
+    color: #0277bd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    user-select:none;
+  }
+
+  .cell:hover {
+    background: #b3e5fc;
+  }
+
+  .cell.x {
+    color: #d32f2f;
+    text-shadow: 0 0 8px #ff6f6f;
+  }
+
+  .cell.o {
+    color: #1976d2;
+    text-shadow: 0 0 8px #6ec6ff;
+  }
+
+  #status {
+    margin-top: 15px;
+    height: 30px;
+    font-weight: 700;
+    color: #064663;
+    text-align: center;
+    font-size: 1.2rem;
+    min-height: 34px;
+  }
+
+  #restartBtn {
+    margin-top: 20px;
+    background: #1976d2;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 10px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+    box-shadow: 0 6px 18px #1976d280;
+    transition: background 0.3s ease;
+    user-select:none;
+  }
+
+  #restartBtn:hover {
+    background: #0d47a1;
+  }
+
+  /* Highlight winning line */
+  .win-highlight {
+    background: #81d4fa !important;
+    animation: pulse 1s infinite alternate;
+  }
+  @keyframes pulse {
+    from { box-shadow: 0 0 15px #4fc3f7; }
+    to { box-shadow: 0 0 30px #0288d1; }
+  }
+
+</style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div id="game">
+    <div id="modeSelector">
+      <button id="modePvC" class="mode-btn active">Play vs Computer</button>
+      <button id="modePvP" class="mode-btn">Play with Friend</button>
+    </div>
+    <div id="board">
+      <!-- 9 cells -->
+      <div class="cell" data-index="0" tabindex="0"></div>
+      <div class="cell" data-index="1" tabindex="0"></div>
+      <div class="cell" data-index="2" tabindex="0"></div>
+      <div class="cell" data-index="3" tabindex="0"></div>
+      <div class="cell" data-index="4" tabindex="0"></div>
+      <div class="cell" data-index="5" tabindex="0"></div>
+      <div class="cell" data-index="6" tabindex="0"></div>
+      <div class="cell" data-index="7" tabindex="0"></div>
+      <div class="cell" data-index="8" tabindex="0"></div>
+    </div>
+    <div id="status"></div>
+    <button id="restartBtn">Restart Game</button>
+  </div>
+
+
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+<script>
+(() => {
+
+  const boardElem = document.getElementById('board');
+  const cells = Array.from(boardElem.querySelectorAll('.cell'));
+  const statusElem = document.getElementById('status');
+  const restartBtn = document.getElementById('restartBtn');
+  const modePvCBtn = document.getElementById('modePvC');
+  const modePvPBtn = document.getElementById('modePvP');
+
+  let board = Array(9).fill(null); // stores 'X', 'O' or null
+  let playerTurn = true; // true = player X turn, false = player O turn for PvP or computer turn for PvC
+  let running = true;
+  let mode = 'PvC'; // 'PvC' or 'PvP'
+
+  const WINNING_LINES = [
+    [0,1,2],[3,4,5],[6,7,8], // rows
+    [0,3,6],[1,4,7],[2,5,8], // columns
+    [0,4,8],[2,4,6]          // diagonals
+  ];
+
+  // Render the board visually according to the data
+  function render() {
+    for(let i=0; i < cells.length; i++) {
+      const symbol = board[i];
+      cells[i].textContent = symbol ? symbol : '';
+      cells[i].classList.remove('x','o','win-highlight');
+      if(symbol === 'X') cells[i].classList.add('x');
+      else if(symbol === 'O') cells[i].classList.add('o');
+    }
+  }
+
+  // Check for winner: returns winning info or null
+  function checkWinner(bd) {
+    for (let line of WINNING_LINES) {
+      const [a,b,c] = line;
+      if (bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) {
+        return {winner: bd[a], line};
+      }
+    }
+    return null;
+  }
+
+  // Check for draw
+  function isDraw(bd) {
+    return bd.every(cell => cell !== null);
+  }
+
+  // Highlight winning line
+  function highlightLine(line) {
+    for (let i of line) {
+      cells[i].classList.add('win-highlight');
+    }
+  }
+
+  // Handle player's move
+  function playerMove(idx) {
+    if(!running) return;
+    if(board[idx] !== null) return;
+
+    if(mode === 'PvP') {
+      board[idx] = playerTurn ? 'X' : 'O';
+      render();
+
+      const result = checkWinner(board);
+      if(result) {
+        running = false;
+        statusElem.textContent = `Player ${result.winner} Wins! 🎉`;
+        highlightLine(result.line);
+        return;
+      }
+      if(isDraw(board)){
+        running = false;
+        statusElem.textContent = "It's a Draw!";
+        return;
+      }
+      playerTurn = !playerTurn;
+      statusElem.textContent = `Player ${playerTurn ? 'X' : 'O'}'s turn.`;
+    } else {
+      // PvC mode
+      if(!playerTurn) return; // Not player's turn
+
+      board[idx] = 'X';
+      render();
+
+      const result = checkWinner(board);
+      if(result) {
+        running = false;
+        statusElem.textContent = "You Won! 🎉";
+        highlightLine(result.line);
+        return;
+      }
+      if(isDraw(board)) {
+        running = false;
+        statusElem.textContent = "It's a Draw!";
+        return;
+      }
+      playerTurn = false;
+      statusElem.textContent = "Computer is thinking...";
+      setTimeout(computerMove, 600);
+    }
+  }
+
+  // Minimax AI for computer move with alpha-beta pruning
+  function minimax(bd, depth, isMaximizing, alpha, beta) {
+    let result = checkWinner(bd);
+    if(result) {
+      if(result.winner === 'O') return 10 - depth;
+      else if(result.winner === 'X') return depth - 10;
+    }
+    if(isDraw(bd)) return 0;
+
+    if(isMaximizing){
+      let maxEval = -Infinity;
+      for(let i=0; i<9; i++){
+        if(bd[i] === null){
+          bd[i] = 'O';
+          let evalScore = minimax(bd, depth+1, false, alpha, beta);
+          bd[i] = null;
+          maxEval = Math.max(maxEval, evalScore);
+          alpha = Math.max(alpha, evalScore);
+          if(beta <= alpha) break;
+        }
+      }
+      return maxEval;
+    } else {
+      let minEval = Infinity;
+      for(let i=0; i<9; i++){
+        if(bd[i] === null){
+          bd[i] = 'X';
+          let evalScore = minimax(bd, depth+1, true, alpha, beta);
+          bd[i] = null;
+          minEval = Math.min(minEval, evalScore);
+          beta = Math.min(beta, evalScore);
+          if(beta <= alpha) break;
+        }
+      }
+      return minEval;
+    }
+  }
+
+  function computerMove() {
+    if(!running) return;
+
+    let bestScore = -Infinity;
+    let moveIndex = null;
+
+    for(let i=0; i<9; i++){
+      if(board[i] === null){
+        board[i] = 'O';
+        let score = minimax(board, 0, false, -Infinity, Infinity);
+        board[i] = null;
+        if(score > bestScore){
+          bestScore = score;
+          moveIndex = i;
+        }
+      }
+    }
+    if(moveIndex !== null) {
+      board[moveIndex] = 'O';
+      render();
+      const result = checkWinner(board);
+      if(result){
+        running = false;
+        statusElem.textContent = "Computer Wins! 😞";
+        highlightLine(result.line);
+        return;
+      }
+      if(isDraw(board)){
+        running = false;
+        statusElem.textContent = "It's a Draw!";
+        return;
+      }
+      playerTurn = true;
+      statusElem.textContent = "Your turn.";
+    }
+  }
+
+  // Event Listeners for cells
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      playerMove(parseInt(cell.getAttribute('data-index')));
+    });
+    cell.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        playerMove(parseInt(cell.getAttribute('data-index')));
+      }
+    });
+  });
+
+  restartBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  // Mode buttons toggle events
+  modePvCBtn.addEventListener('click', () => setMode('PvC'));
+  modePvPBtn.addEventListener('click', () => setMode('PvP'));
+
+  function setMode(selectedMode) {
+    if(mode === selectedMode) return;
+    mode = selectedMode;
+    if(mode === 'PvC') {
+      modePvCBtn.classList.add('active');
+      modePvPBtn.classList.remove('active');
+    } else {
+      modePvPBtn.classList.add('active');
+      modePvCBtn.classList.remove('active');
+    }
+    resetGame();
+  }
+
+  function resetGame() {
+    board.fill(null);
+    running = true;
+    playerTurn = true;
+    statusElem.textContent = mode === 'PvC' ? "Your turn." : "Player X's turn.";
+    render();
+  }
+
+  // Initialize
+  resetGame();
+
+})();
+</script>
+
+</body>
+</html>

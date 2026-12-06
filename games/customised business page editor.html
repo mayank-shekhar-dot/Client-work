@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contact Page Builder - Man Ki Bat</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto&family=Montserrat&family=Open+Sans&family=Lato&family=Poppins&family=Raleway&family=Playfair+Display&family=Oswald&family=Comfortaa&family=Fira+Sans&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: #f4f4f4;
+    color: #333;
+  }
+
+  header {
+    background-color: #1976d2;
+    color: white;
+    font-size: 1.8rem;
+    font-weight: 700;
+    padding: 20px 30px;
+    text-align: center;
+    letter-spacing: 1.1px;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 20px auto;
+    display: flex;
+    gap: 20px;
+    padding: 0 15px 50px;
+    flex-wrap: wrap;
+  }
+
+  /* Left control panel */
+  .control-panel {
+    flex: 1 1 300px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgb(0 0 0 / 0.1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .control-panel h2 {
+    color: #1976d2;
+    margin-top: 0;
+    font-weight: 700;
+  }
+
+  /* Template picker */
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .template-card {
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+  .template-card.selected {
+    border-color: #1976d2;
+  }
+  .template-card img {
+    width: 100%;
+    display: block;
+    height: 100px;
+    object-fit: cover;
+  }
+
+  select {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1.5px solid #ccc;
+    margin-bottom: 25px;
+    cursor: pointer;
+  }
+
+  /* Suggestions box */
+  .suggestions {
+    background: #e3f2fd;
+    border-left: 5px solid #1976d2;
+    padding: 15px 20px;
+    border-radius: 8px;
+  }
+  .suggestions h3 {
+    margin-top: 0;
+    color: #0d47a1;
+  }
+  .suggestions ul {
+    padding-left: 20px;
+  }
+
+  /* Contact page editor */
+  .contact-editor {
+    flex: 2 1 600px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 0.15);
+    padding: 30px 30px;
+    overflow-y: auto;
+    max-height: 90vh;
+    font-family: var(--font-family, 'Roboto');
+  }
+
+  /* Editable fields styling */
+  [contenteditable="true"] {
+    border-bottom: 1.5px dashed transparent;
+    padding: 2px 4px;
+    outline: none;
+    transition: border-color 0.3s ease;
+    cursor: text;
+  }
+  [contenteditable="true"]:focus {
+    border-color: #1976d2;
+    background: #e3f2fd;
+  }
+
+  /* Template specific styles */
+  /* Template 1 - Classic */
+  .template-1 h1 {
+    font-family: 'Montserrat', sans-serif;
+    color: #1976d2;
+    margin-bottom: 8px;
+  }
+  .template-1 .section-title {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-top: 25px;
+    color: #0d47a1;
+  }
+  .template-1 .info-item {
+    margin-bottom: 12px;
+  }
+
+  /* Template 2 - Modern */
+  .template-2 {
+    background: #f0f4f8;
+    padding: 40px;
+    border-radius: 20px;
+  }
+  .template-2 h1 {
+    font-family: 'Raleway', sans-serif;
+    color: #1565c0;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+  }
+  .template-2 .section-title {
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-top: 30px;
+    color: #0d47a1;
+    border-bottom: 2px solid #1565c0;
+    padding-bottom: 3px;
+  }
+  .template-2 .info-item {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1rem;
+    margin-bottom: 15px;
+  }
+
+  /* Template 3 - Minimal */
+  .template-3 {
+    padding: 25px;
+    border-left: 5px solid #1976d2;
+  }
+  .template-3 h1 {
+    font-family: 'Lato', sans-serif;
+    font-weight: 900;
+    color: #0d47a1;
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+  }
+  .template-3 .section-title {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-top: 25px;
+    color: #1976d2;
+  }
+  .template-3 .info-item {
+    font-size: 1rem;
+    margin-bottom: 14px;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Map container */
+  .map-container {
+    margin-top: 25px;
+    width: 100%;
+    height: 240px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid #ccc;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    main {
+      flex-direction: column;
+    }
+    .control-panel {
+      max-height: none;
+    }
+    .contact-editor {
+      max-height: 50vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>Man Ki Bat - Contact Page Builder</header>
+
+<main>
+  <section class="control-panel" aria-label="Contact page customization panel">
+    <h2>1. Select Template</h2>
+    <div class="templates-grid" id="templatePicker" role="list">
+      <div class="template-card selected" tabindex="0" role="listitem" data-template="template-1" title="Classic Template">
+        <img src="https://i.imgur.com/joqjXqa.png" alt="Classic Template Preview" />
+      </div>
+      <div class="template-card" tabindex="0" role="listitem" data-template="template-2" title="Modern Template">
+        <img src="https://i.imgur.com/jS4Trhv.png" alt="Modern Template Preview" />
+      </div>
+      <div class="template-card" tabindex="0" role="listitem" data-template="template-3" title="Minimal Template">
+        <img src="https://i.imgur.com/Oa8EWL8.png" alt="Minimal Template Preview" />
+      </div>
+    </div>
+
+    <h2>2. Choose Font</h2>
+    <select id="fontPicker" aria-label="Choose font for contact page">
+      <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+      <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+      <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+      <option value="Lato" style="font-family: Lato;">Lato</option>
+      <option value="Poppins" style="font-family: Poppins;">Poppins</option>
+      <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+      <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+      <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+      <option value="Comfortaa" style="font-family: Comfortaa;">Comfortaa</option>
+      <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+    </select>
+
+    <h2>3. Suggestions for Creating Contact Page</h2>
+    <div class="suggestions" tabindex="0" aria-label="Tips for making contact pages">
+      <h3>Contact Page Tips</h3>
+      <ul>
+        <li>Include multiple contact methods: phone, email, address.</li>
+        <li>Make the contact info easy to read and locate.</li>
+        <li>Use clear call-to-action for inquiries.</li>
+        <li>Embed a map for location clarity.</li>
+        <li>Keep your social media links accessible.</li>
+        <li>Use consistent branding in colors and fonts.</li>
+        <li>Ensure mobile responsiveness.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact-editor template-1" id="contactEditor" aria-label="Contact page preview and editor" contenteditable="false" role="main" tabindex="0" aria-live="polite">
+    <h1 contenteditable="true" role="textbox" aria-label="Business Name">Your Business Name</h1>
+    <div class="section-title" contenteditable="true" role="textbox" aria-label="Contact Us Heading">Contact Us</div>
+    <div class="info-item" contenteditable="true" role="textbox" aria-label="Business Address">
+      Address: 123 Main Street, City, Country
+    </div>
+    <div class="info-item" contenteditable="true" role="textbox" aria-label="Phone Number">
+      Phone: +91 12345 67890
+    </div>
+    <div class="info-item" contenteditable="true" role="textbox" aria-label="Email Address">
+      Email: contact@business.com
+    </div>
+    <div class="info-item" contenteditable="true" role="textbox" aria-label="Social Media Links">
+      Social: 
+      <a href="#" contenteditable="true" role="textbox" aria-label="Facebook Link" style="color: #1976d2;">Facebook</a> |
+      <a href="#" contenteditable="true" role="textbox" aria-label="Twitter Link" style="color: #1976d2;">Twitter</a> |
+      <a href="#" contenteditable="true" role="textbox" aria-label="Instagram Link" style="color: #1976d2;">Instagram</a>
+    </div>
+
+    <div class="section-title" contenteditable="true" role="textbox" aria-label="Location Heading">Our Location</div>
+    <div class="map-container" contenteditable="false" aria-label="Map Embed Container">
+      <iframe 
+        id="mapEmbed" 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.869722064297!2d-73.98715578459398!3d40.75889517932621!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855b19b8dbb%3A0x7404b7e4b9876543!2sTimes%20Square!5e0!3m2!1sen!2sus!4v1616684630632!5m2!1sen!2sus" 
+        width="100%" 
+        height="100%" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</main>
+
+<script>
+  const templateCards = document.querySelectorAll('.template-card');
+  const contactEditor = document.getElementById('contactEditor');
+  const fontPicker = document.getElementById('fontPicker');
+
+  // Switch template on click
+  templateCards.forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelector('.template-card.selected').classList.remove('selected');
+      card.classList.add('selected');
+      const selectedTemplate = card.getAttribute('data-template');
+      contactEditor.className = 'contact-editor ' + selectedTemplate;
+      // Reset font on template switch
+      contactEditor.style.fontFamily = fontPicker.value;
+    });
+  });
+
+  // Font picker change event
+  fontPicker.addEventListener('change', () => {
+    contactEditor.style.fontFamily = fontPicker.value;
+  });
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

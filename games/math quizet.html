@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Math Quiz App - Classes 1 to 10</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .app-container {
+    background-color: rgba(0,0,0,0.38);
+    border-radius: 15px;
+    padding: 30px 40px;
+    width: 420px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    text-align: center;
+  }
+  h1 {
+    font-weight: 600;
+    font-size: 2em;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+  .section-selection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .section-btn {
+    background: #f9d423;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    width: 60px;
+    box-shadow: 0 5px 10px rgba(249, 212, 35, 0.55);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .section-btn:hover {
+    background: #fcca3f;
+    box-shadow: 0 8px 18px rgba(252, 202, 63, 0.75);
+  }
+  .quiz-view {
+    display: none;
+    margin-top: 5px;
+  }
+  .score {
+    margin-bottom: 20px;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #f9d423;
+  }
+  .question {
+    font-size: 1.4em;
+    min-height: 3.5em;
+    margin-bottom: 22px;
+    font-weight: 600;
+  }
+  .answer-input {
+    font-size: 1.1em;
+    padding: 11px 12px;
+    width: 100%;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    margin-bottom: 20px;
+    transition: box-shadow 0.3s ease;
+  }
+  .answer-input:focus {
+    box-shadow: 0 0 7px 3px #f9d423;
+  }
+  .btn {
+    background: #f9d423;
+    color: #333;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 0;
+    width: 100%;
+    font-size: 1.15em;
+    cursor: pointer;
+    box-shadow: 0 6px 12px rgba(249, 212, 35, 0.6);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: #fcca3f;
+    box-shadow: 0 10px 22px rgba(252, 202, 63, 0.8);
+  }
+  .btn:disabled {
+    background: #bfbfbf;
+    cursor: default;
+    box-shadow: none;
+  }
+  .feedback {
+    font-size: 1.05em;
+    margin-top: 14px;
+    min-height: 26px;
+    font-weight: 600;
+    transition: opacity 0.4s ease;
+  }
+  .feedback.correct {
+    color: #32cd32;
+  }
+  .feedback.incorrect {
+    color: #ff6b6b;
+  }
+  .result-container {
+    font-size: 1.25em;
+    font-weight: 700;
+    margin-top: 20px;
+    color: #f9d423;
+  }
+  .restart-btn, .change-class-btn, .back-btn {
+    margin-top: 15px;
+    background: #764ba2;
+    color: #fff;
+    border-radius: 10px;
+    padding: 14px 0;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 6px 14px rgba(118, 75, 162, 0.6);
+    transition: background 0.3s ease;
+  }
+  .restart-btn:hover, .change-class-btn:hover, .back-btn:hover {
+    background: #8e6fc4;
+  }
+  .footer {
+    margin-top: 25px;
+    font-size: 0.9em;
+    color: #ddd;
+  }
+</style>
+</head>
+<body>
+  <div class="app-container" role="main" aria-live="polite" aria-label="Math Quiz Application">
+    <h1>Math Quiz App</h1>
+    
+    <div class="class-selector" aria-label="Select your class">
+      <p>Select your class to start:</p>
+      <div class="section-selection" role="list">
+        <button class="section-btn" role="listitem" aria-label="Class 1">1</button>
+        <button class="section-btn" role="listitem" aria-label="Class 2">2</button>
+        <button class="section-btn" role="listitem" aria-label="Class 3">3</button>
+        <button class="section-btn" role="listitem" aria-label="Class 4">4</button>
+        <button class="section-btn" role="listitem" aria-label="Class 5">5</button>
+        <button class="section-btn" role="listitem" aria-label="Class 6">6</button>
+        <button class="section-btn" role="listitem" aria-label="Class 7">7</button>
+        <button class="section-btn" role="listitem" aria-label="Class 8">8</button>
+        <button class="section-btn" role="listitem" aria-label="Class 9">9</button>
+        <button class="section-btn" role="listitem" aria-label="Class 10">10</button>
+      </div>
+    </div>
+    
+    <div class="quiz-view" aria-label="Quiz view">
+      <div class="score" aria-live="polite" aria-atomic="true"></div>
+      <div class="question" aria-live="polite" aria-atomic="true"></div>
+      <input
+        type="number"
+        class="answer-input"
+        placeholder="Enter your answer"
+        aria-label="Answer input"
+        autocomplete="off"
+      />
+      <button class="btn submit-btn" aria-label="Submit answer">Submit</button>
+      <div class="feedback" aria-live="assertive"></div>
+      <div class="result-container" aria-live="polite"></div>
+      <button class="back-btn" style="display:none" aria-label="Go back to class selection">Back</button>
+      <button class="restart-btn" style="display:none" aria-label="Restart quiz">Restart Quiz</button>
+      <button class="change-class-btn" style="display:none" aria-label="Change class selection">Change Class</button>
+    </div>
+    <div class="footer">Made with ❤️ for learners</div>
+  </div>
+
+<script>
+(() => {
+  const appContainer = document.querySelector('.app-container');
+  const classSelector = appContainer.querySelector('.class-selector');
+  const quizView = appContainer.querySelector('.quiz-view');
+
+  const scoreElem = quizView.querySelector('.score');
+  const questionElem = quizView.querySelector('.question');
+  const answerInput = quizView.querySelector('.answer-input');
+  const submitBtn = quizView.querySelector('.submit-btn');
+  const feedbackElem = quizView.querySelector('.feedback');
+  const resultContainer = quizView.querySelector('.result-container');
+  const restartBtn = quizView.querySelector('.restart-btn');
+  const changeClassBtn = quizView.querySelector('.change-class-btn');
+  const backBtn = quizView.querySelector('.back-btn');
+  
+  const sectionButtons = classSelector.querySelectorAll('.section-btn');
+
+  let questions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let selectedClass = null;
+
+  // Helper: Generate questions by class level (1 to 10)
+  function generateQuestionsForClass(cls, num = 100) {
+    const questionsArray = [];
+    const operations = [];
+
+    if(cls <= 3) {
+      operations.push({op: '+', fn: (a,b) => a + b});
+      operations.push({op: '-', fn: (a,b) => a - b});
+    } else if (cls <= 6) {
+      operations.push({op: '+', fn: (a,b) => a + b});
+      operations.push({op: '-', fn: (a,b) => a - b});
+      operations.push({op: '×', fn: (a,b) => a * b});
+      operations.push({op: '÷', fn: (a,b) => a / b});
+    } else {
+      operations.push({op: '+', fn: (a,b) => a + b});
+      operations.push({op: '-', fn: (a,b) => a - b});
+      operations.push({op: '×', fn: (a,b) => a * b});
+      operations.push({op: '÷', fn: (a,b) => a / b});
+    }
+
+    const maxNum = cls <= 3 ? 20 : cls <= 6 ? 50 : 100;
+
+    while(questionsArray.length < num) {
+      const opIndex = Math.floor(Math.random() * operations.length);
+      const {op, fn} = operations[opIndex];
+
+      let a = Math.floor(Math.random() * (maxNum + 1));
+      let b = Math.floor(Math.random() * (maxNum + 1));
+      if(b === 0 && op === '÷') b = 1;
+
+      if(op === '-') {
+        if(cls <= 6 && a < b) [a,b] = [b,a];
+      }
+
+      if(op === '÷') {
+        if(cls <= 6) {
+          const product = a * b;
+          a = product;
+        }
+      }
+
+      let answer = fn(a,b);
+      if (op === '÷' && cls > 6) {
+        answer = Number(answer.toFixed(2));
+      }
+
+      const questionText = `${a} ${op} ${b} = ?`;
+      questionsArray.push({questionText, answer});
+    }
+
+    return questionsArray;
+  }
+
+  function showQuestion(index) {
+    if(index >= questions.length) {
+      showResults();
+      return;
+    }
+    questionElem.style.display = '';
+    answerInput.style.display = '';
+    submitBtn.style.display = '';
+    feedbackElem.style.display = '';
+
+    questionElem.textContent = questions[index].questionText;
+    answerInput.value = '';
+    answerInput.disabled = false;
+    submitBtn.disabled = false;
+    feedbackElem.textContent = '';
+    scoreElem.textContent = `Score: ${score} / ${questions.length}`;
+    answerInput.focus();
+  }
+
+  function showResults() {
+    questionElem.style.display = 'none';
+    answerInput.style.display = 'none';
+    submitBtn.style.display = 'none';
+    feedbackElem.style.display = 'none';
+
+    resultContainer.style.display = '';
+    resultContainer.textContent = `Quiz finished! Your final score is ${score} out of ${questions.length}.`;
+
+    restartBtn.style.display = 'inline-block';
+    changeClassBtn.style.display = 'inline-block';
+    backBtn.style.display = 'none';
+    scoreElem.textContent = '';
+  }
+
+  function resetQuiz() {
+    questions = generateQuestionsForClass(selectedClass);
+    currentIndex = 0;
+    score = 0;
+    resultContainer.style.display = 'none';
+    restartBtn.style.display = 'none';
+    changeClassBtn.style.display = 'none';
+    backBtn.style.display = 'inline-block';
+    showQuestion(currentIndex);
+  }
+
+  // Handle submit answer click or enter key
+  function submitAnswer() {
+    const userAnswerRaw = answerInput.value.trim();
+    if(userAnswerRaw === '') {
+      feedbackElem.textContent = 'Please enter an answer.';
+      feedbackElem.className = 'feedback incorrect';
+      return;
+    }
+    const userAnswer = Number(userAnswerRaw);
+    const correctAnswer = questions[currentIndex].answer;
+
+    // For decimals, round to 2 decimals for comparison
+    let isCorrect = false;
+    if(typeof correctAnswer === 'number' && !Number.isInteger(correctAnswer)) {
+      isCorrect = Math.abs(userAnswer - correctAnswer) < 0.01;
+    } else {
+      isCorrect = userAnswer === correctAnswer;
+    }
+
+    if(isCorrect) {
+      feedbackElem.textContent = 'Correct! 🎉';
+      feedbackElem.className = 'feedback correct';
+      score++;
+    } else {
+      feedbackElem.textContent = `Incorrect! The right answer was ${correctAnswer}.`;
+      feedbackElem.className = 'feedback incorrect';
+    }
+
+    answerInput.disabled = true;
+    submitBtn.disabled = true;
+
+    // Show next question after a short delay
+    setTimeout(() => {
+      currentIndex++;
+      if(currentIndex < questions.length) {
+        showQuestion(currentIndex);
+      } else {
+        showResults();
+      }
+    }, 1500);
+  }
+
+  // Event Listeners
+
+  // Select class button clicked
+  sectionButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedClass = Number(btn.textContent);
+      classSelector.style.display = 'none';
+      quizView.style.display = 'block';
+      resetQuiz();
+    });
+  });
+
+  // Submit button
+  submitBtn.addEventListener('click', submitAnswer);
+
+  // Enter key in input
+  answerInput.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && !submitBtn.disabled) {
+      submitAnswer();
+    }
+  });
+
+  // Restart quiz button
+  restartBtn.addEventListener('click', () => {
+    resetQuiz();
+  });
+
+  // Change class button
+  changeClassBtn.addEventListener('click', () => {
+    quizView.style.display = 'none';
+    classSelector.style.display = 'block';
+
+    // Reset quiz data
+    selectedClass = null;
+    questions = [];
+    currentIndex = 0;
+    score = 0;
+    resultContainer.style.display = 'none';
+    restartBtn.style.display = 'none';
+    changeClassBtn.style.display = 'none';
+    backBtn.style.display = 'none';
+    scoreElem.textContent = '';
+  });
+
+  // Back button (go back to class selection without resetting quiz)
+  backBtn.addEventListener('click', () => {
+    quizView.style.display = 'none';
+    classSelector.style.display = 'block';
+
+    // Reset quiz UI for next selection or keep current state depending on UX choice
+    questionElem.style.display = '';
+    answerInput.style.display = '';
+    submitBtn.style.display = '';
+    feedbackElem.style.display = '';
+    resultContainer.style.display = 'none';
+
+    restartBtn.style.display = 'none';
+    changeClassBtn.style.display = 'none';
+    backBtn.style.display = 'none';
+
+    scoreElem.textContent = '';
+    selectedClass = null;
+    questions = [];
+    currentIndex = 0;
+    score = 0;
+  });
+
+})();
+</script>
+<footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

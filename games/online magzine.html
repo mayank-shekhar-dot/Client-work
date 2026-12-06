@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookVault - 1000 Great Book Reviews</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 2rem;
+      text-align: center;
+      font-size: xx-large;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      margin: 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .book-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+    .book-card:hover {
+      transform: translateY(-5px);
+    }
+    .book-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .book-info {
+      padding: 1rem;
+    }
+    .book-info h3 {
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 0.5rem;
+    }
+    .meta {
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 0.5rem;
+    }
+    .book-info p {
+      font-size: 0.95rem;
+      color: #555;
+    }
+    .book-info a {
+      display: inline-block;
+      margin-top: 0.8rem;
+      color: #2980b9;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #2c3e50;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>BookVault</h1>
+  <p>Explore Reviews of 1000 Classic and Modern Masterpieces</p>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <div class="book-card">
+      <img src="https://covers.openlibrary.org/b/id/8228691-L.jpg" alt="1984">
+      <div class="book-info">
+        <h3>1984</h3>
+        <div class="meta">By George Orwell | 1949 | Dystopian</div>
+        <p>A chilling prophecy about the future, 1984 presents a dystopian society under totalitarian control, surveillance, and censorship.</p>
+        <a href="#">Read Review →</a>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <img src="https://covers.openlibrary.org/b/id/8281990-L.jpg" alt="To Kill a Mockingbird">
+      <div class="book-info">
+        <h3>To Kill a Mockingbird</h3>
+        <div class="meta">By Harper Lee | 1960 | Classic</div>
+        <p>Set in the American South, this powerful novel explores racial injustice through the eyes of a young girl named Scout Finch.</p>
+        <a href="#">Read Review →</a>
+      </div>
+    </div>
+
+    <div class="book-card">
+      <img src="https://covers.openlibrary.org/b/id/8225292-L.jpg" alt="The Great Gatsby">
+      <div class="book-info">
+        <h3>The Great Gatsby</h3>
+        <div class="meta">By F. Scott Fitzgerald | 1925 | Modern Classic</div>
+        <p>A tragic love story set in the Roaring Twenties, Gatsby is a dazzling portrait of wealth, longing, and the American Dream.</p>
+        <a href="#">Read Review →</a>
+      </div>
+    </div>
+
+    <!-- Repeat for other books or generate with JS -->
+
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 BookVault. All rights reserved.
+</footer>
+<style><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Famous Articles</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f9f9;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    h2 {
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 5px;
+      color: #2980b9;
+      margin-top: 40px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 8px 5px;
+      border-bottom: 1px solid #ddd;
+      font-size: 1.1em;
+    }
+    li:nth-child(odd) {
+      background: #fff;
+    }
+    li:nth-child(even) {
+      background: #f0f8ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Famous Articles</h1>
+
+  <h2>List of 100 Famous Articles</h2>
+  <ul>
+    <li>"The Death of the Author" – Roland Barthes</li>
+    <li>"A Modest Proposal" – Jonathan Swift</li>
+    <li>"The Medium is the Message" – Marshall McLuhan</li>
+    <li>"The Case for Reparations" – Ta-Nehisi Coates</li>
+    <li>"Why Women Still Can’t Have It All" – Anne-Marie Slaughter</li>
+    <li>"Consider the Lobster" – David Foster Wallace</li>
+    <li>"Shooting an Elephant" – George Orwell</li>
+    <li>"The Myth of Sisyphus" (excerpt) – Albert Camus</li>
+    <li>"Letter from Birmingham Jail" – Martin Luther King Jr.</li>
+    <li>"The Lottery" – Shirley Jackson</li>
+    <li>"Self-Reliance" – Ralph Waldo Emerson</li>
+    <li>"On the Duty of Civil Disobedience" – Henry David Thoreau</li>
+    <li>"The Singer Solution to World Poverty" – Peter Singer</li>
+    <li>"Politics and the English Language" – George Orwell</li>
+    <li>"Why I Write" – George Orwell</li>
+    <li>"How to Write with Style" – Kurt Vonnegut</li>
+    <li>"The Crack-Up" – F. Scott Fitzgerald</li>
+    <li>"The Death of Ivan Ilyich" – Leo Tolstoy</li>
+    <li>"The Tragedy of the Commons" – Garrett Hardin</li>
+    <li>"The Fourth State of Matter" – Jo Ann Beard</li>
+    <li>"Letter to a Christian Nation" – Sam Harris</li>
+    <li>"The Influence of Sea Power Upon History" (excerpt) – Alfred Thayer Mahan</li>
+    <li>"Why Men Don’t Listen and Women Can’t Read Maps" – Allan and Barbara Pease</li>
+    <li>"The Science of Happiness" – Stefan Klein</li>
+    <li>"What is Enlightenment?" – Immanuel Kant</li>
+    <li>"The Right to Privacy" – Samuel D. Warren and Louis D. Brandeis</li>
+    <li>"The Uses of Enchantment" – Bruno Bettelheim</li>
+    <li>"The Power of Positive Thinking" – Norman Vincent Peale</li>
+    <li>"The Coming of the New Deal" – Arthur Schlesinger Jr.</li>
+    <li>"The Souls of Black Folk" (excerpt) – W.E.B. Du Bois</li>
+    <li>"Ain’t I a Woman?" – Sojourner Truth</li>
+    <li>"The Art of War" (excerpt) – Sun Tzu</li>
+    <li>"The Origin of Species" (excerpt) – Charles Darwin</li>
+    <li>"The Case Against Perfection" – Michael J. Sandel</li>
+    <li>"In Defense of Food" – Michael Pollan</li>
+    <li>"The Uses of Literacy" – Richard Hoggart</li>
+    <li>"The Death and Life of Great American Cities" (excerpt) – Jane Jacobs</li>
+    <li>"On Photography" (excerpt) – Susan Sontag</li>
+    <li>"The Allegory of the Cave" – Plato</li>
+    <li>"Civil Disobedience" (excerpt) – Henry David Thoreau</li>
+    <li>"The Joy of Cooking" (excerpts and preface) – Irma S. Rombauer</li>
+    <li>"Why We Crave Horror Movies" – Stephen King</li>
+    <li>"The Case for Gay Marriage" – Andrew Sullivan</li>
+    <li>"The Medium is the Massage" – Marshall McLuhan</li>
+    <li>"The Crack-Up" – F. Scott Fitzgerald</li>
+    <li>"How to Build a Time Machine" – Brian Clegg</li>
+    <li>"What Makes a Good Life?" – Robert Waldinger</li>
+    <li>"The Cat in the Hat" (analysis) – Various literary critics</li>
+    <li>"The Coddling of the American Mind" – Greg Lukianoff and Jonathan Haidt</li>
+    <li>"How to Survive a Plague" – David France</li>
+    <li>"The Danger of a Single Story" – Chimamanda Ngozi Adichie</li>
+    <li>"What I Learned from Going Blind in My 20s" – Jill Bolte Taylor</li>
+    <li>"The Case for Black Reparations" – Ta-Nehisi Coates</li>
+    <li>"Why the Internet Is Broken" – Jaron Lanier</li>
+    <li>"The Myth of the Rational Market" – Justin Fox</li>
+    <li>"Why Social Media Makes Us Unsocial" – Stephen Marche</li>
+    <li>"The End of History?" – Francis Fukuyama</li>
+    <li>"The Right to Have Rights" – Hannah Arendt</li>
+    <li>"The Unbearable Lightness of Being" (article adaptation) – Milan Kundera</li>
+    <li>"What is Love?" – Various philosophical essays</li>
+    <li>"The Ethics of Belief" – William K. Clifford</li>
+    <li>"Letter to Men" – Chimamanda Ngozi Adichie</li>
+    <li>"The Shock Doctrine" – Naomi Klein</li>
+    <li>"On Being a Cripple" – Nancy Mairs</li>
+    <li>"The Weight of the World" – Elena Ferrante</li>
+    <li>"The Problem with Work" – Kathi Weeks</li>
+    <li>"The Case for Reparations" – Ta-Nehisi Coates</li>
+    <li>"What Makes Us Happy?" – Dan Gilbert</li>
+    <li>"The Power of Vulnerability" – Brené Brown</li>
+    <li>"Letter from Birmingham Jail" – Martin Luther King Jr.</li>
+    <li>"On Self-Respect" – Joan Didion</li>
+    <li>"The Death of Expertise" – Tom Nichols</li>
+    <li>"Why We’re Polarized" – Ezra Klein</li>
+    <li>"The Value of Philosophy" – Bertrand Russell</li>
+    <li>"On Empathy" – Roman Krznaric</li>
+    <li>"The Art of Being Alone" – Lane Moore</li>
+    <li>"The Case Against Reality" – Donald Hoffman</li>
+    <li>"What Makes a Good Teacher?" – Ken Robinson</li>
+    <li>"Why We Should Teach Critical Thinking" – Various educators</li>
+    <li>"The Problem with Diversity" – Kenan Malik</li>
+    <li>"The Paradox of Choice" – Barry Schwartz</li>
+    <li>"The Death of the Liberal Class" – Chris Hedges</li>
+    <li>"The Case for Universal Basic Income" – Rutger Bregman</li>
+    <li>"How to Fix the Climate Crisis" – Bill McKibben</li>
+    <li>"The Future of Work" – Erik Brynjolfsson & Andrew McAfee</li>
+    <li>"Why Facts Don’t Change Our Minds" – Elizabeth Kolbert</li>
+    <li>"How to Raise a Black Son in America" – Ta-Nehisi Coates</li>
+    <li>"The End of Men" – Hanna Rosin</li>
+    <li>"Why I’m No Longer Talking to White People About Race" – Reni Eddo-Lodge</li>
+    <li>"The Case for Feminism" – Chimamanda Ngozi Adichie</li>
+    <li>"How to Fail at Almost Everything and Still Win Big" – Scott Adams</li>
+    <li>"The Power of Introverts" – Susan Cain</li>
+    <li>"Why Do We Sleep?" – Matthew Walker</li>
+    <li>"The Science of Happiness" – Ed Diener</li>
+    <li>"How the Brain Works" – Carl Zimmer</li>
+    <li>"What the Health" – Kip Andersen</li>
+    <li>"Why We Travel" – Pico Iyer</li>
+    <li>"The Role of Art in Society" – Various essays</li>
+    <li>"The Future of AI" – Nick Bostrom</li>
+    <li>"How to Live a Good Life" – Various philosophy essays</li>
+  </ul>
+</body>
+</html>
+</style>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

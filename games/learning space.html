@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Web Dev Roadmap</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .roadmap {
+      max-width: 800px;
+      margin: auto;
+      padding: 2rem;
+    }
+
+    .node {
+      background: white;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .node-title {
+      background: #007bff;
+      color: white;
+      padding: 1rem;
+      width: 100%;
+      text-align: left;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .node-content {
+      display: none;
+      padding: 1rem;
+    }
+
+    .node-content p {
+      margin: 0 0 1rem;
+    }
+
+    iframe {
+      width: 100%;
+      height: 200px;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .node label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🧭 Web Development Roadmap</h1>
+  </header>
+
+  <main>
+    <section class="roadmap">
+
+      <!-- HTML Node -->
+      <div class="node" data-id="html">
+        <button class="node-title">HTML Basics</button>
+        <div class="node-content">
+          <p>Learn the basic structure of an HTML document and semantic elements.</p>
+          <iframe src="https://www.youtube.com/embed/UB1O30fR-EE" frameborder="0" allowfullscreen></iframe>
+          <label>
+            <input type="checkbox" class="progress" data-id="html" /> Mark as complete
+          </label>
+        </div>
+      </div>
+
+      <!-- CSS Node -->
+      <div class="node" data-id="css">
+        <button class="node-title">CSS Fundamentals</button>
+        <div class="node-content">
+          <p>Understand selectors, the box model, flexbox, and grid layout systems.</p>
+          <iframe src="https://www.youtube.com/embed/1Rs2ND1ryYc" frameborder="0" allowfullscreen></iframe>
+          <label>
+            <input type="checkbox" class="progress" data-id="css" /> Mark as complete
+          </label>
+        </div>
+      </div>
+
+      <!-- JavaScript Node -->
+      <div class="node" data-id="js">
+        <button class="node-title">JavaScript Essentials</button>
+        <div class="node-content">
+          <p>Learn variables, functions, loops, and how to interact with the DOM.</p>
+          <iframe src="https://www.youtube.com/embed/W6NZfCO5SIk" frameborder="0" allowfullscreen></iframe>
+          <label>
+            <input type="checkbox" class="progress" data-id="js" /> Mark as complete
+          </label>
+        </div>
+      </div>
+
+      <!-- Add more nodes below as needed -->
+
+    </section>
+  </main>
+
+  <script>
+    // Toggle content visibility
+    document.querySelectorAll('.node-title').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const content = btn.nextElementSibling;
+        content.style.display = content.style.display === 'block' ? 'none' : 'block';
+      });
+    });
+
+    // Load and save progress
+    document.querySelectorAll('.progress').forEach(checkbox => {
+      const id = checkbox.dataset.id;
+      checkbox.checked = localStorage.getItem(`progress-${id}`) === 'true';
+
+      checkbox.addEventListener('change', () => {
+        localStorage.setItem(`progress-${id}`, checkbox.checked);
+      });
+    });
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Recipe Book</title>
+  <style>
+    :root {
+      --primary: #ff6b6b;
+      --background: #f9f9f9;
+      --card-bg: #ffffff;
+      --text: #333;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--background);
+      color: var(--text);
+    }
+
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-bottom-left-radius: var(--radius);
+      border-bottom-right-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form input, .form textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: var(--radius);
+      font-size: 1em;
+    }
+
+    .form input[type="file"] {
+      padding: 6px;
+    }
+
+    .form button {
+      background-color: var(--primary);
+      color: white;
+      padding: 12px;
+      font-size: 1em;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .form button:hover {
+      background-color: #e95d5d;
+    }
+
+    .recipes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .recipe-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .recipe-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .recipe-info {
+      padding: 15px;
+    }
+
+    .recipe-info h3 {
+      margin: 0 0 10px;
+      font-size: 1.2em;
+      color: var(--primary);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📖 My Recipe Book</h1>
+    <p>Add and view your favorite recipes with style</p>
+  </header>
+
+  <div class="container">
+    <form class="form" id="recipeForm">
+      <input type="text" id="title" placeholder="Recipe Name" required />
+      <textarea id="description" rows="3" placeholder="Recipe Description" required></textarea>
+      <input type="file" id="image" accept="image/*" />
+      <button type="submit">Add Recipe</button>
+    </form>
+
+    <div class="recipes" id="recipeList">
+      <!-- Recipe cards go here -->
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('recipeForm');
+    const recipeList = document.getElementById('recipeList');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const file = document.getElementById('image').files[0];
+
+      if (!title || !description) return alert("Please fill in all fields.");
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        addRecipe(title, description, reader.result);
+        form.reset();
+      };
+
+      if (file) {
+        reader.readAsDataURL(file);
+      } else {
+        addRecipe(title, description, null);
+      }
+    });
+
+    function addRecipe(title, description, imageSrc) {
+      const card = document.createElement('div');
+      card.className = 'recipe-card';
+
+      const imgTag = imageSrc
+        ? `<img src="${imageSrc}" alt="${title}" />`
+        : `<img src="https://via.placeholder.com/400x180.png?text=No+Image" alt="placeholder" />`;
+
+      card.innerHTML = `
+        ${imgTag}
+        <div class="recipe-info">
+          <h3>${title}</h3>
+          <p>${description}</p>
+        </div>
+      `;
+
+      recipeList.prepend(card);
+    }
+  </script>
+<h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

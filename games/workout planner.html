@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Workout</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #1e1e2f, #282c34);
+      color: #ffffff;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    #quote {
+      font-style: italic;
+      margin-bottom: 2rem;
+      font-size: 1.2rem;
+      color: #ffda79;
+    }
+
+    .workout {
+      background: #3a3f58;
+      margin: 1rem auto;
+      padding: 1rem;
+      border-radius: 15px;
+      max-width: 500px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .workout-title {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .emoji {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .timer {
+      font-size: 1.2rem;
+      color: #90ee90;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏋️ Daily Workout Routine</h1>
+  <div id="quote"></div>
+  <div id="workouts"></div>
+
+  <script>
+    const exercises = [
+      "Jumping Jacks", "Push-Ups", "Sit-Ups", "Lunges", "Squats", "Plank",
+      "High Knees", "Butt Kicks", "Mountain Climbers", "Burpees", "Arm Circles",
+      "Leg Raises", "Wall Sit", "Side Plank", "Crunches", "Bicycle Crunches",
+      "Calf Raises", "Tricep Dips", "Glute Bridges", "Russian Twists",
+      "Jump Squats", "Step Ups", "Skaters", "Heel Touches", "Donkey Kicks",
+      "Flutter Kicks", "Superman", "Side Lunges", "Forearm Plank", "Lateral Raises"
+    ];
+
+    const quotes = Array.from({ length: 1000 }, (_, i) => `Motivational Quote #${i + 1}`);
+
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById("quote").innerText = `"${randomQuote}"`;
+
+    const container = document.getElementById("workouts");
+
+    exercises.forEach((exercise, index) => {
+      const div = document.createElement("div");
+      div.className = "workout";
+
+      const title = document.createElement("div");
+      title.className = "workout-title";
+      title.innerText = `${index + 1}. ${exercise}`;
+
+      const emoji = document.createElement("div");
+      emoji.className = "emoji";
+      emoji.innerText = "💪"; // Trainer-like emoji
+
+      const timer = document.createElement("div");
+      timer.className = "timer";
+      timer.innerText = "⏱️ 30 seconds";
+
+      div.appendChild(title);
+      div.appendChild(emoji);
+      div.appendChild(timer);
+
+      container.appendChild(div);
+    });
+  </script>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Health & Workout Planner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  :root {
+    --primary-color: #4a90e2;
+    --secondary-color: #50e3c2;
+    --background-color: #f9fafb;
+    --card-bg: #fff;
+    --text-color: #2c3e50;
+    --success-color: #27ae60;
+    --warning-color: #e67e22;
+    --error-color: #e74c3c;
+    --gray-light: #ecf0f1;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+    padding: 1.2rem 2rem;
+    font-weight: 600;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+
+  nav {
+    display: flex;
+    background: #fff;
+    border-bottom: 2px solid var(--gray-light);
+  }
+
+  nav button {
+    flex: 1;
+    padding: 1rem 0;
+    background: none;
+    border: none;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--primary-color);
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+  nav button.active {
+    border-bottom: 3px solid var(--primary-color);
+    color: var(--secondary-color);
+  }
+  nav button:hover:not(.active) {
+    color: var(--secondary-color);
+  }
+
+  main {
+    flex: 1;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.08);
+    padding: 1rem 1.5rem 2rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    font-weight: 600;
+  }
+
+  button.primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button.primary:hover {
+    background-color: var(--secondary-color);
+  }
+  button.danger {
+    background-color: var(--error-color);
+  }
+  button.danger:hover {
+    background-color: #c0392b;
+  }
+
+  input[type="text"], input[type="number"], select {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.25rem 0 0.7rem 0;
+    border-radius: 6px;
+    border: 1.8px solid var(--gray-light);
+    width: 100%;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+  }
+
+  label {
+    font-weight: 600;
+    color: var(--text-color);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  ul.exercise-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  ul.exercise-list li:last-child {
+    border-bottom: none;
+  }
+
+  .exercise-info {
+    flex-grow:1;
+  }
+
+  .schedule-day {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .day-checkbox {
+    width: 110px;
+    background: var(--gray-light);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    box-shadow: inset 0 0 4px rgb(0 0 0 / 0.05);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  .day-checkbox input[type=checkbox] {
+    margin-right: 0.7rem;
+    transform: scale(1.2);
+    cursor: pointer;
+  }
+  .day-checkbox:hover {
+    background-color: var(--primary-color);
+    color: white;
+  }
+
+  .day-checkbox.selected {
+    background-color: var(--primary-color);
+    color: white;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .checklist-item input[type="checkbox"] {
+    transform: scale(1.4);
+    margin-right: 1rem;
+    cursor: pointer;
+  }
+  .checklist-item label {
+    font-size: 1.1rem;
+    user-select: none;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  .calendar-header {
+    text-align: center;
+    font-weight: 600;
+    color: var(--primary-color);
+    border-bottom: 1.5px solid var(--primary-color);
+    padding-bottom: 4px;
+    user-select: none;
+  }
+  .calendar-day {
+    height: 90px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.05);
+    padding: 6px 6px 4px 6px;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    position: relative;
+  }
+  .calendar-day.outside-month {
+    background: #f4f6f8;
+    color: #999;
+    cursor: default;
+    box-shadow: none;
+  }
+  .calendar-day.today {
+    border: 2.5px solid var(--secondary-color);
+  }
+  .calendar-day.completed {
+    background-color: var(--success-color);
+    color: white;
+  }
+  .calendar-day.incomplete {
+    background-color: var(--warning-color);
+    color: white;
+  }
+  .calendar-day .day-number {
+    font-weight: 600;
+  }
+  .day-status {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-align: right;
+    opacity: 0.85;
+  }
+
+  .modal {
+    position: fixed;
+    background-color: rgba(0,0,0,0.3);
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 1000;
+  }
+  .modal.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-content {
+    background: var(--card-bg);
+    padding: 2rem 1.5rem 1.5rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.25);
+    max-width: 420px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .modal-header h3 {
+    margin: 0;
+    color: var(--primary-color);
+  }
+  .close-modal-btn {
+    font-size: 1.6rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--error-color);
+    font-weight: 700;
+  }
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  /* Scrollbar for modal */
+  .modal-content::-webkit-scrollbar {
+    width: 10px;
+  }
+  .modal-content::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .schedule-day {
+      justify-content: center;
+    }
+    .day-checkbox {
+      width: 70px;
+      font-size: 0.8rem;
+      padding: 0.5rem 0.6rem;
+    }
+    .calendar-day {
+      height: 65px;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  Health & Workout Planner
+</header>
+<nav>
+  <button id="tab-routine" class="active">Exercise Routine</button>
+  <button id="tab-schedule">Schedule</button>
+  <button id="tab-checklist">Day Checklist</button>
+  <button id="tab-calendar">Calendar</button>
+</nav>
+<main>
+  <section id="section-routine" class="tab-section">
+    <div class="card">
+      <h2>Manage Exercises</h2>
+      <form id="exercise-form">
+        <label for="exercise-name">Exercise Name</label>
+        <input type="text" id="exercise-name" required placeholder="e.g. Push-ups" autocomplete="off" />
+        <label for="exercise-details">Details (optional)</label>
+        <input type="text" id="exercise-details" placeholder="e.g. 3 sets of 10 reps" autocomplete="off" />
+        <button type="submit" class="primary">Add Exercise</button>
+      </form>
+      <ul id="exercise-list" class="exercise-list"></ul>
+    </div>
+  </section>
+
+  <section id="section-schedule" class="tab-section" style="display:none;">
+    <div class="card">
+      <h2>Weekly Exercise Schedule</h2>
+      <p>Select days to assign exercises; multiple exercises per day allowed.</p>
+      <div id="schedule-container" class="schedule-day">
+        <!-- Days checkboxes with exercise selectors will be injected here -->
+      </div>
+    </div>
+  </section>
+
+  <section id="section-checklist" class="tab-section" style="display:none;">
+    <div class="card">
+      <h2>Today's Checklist</h2>
+      <p id="checklist-date"></p>
+      <div id="checklist-items">
+        <!-- Exercises scheduled for today with checkboxes -->
+      </div>
+
+      <div class="card" style="margin-top: 1rem; padding: 1rem;">
+        <h3>Track Intake & Steps</h3>
+        <form id="intake-steps-form">
+          <div class="form-group">
+            <label for="intake-calories">Calories Intake (kcal)</label>
+            <input type="number" id="intake-calories" min="0" placeholder="e.g. 2200" />
+          </div>
+          <div class="form-group">
+            <label for="steps-count">Steps Walked</label>
+            <input type="number" id="steps-count" min="0" placeholder="e.g. 7500" />
+          </div>
+          <button type="submit" class="primary">Save</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-calendar" class="tab-section" style="display:none;">
+    <div class="card">
+      <h2>Workout Completion Calendar</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <button id="prev-month" class="primary" style="padding:0.3rem 0.6rem;">&#8249;</button>
+        <h3 id="calendar-month-year" style="margin:0;"></h3>
+        <button id="next-month" class="primary" style="padding:0.3rem 0.6rem;">&#8250;</button>
+      </div>
+      <div class="calendar" id="calendar-grid">
+        <!-- Calendar days injected here -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal to edit day checklist in calendar -->
+<div id="modal-day-edit" class="modal">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-day-title">
+    <div class="modal-header">
+      <h3 id="modal-day-title">Edit Day Details</h3>
+      <button class="close-modal-btn" id="close-modal" title="Close">&times;</button>
+    </div>
+    <div id="modal-day-body">
+      <!-- Dynamic content -->
+      <p id="modal-day-date"></p>
+      <div id="modal-exercise-checklist"></div>
+
+      <form id="modal-intake-steps-form" style="margin-top:1rem;">
+        <div class="form-group">
+          <label for="modal-intake-calories">Calories Intake (kcal)</label>
+          <input type="number" id="modal-intake-calories" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="modal-steps-count">Steps Walked</label>
+          <input type="number" id="modal-steps-count" min="0" />
+        </div>
+        <button type="submit" class="primary">Save</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('nav button');
+  const sections = document.querySelectorAll('.tab-section');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const tabId = tab.id;
+      sections.forEach(section => {
+        section.style.display = (section.id === tabId.replace('tab', 'section')) ? 'block' : 'none';
+      });
+
+      if(tabId === 'tab-schedule') {
+        renderSchedule();
+      } else if(tabId === 'tab-checklist') {
+        renderChecklist();
+      } else if(tabId === 'tab-calendar') {
+        renderCalendar();
+      }
+    });
+  });
+
+  // Data structures to store data in localStorage keys
+  // exercises: array of {id, name, details}
+  // schedule: object keys are days of week, values are arrays of exercise ids
+  // checklist/completion: tracked by date string yyyy-mm-dd for checked exercises and intake/steps
+
+  let exercises = JSON.parse(localStorage.getItem('exercises')) || [];
+  let schedule = JSON.parse(localStorage.getItem('schedule')) || {
+    Sunday: [],
+    Monday: [],
+    Tuesday: [],
+    Wednesday: [],
+    Thursday: [],
+    Friday: [],
+    Saturday: []
+  };
+  let checklistData = JSON.parse(localStorage.getItem('checklistData')) || {}; // key: date yyyy-mm-dd
+
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  // Utils
+  function saveExercises() {
+    localStorage.setItem('exercises', JSON.stringify(exercises));
+  }
+
+  function saveSchedule() {
+    localStorage.setItem('schedule', JSON.stringify(schedule));
+  }
+
+  function saveChecklistData() {
+    localStorage.setItem('checklistData', JSON.stringify(checklistData));
+  }
+
+  // Exercise Routine Section
+  const exerciseForm = document.getElementById('exercise-form');
+  const exerciseListEl = document.getElementById('exercise-list');
+
+  exerciseForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = exerciseForm['exercise-name'].value.trim();
+    const details = exerciseForm['exercise-details'].value.trim();
+    if (name === '') return;
+
+    // Create unique id
+    const id = Date.now().toString();
+    exercises.push({id, name, details});
+    saveExercises();
+    exerciseForm.reset();
+    renderExercises();
+  });
+
+  function renderExercises() {
+    exerciseListEl.innerHTML = '';
+    if (exercises.length === 0) {
+      exerciseListEl.innerHTML = '<li>No exercises added yet.</li>';
+      return;
+    }
+    exercises.forEach(ex => {
+      const li = document.createElement('li');
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'exercise-info';
+      infoDiv.textContent = ex.name + (ex.details ? ' – ' + ex.details : '');
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger';
+      delBtn.textContent = 'Delete';
+      delBtn.title = 'Delete Exercise';
+      delBtn.onclick = () => {
+        // Confirm delete
+        if (confirm(`Delete exercise "${ex.name}"? This will remove it from schedule and checklist.`)) {
+          exercises = exercises.filter(exer => exer.id !== ex.id);
+          // Remove from schedule
+          DAYS.forEach(day => {
+            schedule[day] = schedule[day].filter(eid => eid !== ex.id);
+          });
+          saveExercises();
+          saveSchedule();
+          renderExercises();
+        }
+      };
+      li.appendChild(infoDiv);
+      li.appendChild(delBtn);
+      exerciseListEl.appendChild(li);
+    });
+  }
+
+  // Schedule Section
+  const scheduleContainer = document.getElementById('schedule-container');
+
+  function renderSchedule() {
+    scheduleContainer.innerHTML = '';
+    DAYS.forEach(day => {
+      const dayDiv = document.createElement('div');
+      dayDiv.className = 'day-checkbox';
+
+      // Checkbox for selecting day - we do not really need here but for UI
+      let exercisesForDay = schedule[day] || [];
+
+      const dayLabel = document.createElement('div');
+      dayLabel.textContent = day;
+      dayLabel.style.fontWeight = '700';
+      dayLabel.style.marginBottom = '6px';
+
+      dayDiv.appendChild(dayLabel);
+
+      // Multi-select for exercises on this day
+      if (exercises.length === 0) {
+        const noExMsg = document.createElement('small');
+        noExMsg.textContent = 'Add exercises first';
+        dayDiv.appendChild(noExMsg);
+      } else {
+        const selectExs = document.createElement('select');
+        selectExs.setAttribute('multiple', '');
+        selectExs.style.width = '100%';
+        selectExs.style.height = '90px';
+        selectExs.title = 'Select exercises for ' + day;
+
+        exercises.forEach(ex => {
+          const option = document.createElement('option');
+          option.value = ex.id;
+          option.textContent = ex.name;
+          if (exercisesForDay.includes(ex.id)) option.selected = true;
+          selectExs.appendChild(option);
+        });
+
+        selectExs.addEventListener('change', () => {
+          const selectedOptions = [...selectExs.selectedOptions].map(opt => opt.value);
+          schedule[day] = selectedOptions;
+          saveSchedule();
+        });
+
+        dayDiv.appendChild(selectExs);
+      }
+      scheduleContainer.appendChild(dayDiv);
+    });
+  }
+
+  // Checklist Section
+  const checklistDateEl = document.getElementById('checklist-date');
+  const checklistItemsEl = document.getElementById('checklist-items');
+  const intakeStepsForm = document.getElementById('intake-steps-form');
+
+  function getTodayDateStr() {
+    const now = new Date();
+    return now.toISOString().substr(0, 10);
+  }
+
+  function renderChecklist() {
+    const todayDate = new Date();
+    const todayStr = getTodayDateStr();
+    checklistDateEl.textContent = todayDate.toDateString();
+
+    checklistItemsEl.innerHTML = '';
+
+    const todayDay = DAYS[todayDate.getDay()];
+    const exercisesToday = schedule[todayDay] || [];
+
+    if (exercisesToday.length === 0) {
+      checklistItemsEl.textContent = 'No exercises scheduled for today.';
+    } else {
+      exercisesToday.forEach(eid => {
+        const ex = exercises.find(e => e.id === eid);
+        if (!ex) return;
+        const div = document.createElement('div');
+        div.className = 'checklist-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = 'chk-' + eid;
+        checkbox.checked = checklistData[todayStr]?.completedExercises?.includes(eid) || false;
+
+        checkbox.addEventListener('change', () => {
+          if (!checklistData[todayStr]) checklistData[todayStr] = {completedExercises: [], intakeCalories: null, steps: null};
+          if (checkbox.checked) {
+            if (!checklistData[todayStr].completedExercises.includes(eid)) {
+              checklistData[todayStr].completedExercises.push(eid);
+            }
+          } else {
+            checklistData[todayStr].completedExercises = checklistData[todayStr].completedExercises.filter(id => id !== eid);
+          }
+          saveChecklistData();
+        });
+
+        const label = document.createElement('label');
+        label.htmlFor = checkbox.id;
+        label.textContent = ex.name + (ex.details ? ' (' + ex.details + ')' : '');
+
+        div.appendChild(checkbox);
+        div.appendChild(label);
+        checklistItemsEl.appendChild(div);
+      });
+    }
+
+    // intake and steps inputs
+    const intakeVal = checklistData[todayStr]?.intakeCalories ?? '';
+    const stepsVal = checklistData[todayStr]?.steps ?? '';
+    intakeStepsForm['intake-calories'].value = intakeVal;
+    intakeStepsForm['steps-count'].value = stepsVal;
+  }
+
+  intakeStepsForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const todayStr = getTodayDateStr();
+    if (!checklistData[todayStr]) checklistData[todayStr] = {completedExercises: [], intakeCalories: null, steps: null};
+    const cal = intakeStepsForm['intake-calories'].value;
+    const step = intakeStepsForm['steps-count'].value;
+    checklistData[todayStr].intakeCalories = cal ? parseInt(cal) : null;
+    checklistData[todayStr].steps = step ? parseInt(step) : null;
+    saveChecklistData();
+    alert('Intake and steps saved for today.');
+  });
+
+  // Calendar Section
+  const calendarGrid = document.getElementById('calendar-grid');
+  const calendarMonthYear = document.getElementById('calendar-month-year');
+  const prevMonthBtn = document.getElementById('prev-month');
+  const nextMonthBtn = document.getElementById('next-month');
+
+  let calendarCurrentMonth = new Date().getMonth();
+  let calendarCurrentYear = new Date().getFullYear();
+
+  function daysInMonth(year, month) {
+    return new Date(year, month+1, 0).getDate();
+  }
+
+  function renderCalendar() {
+    calendarGrid.innerHTML = '';
+    // Show month and year header
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    calendarMonthYear.textContent = monthNames[calendarCurrentMonth] + ' ' + calendarCurrentYear;
+
+    const firstDay = new Date(calendarCurrentYear, calendarCurrentMonth, 1);
+    const startDay = firstDay.getDay();
+
+    const lastDate = daysInMonth(calendarCurrentYear, calendarCurrentMonth);
+    const prevLastDate = daysInMonth(calendarCurrentYear, calendarCurrentMonth-1);
+
+    // Add day of week headers
+    const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    dayHeaders.forEach(dayName => {
+      const dayHeader = document.createElement('div');
+      dayHeader.className = 'calendar-header';
+      dayHeader.textContent = dayName;
+      calendarGrid.appendChild(dayHeader);
+    });
+
+    // Calculate cells before 1st day of month (previous month's days)
+    for(let i = startDay-1; i >= 0; i--) {
+      const dayCell = document.createElement('div');
+      dayCell.className = 'calendar-day outside-month';
+      const dayNum = prevLastDate - i;
+      dayCell.textContent = dayNum;
+      calendarGrid.appendChild(dayCell);
+    }
+
+    // Days of current month
+    for(let d=1; d<=lastDate; d++) {
+      const dayCell = document.createElement('div');
+      dayCell.className = 'calendar-day';
+      dayCell.dataset.date = `${calendarCurrentYear}-${String(calendarCurrentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+      const dayNumDiv = document.createElement('div');
+      dayNumDiv.className = 'day-number';
+      dayNumDiv.textContent = d;
+      dayCell.appendChild(dayNumDiv);
+
+      // Check if this date is today
+      const now = new Date();
+      if (calendarCurrentYear === now.getFullYear() && calendarCurrentMonth === now.getMonth() && d === now.getDate()) {
+        dayCell.classList.add('today');
+      }
+
+      // Show completion status for day, if any exercise done on that day
+      const dateKey = dayCell.dataset.date;
+      const dataForDay = checklistData[dateKey];
+      if (dataForDay && dataForDay.completedExercises && dataForDay.completedExercises.length > 0) {
+        // Compare completed exercises vs scheduled exercises for that weekday
+        const dayOfWeek = new Date(dateKey).getDay();
+        const dayName = DAYS[dayOfWeek];
+        const scheduledExs = schedule[dayName] || [];
+        if(scheduledExs.length === 0) {
+          // no scheduled exercises
+          // mark as incomplete if any checked
+          dayCell.classList.add('completed');
+          const statusText = document.createElement('div');
+          statusText.className = 'day-status';
+          statusText.textContent = 'Completed';
+          dayCell.appendChild(statusText);
+        } else if (dataForDay.completedExercises.length === scheduledExs.length) {
+          dayCell.classList.add('completed');
+          const statusText = document.createElement('div');
+          statusText.className = 'day-status';
+          statusText.textContent = 'Completed';
+          dayCell.appendChild(statusText);
+        } else if (dataForDay.completedExercises.length > 0) {
+          dayCell.classList.add('incomplete');
+          const statusText = document.createElement('div');
+          statusText.className = 'day-status';
+          statusText.textContent = 'Partial';
+          dayCell.appendChild(statusText);
+        }
+      }
+
+      dayCell.addEventListener('click', () => openDayModal(dateKey));
+
+      calendarGrid.appendChild(dayCell);
+    }
+
+    // Fill out remaining cells to complete grid (if any)
+    const totalCells = startDay + lastDate + 7; // 7 headers added
+    const fullWeeks = Math.ceil((startDay + lastDate) / 7);
+    const cellsInGrid = fullWeeks*7 + 7; // plus 7 for headers
+
+    const extraCells = cellsInGrid - (startDay + lastDate + 7);
+    for(let i=0; i<extraCells; i++) {
+      const dayCell = document.createElement('div');
+      dayCell.className = 'calendar-day outside-month';
+      calendarGrid.appendChild(dayCell);
+    }
+  }
+
+  prevMonthBtn.addEventListener('click', () => {
+    calendarCurrentMonth--;
+    if (calendarCurrentMonth < 0) {
+      calendarCurrentMonth = 11;
+      calendarCurrentYear--;
+    }
+    renderCalendar();
+  });
+  nextMonthBtn.addEventListener('click', () => {
+    calendarCurrentMonth++;
+    if (calendarCurrentMonth > 11) {
+      calendarCurrentMonth = 0;
+      calendarCurrentYear++;
+    }
+    renderCalendar();
+  });
+
+  // Modal Handling
+  const modal = document.getElementById('modal-day-edit');
+  const modalTitleDate = document.getElementById('modal-day-date');
+  const modalExerciseChecklist = document.getElementById('modal-exercise-checklist');
+  const closeModalBtn = document.getElementById('close-modal');
+  const modalIntakeForm = document.getElementById('modal-intake-steps-form');
+  let currentModalDate = null;
+
+  closeModalBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  function openDayModal(dateStr) {
+    currentModalDate = dateStr;
+    modal.classList.add('active');
+    modalTitleDate.textContent = (new Date(dateStr)).toDateString();
+
+    const dayOfWeek = new Date(dateStr).getDay();
+    const dayName = DAYS[dayOfWeek];
+
+    modalExerciseChecklist.innerHTML = '';
+    const exercisesScheduled = schedule[dayName] || [];
+
+    if(exercisesScheduled.length === 0){
+      modalExerciseChecklist.textContent = 'No exercises scheduled for this day.';
+    } else {
+      exercisesScheduled.forEach(eid => {
+        const ex = exercises.find(e => e.id === eid);
+        if (!ex) return;
+
+        const div = document.createElement('div');
+        div.className = 'checklist-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = 'modal-chk-' + eid;
+
+        const dayData = checklistData[dateStr];
+        checkbox.checked = dayData?.completedExercises?.includes(eid) || false;
+
+        checkbox.addEventListener('change', () => {
+          if (!checklistData[dateStr]) checklistData[dateStr] = {completedExercises: [], intakeCalories: null, steps: null};
+          if (checkbox.checked) {
+            if (!checklistData[dateStr].completedExercises.includes(eid)) {
+              checklistData[dateStr].completedExercises.push(eid);
+            }
+          } else {
+            checklistData[dateStr].completedExercises = checklistData[dateStr].completedExercises.filter(id => id !== eid);
+          }
+          saveChecklistData();
+          renderCalendar();
+        });
+
+        const label = document.createElement('label');
+        label.htmlFor = checkbox.id;
+        label.textContent = ex.name + (ex.details ? ' (' + ex.details + ')' : '');
+
+        div.appendChild(checkbox);
+        div.appendChild(label);
+        modalExerciseChecklist.appendChild(div);
+      });
+    }
+
+    // intake and steps inputs
+    if (!checklistData[dateStr]) checklistData[dateStr] = {completedExercises: [], intakeCalories: null, steps: null};
+    modalIntakeForm['modal-intake-calories'].value = checklistData[dateStr].intakeCalories ?? '';
+    modalIntakeForm['modal-steps-count'].value = checklistData[dateStr].steps ?? '';
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+    currentModalDate = null;
+  }
+
+  modalIntakeForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!currentModalDate) return;
+    if (!checklistData[currentModalDate]) checklistData[currentModalDate] = {completedExercises: [], intakeCalories: null, steps: null};
+    const cal = modalIntakeForm['modal-intake-calories'].value;
+    const steps = modalIntakeForm['modal-steps-count'].value;
+    checklistData[currentModalDate].intakeCalories = cal ? parseInt(cal) : null;
+    checklistData[currentModalDate].steps = steps ? parseInt(steps) : null;
+    saveChecklistData();
+    alert('Day details saved.');
+    renderCalendar();
+    closeModal();
+  });
+
+  // Initialize first render
+  renderExercises();
+  renderSchedule();
+  renderChecklist();
+  renderCalendar();
+</script>
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+
+
+</body>
+</html>

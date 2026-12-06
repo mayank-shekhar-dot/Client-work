@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Space Invaders - Simple Waves</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center, #000000, #02011f);
+    color: #00ffea;
+    font-family: 'Press Start 2P', cursive;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  h1 {
+    margin: 20px 0 5px;
+    font-size: 2rem;
+    text-shadow:
+      0 0 6px #00fff6,
+      0 0 12px #00fff6;
+  }
+  #gameContainer {
+    position: relative;
+  }
+  #gameCanvas {
+    background-color: #000012;
+    border: 2px solid #00ffea;
+    border-radius: 12px;
+    display: block;
+    box-shadow:
+      0 0 15px #00ffea77,
+      inset 0 0 20px #00ffea55;
+    outline: none;
+  }
+  #score {
+    margin-top: 10px;
+    font-size: 1.2rem;
+    text-align: center;
+    text-shadow:
+      0 0 6px #00fff6,
+      0 0 10px #00fff6;
+  }
+  #gameOverScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff0033;
+    font-size: 1.5rem;
+    background: rgba(0,0,0,0.85);
+    padding: 40px 70px;
+    border-radius: 16px;
+    box-shadow: 0 0 20px #ff003377;
+    text-align: center;
+    display: none;
+  }
+  button#restartBtn {
+    margin-top: 20px;
+    font-family: 'Press Start 2P', cursive;
+    background-color: #00ffea;
+    color: #000012;
+    font-size: 1rem;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow:
+      0 0 14px #00ffea99;
+    transition: background-color 0.3s ease;
+  }
+  button#restartBtn:hover {
+    background-color: #00c0bb;
+  }
+</style>
+</head>
+<body>
+<h1>SPACE INVADERS</h1>
+<div id="gameContainer">
+  <canvas id="gameCanvas" width="700" height="500" tabindex="0" aria-label="Space Invaders game"></canvas>
+  <div id="gameOverScreen">
+    <div id="gameOverText">GAME OVER</div>
+    <div>Your Score: <span id="finalScore">0</span></div>
+    <button id="restartBtn">RESTART</button>
+  </div>
+</div>
+<div id="score">Score: 0</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.focus();
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  // Player ship
+  const ship = {
+    width: 50,
+    height: 18,
+    x: width / 2 - 25,
+    y: height - 50,
+    speed: 7,
+    moveLeft: false,
+    moveRight: false,
+    bullets: [],
+    bulletWidth: 5,
+    bulletHeight: 15,
+    bulletSpeed: 10,
+    canShoot: true,
+    shootCooldown: 300
+  };
+
+  // Enemies
+  const enemies = [];
+  const enemyWidth = 40;
+  const enemyHeight = 28;
+  let enemySpeed = 0.9; // lowered speed for slower enemies
+  const enemySpawnInterval = 1500; // 1.5 sec
+  let lastEnemySpawnTime = 0;
+  const enemyDescendSpeedUpInterval = 60000; // 1 minute
+  let lastSpeedUpTime = 0;
+
+  // Game state
+  let score = 0;
+  let gameOver = false;
+
+  // UI Elements
+  const scoreDisplay = document.getElementById('score');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const finalScoreDisplay = document.getElementById('finalScore');
+  const restartButton = document.getElementById('restartBtn');
+
+  // Draw player ship (triangle)
+  function drawShip() {
+    ctx.fillStyle = '#00ffea';
+    ctx.beginPath();
+    ctx.moveTo(ship.x, ship.y + ship.height);
+    ctx.lineTo(ship.x + ship.width / 2, ship.y);
+    ctx.lineTo(ship.x + ship.width, ship.y + ship.height);
+    ctx.closePath();
+    ctx.shadowColor = '#00ffea';
+    ctx.shadowBlur = 16;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Draw enemies
+  function drawEnemies() {
+    enemies.forEach(enemy => {
+      ctx.fillStyle = '#00ffea';
+      ctx.fillRect(enemy.x, enemy.y, enemyWidth, enemyHeight);
+      ctx.fillStyle = '#000022';
+      ctx.fillRect(enemy.x + 9, enemy.y + 6, 6, 6);
+      ctx.fillRect(enemy.x + enemyWidth - 15, enemy.y + 6, 6, 6);
+    });
+  }
+
+  // Draw bullets
+  function drawBullets() {
+    ctx.fillStyle = '#00ffea';
+    ship.bullets.forEach(bullet => {
+      ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+    });
+  }
+
+  // Update bullets and check collisions
+  function updateBullets() {
+    ship.bullets.forEach((bullet, i) => {
+      bullet.y -= ship.bulletSpeed;
+      if (bullet.y + bullet.height < 0) {
+        ship.bullets.splice(i, 1);
+      } else {
+        // Check collision with enemies
+        for (let j = 0; j < enemies.length; j++) {
+          const enemy = enemies[j];
+          if (
+            bullet.x < enemy.x + enemyWidth &&
+            bullet.x + bullet.width > enemy.x &&
+            bullet.y < enemy.y + enemyHeight &&
+            bullet.y + bullet.height > enemy.y
+          ) {
+            enemies.splice(j, 1);
+            ship.bullets.splice(i, 1);
+            score += 10;
+            updateScore();
+            playExplosionSound();
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  // Update enemies position
+  function updateEnemies(deltaTime) {
+    // Move enemies down by enemySpeed
+    enemies.forEach(enemy => {
+      enemy.y += enemySpeed;
+    });
+
+    // Remove enemies if past bottom or check game over
+    for (let i = enemies.length -1; i >= 0; i--) {
+      if (enemies[i].y + enemyHeight > height) {
+        // Enemy reached bottom - game over
+        endGame();
+        break;
+      }
+    }
+  }
+
+  // Spawn enemies in groups of 2 or 3 at top at random x positions
+  function spawnEnemies(timestamp) {
+    if (timestamp - lastEnemySpawnTime > enemySpawnInterval && !gameOver) {
+      const groupSize = Math.floor(Math.random() * 2) + 2; // 2 or 3 enemies
+      const padding = 10;
+      const segmentWidth = (width - 2 * padding) / groupSize;
+
+      for(let i = 0; i < groupSize; i++) {
+        const xStart = padding + i * segmentWidth;
+        // Random x within segment
+        const x = xStart + Math.random() * (segmentWidth - enemyWidth);
+        enemies.push({ x, y: -enemyHeight });
+      }
+      lastEnemySpawnTime = timestamp;
+    }
+  }
+
+  // Increase enemy speed every minute
+  function increaseEnemySpeed(timestamp) {
+    if (timestamp - lastSpeedUpTime > enemyDescendSpeedUpInterval && !gameOver) {
+      enemySpeed += 0.2; // smaller increment for gradual speed increase
+      lastSpeedUpTime = timestamp;
+    }
+  }
+
+  // Update score display
+  function updateScore() {
+    scoreDisplay.textContent = `Score: ${score}`;
+  }
+
+  // End game
+  function endGame() {
+    gameOver = true;
+    finalScoreDisplay.textContent = score;
+    gameOverScreen.style.display = 'block';
+  }
+
+  // Restart game
+  restartButton.addEventListener('click', () => {
+    score = 0;
+    updateScore();
+    gameOverScreen.style.display = 'none';
+    gameOver = false;
+    enemies.length = 0;
+    ship.bullets.length = 0;
+    enemySpeed = 0.9;
+    lastEnemySpawnTime = 0;
+    lastSpeedUpTime = 0;
+    ship.x = width / 2 - ship.width / 2;
+    lastTime = performance.now();
+    requestAnimationFrame(gameLoop);
+  });
+
+  // Draw and update everything
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    drawShip();
+    drawEnemies();
+    drawBullets();
+  }
+
+  // Update ship position based on keys pressed
+  function updateShip() {
+    if (ship.moveLeft) {
+      ship.x -= ship.speed;
+      if (ship.x < 10) ship.x = 10;
+    }
+    if (ship.moveRight) {
+      ship.x += ship.speed;
+      if (ship.x > width - ship.width - 10) ship.x = width - ship.width -10;
+    }
+  }
+
+  // Game loop
+  let lastTime = performance.now();
+  function gameLoop(timestamp) {
+    if (gameOver) return;
+    const deltaTime = timestamp - lastTime;
+    lastTime = timestamp;
+
+    updateShip();
+    updateBullets();
+    updateEnemies(deltaTime);
+    spawnEnemies(timestamp);
+    increaseEnemySpeed(timestamp);
+
+    draw();
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // Sound effects
+  function playShootSound() {
+    if (!window.AudioContext) return;
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.1);
+    } catch (e) {}
+  }
+  function playExplosionSound() {
+    if (!window.AudioContext) return;
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.2);
+    } catch (e) {}
+  }
+
+  // Keyboard input handlers
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      ship.moveLeft = true;
+    }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      ship.moveRight = true;
+    }
+    if (e.code === 'Space') {
+      if (ship.canShoot && !gameOver) {
+        ship.bullets.push({
+          x: ship.x + ship.width / 2 - ship.bulletWidth / 2,
+          y: ship.y,
+          width: ship.bulletWidth,
+          height: ship.bulletHeight
+        });
+        playShootSound();
+        ship.canShoot = false;
+        setTimeout(() => ship.canShoot = true, ship.shootCooldown);
+      }
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      ship.moveLeft = false;
+    }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      ship.moveRight = false;
+    }
+  });
+
+  // Initialize
+  updateScore();
+  requestAnimationFrame(gameLoop);
+
+  // Focus canvas on load
+  window.addEventListener('load', () => {
+    canvas.focus();
+  });
+})();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+

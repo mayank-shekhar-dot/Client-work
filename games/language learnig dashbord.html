@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hindi to English Learning Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; 
+    font-family: 'Poppins', sans-serif;
+    background: #f5f8ff;
+    color: #333;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  nav {
+    width: 220px;
+    background: #2575fc;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding-top: 1rem;
+  }
+  nav h1 {
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    letter-spacing: 1.1px;
+  }
+  nav button {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+    transition: background 0.25s ease, border-color 0.3s ease;
+  }
+  nav button:hover, nav button.active {
+    background: #145ccc;
+    border-left: 4px solid #ffbc00;
+  }
+  main {
+    flex: 1;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    background: white;
+    display: flex;
+    flex-direction: column;
+  }
+  h2 {
+    margin-top: 0;
+    font-size: 1.7rem;
+    color: #2575fc;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  /* Flashcards */
+  #flashcardContainer {
+    max-width: 400px;
+    margin: auto;
+    perspective: 1000px;
+  }
+  .flashcard {
+    width: 100%;
+    height: 240px;
+    background: #2575fc;
+    color: white;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+    font-weight: 600;
+    padding: 1.5rem;
+    text-align: center;
+    user-select: none;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    position: relative;
+    line-height: 1.2;
+  }
+  .flashcard.flipped {
+    transform: rotateY(180deg);
+    background: #ffbc00;
+    color: #333;
+  }
+  .flashcard .front, .flashcard .back {
+    backface-visibility: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+  }
+  .flashcard .back {
+    transform: rotateY(180deg);
+  }
+  #flashcardControls {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  #flashcardControls button {
+    padding: 0.6rem 1rem;
+    background: #2575fc;
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.3s ease;
+  }
+  #flashcardControls button:hover {
+    background: #145ccc;
+  }
+
+  /* Vocab Test */
+  #vocabTestContainer {
+    max-width: 600px;
+    margin: auto;
+  }
+  #vocabQuestion {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  #vocabOptions {
+    list-style: none;
+    padding: 0;
+  }
+  #vocabOptions button {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.7rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border: 2px solid #2575fc;
+    border-radius: 8px;
+    background: white;
+    color: #2575fc;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  #vocabOptions button:hover {
+    background: #2575fc;
+    color: white;
+  }
+  #vocabOptions button.correct {
+    background: #28a745;
+    color: white;
+    cursor: default;
+  }
+  #vocabOptions button.incorrect {
+    background: #dc3545;
+    color: white;
+    cursor: default;
+  }
+  #nextQuestionBtn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.2rem;
+    background: #ffbc00;
+    border: none;
+    color: #333;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: none;
+  }
+  #nextQuestionBtn:hover {
+    background: #e6ac00;
+  }
+  #testResult {
+    font-weight: 600;
+    margin-top: 1rem;
+    font-size: 1.2rem;
+  }
+
+  /* Grammar Notes */
+  #grammarNotes {
+    max-width: 800px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  #grammarNotes textarea {
+    width: 100%;
+    min-height: 320px;
+    font-size: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+    outline-offset: 2px;
+    outline-color: transparent;
+    resize: vertical;
+    font-family: 'Poppins', sans-serif;
+  }
+  #grammarNotes textarea:focus {
+    outline-color: #2575fc;
+  }
+
+  /* Progress Chart */
+  #progressChartContainer {
+    max-width: 700px;
+    margin: auto;
+  }
+  #progressChart {
+    width: 100%;
+    height: 350px;
+    border-radius: 12px;
+    background: #f9faff;
+    box-shadow: 0 2px 12px rgba(37,117,252,0.15);
+  }
+
+  /* Daily Reminder */
+  #dailyReminder {
+    max-width: 460px;
+    margin: auto;
+    text-align: center;
+  }
+  #dailyReminder label {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  #dailyReminder input[type="time"] {
+    margin-left: 0.6rem;
+    border-radius: 6px;
+    border: 2px solid #ccc;
+    font-size: 1rem;
+    padding: 0.3rem 0.5rem;
+    outline-offset: 2px;
+    outline-color: transparent;
+    transition: outline-color 0.3s ease;
+  }
+  #dailyReminder input[type="time"]:focus {
+    outline-color: #2575fc;
+  }
+  #dailyReminder button {
+    margin-top: 0.8rem;
+    padding: 0.6rem 1.2rem;
+    background: #2575fc;
+    border: none;
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  #dailyReminder button:hover {
+    background: #145ccc;
+  }
+  #reminderStatus {
+    margin-top: 0.6rem;
+    font-style: italic;
+    color: #555;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav {
+      width: 180px;
+      font-size: 90%;
+    }
+    main {
+      padding: 1rem 1.2rem;
+    }
+    #flashcardContainer {
+      max-width: 90vw;
+    }
+    #vocabTestContainer, #grammarNotes, #progressChartContainer, #dailyReminder {
+      max-width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Main navigation">
+  <h1>Hindi-English Dash</h1>
+  <button id="tabFlashcards" class="active" aria-controls="flashcardsSection" aria-selected="true" role="tab">Flashcards</button>
+  <button id="tabVocabTest" aria-controls="vocabTestSection" aria-selected="false" role="tab">Vocab Tests</button>
+  <button id="tabGrammar" aria-controls="grammarSection" aria-selected="false" role="tab">Grammar Notes</button>
+  <button id="tabProgress" aria-controls="progressSection" aria-selected="false" role="tab">Progress</button>
+  <button id="tabReminder" aria-controls="reminderSection" aria-selected="false" role="tab">Daily Reminder</button>
+</nav>
+<main>
+  <!-- Flashcards -->
+  <section id="flashcardsSection" role="tabpanel" tabindex="0" aria-labelledby="tabFlashcards">
+    <h2>Flashcards (Hindi to English)</h2>
+    <div id="flashcardContainer" aria-live="polite" aria-atomic="true" aria-label="Flashcard area, click card to flip">
+      <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-pressed="false">
+        <div class="front"></div>
+        <div class="back"></div>
+      </div>
+    </div>
+    <div id="flashcardControls">
+      <button id="prevFlashcard" aria-label="Previous flashcard">Previous</button>
+      <button id="flipFlashcard" aria-label="Flip flashcard">Flip</button>
+      <button id="nextFlashcard" aria-label="Next flashcard">Next</button>
+    </div>
+  </section>
+
+  <!-- Vocabulary Test -->
+  <section id="vocabTestSection" role="tabpanel" tabindex="0" aria-labelledby="tabVocabTest" hidden>
+    <h2>Vocabulary Test (Hindi to English)</h2>
+    <div id="vocabTestContainer" aria-live="polite">
+      <div id="vocabQuestion"></div>
+      <ul id="vocabOptions" role="list"></ul>
+      <button id="nextQuestionBtn" hidden>Next Question</button>
+      <div id="testResult" aria-live="assertive" aria-atomic="true"></div>
+    </div>
+  </section>
+
+  <!-- Grammar Notes -->
+  <section id="grammarSection" role="tabpanel" tabindex="0" aria-labelledby="tabGrammar" hidden>
+    <h2>Grammar Notes</h2>
+    <div id="grammarNotes">
+      <textarea id="grammarTextarea" aria-label="Grammar notes editor" placeholder="Write your grammar notes here..."></textarea>
+    </div>
+  </section>
+
+  <!-- Progress -->
+  <section id="progressSection" role="tabpanel" tabindex="0" aria-labelledby="tabProgress" hidden>
+    <h2>Your Learning Progress</h2>
+    <canvas id="progressChart" aria-label="Progress chart showing past quiz scores"></canvas>
+  </section>
+
+  <!-- Daily Reminder -->
+  <section id="reminderSection" role="tabpanel" tabindex="0" aria-labelledby="tabReminder" hidden>
+    <h2>Daily Quiz Reminder</h2>
+    <div id="dailyReminder">
+      <label for="reminderTime">Set Reminder Time: </label>
+      <input type="time" id="reminderTime" aria-describedby="reminderStatus" />
+      <br />
+      <button id="setReminderBtn">Set Reminder</button>
+      <div id="reminderStatus" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Tabs and sections
+  const tabs = {
+    tabFlashcards: document.getElementById('tabFlashcards'),
+    tabVocabTest: document.getElementById('tabVocabTest'),
+    tabGrammar: document.getElementById('tabGrammar'),
+    tabProgress: document.getElementById('tabProgress'),
+    tabReminder: document.getElementById('tabReminder')
+  };
+  const sections = {
+    flashcardsSection: document.getElementById('flashcardsSection'),
+    vocabTestSection: document.getElementById('vocabTestSection'),
+    grammarSection: document.getElementById('grammarSection'),
+    progressSection: document.getElementById('progressSection'),
+    reminderSection: document.getElementById('reminderSection')
+  };
+
+  function deactivateAllTabs() {
+    Object.values(tabs).forEach(btn => {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-selected', 'false');
+    });
+    Object.values(sections).forEach(section => section.hidden = true);
+  }
+  function activateTab(tabId) {
+    deactivateAllTabs();
+    tabs[tabId].classList.add('active');
+    tabs[tabId].setAttribute('aria-selected', 'true');
+    const sectionId = tabId.replace('tab', '').toLowerCase() + 'Section';
+    sections[sectionId].hidden = false;
+    // Focus the active section for accessibility
+    sections[sectionId].focus();
+  }
+
+  Object.entries(tabs).forEach(([tabId, btn]) => {
+    btn.addEventListener('click', () => {
+      activateTab(tabId);
+    });
+  });
+
+  activateTab('tabFlashcards');
+
+  // =========== FLASHCARDS =============
+  const flashcard = document.getElementById('flashcard');
+  const frontDiv = flashcard.querySelector('.front');
+  const backDiv = flashcard.querySelector('.back');
+  const prevFlashcardBtn = document.getElementById('prevFlashcard');
+  const flipFlashcardBtn = document.getElementById('flipFlashcard');
+  const nextFlashcardBtn = document.getElementById('nextFlashcard');
+
+  let flashcards = [
+    { term: 'नमस्ते', definition: 'Hello' },
+    { term: 'धन्यवाद', definition: 'Thank you' },
+    { term: 'पुस्तक', definition: 'Book' },
+    { term: 'घर', definition: 'Home' },
+    { term: 'खाना', definition: 'Food' },
+    { term: 'पानी', definition: 'Water' },
+    { term: 'दोस्त', definition: 'Friend' },
+    { term: 'स्कूल', definition: 'School' },
+    { term: 'सड़क', definition: 'Road' },
+    { term: 'सूरज', definition: 'Sun' }
+  ];
+
+  let currentFlashcardIndex = 0;
+  let flashcardFlipped = false;
+
+  function showFlashcard(index) {
+    if (flashcards.length === 0) {
+      frontDiv.textContent = "No flashcards available.";
+      backDiv.textContent = "";
+      flashcardFlipped = false;
+      flashcard.classList.remove('flipped');
+      return;
+    }
+    currentFlashcardIndex = (index + flashcards.length) % flashcards.length;
+    const card = flashcards[currentFlashcardIndex];
+    frontDiv.textContent = card.term;
+    backDiv.textContent = card.definition;
+    if (flashcardFlipped) {
+      flashcard.classList.add('flipped');
+    } else {
+      flashcard.classList.remove('flipped');
+    }
+    updateFlashcardAria();
+  }
+
+  function flipFlashcard() {
+    flashcardFlipped = !flashcardFlipped;
+    flashcard.classList.toggle('flipped');
+    updateFlashcardAria();
+  }
+
+  function updateFlashcardAria() {
+    flashcard.setAttribute('aria-pressed', flashcardFlipped ? 'true' : 'false');
+    flashcard.setAttribute('aria-label', `Flashcard displaying Hindi word: ${flashcards[currentFlashcardIndex]?.term || ''}. ${flashcardFlipped ? 'Showing English meaning.' : 'Showing Hindi word.'}`);
+  }
+
+  prevFlashcardBtn.addEventListener('click', () => {
+    showFlashcard(currentFlashcardIndex - 1);
+  });
+  nextFlashcardBtn.addEventListener('click', () => {
+    showFlashcard(currentFlashcardIndex + 1);
+  });
+  flipFlashcardBtn.addEventListener('click', () => {
+    flipFlashcard();
+  });
+  flashcard.addEventListener('click', flipFlashcard);
+  flashcard.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      flipFlashcard();
+    }
+  });
+
+  showFlashcard(0);
+
+  // =========== VOCAB TEST =============
+  const vocabQuestionEl = document.getElementById('vocabQuestion');
+  const vocabOptionsEl = document.getElementById('vocabOptions');
+  const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+  const testResult = document.getElementById('testResult');
+
+  let vocabTestData = [];
+  let currentQuestion = null;
+  let questionIndex = 0;
+  let correctAnswersCount = 0;
+
+  function prepareVocabTestData() {
+    vocabTestData = JSON.parse(JSON.stringify(flashcards));
+    for(let i = vocabTestData.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [vocabTestData[i], vocabTestData[j]] = [vocabTestData[j], vocabTestData[i]];
+    }
+    questionIndex = 0;
+    correctAnswersCount = 0;
+  }
+
+  function getMultipleChoiceOptions(correctTerm, allTerms) {
+    const options = new Set([correctTerm]);
+    while(options.size < Math.min(4, allTerms.length)) {
+      const term = allTerms[Math.floor(Math.random() * allTerms.length)];
+      options.add(term);
+    }
+    return Array.from(options).sort(() => Math.random() - 0.5);
+  }
+
+  function showQuestion() {
+    testResult.textContent = '';
+    nextQuestionBtn.style.display = 'none';
+    vocabOptionsEl.innerHTML = '';
+    if(questionIndex >= vocabTestData.length) {
+      vocabQuestionEl.textContent = `Test complete! You answered ${correctAnswersCount} out of ${vocabTestData.length} correctly.`;
+      saveTestProgress(Math.round((correctAnswersCount/vocabTestData.length)*100));
+      return;
+    }
+    currentQuestion = vocabTestData[questionIndex];
+    vocabQuestionEl.textContent = `What is the English meaning of: "${currentQuestion.term}"?`;
+
+    const allDefinitions = flashcards.map(fc => fc.definition);
+    const options = getMultipleChoiceOptions(currentQuestion.definition, allDefinitions);
+
+    options.forEach(option => {
+      const btn = document.createElement('button');
+      btn.textContent = option;
+      btn.setAttribute('type', 'button');
+      btn.disabled = false;
+      btn.className = '';
+      btn.removeEventListener('click', btn._listener);
+      const listener = () => {
+        Array.from(vocabOptionsEl.children).forEach(b => b.disabled = true);
+        if(option === currentQuestion.definition) {
+          btn.classList.add('correct');
+          testResult.textContent = 'Correct! 🎉';
+          correctAnswersCount++;
+        } else {
+          btn.classList.add('incorrect');
+          testResult.textContent = `Incorrect! The correct answer was: ${currentQuestion.definition}`;
+          Array.from(vocabOptionsEl.children).forEach(b => {
+            if(b.textContent === currentQuestion.definition) {
+              b.classList.add('correct');
+            }
+          });
+        }
+        nextQuestionBtn.style.display = 'inline-block';
+      };
+      btn.addEventListener('click', listener);
+      btn._listener = listener;
+
+      vocabOptionsEl.appendChild(btn);
+    });
+  }
+
+  nextQuestionBtn.addEventListener('click', () => {
+    questionIndex++;
+    showQuestion();
+  });
+
+  tabs.tabVocabTest.addEventListener('click', () => {
+    if (flashcards.length === 0) {
+      vocabQuestionEl.textContent = 'No flashcards available for testing.';
+      vocabOptionsEl.innerHTML = '';
+      nextQuestionBtn.style.display = 'none';
+      testResult.textContent = '';
+      return;
+    }
+    prepareVocabTestData();
+    showQuestion();
+  });
+
+  // =========== GRAMMAR NOTES =============
+  const grammarTextarea = document.getElementById('grammarTextarea');
+  const GRAMMAR_NOTES_KEY = 'llDashboardGrammarNotes';
+
+  function loadGrammarNotes() {
+    const notes = localStorage.getItem(GRAMMAR_NOTES_KEY) || '';
+    grammarTextarea.value = notes;
+  }
+  function saveGrammarNotes() {
+    localStorage.setItem(GRAMMAR_NOTES_KEY, grammarTextarea.value);
+  }
+  grammarTextarea.addEventListener('input', saveGrammarNotes);
+
+  // =========== PROGRESS CHART =============
+  const progressChart = document.getElementById('progressChart');
+  const ctx = progressChart.getContext('2d');
+
+  function resizeCanvas() {
+    progressChart.width = progressChart.clientWidth * window.devicePixelRatio;
+    progressChart.height = progressChart.clientHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    drawProgressChart();
+  }
+
+  let progressHistory = [];
+  const PROGRESS_HISTORY_KEY = 'llDashboardProgressHistory';
+
+  function loadProgressHistory() {
+    const data = localStorage.getItem(PROGRESS_HISTORY_KEY);
+    progressHistory = data ? JSON.parse(data) : [];
+  }
+
+  function saveProgressHistory() {
+    localStorage.setItem(PROGRESS_HISTORY_KEY, JSON.stringify(progressHistory));
+  }
+
+  function addProgressEntry(scorePercent) {
+    const date = new Date();
+    const dateStr = date.toISOString().slice(0,10);
+    progressHistory.push({ date: dateStr, score: scorePercent });
+    if(progressHistory.length > 30) progressHistory.shift();
+    saveProgressHistory();
+  }
+
+  function drawProgressChart() {
+    const w = progressChart.clientWidth;
+    const h = progressChart.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    if(progressHistory.length === 0) {
+      ctx.fillStyle = '#666';
+      ctx.font = '16px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No progress data available.', w/2, h/2);
+      return;
+    }
+    const marginLeft = 50;
+    const marginRight = 20;
+    const marginTop = 40;
+    const marginBottom = 50;
+    const chartW = w - marginLeft - marginRight;
+    const chartH = h - marginTop - marginBottom;
+    ctx.strokeStyle = '#666';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(marginLeft, marginTop);
+    ctx.lineTo(marginLeft, marginTop + chartH);
+    ctx.lineTo(marginLeft + chartW, marginTop + chartH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#444';
+    ctx.font = '12px Poppins, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 0.5;
+
+    for(let i=0; i<=5; i++) {
+      const y = marginTop + (chartH * i/5);
+      const scoreLabel = 100 - i*20;
+      ctx.fillText(scoreLabel.toString(), marginLeft - 8, y);
+      ctx.beginPath();
+      ctx.moveTo(marginLeft, y);
+      ctx.lineTo(marginLeft + chartW, y);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#444';
+    const maxPoints = progressHistory.length;
+    const step = Math.max(1, Math.floor(maxPoints / 6));
+    const sortedProgress = progressHistory.slice().sort((a,b) => a.date > b.date ? 1 : -1);
+    const dates = sortedProgress.map(e => e.date);
+
+    for(let i=0; i < maxPoints; i+=step) {
+      let x = marginLeft + (i / (maxPoints-1)) * chartW;
+      ctx.fillText(dates[i], x, marginTop + chartH + 8);
+    }
+
+    ctx.strokeStyle = '#2575fc';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for(let i=0; i < maxPoints; i++) {
+      const entry = progressHistory[i];
+      const x = marginLeft + (i / (maxPoints-1)) * chartW;
+      const y = marginTop + chartH - (entry.score / 100) * chartH;
+      if(i === 0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffbc00';
+    for(let i=0; i < maxPoints; i++) {
+      const entry = progressHistory[i];
+      const x = marginLeft + (i / (maxPoints-1)) * chartW;
+      const y = marginTop + chartH - (entry.score / 100) * chartH;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, 2*Math.PI);
+      ctx.fill();
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+  });
+
+  // =========== DAILY QUIZ REMINDERS =============
+  const reminderTimeInput = document.getElementById('reminderTime');
+  const setReminderBtn = document.getElementById('setReminderBtn');
+  const reminderStatus = document.getElementById('reminderStatus');
+  const REMINDER_KEY = 'llDashboardDailyReminderTime';
+
+  let reminderTimeoutID = null;
+
+  function loadReminderTime() {
+    const time = localStorage.getItem(REMINDER_KEY);
+    if (time) {
+      reminderTimeInput.value = time;
+      scheduleReminder(time);
+      updateReminderStatus(`Reminder set for ${time} daily.`);
+    }
+  }
+
+  async function requestNotificationPermission() {
+    if (!('Notification' in window)) {
+      updateReminderStatus('Notifications are not supported in this browser.');
+      return false;
+    }
+    if (Notification.permission === 'granted') {
+      return true;
+    }
+    if (Notification.permission !== 'denied') {
+      const permission = await Notification.requestPermission();
+      return permission === 'granted';
+    }
+    return false;
+  }
+
+  function scheduleReminder(time) {
+    if (reminderTimeoutID) clearTimeout(reminderTimeoutID);
+    if (!time) return;
+    const [hours, minutes] = time.split(':').map(n => parseInt(n, 10));
+    const now = new Date();
+    let notifTime = new Date();
+    notifTime.setHours(hours, minutes, 0, 0);
+    if (notifTime <= now) {
+      notifTime.setDate(notifTime.getDate() + 1);
+    }
+    const delay = notifTime.getTime() - now.getTime();
+
+    reminderTimeoutID = setTimeout(() => {
+      showReminderNotification();
+      scheduleReminder(time);
+    }, delay);
+  }
+
+  function showReminderNotification() {
+    if (Notification.permission === 'granted') {
+      new Notification('Hindi-English Learning Dashboard', {
+        body: 'Time for your daily quiz! 📝',
+        icon: 'https://cdn-icons-png.flaticon.com/512/724/724682.png',
+      });
+    }
+  }
+
+  function updateReminderStatus(msg) {
+    reminderStatus.textContent = msg;
+  }
+
+  setReminderBtn.addEventListener('click', async () => {
+    const time = reminderTimeInput.value.trim();
+    if (!time) {
+      updateReminderStatus('Please select a valid time.');
+      return;
+    }
+    const permissionGranted = await requestNotificationPermission();
+    if (!permissionGranted) {
+      updateReminderStatus('Notification permission denied. Unable to set reminder.');
+      return;
+    }
+    localStorage.setItem(REMINDER_KEY, time);
+    scheduleReminder(time);
+    updateReminderStatus(`Reminder set for ${time} daily.`);
+  });
+
+  // =========== PROGRESS HANDLING ===========
+  const FLASHCARDS_KEY = 'llDashboardFlashcards';
+
+  function loadFlashcards() {
+    const data = localStorage.getItem(FLASHCARDS_KEY);
+    if (data) {
+      try {
+        const arr = JSON.parse(data);
+        if(Array.isArray(arr) && arr.length > 0 && arr[0].term !== undefined && arr[0].definition !== undefined) {
+          flashcards = arr;
+        }
+      } catch(e) {}
+    }
+  }
+  function saveFlashcards() {
+    localStorage.setItem(FLASHCARDS_KEY, JSON.stringify(flashcards));
+  }
+
+  function saveTestProgress(scorePercent) {
+    addProgressEntry(scorePercent);
+    drawProgressChart();
+  }
+
+  // Override showQuestion to save test progress on completion
+  const originalShowQuestion = showQuestion;
+  showQuestion = function() {
+    testResult.textContent = '';
+    nextQuestionBtn.style.display = 'none';
+    vocabOptionsEl.innerHTML = '';
+    if(questionIndex >= vocabTestData.length) {
+      vocabQuestionEl.textContent = `Test complete! You answered ${correctAnswersCount} out of ${vocabTestData.length} correctly.`;
+      saveTestProgress(Math.round((correctAnswersCount/vocabTestData.length)*100));
+      return;
+    }
+    currentQuestion = vocabTestData[questionIndex];
+    vocabQuestionEl.textContent = `What is the English meaning of: "${currentQuestion.term}"?`;
+
+    const allDefinitions = flashcards.map(fc => fc.definition);
+    const options = getMultipleChoiceOptions(currentQuestion.definition, allDefinitions);
+
+    options.forEach(option => {
+      const btn = document.createElement('button');
+      btn.textContent = option;
+      btn.setAttribute('type', 'button');
+      btn.disabled = false;
+      btn.className = '';
+      btn.removeEventListener('click', btn._listener);
+      const listener = () => {
+        Array.from(vocabOptionsEl.children).forEach(b => b.disabled = true);
+        if(option === currentQuestion.definition) {
+          btn.classList.add('correct');
+          testResult.textContent = 'Correct! 🎉';
+          correctAnswersCount++;
+        } else {
+          btn.classList.add('incorrect');
+          testResult.textContent = `Incorrect! The correct answer was: ${currentQuestion.definition}`;
+          Array.from(vocabOptionsEl.children).forEach(b => {
+            if(b.textContent === currentQuestion.definition) {
+              b.classList.add('correct');
+            }
+          });
+        }
+        nextQuestionBtn.style.display = 'inline-block';
+      };
+      btn.addEventListener('click', listener);
+      btn._listener = listener;
+
+      vocabOptionsEl.appendChild(btn);
+    });
+  };
+
+  // Initialization
+  loadFlashcards();
+  loadGrammarNotes();
+  loadProgressHistory();
+  drawProgressChart();
+  loadReminderTime();
+
+})();
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

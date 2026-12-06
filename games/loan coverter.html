@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitLife Finance</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f7fa;
+      color: #333;
+      background: linear-gradient(rgb(255, 255, 255),rgb(53, 68, 80));
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    .container {
+      display: grid;
+      gap: 2rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .form-group input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .result, table {
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    td[contenteditable] {
+      background-color: #f0f8ff;
+    }
+
+    @media (max-width: 600px) {
+      table, th, td {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>FitLife Finance</h1>
+  <div class="container">
+    <!-- Loan Calculator -->
+    <section class="section">
+      <h2>Loan Calculator</h2>
+      <form id="loan-form">
+        <div class="form-group">
+          <label for="amount">Loan Amount</label>
+          <input type="number" id="amount" required />
+        </div>
+        <div class="form-group">
+          <label for="interest">Annual Interest Rate (%)</label>
+          <input type="number" step="0.01" id="interest" required />
+        </div>
+        <div class="form-group">
+          <label for="years">Loan Term (Years)</label>
+          <input type="number" id="years" required />
+        </div>
+        <button type="submit">Calculate</button>
+      </form>
+      <div class="result">
+        <p><strong>Monthly Payment:</strong> ₹<span id="monthly-payment">0</span></p>
+        <p><strong>Total Interest:</strong> ₹<span id="total-interest">0</span></p>
+        <p><strong>Total Payment:</strong> ₹<span id="total-payment">0</span></p>
+      </div>
+    </section>
+
+    <!-- Money Given -->
+    <section class="section">
+      <h2>Money Given</h2>
+      <form id="given-form">
+        <div class="form-group">
+          <label for="given-name">Name(s) (comma-separated)</label>
+          <input type="text" id="given-name" required />
+        </div>
+        <div class="form-group">
+          <label for="given-amount">Amount</label>
+          <input type="number" id="given-amount" required />
+        </div>
+        <div class="form-group">
+          <label for="given-date">Due Date</label>
+          <input type="date" id="given-date" required />
+        </div>
+        <button type="submit">Add Entry</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Amount (₹)</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody id="given-list"></tbody>
+      </table>
+      <p><strong>Total Given:</strong> ₹<span id="given-summary">0</span></p>
+    </section>
+
+    <!-- Money To Pay -->
+    <section class="section">
+      <h2>Money To Pay</h2>
+      <form id="owe-form">
+        <div class="form-group">
+          <label for="owe-name">Name(s) (comma-separated)</label>
+          <input type="text" id="owe-name" required />
+        </div>
+        <div class="form-group">
+          <label for="owe-amount">Amount</label>
+          <input type="number" id="owe-amount" required />
+        </div>
+        <div class="form-group">
+          <label for="owe-date">Due Date</label>
+          <input type="date" id="owe-date" required />
+        </div>
+        <button type="submit">Add Entry</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Amount (₹)</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody id="owe-list"></tbody>
+      </table>
+      <p><strong>Total To Pay:</strong> ₹<span id="owe-summary">0</span></p>
+    </section>
+  </div> 
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section h3 {
+      font-weight: bold;
+    }
+    .section a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+    .follow-us {
+      font-size: 0.9em;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .youtube-logo {
+      width: 300px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <h3>Contact Information</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Customer Service</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Download Options</h3>
+    <p>Coming soon! Stay tuned for updates.</p>
+  </div>
+
+  <div class="section">
+    <h3>Partnership</h3>
+    <p>For partnership inquiries, please contact us via email.</p>
+  </div>
+
+  <div class="section follow-us">
+    Follow Us
+  </div>
+
+  <div class="section">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo" class="youtube-logo" />
+  </div>
+
+  <div class="section">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+</body>
+</html>
+
+
+  <script>
+    // Loan Calculator
+    document.getElementById("loan-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const interest = parseFloat(document.getElementById("interest").value) / 100 / 12;
+      const years = parseFloat(document.getElementById("years").value);
+      const payments = years * 12;
+
+      const x = Math.pow(1 + interest, payments);
+      const monthly = (amount * x * interest) / (x - 1);
+
+      const totalPayment = monthly * payments;
+      const totalInterest = totalPayment - amount;
+
+      document.getElementById("monthly-payment").textContent = monthly.toFixed(2);
+      document.getElementById("total-interest").textContent = totalInterest.toFixed(2);
+      document.getElementById("total-payment").textContent = totalPayment.toFixed(2);
+    });
+
+    // Transaction Tracker
+    const givenKey = 'moneyGiven';
+    const oweKey = 'moneyToPay';
+
+    const givenForm = document.getElementById('given-form');
+    const oweForm = document.getElementById('owe-form');
+    const givenListBody = document.getElementById('given-list');
+    const oweListBody = document.getElementById('owe-list');
+    const givenSummary = document.getElementById('given-summary');
+    const oweSummary = document.getElementById('owe-summary');
+
+    function loadData(key) {
+      return JSON.parse(localStorage.getItem(key)) || [];
+    }
+
+    function saveData(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function renderList(key, tbody, summaryEl) {
+      const data = loadData(key);
+      tbody.innerHTML = "";
+      let total = 0;
+      data.forEach((entry, index) => {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = entry.name;
+        nameCell.contentEditable = true;
+        nameCell.addEventListener('input', () => {
+          data[index].name = nameCell.textContent.trim();
+          saveData(key, data);
+        });
+
+        const amountCell = document.createElement("td");
+        amountCell.textContent = entry.amount.toFixed(2);
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = entry.dueDate;
+
+        row.appendChild(nameCell);
+        row.appendChild(amountCell);
+        row.appendChild(dateCell);
+        tbody.appendChild(row);
+
+        total += entry.amount;
+      });
+
+      summaryEl.textContent = total.toFixed(2);
+    }
+
+    function validateTransactionForm(name, amount, date) {
+      if (!name || isNaN(amount) || amount <= 0 || !date) {
+        alert("Please fill in all fields correctly.");
+        return false;
+      }
+      return true;
+    }
+
+    function addTransactions(namesStr, amount, dueDate, key, renderFn) {
+      let names = namesStr.split(',').map(n => n.trim()).filter(n => n !== '');
+      if (!names.length || isNaN(amount) || amount <= 0 || !dueDate) {
+        alert('Please ensure all fields are filled correctly.');
+        return;
+      }
+
+      const entries = loadData(key);
+      names.forEach(name => {
+        entries.push({
+          name,
+          amount: parseFloat(amount),
+          dueDate
+        });
+      });
+      saveData(key, entries);
+      renderFn();
+    }
+
+    givenForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('given-name').value;
+      const amount = parseFloat(document.getElementById('given-amount').value);
+      const date = document.getElementById('given-date').value;
+
+      if (!validateTransactionForm(name, amount, date)) return;
+
+      addTransactions(name, amount, date, givenKey, () => {
+        renderList(givenKey, givenListBody, givenSummary);
+        givenForm.reset();
+      });
+    });
+
+    oweForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('owe-name').value;
+      const amount = parseFloat(document.getElementById('owe-amount').value);
+      const date = document.getElementById('owe-date').value;
+
+      if (!validateTransactionForm(name, amount, date)) return;
+
+      addTransactions(name, amount, date, oweKey, () => {
+        renderList(oweKey, oweListBody, oweSummary);
+        oweForm.reset();
+      });
+    });
+
+    renderList(givenKey, givenListBody, givenSummary);
+    renderList(oweKey, oweListBody, oweSummary);
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

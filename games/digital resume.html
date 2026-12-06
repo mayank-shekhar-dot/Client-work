@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Customizable Web App</title>
+  <style>
+    :root {
+      --primary-color: #0066cc;
+      --background-light: #ffffff;
+      --background-dark: #1e1e1e;
+      --text-light: #333333;
+      --text-dark: #f1f1f1;
+      --font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: var(--font-size);
+      background-color: var(--background-light);
+      color: var(--text-light);
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+      background: linear-gradient(white,rgb(134, 62, 62)
+      );
+    }
+
+    body.dark {
+      background-color: var(--background-dark);
+      color: var(--text-dark);
+    }
+
+    h1 {
+      color: var(--primary-color);
+      text-align: center;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .settings {
+      background: rgba(0, 0, 0, 0.05);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+    }
+
+    input[type="color"], input[type="range"], select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .preview {
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      background-color: rgba(0, 0, 0, 0);
+      border: 1px solid #ccc;
+    }
+
+    #editableContent {
+      min-height: 100px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px dashed #888;
+      background-color: rgba(255, 255, 255, 0.3);
+      outline: none;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      background-color: var(--primary-color);
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .cards, .list {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Customizable Web App</h1>
+
+    <div class="settings">
+      <h2>Settings Panel</h2>
+
+      <div class="toggle">
+        <label for="theme">Dark Mode</label>
+        <input type="checkbox" id="theme" />
+      </div>
+
+      <label for="fontSize">Font Size</label>
+      <input type="range" id="fontSize" min="14" max="24" value="16" />
+
+      <label for="primaryColor">Primary Color</label>
+      <input type="color" id="primaryColor" value="#0066cc" />
+
+      <label for="layout">Layout Style</label>
+      <select id="layout">
+        <option value="cards">Card View</option>
+        <option value="list">List View</option>
+      </select>
+
+      <button id="resetBtn">Reset to Default</button>
+    </div>
+
+    <div class="preview" id="previewBox">
+      <h3 style="margin-top: 0;">Live Preview (Editable)</h3>
+      <div id="editableContent" contenteditable="true" spellcheck="true">
+        You can type anything here... This area is editable.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById('theme');
+    const fontSizeInput = document.getElementById('fontSize');
+    const colorPicker = document.getElementById('primaryColor');
+    const layoutSelect = document.getElementById('layout');
+    const resetBtn = document.getElementById('resetBtn');
+    const previewBox = document.getElementById('previewBox');
+    const editableContent = document.getElementById('editableContent');
+
+    function saveSettings() {
+      const settings = {
+        theme: themeToggle.checked ? 'dark' : 'light',
+        fontSize: fontSizeInput.value,
+        color: colorPicker.value,
+        layout: layoutSelect.value,
+        content: editableContent.innerHTML
+      };
+      localStorage.setItem('customSettings', JSON.stringify(settings));
+    }
+
+    function applySettings(settings) {
+      document.body.classList.toggle('dark', settings.theme === 'dark');
+      document.documentElement.style.setProperty('--font-size', settings.fontSize + 'px');
+      document.documentElement.style.setProperty('--primary-color', settings.color);
+      colorPicker.value = settings.color;
+      fontSizeInput.value = settings.fontSize;
+      themeToggle.checked = settings.theme === 'dark';
+      layoutSelect.value = settings.layout;
+      editableContent.innerHTML = settings.content || 'You can type anything here...';
+    }
+
+    resetBtn.addEventListener('click', () => {
+      const defaultSettings = {
+        theme: 'light',
+        fontSize: 16,
+        color: '#0066cc',
+        layout: 'cards',
+        content: 'You can type anything here...'
+      };
+      applySettings(defaultSettings);
+      saveSettings();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = JSON.parse(localStorage.getItem('customSettings'));
+      const settings = saved || {
+        theme: 'light',
+        fontSize: 16,
+        color: '#0066cc',
+        layout: 'cards',
+        content: 'You can type anything here...'
+      };
+      applySettings(settings);
+    });
+
+    // Event Listeners
+    themeToggle.addEventListener('change', () => {
+      document.body.classList.toggle('dark', themeToggle.checked);
+      saveSettings();
+    });
+
+    fontSizeInput.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--font-size', fontSizeInput.value + 'px');
+      saveSettings();
+    });
+
+    colorPicker.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--primary-color', colorPicker.value);
+      saveSettings();
+    });
+
+    layoutSelect.addEventListener('change', () => {
+      // layout logic placeholder for future
+      saveSettings();
+    });
+
+    editableContent.addEventListener('input', () => {
+      saveSettings();
+    });
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Code Snippet Viewer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      background-color: #1e1e2f;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+
+    #run-btn:hover {
+      background-color: #0051d4;
+    }
+
+    .editors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .editor {
+      background-color: #2b2b3c;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .editor h2 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 200px;
+      background-color: #1c1c2a;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-family: monospace;
+      padding: 10px;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    .preview {
+      margin-top: 30px;
+    }
+
+
+    
+    iframe {
+      width: 100%;
+      height: 400px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Code sperator</h1>
+      
+    </header>
+
+    <div class="editors">
+      <div class="editor">
+        <h2>HTML</h2>
+        <textarea id="html-code" placeholder="Write HTML here...">&lt;div class=&quot;box&quot;&gt;Click Me&lt;/div&gt;</textarea>
+      </div>
+      <div class="editor">
+        <h2>CSS</h2>
+        <textarea id="css-code" placeholder="Write CSS here...">.box {
+  background: #0f62fe;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+}</textarea>
+      </div>
+      <div class="editor">
+        <h2>JavaScript</h2>
+        <textarea id="js-code" placeholder="Write JavaScript here...">document.querySelector(&quot;.box&quot;).onclick = () =&gt; {
+  alert(&quot;Hello from JS!&quot;);
+};</textarea>
+      </div>
+    </div>
+
+    >
+
+  <script>
+    const runBtn = document.getElementById("run-btn");
+    const htmlCode = document.getElementById("html-code");
+    const cssCode = document.getElementById("css-code");
+    const jsCode = document.getElementById("js-code");
+    const output = document.getElementById("output");
+
+    function runCode() {
+      const html = htmlCode.value;
+      const css = `<style>${cssCode.value}</style>`;
+      const js = `<script>${jsCode.value.replace(/<\//g, '<\/')}</script>`;
+      const finalCode = `<!DOCTYPE html><html><head>${css}</head><body>${html}${js}</body></html>`;
+      output.srcdoc = finalCode;
+    }
+
+    runBtn.addEventListener("click", runCode);
+    window.addEventListener("DOMContentLoaded", runCode);
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

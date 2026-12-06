@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emoji Car Racing Game - Free Online</title>
+  <meta name="description" content="Race emoji cars 🚗 in this free 2D racing game! Dodge traffic, get high scores, and challenge friends!">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #111;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      user-select: none;
+      overflow: hidden;
+    }
+    #scoreBoard {
+      margin: 10px;
+      font-size: 24px;
+    }
+    #game {
+      position: relative;
+      width: 300px;
+      height: 500px;
+      background: linear-gradient(#444, #000);
+      overflow: hidden;
+      border: 5px solid #fff;
+      border-radius: 12px;
+    }
+    .car {
+      font-size: 32px;
+      position: absolute;
+      left: 135px;
+      bottom: 10px;
+      transition: left 0.1s ease;
+    }
+    .enemy {
+      font-size: 32px;
+      position: absolute;
+      top: -50px;
+    }
+    .line {
+      position: absolute;
+      width: 4px;
+      height: 40px;
+      background: white;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    #restartBtn, #shareBtn {
+      margin: 10px 5px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+    #controls {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      font-size: 24px;
+      padding: 8px 16px;
+      background: #555;
+      color: white;
+      border-radius: 8px;
+      border: none;
+    }
+    .btn:active {
+      background: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="scoreBoard">Score: 0</div>
+  <div id="game">
+    <div class="car" id="player">🚗</div>
+  </div>
+
+  <div id="controls">
+    <button class="btn" onclick="moveLeft()">⬅️</button>
+    <button class="btn" onclick="moveRight()">➡️</button>
+  </div>
+
+  <button id="restartBtn" onclick="location.reload()">🔁 Restart Game</button>
+  <button id="shareBtn" onclick="shareScore()">📤 Share Score</button>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreBoard = document.getElementById("scoreBoard");
+    const restartBtn = document.getElementById("restartBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    let playerX = 135;
+    let score = 0;
+    let gameOver = false;
+    let gameSpeed = 5;
+    const enemies = [];
+
+    const emojis = ["🚕", "🚙", "🚓", "🛻", "🚐"];
+    const roadLines = [];
+    for (let i = 0; i < 6; i++) {
+      const line = document.createElement("div");
+      line.className = "line";
+      line.style.top = i * 100 + "px";
+      game.appendChild(line);
+      roadLines.push(line);
+    }
+
+    function spawnEnemy() {
+      if (gameOver) return;
+      const enemy = document.createElement("div");
+      enemy.className = "enemy";
+      enemy.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      enemy.style.left = Math.floor(Math.random() * 3) * 90 + 45 + "px";
+      enemy.style.top = "-50px";
+      game.appendChild(enemy);
+      enemies.push(enemy);
+    }
+
+    function startSpawning() {
+      setInterval(() => {
+        if (!gameOver) spawnEnemy();
+      }, 700); // Faster enemy spawn rate
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (gameOver) return;
+      if (e.key === "ArrowLeft") moveLeft();
+      else if (e.key === "ArrowRight") moveRight();
+    });
+
+    function moveLeft() {
+      if (playerX > 45) {
+        playerX -= 90;
+        player.style.left = playerX + "px";
+      }
+    }
+
+    function moveRight() {
+      if (playerX < 225) {
+        playerX += 90;
+        player.style.left = playerX + "px";
+      }
+    }
+
+    function checkCollision(enemy) {
+      const eRect = enemy.getBoundingClientRect();
+      const pRect = player.getBoundingClientRect();
+      return !(
+        eRect.bottom < pRect.top ||
+        eRect.top > pRect.bottom ||
+        eRect.right < pRect.left ||
+        eRect.left > pRect.right
+      );
+    }
+
+    function updateGame() {
+      if (gameOver) return;
+
+      roadLines.forEach((line) => {
+        let top = parseFloat(line.style.top);
+        top += gameSpeed;
+        if (top >= 500) top = -40;
+        line.style.top = top + "px";
+      });
+
+      enemies.forEach((enemy, i) => {
+        let top = parseFloat(enemy.style.top);
+        top += gameSpeed;
+        enemy.style.top = top + "px";
+
+        if (checkCollision(enemy)) {
+          gameOver = true;
+          scoreBoard.textContent = `💥 Game Over! Final Score: ${score}`;
+          restartBtn.style.display = "inline-block";
+          shareBtn.style.display = "inline-block";
+        }
+
+        if (top > 500) {
+          enemy.remove();
+          enemies.splice(i, 1);
+        }
+      });
+
+      if (!gameOver) {
+        score++;
+        scoreBoard.textContent = "Score: " + score;
+        if (score % 100 === 0 && gameSpeed < 15) gameSpeed++;
+        requestAnimationFrame(updateGame);
+      }
+    }
+
+    function shareScore() {
+      if (navigator.share) {
+        navigator.share({
+          title: "Emoji Car Racing Game",
+          text: `I scored ${score} in this fun emoji car racing game! Try to beat it! 🚗`,
+          url: window.location.href
+        });
+      } else {
+        alert("Sharing not supported. Copy the URL to share manually.");
+      }
+    }
+
+    // Start game
+    startSpawning();
+    updateGame();
+  </script>
+    <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

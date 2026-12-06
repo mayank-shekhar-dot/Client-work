@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Memory Match Game - Ultra High Quality UI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+  :root {
+    --card-size: 110px;
+    --card-spacing: 20px;
+    --font-color: #333;
+    --primary: #f76c6c;
+    --accent: #f1c40f;
+    --background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background);
+    font-family: 'Poppins', sans-serif;
+    color: var(--font-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 3rem;
+    user-select:none;
+  }
+
+  h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    letter-spacing: 0.08em;
+  }
+
+  #stats {
+    width: 480px;
+    max-width: 90vw;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 0 8px rgba(0,0,0,0.4);
+  }
+
+  #gameBoard {
+    display: grid;
+    grid-template-columns: repeat(6, var(--card-size));
+    grid-gap: var(--card-spacing);
+    justify-content: center;
+    max-width: 720px;
+  }
+
+  /* Card base styles */
+  .card {
+    width: var(--card-size);
+    height: var(--card-size);
+    perspective: 900px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    border-radius: 18px;
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.3),
+      inset 0 0 14px rgba(255, 255, 255, 0.1);
+  }
+
+  .card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  /* Front face */
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+  }
+
+  .card-front {
+    background: #fff;
+    box-shadow:
+      0 6px 12px rgba(0,0,0,0.12);
+    font-size: 3.7rem;
+    color: var(--primary);
+    transform: rotateY(180deg);
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, #f76c6c, #ffb199);
+    box-shadow:
+      0 8px 15px rgba(0,0,0,0.24),
+      inset 0 -5px 20px #ff7f7f,
+      inset 0 5px 15px #ea5e5e;
+    font-size: 3.6rem;
+    color: #fff;
+    transition: background 0.3s cubic-bezier(0.5,0,1,1);
+    pointer-events: none;
+  }
+  .card:hover .card-back {
+    background: linear-gradient(135deg, #ff9588, #ffa199);
+    box-shadow:
+      0 10px 30px rgba(0,0,0,0.4),
+      inset 0 -7px 30px #ff9d9c,
+      inset 0 7px 30px #f66868;
+  }
+
+  /* Matched cards */
+  .card.matched .card-inner {
+    box-shadow:
+      0 0 25px 6px var(--accent),
+      inset 0 0 40px var(--accent);
+    cursor: default;
+  }
+  .card.matched .card-front {
+    color: var(--accent);
+  }
+
+  #message {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 1.05rem;
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(0,0,0,0.3);
+    min-height: 25px;
+  }
+
+  #restartBtn {
+    margin-top: 24px;
+    padding: 14px 36px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 8px 25px var(--accent);
+    cursor: pointer;
+    transition: background 0.3s ease;
+    user-select: none;
+  }
+
+  #restartBtn:hover {
+    background: #e6b21f;
+    box-shadow: 0 12px 35px #f1c40f;
+  }
+
+  /* Responsive */
+  @media (max-width: 740px) {
+    #gameBoard {
+      grid-template-columns: repeat(4, var(--card-size));
+    }
+  }
+  @media (max-width: 480px) {
+    #gameBoard {
+      grid-template-columns: repeat(3, var(--card-size));
+      grid-gap: 15px;
+    }
+  }
+
+</style>
+</head>
+<body>
+  <h1>Memory Match Game ✨</h1>
+  <div id="stats">
+    <div>Moves: <span id="movesCount">0</span></div>
+    <div>Matches: <span id="matchesCount">0</span>/18</div>
+  </div>
+  <div id="gameBoard" aria-label="Memory Match Game Board" role="grid"></div>
+  <div id="message"></div>
+  <button id="restartBtn">Restart</button>
+
+<script>
+(() => {
+
+  const icons = [
+    '🐳', '🐠', '🦀', '🐙', '🦋', '🐝', '🦄', '🐞', '🦀',
+    '🐍', '🦊', '🐸', '🐢', '🐼', '🐰', '🦉', '🦁', '🐨',
+    '🐣', '🌸', '🌟', '🍒', '🍉', '🍓', '🍦', '🍩', '🍪', '🎈'
+  ];
+
+  // We will use 18 pairs for 36 cards total
+  const PAIRS = 18;
+  const totalCards = PAIRS * 2;
+
+  const gameBoard = document.getElementById('gameBoard');
+  const movesCountElem = document.getElementById('movesCount');
+  const matchesCountElem = document.getElementById('matchesCount');
+  const messageElem = document.getElementById('message');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let cardArray = [];
+  let flipped = [];
+  let matches = 0;
+  let moves = 0;
+  let preventsClick = false;
+
+  // Shuffle array using Fisher-Yates
+  function shuffle(array) {
+    let m = array.length, t, i;
+    while (m) {
+      i = Math.floor(Math.random() * m--);
+      t = array[m];
+      array[m] = array[i];
+      array[i] = t;
+    }
+    return array;
+  }
+
+  // Setup a new game
+  function setupGame() {
+    // reset
+    cardArray = [];
+    flipped = [];
+    matches = 0;
+    moves = 0;
+    preventsClick = false;
+    movesCountElem.textContent = moves;
+    matchesCountElem.textContent = matches;
+    messageElem.textContent = '';
+    gameBoard.innerHTML = '';
+
+    // Choose icons, select 18 unique from pool and duplicate
+    let iconsSet = shuffle(icons.slice(0));
+    let selectedIcons = iconsSet.slice(0, PAIRS);
+    let pairs = [];
+    for(let icon of selectedIcons){
+      pairs.push(icon, icon);
+    }
+
+    pairs = shuffle(pairs);
+
+    for(let i = 0; i < totalCards; i++){
+      const card = createCard(pairs[i], i);
+      gameBoard.appendChild(card);
+      cardArray.push({
+        element: card,
+        icon: pairs[i],
+        flipped: false,
+        matched: false,
+      });
+    }
+  }
+
+  // Create card element
+  function createCard(icon, index){
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Card ' + (index+1));
+    card.setAttribute('tabindex', '0');
+
+    const cardInner = document.createElement('div');
+    cardInner.classList.add('card-inner');
+
+    const cardFront = document.createElement('div');
+    cardFront.classList.add('card-front');
+    cardFront.textContent = icon;
+
+    const cardBack = document.createElement('div');
+    cardBack.classList.add('card-back');
+    cardBack.textContent = '❓';
+
+    cardInner.appendChild(cardFront);
+    cardInner.appendChild(cardBack);
+    card.appendChild(cardInner);
+
+    // Event listeners
+    card.addEventListener('click', () => onCardClick(index));
+    card.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onCardClick(index);
+      }
+    });
+
+    return card;
+  }
+
+  // Handle card click logic
+  function onCardClick(idx){
+    if(preventsClick) return;
+    let card = cardArray[idx];
+    if(card.flipped || card.matched) return;
+
+    flipCard(card);
+
+    if(flipped.length === 0) {
+      flipped.push(card);
+      return;
+    }
+    else if(flipped.length === 1) {
+      flipped.push(card);
+      moves++;
+      movesCountElem.textContent = moves;
+      preventsClick = true;
+
+      // Check for match
+      if(flipped[0].icon === flipped[1].icon) {
+        // Matched
+        flipped[0].matched = true;
+        flipped[1].matched = true;
+        flipped[0].element.classList.add('matched');
+        flipped[1].element.classList.add('matched');
+        matches++;
+        matchesCountElem.textContent = matches;
+
+        setTimeout(() => {
+          preventsClick = false;
+          flipped = [];
+          if(matches === PAIRS){
+            messageElem.textContent = `🎉 You won in ${moves} moves! Fantastic memory!`;
+          }
+        }, 900);
+      } else {
+        // Not matched
+        setTimeout(() => {
+          unflipCard(flipped[0]);
+          unflipCard(flipped[1]);
+          preventsClick = false;
+          flipped = [];
+        }, 1200);
+      }
+    }
+  }
+
+  function flipCard(card) {
+    card.flipped = true;
+    card.element.classList.add('flipped');
+  }
+  function unflipCard(card) {
+    card.flipped = false;
+    card.element.classList.remove('flipped');
+  }
+
+  restartBtn.addEventListener('click', () => {
+    setupGame();
+  });
+
+  // Init game on load
+  setupGame();
+
+})();
+</script><div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

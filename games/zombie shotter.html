@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2D Zombie Shooter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #111;
+    font-family: 'Orbitron', sans-serif;
+    user-select: none;
+  }
+
+  #gameCanvas {
+    display: block;
+    margin: 0 auto;
+    background:
+      linear-gradient(to bottom, #222 0%, #110f10 100%);
+    box-shadow: 0 0 20px #ff3c3c88 inset;
+    border: 4px solid #ff3c3c;
+  }
+
+  #ui {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    max-width: 100%;
+    color: #ff3c3c;
+    font-size: 20px;
+    text-align: center;
+    letter-spacing: 2px;
+    user-select: none;
+  }
+
+  #health-container {
+    width: 300px;
+    height: 20px;
+    background: #440000;
+    margin: 0 auto 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 10px #aa0000 inset;
+  }
+
+  #health-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4444, #aa0000);
+    width: 100%;
+    border-radius: 10px 0 0 10px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 5px #ff0000;
+  }
+
+  #gameOverScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff3c3c;
+    font-size: 48px;
+    text-align: center;
+    letter-spacing: 3px;
+    user-select: none;
+    display: none;
+  }
+
+  #gameOverScreen button {
+    margin-top: 20px;
+    font-size: 24px;
+    padding: 10px 30px;
+    background: #aa0000;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #gameOverScreen button:hover {
+    background: #ff4444;
+  }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="health-container"><div id="health-bar"></div></div>
+  <div>Score: <span id="score">0</span></div>
+</div>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<div id="gameOverScreen">
+  <div>GAME OVER</div>
+  <div>Your score: <span id="finalScore">0</span></div>
+  <button id="restartBtn">Restart</button>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const healthBar = document.getElementById('health-bar');
+  const scoreEl = document.getElementById('score');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const finalScore = document.getElementById('finalScore');
+  const restartBtn = document.getElementById('restartBtn');
+
+  const W = canvas.width;
+  const H = canvas.height;
+
+  // Player settings
+  const PLAYER_RADIUS = 20;
+  const PLAYER_SPEED = 3.5;
+  const MAX_HEALTH = 100;
+
+  // Zombie settings
+  const ZOMBIE_RADIUS = 18;
+  const ZOMBIE_SPEED_MIN = 1.0;
+  const ZOMBIE_SPEED_MAX = 1.8;
+  const ZOMBIE_SPAWN_INTERVAL = 1500; // ms
+
+  // Bullet settings
+  const BULLET_RADIUS = 5;
+  const BULLET_SPEED = 9;
+  const BULLET_LIFETIME = 2000; // ms
+
+  let keys = {};
+  let mousePos = { x: W/2, y: H/2 };
+  let mouseDown = false;
+
+  // Game state
+  let player;
+  let zombies = [];
+  let bullets = [];
+  let lastZombieSpawn = 0;
+  let score = 0;
+  let health = MAX_HEALTH;
+  let lastFrameTime = 0;
+  let isGameOver = false;
+
+  // Utility functions
+  function distance(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  // Classes
+  class Player {
+    constructor() {
+      this.x = W / 2;
+      this.y = H / 2;
+      this.radius = PLAYER_RADIUS;
+      this.speed = PLAYER_SPEED;
+      this.health = MAX_HEALTH;
+      this.color = '#ff6666';
+    }
+
+    update(deltaTime) {
+      if (keys['w'] || keys['ArrowUp']) this.y -= this.speed;
+      if (keys['s'] || keys['ArrowDown']) this.y += this.speed;
+      if (keys['a'] || keys['ArrowLeft']) this.x -= this.speed;
+      if (keys['d'] || keys['ArrowRight']) this.x += this.speed;
+
+      // Clamp in canvas
+      this.x = clamp(this.x, this.radius, W - this.radius);
+      this.y = clamp(this.y, this.radius, H - this.radius);
+    }
+
+    draw() {
+      // Body
+      const grad = ctx.createRadialGradient(this.x, this.y, this.radius*0.4, this.x, this.y, this.radius);
+      grad.addColorStop(0, '#ff9999');
+      grad.addColorStop(1, '#aa0000');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.ellipse(this.x - 7, this.y - 5, 6, 9, 0, 0, Math.PI*2);
+      ctx.ellipse(this.x + 7, this.y - 5, 6, 9, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = 'black';
+      ctx.beginPath();
+      ctx.ellipse(this.x - 7, this.y - 4, 3, 5, 0, 0, Math.PI*2);
+      ctx.ellipse(this.x + 7, this.y - 4, 3, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  class Zombie {
+    constructor() {
+      // Spawn at random edge
+      let edge = Math.floor(Math.random()*4);
+      switch(edge) {
+        case 0: // top
+          this.x = Math.random()*W;
+          this.y = -ZOMBIE_RADIUS * 2;
+          break;
+        case 1: // right
+          this.x = W + ZOMBIE_RADIUS * 2;
+          this.y = Math.random()*H;
+          break;
+        case 2: // bottom
+          this.x = Math.random()*W;
+          this.y = H + ZOMBIE_RADIUS * 2;
+          break;
+        case 3: // left
+          this.x = -ZOMBIE_RADIUS * 2;
+          this.y = Math.random()*H;
+          break;
+      }
+      this.radius = ZOMBIE_RADIUS;
+      this.speed = ZOMBIE_SPEED_MIN + Math.random()*(ZOMBIE_SPEED_MAX - ZOMBIE_SPEED_MIN);
+      this.color = '#448844';
+      this.angle = 0;
+      this.isDead = false;
+    }
+
+    update(deltaTime) {
+      // Move toward player
+      const dx = player.x - this.x;
+      const dy = player.y - this.y;
+      const len = Math.hypot(dx, dy);
+      this.angle = Math.atan2(dy, dx);
+      if(len > 1) {
+        this.x += (dx / len) * this.speed;
+        this.y += (dy / len) * this.speed;
+      }
+    }
+
+    draw() {
+      // draw zombie body
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+
+      // body
+      ctx.fillStyle = this.color;
+      ctx.strokeStyle = '#224422';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.radius * 0.9, this.radius * 1.2, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+
+      // eyes
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.ellipse(-6, -6, 5, 7, 0, 0, Math.PI*2);
+      ctx.ellipse(6, -6, 5, 7, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#003300';
+      ctx.beginPath();
+      ctx.ellipse(-6, -5, 3, 5, 0, 0, Math.PI*2);
+      ctx.ellipse(6, -5, 3, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      // mouth
+      ctx.strokeStyle = '#113311';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 12);
+      ctx.lineTo(8, 12);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  class Bullet {
+    constructor(x, y, angle) {
+      this.x = x;
+      this.y = y;
+      this.radius = BULLET_RADIUS;
+      this.speed = BULLET_SPEED;
+      this.angle = angle;
+      this.vx = Math.cos(angle) * this.speed;
+      this.vy = Math.sin(angle) * this.speed;
+      this.spawnTime = performance.now();
+      this.isDead = false;
+    }
+
+    update(deltaTime) {
+      this.x += this.vx;
+      this.y += this.vy;
+
+      // Remove if out of bounds or lifetime exceeded
+      if (this.x < -this.radius || this.x > W + this.radius || this.y < -this.radius || this.y > H + this.radius) {
+        this.isDead = true;
+      }
+      if (performance.now() - this.spawnTime > BULLET_LIFETIME) {
+        this.isDead = true;
+      }
+    }
+
+    draw() {
+      ctx.fillStyle = '#ff6666';
+      ctx.shadowColor = '#ff4444';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  // Game Initialization
+
+  function init() {
+    player = new Player();
+    zombies = [];
+    bullets = [];
+    score = 0;
+    health = MAX_HEALTH;
+    isGameOver = false;
+    updateUI();
+    lastZombieSpawn = performance.now();
+  }
+
+  // Input Handlers
+
+  window.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mousePos.x = e.clientX - rect.left;
+    mousePos.y = e.clientY - rect.top;
+  });
+  canvas.addEventListener('mousedown', (e) => {
+    mouseDown = true;
+  });
+  window.addEventListener('mouseup', (e) => {
+    mouseDown = false;
+  });
+
+  // Game Loop
+
+  function update(deltaTime) {
+    if(isGameOver) return;
+
+    player.update(deltaTime);
+
+    // Shooting controls with simple delay 
+    if (mouseDown && performance.now() - (player.lastShotTime || 0) > 200) {
+      let dx = mousePos.x - player.x;
+      let dy = mousePos.y - player.y;
+      let angle = Math.atan2(dy, dx);
+      bullets.push(new Bullet(player.x + Math.cos(angle)*PLAYER_RADIUS, player.y + Math.sin(angle)*PLAYER_RADIUS, angle));
+      player.lastShotTime = performance.now();
+    }
+
+    // Update bullets
+    bullets.forEach(b => b.update(deltaTime));
+    bullets = bullets.filter(b => !b.isDead);
+
+    // Update zombies
+    zombies.forEach(z => z.update(deltaTime));
+
+    // Check collisions bullets & zombies
+    bullets.forEach(b => {
+      zombies.forEach(z => {
+        if(!z.isDead && distance(b.x, b.y, z.x, z.y) < b.radius + z.radius) {
+          z.isDead = true;
+          b.isDead = true;
+          score += 1;
+          updateUI();
+        }
+      });
+    });
+
+    // Remove dead zombies
+    zombies = zombies.filter(z => !z.isDead);
+
+    // Spawn zombies periodically
+    if(performance.now() - lastZombieSpawn > ZOMBIE_SPAWN_INTERVAL) {
+      zombies.push(new Zombie());
+      lastZombieSpawn = performance.now();
+    }
+
+    // Check zombies hitting player
+    zombies.forEach(z => {
+      if(distance(z.x, z.y, player.x, player.y) < z.radius + player.radius) {
+        health -= 0.4;
+        updateUI();
+        if(health <= 0) {
+          endGame();
+        }
+      }
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw background grid (floor tiles)
+    const gridSize = 50;
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1;
+    for(let x=0; x<W; x+=gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for(let y=0; y<H; y+=gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    player.draw();
+    zombies.forEach(z => z.draw());
+    bullets.forEach(b => b.draw());
+  }
+
+  function updateUI() {
+    healthBar.style.width = Math.max(health, 0) + '%';
+    scoreEl.textContent = score;
+  }
+
+  function endGame() {
+    isGameOver = true;
+    finalScore.textContent = score;
+    gameOverScreen.style.display = 'block';
+  }
+
+  function restartGame() {
+    gameOverScreen.style.display = 'none';
+    init();
+    lastFrameTime = performance.now();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function gameLoop(timestamp = performance.now()) {
+    let deltaTime = timestamp - lastFrameTime;
+    lastFrameTime = timestamp;
+
+    update(deltaTime);
+    draw();
+
+    if(!isGameOver) {
+      requestAnimationFrame(gameLoop);
+    }
+  }
+
+  restartBtn.addEventListener('click', restartGame);
+
+  init();
+  lastFrameTime = performance.now();
+  requestAnimationFrame(gameLoop);
+})();
+</script>
+<footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+

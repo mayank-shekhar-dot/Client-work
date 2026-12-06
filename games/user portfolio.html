@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Personal Portfolio — Customizable & Responsive</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #f0f4f9, #475d75);
+    color: #2c3e50;
+    overflow-y: auto;
+  }
+
+  #time-date {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #34495e;
+    color: #ecf0f1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    user-select: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    z-index: 1000;
+    min-width: 160px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 100px 30px 50px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+    user-select: none;
+  }
+
+  header h1 {
+    font-size: 3.5rem;
+    margin-bottom: 12px;
+    color: #2c3e50;
+    letter-spacing: 0.15em;
+    cursor: text;
+  }
+
+  header h2 {
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: #34495e;
+    margin: 0;
+    cursor: text;
+  }
+
+  .system-name {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    margin-top: 6px;
+    font-style: italic;
+    user-select: none;
+  }
+
+  .profile-pic {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(44, 62, 80, 0.35);
+    object-fit: cover;
+    margin: 28px auto 16px;
+    border: 5px solid #2c3e50;
+    transition: transform 0.3s ease;
+  }
+  .profile-pic:hover {
+    transform: scale(1.05);
+  }
+
+  label.file-upload-label {
+    background: #2980b9;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(41, 128, 185, 0.5);
+    margin: 8px 12px 0 0;
+    display: inline-block;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  label.file-upload-label:hover {
+    background: #1c5980;
+  }
+  input[type="file"] {
+    display: none;
+  }
+
+  section {
+    width: 100%;
+    margin-bottom: 50px;
+    background: #fff;
+    padding: 28px 36px;
+    border-radius: 14px;
+    box-shadow: 0 6px 22px rgba(44, 62, 80, 0.07);
+  }
+  section h3 {
+    font-size: 2rem;
+    color: #2c3e50;
+    border-bottom: 4px solid #3498db;
+    padding-bottom: 8px;
+    margin-bottom: 28px;
+    letter-spacing: 0.07em;
+    cursor: text;
+  }
+  .content {
+    font-size: 1.1rem;
+    color: #555;
+    line-height: 1.75;
+    cursor: text;
+    user-select: text;
+  }
+
+  .skills-list, .projects-list {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .skills-list li {
+    background: #3498db;
+    color: white;
+    display: inline-block;
+    margin: 8px 14px 8px 0;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 1rem;
+    user-select: none;
+    box-shadow: 0 4px 18px rgba(52,152,219,0.45);
+    transition: background-color 0.3s ease;
+  }
+  .skills-list li:hover {
+    background: #2980b9;
+  }
+
+  .projects-list li {
+    margin-bottom: 24px;
+    font-size: 1.1rem;
+    user-select: none;
+  }
+  .projects-list a {
+    font-weight: 700;
+    color: #2980b9;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .projects-list a:hover {
+    color: #1c5980;
+    text-decoration: underline;
+  }
+
+  footer {
+    text-align: center;
+    width: 100%;
+    padding: 14px 10px;
+    font-size: 1rem;
+    color: #999;
+    border-top: 1px solid #ddd;
+    user-select: none;
+    background: #f8f9fb;
+    border-radius: 0 0 14px 14px;
+    margin-top: 40px;
+  }
+
+  /* Editable */
+  [contenteditable="true"] {
+    outline: 2px dashed #3498db;
+    outline-offset: 6px;
+    cursor: text;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+  }
+  [contenteditable="true"]:focus {
+    background-color: #eaf3fc;
+  }
+
+  .edit-instructions {
+    font-size: 0.85rem;
+    color: #777;
+    font-style: italic;
+    margin-bottom: 18px;
+    user-select: none;
+    text-align: center;
+  }
+
+  #video-preview-container {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+  }
+  #video-preview-container video {
+    max-width: 280px;
+    width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.18);
+    background-color: #000;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    header h1 {
+      font-size: 2.8rem;
+    }
+    header h2 {
+      font-size: 1.2rem;
+    }
+    .profile-pic {
+      width: 140px;
+      height: 140px;
+    }
+    section {
+      padding: 24px 20px;
+    }
+    #video-preview-container video {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .container {
+      padding: 80px 15px 40px 15px;
+    }
+    label.file-upload-label {
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      margin: 6px 8px 0 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div id="time-date" aria-live="polite" aria-atomic="true">Loading...</div>
+
+  <div class="container" role="main">
+    <header role="banner" aria-label="User profile header">
+      <div class="edit-instructions">Click on text below to edit directly</div>
+      <h1 contenteditable="true" aria-label="User name">Your Name</h1>
+      <h2 contenteditable="true" aria-label="User profession or title">Your Profession or Title</h2>
+      <div class="system-name" aria-label="System or platform name" contenteditable="true" spellcheck="false">My Custom System</div>
+
+      <img
+        src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=80"
+        alt="Profile picture"
+        class="profile-pic"
+        id="profile-pic"
+        tabindex="0"
+      />
+
+      <label for="upload-photo" class="file-upload-label" aria-label="Upload profile picture button" tabindex="0">Upload Picture</label>
+      <input type="file" id="upload-photo" accept="image/*" />
+
+      <label for="upload-videos" class="file-upload-label" aria-label="Upload videos button" tabindex="0">Upload Videos</label>
+      <input type="file" id="upload-videos" accept="video/*" multiple />
+      <div id="video-preview-container" aria-live="polite" aria-label="Uploaded videos previews"></div>
+    </header>
+
+    <section id="about" aria-labelledby="about-title">
+      <h3 id="work-title" contenteditable="true" aria-label=" about me title">write here anything</h3>
+      <p class="content" contenteditable="true" aria-label="write your work here  description">
+        Write something about yourself here. You can edit this text to describe your background, skills, and career goals.
+      </p>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title">
+      <h3 id="skills-title" contenteditable="true" aria-label="Skills title">Skills</h3>
+      <ul class="skills-list" aria-label="List of technical skills" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false">
+        <li contenteditable="false">JavaScript</li>
+        <li contenteditable="false">React</li>
+        <li contenteditable="false">Node.js</li>
+      </ul>
+      <small class="edit-instructions" aria-hidden="true">To add/remove skills, edit the HTML list items directly.</small>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <h3 id="projects-title" contenteditable="true" aria-label="Projects title">Projects</h3>
+      <ul class="projects-list" contenteditable="true" role="textbox" aria-multiline="true" aria-label="List of your projects and links" spellcheck="false">
+        <li contenteditable="false"><a href="#" target="_blank" rel="noopener noreferrer">Project One</a> - Brief description here.</li>
+        <li contenteditable="false"><a href="#" target="_blank" rel="noopener noreferrer">Project Two</a> - Brief description here.</li>
+      </ul>
+      <small class="edit-instructions" aria-hidden="true">Edit this list to add your projects. Modify anchor tags for links.</small>
+    </section>
+
+    <footer role="contentinfo" contenteditable="true" aria-label="Footer text" spellcheck="false">
+      &copy; 2025 Your Name. All rights reserved.
+    </footer>
+  </div>
+
+<script>
+  // Live time/date update
+  const timeDateEl = document.getElementById('time-date');
+  function updateDateTime() {
+    const now = new Date();
+    const optionsDate = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+    const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    const dateStr = now.toLocaleDateString(undefined, optionsDate);
+    const timeStr = now.toLocaleTimeString(undefined, optionsTime);
+    timeDateEl.textContent = `${dateStr} · ${timeStr}`;
+  }
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+
+  // Profile picture upload handler
+  const uploadInput = document.getElementById('upload-photo');
+  const profilePic = document.getElementById('profile-pic');
+
+  uploadInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload a valid image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      profilePic.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Videos upload and preview
+  const uploadVideosInput = document.getElementById('upload-videos');
+  const videoPreviewContainer = document.getElementById('video-preview-container');
+
+  uploadVideosInput.addEventListener('change', e => {
+    const files = e.target.files;
+    videoPreviewContainer.innerHTML = '';
+
+    if (files.length === 0) return;
+
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('video/')) return;
+
+      const video = document.createElement('video');
+      video.controls = true;
+      video.setAttribute('aria-label', `Uploaded video: ${file.name}`);
+      video.style.maxHeight = '180px';
+      video.style.borderRadius = '14px';
+      video.style.boxShadow = '0 4px 22px rgba(0, 0, 0, 0.18)';
+      video.style.backgroundColor = '#000';
+
+      const url = URL.createObjectURL(file);
+      video.src = url;
+
+      videoPreviewContainer.appendChild(video);
+    });
+  });
+</script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

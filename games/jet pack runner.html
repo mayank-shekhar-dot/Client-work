@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jetpack Runner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+  body {
+    margin: 0;
+    background: linear-gradient(to top, #100c2a 0%, #251a5e 70%, #3c46a1 100%);
+    overflow: hidden;
+    font-family: 'Orbitron', sans-serif;
+    user-select: none;
+  }
+
+  canvas {
+    display: block;
+    background: linear-gradient(to top, #7ec8e3, #b2dffb);
+    margin: 0 auto;
+    box-shadow: 0 0 20px #3c46a1aa;
+  }
+
+  #score {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 28px;
+    text-shadow: 0 0 5px #00ffaa;
+    letter-spacing: 3px;
+  }
+
+  #message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #00ffaa;
+    font-size: 36px;
+    text-align: center;
+    text-shadow: 0 0 10px #00ffaa;
+    display: none;
+    cursor: pointer;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div id="score">Score: 0</div>
+<div id="message">Game Over<br />Click or Press Space to Restart</div>
+<canvas id="gameCanvas" width="800" height="400"></canvas>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const scoreEl = document.getElementById('score');
+  const messageEl = document.getElementById('message');
+
+  const GRAVITY = 0.6;
+  const JETPACK_THRUST = -1.2;
+  const PLAYER_WIDTH = 40;
+  const PLAYER_HEIGHT = 60;
+  const OBSTACLE_WIDTH = 40;
+  const AIRPLANE_WIDTH = 80;
+  const AIRPLANE_HEIGHT = 40;
+  const OBSTACLE_HEIGHT_MIN = 40;
+  const OBSTACLE_HEIGHT_MAX = 120;
+
+  const BASE_OBSTACLE_SPEED = 6;
+  const GROUND_LEVEL = canvas.height - 40;
+
+  let player, obstacles, frameCount, score, gameOver, backgroundX, obstacleSpeed;
+  let lastAirplaneFrame = 0;
+
+  function reset() {
+    player = {
+      x: 100,
+      y: GROUND_LEVEL - PLAYER_HEIGHT - 60,
+      width: PLAYER_WIDTH,
+      height: PLAYER_HEIGHT,
+      velocityY: 0,
+      jetpacking: false
+    };
+    obstacles = [];
+    frameCount = 0;
+    score = 0;
+    gameOver = false;
+    backgroundX = 0;
+    obstacleSpeed = BASE_OBSTACLE_SPEED;
+    lastAirplaneFrame = 0;
+    messageEl.style.display = 'none';
+    scoreEl.textContent = 'Score: 0';
+  }
+
+  function spawnObstacle() {
+    // Randomly place obstacle near ground or upper area
+    const placeUpper = Math.random() < 0.5;
+
+    let height = Math.floor(Math.random() * (OBSTACLE_HEIGHT_MAX - OBSTACLE_HEIGHT_MIN + 1)) + OBSTACLE_HEIGHT_MIN;
+    let y;
+
+    if (placeUpper) {
+      // Upper area, between 50 and 180 px from top
+      y = Math.floor(Math.random() * 130) + 50;
+      // Make sure it won't go out of canvas bottom
+      if (y + height > GROUND_LEVEL - 100) {
+        height = GROUND_LEVEL - 100 - y;
+      }
+    } else {
+      // Near ground
+      y = GROUND_LEVEL - height;
+    }
+
+    obstacles.push({
+      type: 'block',
+      x: canvas.width,
+      y: y,
+      width: OBSTACLE_WIDTH,
+      height: height
+    });
+  }
+
+  function spawnAirplane() {
+    // Spawn airplane flying higher up, multiple heights between 60 and 160 px from top ground line
+    const y = GROUND_LEVEL - AIRPLANE_HEIGHT - Math.floor(Math.random() * 120);
+    obstacles.push({
+      type: 'airplane',
+      x: canvas.width,
+      y: y,
+      width: AIRPLANE_WIDTH,
+      height: AIRPLANE_HEIGHT
+    });
+  }
+
+  function drawBackground() {
+    // Simple scrolling background with rectangles like mountains/hills
+    backgroundX -= obstacleSpeed / 3;
+    if (backgroundX < -canvas.width) backgroundX = 0;
+
+    ctx.fillStyle = '#4a63ac';
+    for (let i = 0; i < 2; i++) {
+      const x = backgroundX + i * canvas.width;
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND_LEVEL);
+      ctx.lineTo(x + 100, GROUND_LEVEL - 100);
+      ctx.lineTo(x + 200, GROUND_LEVEL - 20);
+      ctx.lineTo(x + 300, GROUND_LEVEL - 110);
+      ctx.lineTo(x + 400, GROUND_LEVEL - 40);
+      ctx.lineTo(x + 500, GROUND_LEVEL - 130);
+      ctx.lineTo(x + 600, GROUND_LEVEL - 30);
+      ctx.lineTo(x + 700, GROUND_LEVEL - 100);
+      ctx.lineTo(x + 800, GROUND_LEVEL);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function drawGround() {
+    ctx.fillStyle = '#342c4a';
+    ctx.fillRect(0, GROUND_LEVEL, canvas.width, 40);
+  }
+
+  function drawPlayer() {
+    // Body
+    ctx.fillStyle = '#00ffaa';
+    ctx.strokeStyle = '#005644';
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.rect(player.x, player.y, player.width, player.height);
+    ctx.fill();
+    ctx.stroke();
+
+    // Jetpack flames when jetpacking
+    if (player.jetpacking) {
+      const flameHeight = 20 + Math.sin(frameCount / 5) * 5;
+      ctx.fillStyle = '#ffaa00';
+      ctx.beginPath();
+      ctx.moveTo(player.x + player.width / 2 - 10, player.y + player.height);
+      ctx.lineTo(player.x + player.width / 2, player.y + player.height + flameHeight);
+      ctx.lineTo(player.x + player.width / 2 + 10, player.y + player.height);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Simple eyes
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(player.x + 10, player.y + 20, 5, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x + 30, player.y + 20, 5, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawObstacle(obs) {
+    if (obs.type === 'block') {
+      ctx.fillStyle = '#882222';
+      ctx.strokeStyle = '#440000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(obs.x, obs.y, obs.width, obs.height);
+      ctx.fill();
+      ctx.stroke();
+    } else if (obs.type === 'airplane') {
+      // Draw simple airplane shape
+      ctx.fillStyle = '#dd3333';
+      ctx.strokeStyle = '#aa1111';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(obs.x, obs.y + obs.height / 2);
+      ctx.lineTo(obs.x + obs.width / 3, obs.y);
+      ctx.lineTo(obs.x + 2 * obs.width / 3, obs.y);
+      ctx.lineTo(obs.x + obs.width, obs.y + obs.height / 2);
+      ctx.lineTo(obs.x + 2 * obs.width / 3, obs.y + obs.height);
+      ctx.lineTo(obs.x + obs.width / 3, obs.y + obs.height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Wings
+      ctx.beginPath();
+      ctx.moveTo(obs.x + obs.width / 2, obs.y);
+      ctx.lineTo(obs.x + obs.width / 2, obs.y - 10);
+      ctx.lineTo(obs.x + obs.width / 2 + 20, obs.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawObstacles() {
+    obstacles.forEach(obs => {
+      drawObstacle(obs);
+    });
+  }
+
+  function updatePlayer() {
+    if (player.jetpacking) {
+      player.velocityY += JETPACK_THRUST;
+    }
+    player.velocityY += GRAVITY;
+    player.y += player.velocityY;
+
+    // Ground collision
+    if (player.y + player.height > GROUND_LEVEL) {
+      player.y = GROUND_LEVEL - player.height;
+      player.velocityY = 0;
+    }
+
+    // Ceiling clamp
+    if (player.y < 0) {
+      player.y = 0;
+      player.velocityY = 0;
+    }
+  }
+
+  function updateObstacles() {
+    obstacles.forEach(obs => {
+      obs.x -= obstacleSpeed;
+    });
+    // Remove offscreen obstacles
+    obstacles = obstacles.filter(obs => obs.x + obs.width > 0);
+  }
+
+  function checkCollision(rect1, rect2) {
+    return !(
+      rect1.x > rect2.x + rect2.width ||
+      rect1.x + rect1.width < rect2.x ||
+      rect1.y > rect2.y + rect2.height ||
+      rect1.y + rect1.height < rect2.y
+    );
+  }
+
+  function checkGameOver() {
+    for (const obs of obstacles) {
+      if (checkCollision(player, obs)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function drawScore() {
+    scoreEl.textContent = 'Score: ' + score;
+  }
+
+  function updateObstacleSpeed() {
+    obstacleSpeed = BASE_OBSTACLE_SPEED + 2 * Math.floor(score / 600);
+  }
+
+  function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawBackground();
+    drawGround();
+
+    updatePlayer();
+    updateObstacles();
+
+    drawPlayer();
+    drawObstacles();
+
+    if (!gameOver) {
+      if (frameCount % 90 === 0) {
+        spawnObstacle();
+      }
+
+      if (frameCount - lastAirplaneFrame >= 5400) {
+        spawnAirplane();
+        lastAirplaneFrame = frameCount;
+      }
+
+      if (frameCount % 6 === 0) {
+        score++;
+        drawScore();
+        updateObstacleSpeed();
+      }
+
+      if (checkGameOver()) {
+        gameOver = true;
+        messageEl.style.display = 'block';
+      }
+    }
+
+    frameCount++;
+    if (!gameOver) {
+      requestAnimationFrame(gameLoop);
+    }
+  }
+
+  function startGame() {
+    reset();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function activateJetpack() {
+    if (gameOver) {
+      startGame();
+    }
+    player.jetpacking = true;
+  }
+
+  function deactivateJetpack() {
+    player.jetpacking = false;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      activateJetpack();
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      deactivateJetpack();
+    }
+  });
+
+  document.addEventListener('mousedown', e => {
+    activateJetpack();
+  });
+  document.addEventListener('mouseup', e => {
+    deactivateJetpack();
+  });
+  document.addEventListener('mouseleave', e => {
+    deactivateJetpack();
+  });
+
+  messageEl.addEventListener('click', startGame);
+
+  startGame();
+})();
+</script>
+
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flappy Word</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+  body, html {
+    height: 100%;
+    background: #70c5ce; /* classic sky blue */
+    font-family: 'Press Start 2P', cursive;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 480px;
+    height: 720px;
+    background: linear-gradient(to top, #70c5ce 0%, #ade6f4 70%, #ffffff 100%);
+    border: 4px solid #333;
+    box-shadow: 0 0 30px #038f9e;
+    border-radius: 16px;
+  }
+  canvas {
+    display: block;
+    background: #70c5ce;
+    border-radius: 12px;
+  }
+  #score {
+    position: absolute;
+    top: 16px;
+    width: 100%;
+    text-align: center;
+    font-size: 40px;
+    color: white;
+    text-shadow:
+        2px 2px 0 #000,
+        -2px 2px 0 #000,
+        2px -2px 0 #000,
+        -2px -2px 0 #000;
+    user-select: none;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #game-over {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff0000;
+    font-size: 26px;
+    text-align: center;
+    background: rgba(0,0,0,0.85);
+    padding: 30px 40px;
+    border-radius: 24px;
+    box-shadow: 0 0 30px #ff0000;
+    display: none;
+    user-select: none;
+    z-index: 10;
+  }
+  #restart-btn {
+    margin-top: 20px;
+    background-color: #38a1db;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 28px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.3s ease;
+  }
+  #restart-btn:hover {
+    background-color: #2a7cb8;
+  }
+  /* Flappy Word Logo */
+  #title {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-size: 28px;
+    font-weight: 900;
+    color: #ffeb3b;
+    text-shadow: 
+      2px 2px 0 #d48806,
+      4px 4px 0 #a25e00,
+      6px 6px 4px rgba(0,0,0,0.5);
+    user-select: none;
+    z-index: 6;
+    font-family: 'Arial Black', sans-serif;
+  }
+</style>
+</head>
+<body>
+  <div id="game-container" role="main" aria-label="Flappy Word game area">
+    <div id="title" aria-hidden="true">Flappy Word</div>
+    <div id="score" aria-live="polite" aria-atomic="true">0</div>
+    <canvas id="gameCanvas" width="480" height="720" aria-label="Flappy Word game canvas"></canvas>
+    <div id="game-over" role="alert" aria-live="assertive">
+      GAME OVER
+      <br />
+      <button id="restart-btn" aria-label="Restart game button">RESTART</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const WIDTH = canvas.width;
+  const HEIGHT = canvas.height;
+
+  const GRAVITY = 0.5;
+  const FLAP_STRENGTH = -9;
+  const PIPE_WIDTH = 80;
+  const PIPE_GAP = 180;
+  const PIPE_SPEED = 3;
+  const FPS = 60;
+
+  // The bird x position is shifted right to give some room on left to move horizontally
+  const birdStartX = WIDTH * 0.3;
+  const birdStartY = HEIGHT / 2;
+
+  const birdRadius = 18;
+
+  let bird = {
+    x: birdStartX,
+    y: birdStartY,
+    radius: birdRadius,
+    velocity: 0,
+    rotation: 0 
+  };
+
+  let pipes = [];
+  let frameCount = 0;
+  let score = 0;
+
+  let gameOver = false;
+
+  const scoreEl = document.getElementById('score');
+  const gameOverEl = document.getElementById('game-over');
+  const restartBtn = document.getElementById('restart-btn');
+
+  function createPipe() {
+    const minHeight = 100;
+    const maxHeight = HEIGHT - PIPE_GAP - 150;
+    const height = minHeight + Math.floor(Math.random() * (maxHeight - minHeight));
+
+    return {
+      x: WIDTH + 20,
+      y: height,
+      passed: false
+    };
+  }
+
+  function resetGame() {
+    bird.x = birdStartX;
+    bird.y = birdStartY;
+    bird.velocity = 0;
+    bird.rotation = 0;
+    pipes = [createPipe()];
+    score = 0;
+    gameOver = false;
+    scoreEl.textContent = score;
+    gameOverEl.style.display = 'none';
+  }
+
+  function drawBird() {
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(bird.rotation);
+
+    // Yellow circle for bird with subtle gradient
+    const gradient = ctx.createRadialGradient(0, 0, bird.radius * 0.3, 0, 0, bird.radius);
+    gradient.addColorStop(0, '#ffe066');
+    gradient.addColorStop(1, '#f2c94c');
+
+    ctx.fillStyle = gradient;
+    ctx.shadowColor = 'rgba(255, 215, 0, 0.7)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, bird.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#333';
+    ctx.beginPath();
+    ctx.arc(bird.radius * 0.4, -bird.radius * 0.3, bird.radius * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawPipes() {
+    ctx.fillStyle = '#8B4513'; // brown color
+
+    pipes.forEach(pipe => {
+      // Top pipe rectangle
+      ctx.shadowColor = '#5c3600';
+      ctx.shadowBlur = 10;
+      ctx.fillRect(pipe.x, 0, PIPE_WIDTH, pipe.y);
+
+      // Bottom pipe rectangle
+      ctx.fillRect(pipe.x, pipe.y + PIPE_GAP, PIPE_WIDTH, HEIGHT - pipe.y - PIPE_GAP - 100);
+
+      ctx.shadowBlur = 0;
+    });
+  }
+
+  function drawGround() {
+    const groundHeight = 100;
+    ctx.fillStyle = '#deb887'; // light brown ground
+    ctx.fillRect(0, HEIGHT - groundHeight, WIDTH, groundHeight);
+    ctx.fillStyle = '#c49a65';
+    ctx.fillRect(0, HEIGHT - groundHeight + 15, WIDTH, 15);
+  }
+
+  function update() {
+    if (gameOver) return;
+
+    bird.velocity += GRAVITY;
+    bird.y += bird.velocity;
+
+    // Rotate bird downwards gradually (max ~70 degrees)
+    bird.rotation = Math.min((bird.velocity / 10) * Math.PI / 2, Math.PI/2);
+    if (bird.rotation < -0.5) bird.rotation = -0.5;
+
+    // Add pipes periodically
+    if (frameCount % 100 === 0) {
+      pipes.push(createPipe());
+    }
+
+    // Move pipes left
+    pipes.forEach(pipe => {
+      pipe.x -= PIPE_SPEED;
+    });
+
+    // Remove offscreen pipes
+    pipes = pipes.filter(pipe => pipe.x > -PIPE_WIDTH);
+
+    // Check collision with pipes (bird circle vs rectangles)
+    for(let pipe of pipes) {
+      // top pipe rect collision
+      if (circleRectCollision(bird, {x: pipe.x, y:0, width: PIPE_WIDTH, height: pipe.y})) {
+        endGame();
+      }
+      // bottom pipe rect collision
+      if (circleRectCollision(bird, {x: pipe.x, y: pipe.y + PIPE_GAP, width: PIPE_WIDTH, height: HEIGHT - pipe.y - PIPE_GAP - 100})) {
+        endGame();
+      }
+      // score increment on passing pipe
+      if (!pipe.passed && pipe.x + PIPE_WIDTH < bird.x - bird.radius) {
+        pipe.passed = true;
+        score++;
+        scoreEl.textContent = score;
+      }
+    }
+
+    // hit ground
+    if (bird.y + bird.radius > HEIGHT - 100) {
+      endGame();
+    }
+    // hit ceiling
+    if (bird.y - bird.radius < 0) {
+      bird.y = bird.radius;
+      bird.velocity = 0;
+    }
+  }
+
+  // Circle - rectangle collision detection
+  function circleRectCollision(circle, rect) {
+    let distX = Math.abs(circle.x - rect.x - rect.width/2);
+    let distY = Math.abs(circle.y - rect.y - rect.height/2);
+
+    if (distX > (rect.width/2 + circle.radius)) { return false; }
+    if (distY > (rect.height/2 + circle.radius)) { return false; }
+
+    if (distX <= (rect.width/2)) { return true; }
+    if (distY <= (rect.height/2)) { return true; }
+
+    let dx=distX-rect.width/2;
+    let dy=distY-rect.height/2;
+    return (dx*dx+dy*dy<=(circle.radius*circle.radius));
+  }
+
+  function endGame() {
+    gameOver = true;
+    gameOverEl.style.display = 'block';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    // sky background
+    ctx.fillStyle = '#70c5ce';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    drawPipes();
+    drawGround();
+    drawBird();
+  }
+
+  function flap() {
+    if(gameOver) return;
+    bird.velocity = FLAP_STRENGTH;
+    bird.rotation = -0.5; // tilt upward on flap
+  }
+
+  function gameLoop() {
+    update();
+    draw();
+    frameCount++;
+    requestAnimationFrame(gameLoop);
+  }
+
+  // Controls
+  window.addEventListener('keydown', e => {
+    if(e.code === 'Space' || e.key === ' ') {
+      flap();
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('mousedown', () => {
+    flap();
+  });
+
+  window.addEventListener('touchstart', e => {
+    e.preventDefault();
+    flap();
+  },{passive:false});
+
+  restartBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  // Initialize
+  resetGame();
+  gameLoop();
+})();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

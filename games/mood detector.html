@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Journal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 1rem auto;
+      padding: 1rem;
+      background: linear-gradient(rgb(255, 251, 5),rgb(0, 255, 221));
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      background: #ffffff38;
+      padding: 1rem;
+      border-radius: 5px;
+      box-shadow: 0 0 5px #ccc;
+      margin-bottom: 1rem;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      resize: vertical;
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 15px;
+      background: #55555527;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0 0.2rem;
+      font-weight: bold;
+    }
+    select, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      background: rgba(69, 102, 78, 0.075) ;
+      border-radius: 10px;
+    }
+    button {
+      background-color: #395c472c;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+    button:hover {
+      background-color: #00eeff;
+    }
+    #entries {
+      background: #00ffd5bd;
+      border-radius: 10px;
+      padding: 1rem;
+      box-shadow: 0 0 5px #ccc;
+    }
+    .entry {
+      border-bottom: 1px solid #ddd;
+      padding: 0.5rem 0;
+    }
+    .entry:last-child {
+      border-bottom: none;
+    }
+    .entry-date {
+      font-weight: bold;
+      color: #555;
+      background: #685d5d62;
+      border-radius: 10px;
+    }
+    .entry-mood {
+      font-style: italic;
+      color: #888;
+    }
+    #export-pdf-btn {
+      display: block;
+      width: 100%;
+      margin-top: 1rem;
+      background: #27ae60;
+      border: none;
+      color: white;
+      padding: 0.75rem;
+      font-size: 1.1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #export-pdf-btn:hover {
+      background: #219150;
+    }
+  </style>
+</head>
+<body>
+  <h1>Daily Journal</h1>
+  <form id="journal-form">
+    <label for="date">Date</label>
+    <input type="date" id="date" required />
+
+    <label for="mood">Mood</label>
+    <select id="mood" required>
+      <option value="">--Select Mood--</option>
+      <option value="happy">Happy</option>
+      <option value="sad">Sad</option>
+      <option value="neutral">Neutral</option>
+      <option value="excited">Excited</option>
+      <option value="angry">Angry</option>
+    </select>
+
+    <label for="text">Journal Entry</label>
+    <textarea id="text" placeholder="Write your thoughts here..." required></textarea>
+
+    <button type="submit">Save Entry</button>
+  </form>
+
+  <div id="entries"></div>
+
+  <button id="export-pdf-btn">Export as PDF</button>
+
+  <!-- jsPDF library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const form = document.getElementById('journal-form');
+    const entriesDiv = document.getElementById('entries');
+    const exportBtn = document.getElementById('export-pdf-btn');
+
+    function getEntries() {
+      const entries = JSON.parse(localStorage.getItem('journalEntries') || '[]');
+      return entries;
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem('journalEntries', JSON.stringify(entries));
+    }
+
+    function renderEntries() {
+      const entries = getEntries();
+      if (entries.length === 0) {
+        entriesDiv.innerHTML = '<p>No journal entries yet.</p>';
+        return;
+      }
+      // Sort entries by date descending
+      entries.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      entriesDiv.innerHTML = '';
+      entries.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+
+        const dateStr = new Date(entry.date).toLocaleDateString();
+        div.innerHTML = `
+          <div class="entry-date">${dateStr}</div>
+          <div class="entry-mood">Mood: ${entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)}</div>
+          <p>${entry.text.replace(/\n/g, '<br>')}</p>
+        `;
+        entriesDiv.appendChild(div);
+      });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const date = form.date.value;
+      const mood = form.mood.value;
+      const text = form.text.value.trim();
+
+      if (!date || !mood || !text) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const entries = getEntries();
+      entries.push({ date, mood, text });
+      saveEntries(entries);
+      form.reset();
+      renderEntries();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const entries = getEntries();
+      if (entries.length === 0) {
+        alert('No entries to export!');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(18);
+      doc.text('Journal Entries', 14, 22);
+
+      doc.setFontSize(12);
+      let y = 32;
+
+      // Sort entries by date descending
+      entries.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      entries.forEach(entry => {
+        if (y > 270) { // add new page if overflow
+          doc.addPage();
+          y = 20;
+        }
+
+        doc.setFont(undefined, 'bold');
+        doc.text(`Date: ${new Date(entry.date).toLocaleDateString()}`, 14, y);
+        y += 7;
+        doc.setFont(undefined, 'normal');
+        doc.text(`Mood: ${entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)}`, 14, y);
+        y += 7;
+
+        const splitText = doc.splitTextToSize(entry.text || '(No text entered)', 180);
+        doc.text(splitText, 14, y);
+        y += splitText.length * 7 + 10;
+      });
+
+      doc.save('journal-entries.pdf');
+    });
+
+    // Initial render
+    renderEntries();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

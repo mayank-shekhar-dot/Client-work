@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Event Page Creator</title>
+
+<style>
+  /* Reset and base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 0;
+    font-family: Arial, sans-serif;
+    background: #fafafa;
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background-color: #4a90e2;
+    color: white;
+    font-weight: 700;
+    font-size: 1.8rem;
+    text-align: center;
+    padding: 1.2rem 0;
+    letter-spacing: 2px;
+    user-select: none;
+  }
+  main {
+    flex-grow: 1;
+    display: flex;
+    max-width: 1200px;
+    margin: 1rem auto 3rem auto;
+    gap: 1rem;
+    padding: 0 1rem;
+  }
+  section#controls {
+    flex: 1 1 320px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgb(0 0 0 / 0.07);
+    padding: 1rem 1.5rem;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  section#controls h2 {
+    margin-top: 0;
+    color: #4a90e2;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #4a90e2;
+    padding-bottom: 6px;
+    margin-bottom: 1rem;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #333;
+  }
+  input[type="text"], input[type="datetime-local"], textarea, select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 2px solid #ccc;
+    margin-bottom: 1rem;
+    transition: border-color 0.3s ease;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #4a90e2;
+  }
+  button {
+    background: #4a90e2;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 12px 16px;
+    width: 100%;
+    transition: background 0.3s ease;
+    margin-top: 0.4rem;
+  }
+  button:hover, button:focus {
+    background: #357abd;
+  }
+  .template-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .template-item {
+    border: 3px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    height: 80px;
+    background: #eee;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+    position: relative;
+  }
+  .template-item.selected {
+    border-color: #4a90e2;
+    box-shadow: 0 0 8px 2px rgba(74,144,226,0.7);
+  }
+  .template-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  select#font-select {
+    margin-bottom: 1rem;
+  }
+  section#preview {
+    flex: 1 1 600px;
+    background: white;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 4px 22px rgb(0 0 0 / 0.12);
+    overflow-y: auto;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+  }
+  section#preview h2 {
+    margin-top: 0;
+    text-align: center;
+    color: #4a90e2;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 1.5px;
+    user-select: none;
+    margin-bottom: 1rem;
+  }
+  /* Preview template container */
+  .event-template {
+    flex-grow: 1;
+    border-radius: 8px;
+    padding: 2rem;
+  }
+
+  /* Template 1: Clean Blue */
+  .template-1 {
+    --main-color: #4a90e2;
+    background: #f0f6ff;
+    color: #112f6b;
+    font-family: var(--font-family);
+  }
+  .template-1 h1 {
+    font-size: 2.8rem;
+    border-bottom: 3px solid var(--main-color);
+    padding-bottom: 0.3rem;
+    margin-bottom: 1.5rem;
+  }
+  .template-1 .event-info {
+    font-size: 1.3rem;
+    margin-bottom: 1.8rem;
+  }
+  .template-1 .event-info div {
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .template-1 .event-desc {
+    font-size: 1.15rem;
+    line-height: 1.5;
+  }
+
+  /* Template 2: Elegant Dark */
+  .template-2 {
+    --main-color: #d4af37;
+    background: #222;
+    color: #f5f1d0;
+    font-family: var(--font-family);
+  }
+  .template-2 h1 {
+    font-size: 3rem;
+    margin-bottom: 1.2rem;
+    font-weight: 900;
+  }
+  .template-2 .event-info {
+    font-size: 1.2rem;
+    margin-bottom: 1.3rem;
+  }
+  .template-2 .event-info div {
+    margin-bottom: 8px;
+  }
+  .template-2 .event-desc {
+    font-size: 1.05rem;
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  /* Template 3: Minimal */
+  .template-3 {
+    --main-color: #3d9970;
+    background: white;
+    border: 2px solid #3d9970;
+    color: #285a43;
+    font-family: var(--font-family);
+    box-sizing: border-box;
+  }
+  .template-3 h1 {
+    font-weight: 700;
+    font-size: 2.4rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    color: var(--main-color);
+  }
+  .template-3 .event-info {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  .template-3 .event-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* Template 4: Soft Pastel */
+  .template-4 {
+    --main-color: #ff6f91;
+    background: #ffe3e3;
+    color: #752121;
+    font-family: var(--font-family);
+  }
+  .template-4 h1 {
+    font-weight: 900;
+    font-size: 2.7rem;
+    border-bottom: 3px solid var(--main-color);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1.8rem;
+  }
+  .template-4 .event-info {
+    font-size: 1.3rem;
+    margin-bottom: 1.3rem;
+  }
+  .template-4 .event-info div {
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .template-4 .event-desc {
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  /* Template 5: Bold Typography */
+  .template-5 {
+    --main-color: #ff4136;
+    background: #fff4f4;
+    color: #802222;
+    font-family: var(--font-family);
+  }
+  .template-5 h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  .template-5 .event-info {
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 1.4rem;
+  }
+  .template-5 .event-info div {
+    margin-bottom: 7px;
+  }
+  .template-5 .event-desc {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  /* Suggestions Panel */
+  #suggestions {
+    flex: 1 1 280px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgb(0 0 0 / 0.1);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 1rem 1.5rem;
+  }
+  #suggestions h2 {
+    color: #27ae60;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border-bottom: 2px solid #27ae60;
+    padding-bottom: 6px;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+  #suggestions ul {
+    padding-left: 20px;
+  }
+  #suggestions ul li {
+    margin-bottom: 10px;
+    font-size: 1rem;
+    color: #2c3e50;
+  }
+
+  /* Scroll refinements */
+  section#controls::-webkit-scrollbar,
+  #suggestions::-webkit-scrollbar,
+  #menu-preview::-webkit-scrollbar {
+    width: 8px;
+  }
+  section#controls::-webkit-scrollbar-track,
+  #suggestions::-webkit-scrollbar-track,
+  #menu-preview::-webkit-scrollbar-track {
+    background: #f0f0f0;
+  }
+  section#controls::-webkit-scrollbar-thumb,
+  #suggestions::-webkit-scrollbar-thumb,
+  #menu-preview::-webkit-scrollbar-thumb {
+    background: #bbb;
+    border-radius: 4px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1150px) {
+    main {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 0 10px;
+    }
+    #suggestions {
+      display: none;
+    }
+  }
+  @media (max-width: 730px) {
+    main {
+      flex-direction: column;
+      padding: 10px;
+    }
+    #controls,
+    #preview,
+    #suggestions {
+      flex: unset;
+      max-height: unset;
+      width: 100%;
+    }
+  }
+</style>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto&family=Montserrat&family=Playfair+Display&family=Dancing+Script&family=Open+Sans&family=Raleway&family=Lato&family=Oswald&family=PT+Sans&family=Nunito&family=Merriweather&family=Poppins&family=Work+Sans&family=Rubik&display=swap" rel="stylesheet" />
+
+</head>
+<body>
+  <header>Event Page Creator</header>
+  <main>
+    <section id="controls" aria-label="Customization controls" tabindex="0">
+      <h2>1. Select Template (10+)</h2>
+      <div class="template-list" role="list" aria-label="Template selections">
+        <!-- templates added by JS -->
+      </div>
+
+      <h2>2. Select Font (20+)</h2>
+      <select id="font-select" aria-label="Choose font for event page" title="Font selection"></select>
+
+      <h2>3. Enter Event Details</h2>
+      <label for="event-title">Event Title</label>
+      <input type="text" id="event-title" placeholder="Awesome Event" required/>
+
+      <label for="event-date">Date & Time</label>
+      <input type="datetime-local" id="event-date" required/>
+
+      <label for="event-location">Location</label>
+      <input type="text" id="event-location" placeholder="Event venue address" required/>
+
+      <label for="event-description">Description</label>
+      <textarea id="event-description" rows="4" placeholder="Write about your event..."></textarea>
+    </section>
+
+    <section id="preview" aria-label="Live event page preview" tabindex="0">
+      <h2>Live Preview</h2>
+      <div id="event-page-preview" class="event-template template-1" style="--font-family: 'Arial, sans-serif';">
+        <!-- Preview content updated by JS -->
+      </div>
+    </section>
+
+    <section id="suggestions" aria-label="Suggestions for event creation" tabindex="0">
+      <h2>Tips for a Great Event Page</h2>
+      <ul>
+        <li>Choose a template that reflects the tone of your event (formal, casual, festive).</li>
+        <li>Pick fonts that improve readability and mood.</li>
+        <li>Keep the event title clear and engaging.</li>
+        <li>Display date and time clearly, include timezone if relevant.</li>
+        <li>Location details should be simple and easy to understand.</li>
+        <li>Use the description to provide enticing details and call to action.</li>
+        <li>Avoid overcrowding the page—less is often more.</li>
+        <li>Proofread your text for clarity and professionalism.</li>
+      </ul>
+    </section>
+  </main>
+<script>
+  // Templates data (10 total) with sample thumbnail (placeholder colors)
+  const templates = [
+    { id:1, name: "Clean Blue", className: "template-1", thumb: "https://via.placeholder.com/150x80/4a90e2/white?text=Template+1" },
+    { id:2, name: "Elegant Dark", className: "template-2", thumb: "https://via.placeholder.com/150x80/222/d4af37?text=Template+2" },
+    { id:3, name: "Minimal",      className: "template-3", thumb: "https://via.placeholder.com/150x80/3d9970/fff?text=Template+3" },
+    { id:4, name: "Soft Pastel",  className: "template-4", thumb: "https://via.placeholder.com/150x80/ff6f91/752121?text=Template+4" },
+    { id:5, name: "Bold Typography", className: "template-5", thumb: "https://via.placeholder.com/150x80/ff4136/802222?text=Template+5" },
+    { id:6, name: "Modern Gray", className: "template-6", thumb: "https://via.placeholder.com/150x80/757575/fff?text=Template+6" },
+    { id:7, name: "Warm Sunrise", className: "template-7", thumb: "https://via.placeholder.com/150x80/f39c12/fff?text=Template+7" },
+    { id:8, name: "Fresh Green", className: "template-8", thumb: "https://via.placeholder.com/150x80/27ae60/fff?text=Template+8" },
+    { id:9, name: "Classic Black", className: "template-9", thumb: "https://via.placeholder.com/150x80/000000/00ff00?text=Template+9" },
+    { id:10, name: "Muted Earth", className: "template-10", thumb: "https://via.placeholder.com/150x80/8e6d36/fff?text=Template+10" },
+  ];
+
+  // Fonts array already linked from Google Fonts stylesheets in <head> via link tags
+  const fonts = [
+    'Arial, sans-serif',
+    'Helvetica, sans-serif',
+    'Georgia, serif',
+    'Courier New, monospace',
+    'Trebuchet MS, sans-serif',
+    'Impact, Charcoal, sans-serif',
+    'Roboto',
+    'Open Sans',
+    'Lato',
+    'Montserrat',
+    'Oswald',
+    'Raleway',
+    'Merriweather',
+    'Poppins',
+    'PT Sans',
+    'Nunito',
+    'Dancing Script',
+    'Playfair Display',
+    'Rubik',
+    'Work Sans'
+  ];
+
+  // DOM Elements refs
+  const templateListEl = document.querySelector('.template-list');
+  const fontSelectEl = document.getElementById('font-select');
+  const eventTitleEl = document.getElementById('event-title');
+  const eventDateEl = document.getElementById('event-date');
+  const eventLocationEl = document.getElementById('event-location');
+  const eventDescriptionEl = document.getElementById('event-description');
+  const previewEl = document.getElementById('event-page-preview');
+
+  let currentTemplateId = 1;
+  let currentFont = fonts[0];
+
+  // Render template thumbnails
+  function renderTemplates() {
+    templates.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'template-item' + (t.id === currentTemplateId ? ' selected' : '');
+      div.setAttribute('role', 'listitem');
+      div.setAttribute('tabindex', '0');
+      div.title = t.name;
+      div.dataset.id = t.id;
+      const img = document.createElement('img');
+      img.className = 'template-thumb';
+      img.src = t.thumb;
+      img.alt = t.name + " thumbnail";
+      div.appendChild(img);
+      templateListEl.appendChild(div);
+
+      div.addEventListener('click', () => {
+        currentTemplateId = t.id;
+        updateSelectedTemplate();
+        renderPreview();
+      });
+      div.addEventListener('keypress', e => {
+        if(e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          currentTemplateId = t.id;
+          updateSelectedTemplate();
+          renderPreview();
+        }
+      });
+    });
+  }
+
+  // Update template selection style
+  function updateSelectedTemplate() {
+    document.querySelectorAll('.template-item').forEach(item => {
+      item.classList.toggle('selected', parseInt(item.dataset.id) === currentTemplateId);
+    });
+  }
+
+  // Populate fonts dropdown
+  function renderFonts() {
+    fonts.forEach(f => {
+      const option = document.createElement('option');
+      option.value = f;
+      option.textContent = f;
+      fontSelectEl.appendChild(option);
+    });
+    fontSelectEl.value = currentFont;
+  }
+
+  // Generate preview content
+  function renderPreview(){
+    const template = templates.find(t => t.id === currentTemplateId);
+    previewEl.className = 'event-template ' + (template ? template.className : 'template-1');
+    previewEl.style.setProperty('--font-family', currentFont);
+
+    // Format date/time to friendly string if possible
+    let dateStr = '';
+    if(eventDateEl.value) {
+      try {
+        const dt = new Date(eventDateEl.value);
+        if(!isNaN(dt)) {
+          dateStr = dt.toLocaleString(undefined, {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        }
+      } catch {}
+    }
+
+    previewEl.innerHTML = `
+      <h1>${escapeHtml(eventTitleEl.value || 'Your Event Title')}</h1>
+      <div class="event-info" role="group" aria-label="Event date, time and location">
+        <div><strong>Date & Time:</strong> ${escapeHtml(dateStr || 'Select date & time')}</div>
+        <div><strong>Location:</strong> ${escapeHtml(eventLocationEl.value || 'Event location')}</div>
+      </div>
+      <div class="event-desc">${escapeHtml(eventDescriptionEl.value || 'Describe your event, agenda, speakers or any other info here.')}</div>
+    `;
+  }
+
+  // Simple text escape for security
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Event listeners for live update
+  eventTitleEl.addEventListener('input', renderPreview);
+  eventDateEl.addEventListener('input', renderPreview);
+  eventLocationEl.addEventListener('input', renderPreview);
+  eventDescriptionEl.addEventListener('input', renderPreview);
+
+  fontSelectEl.addEventListener('change', e => {
+    currentFont = e.target.value;
+    renderPreview();
+  });
+
+  // Init
+  renderTemplates();
+  updateSelectedTemplate();
+  renderFonts();
+  renderPreview();
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

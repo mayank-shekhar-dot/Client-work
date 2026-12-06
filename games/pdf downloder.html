@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PDF Download Center</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 to-purple-100 min-h-screen flex items-center justify-center px-4">
+
+  <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-2xl space-y-6">
+    <h1 class="text-3xl font-bold text-indigo-700 text-center">📄 PDF Download Center</h1>
+    <p class="text-gray-500 text-center">Select and download your favorite PDFs</p>
+
+    <div class="space-y-4">
+      <!-- PDF 1 -->
+      <div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl shadow hover:bg-gray-100 transition">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800">Beginner's Guide to HTML</h2>
+          <p class="text-sm text-gray-500">Simple guide to learn HTML basics.</p>
+        </div>
+        <a href="https://example.com/html-guide.pdf" download class="bg-indigo-600 text-white px-4 py-2 rounded-xl hover:bg-indigo-700 transition">Download</a>
+      </div>
+
+      <!-- PDF 2 -->
+      <div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl shadow hover:bg-gray-100 transition">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800">CSS Tricks Handbook</h2>
+          <p class="text-sm text-gray-500">Advanced layout and design tricks with CSS.</p>
+        </div>
+        <a href="https://example.com/css-tricks.pdf" download class="bg-indigo-600 text-white px-4 py-2 rounded-xl hover:bg-indigo-700 transition">Download</a>
+      </div>
+
+      <!-- PDF 3 -->
+      <div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl shadow hover:bg-gray-100 transition">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-800">JavaScript Essentials</h2>
+          <p class="text-sm text-gray-500">Understand how JavaScript works.</p>
+        </div>
+        <a href="https://example.com/js-essentials.pdf" download class="bg-indigo-600 text-white px-4 py-2 rounded-xl hover:bg-indigo-700 transition">Download</a>
+      </div>
+    </div>
+  </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custom PDF Downloader</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 to-blue-100 min-h-screen flex items-center justify-center px-4">
+
+  <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-xl space-y-6 text-center">
+    <h1 class="text-3xl font-bold text-indigo-700">🔗 PDF Direct Downloader</h1>
+    <p class="text-gray-600">Paste a valid PDF URL below to download</p>
+
+    <input
+      type="url"
+      id="pdfUrl"
+      placeholder="Enter PDF URL here..."
+      class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400"
+    />
+
+    <button
+      onclick="downloadPDF()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl transition"
+    >
+      Download PDF
+    </button>
+
+    <p id="error" class="text-sm text-red-500 hidden mt-2">Please enter a valid PDF URL.</p>
+  </div>
+
+  <script>
+    function downloadPDF() {
+      const url = document.getElementById('pdfUrl').value.trim();
+      const error = document.getElementById('error');
+
+      // Validate URL
+      if (!url || !url.endsWith('.pdf')) {
+        error.classList.remove('hidden');
+        return;
+      }
+
+      error.classList.add('hidden');
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'downloaded.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+   <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+
+</body>
+</html>

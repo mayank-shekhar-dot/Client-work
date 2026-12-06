@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FitLife - Professional Fitness Planner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #fdfdfd;
+    color: #222;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Container */
+  .container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-grow: 1;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(120deg, #4c6ef5, #15aabf);
+    padding: 26px 0;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 10px rgba(21,170,191,0.6);
+  }
+  header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    font-weight: 700;
+    font-size: 2rem;
+    letter-spacing: 1.2px;
+  }
+  nav a {
+    margin-left: 30px;
+    font-weight: 600;
+    font-size: 1rem;
+    color: white;
+    transition: opacity 0.3s ease;
+  }
+  nav a:hover {
+    opacity: 0.8;
+  }
+
+  /* Hero Section */
+  .hero {
+    background: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1350&q=90') center center/cover no-repeat;
+    height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    padding: 0 20px;
+    position: relative;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 20, 20, 0.55);
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    max-width: 800px;
+    z-index: 1;
+  }
+  .hero-content h2 {
+    font-size: 3.6rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.7);
+  }
+  .hero-content p {
+    font-size: 1.4rem;
+    margin-bottom: 30px;
+    text-shadow: 1px 1px 8px rgba(0,0,0,0.6);
+  }
+  .hero-content button {
+    background: #15aabf;
+    border: none;
+    padding: 16px 50px;
+    color: white;
+    font-weight: 700;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(21, 170, 191, 0.5);
+    transition: background 0.3s ease;
+  }
+  .hero-content button:hover {
+    background: #1097a7;
+  }
+
+  /* Sections */
+  section {
+    padding: 65px 0;
+  }
+  section h3 {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 50px;
+    color: #0c243c;
+    letter-spacing: 1.1px;
+  }
+
+  /* Programs */
+  .programs {
+    display: flex;
+    gap: 38px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .program {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.09);
+    flex: 1 1 320px;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    cursor: default;
+    position: relative;
+  }
+  .program:hover {
+    transform: translateY(-12px);
+  }
+  .program img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+  }
+  .program-content {
+    padding: 28px 30px 32px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .program-content h4 {
+    font-size: 1.7rem;
+    margin-bottom: 14px;
+    color: #1e3a65;
+  }
+  .program-content p {
+    flex-grow: 1;
+    font-size: 1.1rem;
+    color: #426a86;
+    margin-bottom: 22px;
+  }
+  .program-content button {
+    background: #4c6ef5;
+    border: none;
+    padding: 14px 33px;
+    color: white;
+    font-weight: 700;
+    border-radius: 80px;
+    cursor: pointer;
+    align-self: flex-start;
+    box-shadow: 0 8px 17px rgba(76, 110, 245, 0.4);
+    transition: background 0.3s ease;
+  }
+  .program-content button:hover {
+    background: #364fc7;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1500; 
+    padding-top: 80px; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow-y: auto;
+    background-color: rgba(0,0,0,0.7);
+    font-size: 1rem;
+  }
+  .modal-content {
+    background-color: #fefefe;
+    margin: auto;
+    border-radius: 15px;
+    max-width: 760px;
+    padding: 30px 40px 40px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    line-height: 1.5;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h4 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    color: #1e3a65;
+  }
+  .close-btn {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #666;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    user-select: none;
+  }
+  .close-btn:hover {
+    color: #364fc7;
+  }
+  .modal-img {
+    max-width: 100%;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  }
+  .modal-desc p {
+    margin-bottom: 18px;
+    color: #3a566e;
+    font-size: 1.1rem;
+  }
+  .modal-desc ul {
+    list-style: disc inside;
+    margin-bottom: 20px;
+    color: #345678;
+    font-weight: 600;
+  }
+  .instructions-container {
+    margin-top: 16px;
+  }
+
+  /* Slideshow container */
+  .slideshow {
+    position: relative;
+    background: #f7fafc;
+    border-radius: 14px;
+    padding: 18px 28px 30px;
+    box-shadow: 0 8px 15px rgba(21, 170, 191, 0.18);
+    user-select: none;
+  }
+  .slide {
+    display: none;
+    text-align: left;
+  }
+  .slide.active {
+    display: block;
+    animation: fadeInSlide 0.6s ease forwards;
+  }
+  @keyframes fadeInSlide {
+    0% {opacity: 0; transform: translateY(20px);}
+    100% {opacity:1; transform: translateY(0);}
+  }
+
+  /* Slide text */
+  .slide h5 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+    color: #2d4263;
+  }
+  .slide p {
+    font-size: 1rem;
+    color: #536f8c;
+    margin-bottom: 18px;
+  }
+
+  /* Slide images */
+  .slide img {
+    max-width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    margin-bottom: 18px;
+  }
+
+  /* Slideshow navigation */
+  .slide-nav {
+    text-align: center;
+    margin-top: 12px;
+  }
+  .nav-btn {
+    display: inline-block;
+    background: #4c6ef5;
+    color: white;
+    border: none;
+    font-weight: 700;
+    padding: 8px 18px;
+    font-size: 1rem;
+    border-radius: 55px;
+    cursor: pointer;
+    margin: 0 6px;
+    box-shadow: 0 6px 14px rgba(76, 110, 245, 0.45);
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  .nav-btn:hover {
+    background: #364fc7;
+  }
+  .nav-btn[disabled] {
+    background: #9aa6e4;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  /* Monthly Plan Styles */
+  .monthly-plan {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.1);
+    max-width: 920px;
+    margin: 40px auto 0;
+    padding: 35px 25px;
+  }
+  .monthly-plan h4 {
+    text-align: center;
+    font-size: 2.1rem;
+    margin-bottom: 36px;
+    color: #2c4779;
+    letter-spacing: 0.8px;
+  }
+  .monthly-plan table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    font-size: 1rem;
+  }
+  .monthly-plan thead th {
+    background: #4c6ef5;
+    color: white;
+    padding: 14px 12px;
+    font-weight: 600;
+    border-radius: 12px 12px 0 0;
+  }
+  .monthly-plan tbody td {
+    padding: 17px 14px;
+    background: #f6f9ff;
+    color: #2f466f;
+    border-left: 4px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease, border-left-color 0.3s ease;
+    border-radius: 0 12px 12px 0;
+  }
+  .monthly-plan tbody td.rest {
+    color: #6a7a96;
+    font-style: italic;
+    background: #e5ebfe;
+    cursor: default;
+  }
+  .monthly-plan tbody tr:hover td:not(.rest) {
+    background: #dfe7ff;
+  }
+  .monthly-plan tbody td.completed {
+    background: #4c6ef5;
+    color: white;
+    font-weight: 700;
+    border-left-color: #364fc7;
+  }
+
+  /* Completion Message */
+  .completion-status {
+    margin: 20px auto 0;
+    max-width: 920px;
+    font-size: 1.2rem;
+    color: #15457e;
+    text-align: center;
+    font-weight: 600;
+  }
+  .completion-message {
+    margin-top: 6px;
+    font-size: 1rem;
+    color: #4c6ef5;
+    font-style: italic;
+  }
+
+  /* Motivational Quote */
+  .motivational-quote {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #405781;
+    font-style: italic;
+    margin: 50px 10px 40px 10px;
+    user-select: none;
+  }
+
+  /* Subscription Section */
+  .subscribe {
+    background: linear-gradient(120deg, #15aabf, #4c6ef5);
+    border-radius: 25px;
+    padding: 45px 35px;
+    box-shadow: 0 18px 40px rgba(21, 170, 191, 0.65);
+    max-width: 620px;
+    margin: 0 auto 50px auto;
+    color: white;
+    text-align: center;
+  }
+  .subscribe h3 {
+    margin-bottom: 25px;
+    font-size: 2.4rem;
+    letter-spacing: 0.9px;
+    font-weight: 700;
+  }
+  .subscribe p {
+    font-size: 1.3rem;
+    margin-bottom: 38px;
+    font-weight: 400;
+    font-style: normal;
+  }
+  .subscribe form {
+    display: flex;
+    justify-content: center;
+    gap: 19px;
+  }
+  .subscribe input[type="email"] {
+    flex: 1;
+    padding: 18px 25px;
+    border-radius: 50px;
+    border: none;
+    font-size: 1.1rem;
+  }
+  .subscribe button {
+    padding: 18px 40px;
+    border-radius: 50px;
+    border: none;
+    background: white;
+    color: #15aabf;
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    box-shadow: 0 10px 25px rgba(255,255,255,0.7);
+  }
+  .subscribe button:hover {
+    background: #e6f6f9;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px 0;
+    color: #66789a;
+    font-weight: 300;
+    font-size: 0.95rem;
+    background: #f0f4f8;
+    user-select: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 850px) {
+    .programs {
+      flex-direction: column;
+      align-items: center;
+    }
+    .monthly-plan {
+      width: 95%;
+    }
+    section h3 {
+      font-size: 2rem;
+      margin-bottom: 40px;
+    }
+    .modal-content {
+      padding: 25px 20px 30px;
+      max-width: 90vw;
+      font-size: 0.95rem;
+    }
+    .modal-content h4 {
+      font-size: 1.7rem;
+    }
+    header .container {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    nav a {
+      margin-left: 18px;
+      font-size: 0.95rem;
+      padding: 7px 10px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-content h2 {
+      font-size: 2.4rem;
+    }
+    .hero-content p {
+      font-size: 1rem;
+    }
+    .hero-content button {
+      font-size: 1rem;
+      padding: 12px 30px;
+    }
+    .monthly-plan h4 {
+      font-size: 1.6rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>FitLife</h1>
+    <nav>
+      <a href="#men">Men</a>
+      <a href="#women">Women</a>
+      <a href="#subscribe">Subscribe</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <h2>Get Fit, Stay Strong</h2>
+    <p>Your journey to a healthier, stronger you starts here.</p>
+    <button onclick="document.getElementById('subscribe').scrollIntoView({behavior:'smooth'})">Join Now</button>
+  </div>
+</section>
+
+<section id="men" class="container" aria-label="Fitness programs for men">
+  <h3>Fitness Programs for Men</h3>
+  <div class="programs" role="list">
+    <article class="program" role="listitem" tabindex="0" aria-labelledby="strength-title" aria-describedby="strength-desc">
+      <img src="https://images.unsplash.com/photo-1594737625785-d4805515a882?auto=format&fit=crop&w=800&q=80" alt="Man doing Strength Training" loading="lazy" />
+      <div class="program-content">
+        <h4 id="strength-title">Strength Training</h4>
+        <p id="strength-desc">Build muscle, increase strength, and improve performance with tailored strength programs.</p>
+        <button aria-haspopup="dialog" data-program="strength">Learn More</button>
+      </div>
+    </article>
+    <article class="program" role="listitem" tabindex="0" aria-labelledby="hiit-title" aria-describedby="hiit-desc">
+      <img src="https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=800&q=80" alt="Man doing HIIT Workout" loading="lazy" />
+      <div class="program-content">
+        <h4 id="hiit-title">HIIT Workouts</h4>
+        <p id="hiit-desc">High-intensity interval training to burn fat and boost your metabolism efficiently.</p>
+        <button aria-haspopup="dialog" data-program="hiit">Learn More</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="monthly-plan" aria-label="Monthly workout plan for men">
+    <h4>Monthly Workout Plan for Men (30 Days)</h4>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col">Workout</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows populated by JS -->
+      </tbody>
+    </table>
+    <div class="completion-status" aria-live="polite" aria-atomic="true" role="region">
+      <div class="completion-message" id="completion-message"></div>
+    </div>
+  </div>
+</section>
+
+<section id="women" class="container" aria-label="Fitness programs for women">
+  <h3>Fitness Programs for Women</h3>
+  <div class="programs" role="list">
+    <article class="program" role="listitem" tabindex="0" aria-labelledby="yoga-title" aria-describedby="yoga-desc">
+      <img src="https://images.unsplash.com/photo-1526403223151-1e2c24987e0b?auto=format&fit=crop&w=800&q=80" alt="Woman doing Yoga and Flexibility exercises" loading="lazy" />
+      <div class="program-content">
+        <h4 id="yoga-title">Yoga & Flexibility</h4>
+        <p id="yoga-desc">Increase flexibility, reduce stress, and improve balance with calming yoga sessions.</p>
+        <button aria-haspopup="dialog" data-program="yoga">Learn More</button>
+      </div>
+    </article>
+    <article class="program" role="listitem" tabindex="0" aria-labelledby="cardio-title" aria-describedby="cardio-desc">
+      <img src="https://images.unsplash.com/photo-1546484959-fb94d89ff8c7?auto=format&fit=crop&w=800&q=80" alt="Woman doing Cardio training" loading="lazy" />
+      <div class="program-content">
+        <h4 id="cardio-title">Cardio Training</h4>
+        <p id="cardio-desc">Enhance endurance and heart health with fun and effective cardio workouts.</p>
+        <button aria-haspopup="dialog" data-program="cardio">Learn More</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="monthly-plan" aria-label="Monthly workout plan for women">
+    <h4>Monthly Workout Plan for Women (30 Days)</h4>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col">Workout</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows populated by JS -->
+      </tbody>
+    </table>
+    <div class="completion-status" aria-live="polite" aria-atomic="true" role="region">
+      <div class="completion-message" id="completion-message-women"></div>
+    </div>
+  </div>
+</section>
+
+<section class="motivational-quote" aria-label="Motivational quote">
+  "Push yourself, because no one else is going to do it for you."
+</section>
+
+<section id="subscribe" class="subscribe" aria-label="Subscribe section">
+  <h3>Subscribe for Fitness Tips</h3>
+  <p>Get expert advice, workout plans, and healthy living tips delivered to your inbox.</p>
+  <form id="subscribe-form" aria-describedby="sub-msg">
+    <input type="email" id="email" placeholder="Enter your email" aria-required="true" aria-label="Email Address" required />
+    <button type="submit">Subscribe</button>
+  </form>
+  <p id="sub-msg" style="margin-top:15px;"></p>
+</section>
+
+<footer>
+  &copy; 2024 FitLife. All Rights Reserved.
+</footer>
+
+<!-- Modal for Learn More -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 id="modal-title">Title Here</h4>
+      <span class="close-btn" role="button" tabindex="0" aria-label="Close modal">&times;</span>
+    </div>
+    <img id="modal-img" class="modal-img" src="" alt="" />
+    <div id="modal-desc" class="modal-desc">
+      <!-- Description will be injected -->
+    </div>
+    <!-- Slideshow for detailed instructions -->
+    <div class="instructions-container" aria-live="polite" aria-atomic="true">
+      <div class="slideshow" aria-label="Instructions slideshow">
+        <!-- Slides injected dynamically -->
+      </div>
+      <div class="slide-nav">
+        <button type="button" class="nav-btn" id="prev-slide" aria-label="Previous instruction" disabled>Prev</button>
+        <button type="button" class="nav-btn" id="next-slide" aria-label="Next instruction">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="help-section" aria-label="Help Section">
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:contactmayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h6>Follow Us</h6>
+    <div class="social-links">
+        <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo" />
+        </a>
+        <p>Follow us on youtube:- MD coder</p>
+        
+    </div>
+<script>
+  // Program Details with Yoga poses and animation instructions
+  const programDetails = {
+    strength: {
+      title: "Strength Training",
+      img: "https://images.unsplash.com/photo-1594737625785-d4805515a882?auto=format&fit=crop&w=1000&q=80",
+      alt: "Man lifting weights for strength training",
+      description: `Strength training is essential for building muscle, improving bone density, and boosting metabolism.
+      It involves exercises like squats, deadlifts, bench presses, and pull-ups. Start with lighter weights and gradually increase. Focus on proper form to prevent injury.
+      Consistency and progressive overload are keys to success. Typical sessions last 45-60 minutes with rest between sets.`,
+      instructions: [
+        {
+          title: "How to Do Strength Training",
+          text: "Use proper form with controlled movements; warm up before starting. Start with compound moves like squats and deadlifts, focusing on form.",
+          img: "https://images.unsplash.com/photo-1594737625785-d4805515a882?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "What Happens If You Do It?",
+          text: "Builds muscle mass, enhances strength, boosts metabolism, and improves overall fitness.",
+          img: "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "Common Mistakes",
+          text: "Using too heavy weights without proper form, skipping warm-ups, neglecting rest days, lifting too fast.",
+          img: "https://images.unsplash.com/photo-1526403223151-1e2c24987e0b?auto=format&fit=crop&w=600&q=60"
+        }
+      ]
+    },
+    hiit: {
+      title: "HIIT Workouts",
+      img: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=1000&q=80",
+      alt: "Man doing high-intensity interval training",
+      description: `High-Intensity Interval Training (HIIT) combines intense bursts of exercise with short recovery periods. 
+      It’s effective to burn fat, improve cardiovascular fitness, and endurance in a short time. Common HIIT moves include burpees, sprints, jump squats, and mountain climbers.
+      Sessions usually last 20-30 minutes. Make sure to warm-up before and cool down after. HIIT pushes your limits but listen to your body to avoid overtraining.`,
+      instructions: [
+        {
+          title: "How to Do HIIT Workouts",
+          text: "Alternate between 20-40 seconds of maximum effort exercises and 10-20 seconds rest or low-intensity moves.",
+          img: "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "What Happens If You Do It?",
+          text: "Efficient fat burning, improves cardiovascular health, increases endurance and metabolism.",
+          img: "https://images.unsplash.com/photo-1526403223151-1e2c24987e0b?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "Common Mistakes",
+          text: "Skipping warm-up/cool-down, overtraining, poor form during fast intervals, neglecting hydration.",
+          img: "https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=600&q=60"
+        }
+      ]
+    },
+    yoga: {
+      title: "Yoga & Flexibility",
+      img: "https://images.unsplash.com/photo-1526403223151-1e2c24987e0b?auto=format&fit=crop&w=1000&q=80",
+      alt: "Woman practicing yoga for flexibility",
+      description: `Yoga promotes flexibility, balance, and mental clarity. It helps reduce stress and improve posture.
+      Common poses include downward dog, warrior, cobra, and sun salutations.
+      Sessions vary from gentle stretching to power yoga and typically last 30-60 minutes.
+      Regular practice enhances muscle tone and body awareness.`,
+      yogaPoses: [
+        "Downward Dog",
+        "Warrior I",
+        "Warrior II",
+        "Cobra Pose",
+        "Child’s Pose",
+        "Bridge Pose",
+        "Triangle Pose",
+        "Seated Forward Fold",
+        "Cat-Cow Pose",
+        "Sun Salutations"
+      ],
+      instructions: [
+        {
+          title: "How to Do Yoga & Flexibility",
+          text: "Focus on steady breathing and mindful movement. Hold each pose gently, breathe deeply, and align your body properly.",
+          img: "https://images.unsplash.com/photo-1540206395-68808572332f?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "What Happens If You Do It?",
+          text: "Improves muscle flexibility, relieves tension, reduces stress, enhances posture and mind-body connection.",
+          img: "https://images.unsplash.com/photo-1596464716124-667aa1cbe10a?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "Common Mistakes",
+          text: "Forcing into poses, shallow breathing, holding breath, neglecting alignment, rushing transitions.",
+          img: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=60"
+        }
+      ]
+    },
+    cardio: {
+      title: "Cardio Training",
+      img: "https://images.unsplash.com/photo-1546484959-fb94d89ff8c7?auto=format&fit=crop&w=1000&q=80",
+      alt: "Woman running for cardio training",
+      description: `Cardiovascular exercise improves heart and lung health while helping burn calories. Activities include running, cycling, swimming, or dance-based workouts.
+      Aim for at least 150 minutes of moderate cardio per week.
+      Cardio improves endurance, mood, and helps manage weight.
+      Vary intensity and duration for maximum benefits.`,
+      instructions: [
+        {
+          title: "How to Do Cardio Training",
+          text: "Choose a cardio exercise you enjoy. Warm-up before starting, maintain moderate intensity for endurance, and cool down afterwards.",
+          img: "https://images.unsplash.com/photo-1546484959-fb94d89ff8c7?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "What Happens If You Do It?",
+          text: "Improves heart health, boosts stamina, burns calories, and elevates mood and mental acuity.",
+          img: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=60"
+        },
+        {
+          title: "Common Mistakes",
+          text: "Skipping warm-up and cool-down, poor footwear, improper pacing, ignoring pain signals.",
+          img: "https://images.unsplash.com/photo-1534258936925-0d8a0cb8f231?auto=format&fit=crop&w=600&q=60"
+        }
+      ]
+    }
+  };
+
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalImg = document.getElementById('modal-img');
+  const modalDesc = document.getElementById('modal-desc');
+  const closeBtn = modal.querySelector('.close-btn');
+
+  // Slideshow elements and state
+  const slideshow = modal.querySelector('.slideshow');
+  const prevBtn = document.getElementById('prev-slide');
+  const nextBtn = document.getElementById('next-slide');
+  let currentSlideIndex = 0;
+  let currentSlides = [];
+
+  // Show modal on Learn More click
+  document.querySelectorAll('.program-content button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const progKey = btn.getAttribute('data-program');
+      if (progKey && programDetails[progKey]) {
+        const details = programDetails[progKey];
+        modalTitle.textContent = details.title;
+        modalImg.src = details.img;
+        modalImg.alt = details.alt;
+
+        // Prepare description and yoga poses if any
+        let descHtml = `<p>${details.description}</p>`;
+        if (progKey === 'yoga' && details.yogaPoses && details.yogaPoses.length) {
+          descHtml += `<p><strong>Common Yoga Poses:</strong></p><ul>`;
+          details.yogaPoses.forEach(pose => {
+            descHtml += `<li>${pose}</li>`;
+          });
+          descHtml += `</ul>`;
+        }
+        modalDesc.innerHTML = descHtml;
+
+        // Setup slideshow instructions
+        setupSlideshow(details.instructions || []);
+
+        modal.style.display = 'block';
+        closeBtn.focus();
+      }
+    });
+  });
+
+  // Build slideshow content
+  function setupSlideshow(instructions) {
+    slideshow.innerHTML = '';
+    currentSlides = instructions || [];
+    currentSlideIndex = 0;
+    if (currentSlides.length === 0) {
+      slideshow.style.display = 'none';
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      return;
+    }
+    slideshow.style.display = 'block';
+    currentSlides.forEach((slide, i) => {
+      const slideDiv = document.createElement('div');
+      slideDiv.classList.add('slide');
+      if (i === 0) slideDiv.classList.add('active');
+      slideDiv.innerHTML = `
+        <h5>${slide.title}</h5>
+        <img src="${slide.img}" alt="${slide.title}" loading="lazy" />
+        <p>${slide.text}</p>
+      `;
+      slideshow.appendChild(slideDiv);
+    });
+    updateSlideNav();
+  }
+
+  // Update navigation buttons based on current index
+  function updateSlideNav() {
+    prevBtn.disabled = currentSlideIndex === 0;
+    nextBtn.disabled = currentSlideIndex === currentSlides.length - 1;
+    // Update aria-live announcement
+    slideshow.setAttribute('aria-label', `Instructions slideshow, slide ${currentSlideIndex + 1} of ${currentSlides.length}`);
+  }
+
+  // Change slide function
+  function changeSlide(offset) {
+    const slides = slideshow.querySelectorAll('.slide');
+    slides[currentSlideIndex].classList.remove('active');
+    currentSlideIndex += offset;
+    if (currentSlideIndex < 0) currentSlideIndex = 0;
+    if (currentSlideIndex >= slides.length) currentSlideIndex = slides.length -1;
+    slides[currentSlideIndex].classList.add('active');
+    updateSlideNav();
+  }
+
+  prevBtn.addEventListener('click', () => changeSlide(-1));
+  nextBtn.addEventListener('click', () => changeSlide(1));
+
+  // Close modal
+  closeBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+  closeBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      closeBtn.click();
+    }
+  });
+
+  // Close modal on outside click
+  window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = 'none';
+    }
+  });
+  // Close modal on Escape key
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.style.display === 'block') {
+      modal.style.display = 'none';
+    }
+  });
+
+  // Monthly Plans Data with rest days
+  const menPlan = [
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest",
+    "Strength Training", "HIIT Workouts", "Rest"
+  ];
+
+  const womenPlan = [
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest",
+    "Yoga & Flexibility", "Cardio Training", "Rest"
+  ];
+
+  // Fill tables for men and women plans
+  function fillPlanTable(tableBody, plan) {
+    plan.forEach((workout, index) => {
+      const tr = document.createElement('tr');
+      const dayTd = document.createElement('td');
+      dayTd.textContent = index + 1;
+      dayTd.setAttribute('data-day', index + 1);
+      dayTd.tabIndex = 0;
+      dayTd.setAttribute('role', 'button');
+      dayTd.setAttribute('aria-pressed', 'false');
+      dayTd.setAttribute('aria-label', `Day ${index + 1} workout: ${workout}. Mark as completed`);
+      const workoutTd = document.createElement('td');
+      workoutTd.textContent = workout;
+      if (workout === "Rest") {
+        workoutTd.classList.add('rest');
+        dayTd.style.cursor = 'default';
+        dayTd.removeAttribute('tabindex');
+        dayTd.removeAttribute('role');
+        dayTd.removeAttribute('aria-pressed');
+        dayTd.removeAttribute('aria-label');
+      }
+      tr.appendChild(dayTd);
+      tr.appendChild(workoutTd);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  const menTableBody = document.querySelector('#men table tbody');
+  const womenTableBody = document.querySelector('#women table tbody');
+
+  fillPlanTable(menTableBody, menPlan);
+  fillPlanTable(womenTableBody, womenPlan);
+
+  // Track progress in localStorage (separate keys)
+  function getCompletedDays(key) {
+    const stored = localStorage.getItem(key);
+    if (!stored) return new Set();
+    try {
+      const arr = JSON.parse(stored);
+      return new Set(arr);
+    } catch {
+      return new Set();
+    }
+  }
+  function saveCompletedDays(key, set) {
+    localStorage.setItem(key, JSON.stringify(Array.from(set)));
+  }
+
+  const menCompleted = getCompletedDays('fitlife-men-completed');
+  const womenCompleted = getCompletedDays('fitlife-women-completed');
+
+  function updateCompletionUI(tableBody, completedSet) {
+    const rows = tableBody.querySelectorAll('tr');
+    rows.forEach(row => {
+      const dayTd = row.children[0];
+      const dayNum = dayTd.getAttribute('data-day');
+      if (dayNum && completedSet.has(dayNum)) {
+        dayTd.classList.add('completed');
+        dayTd.setAttribute('aria-pressed', 'true');
+      } else {
+        dayTd.classList.remove('completed');
+        dayTd.setAttribute('aria-pressed', 'false');
+      }
+    });
+  }
+
+  updateCompletionUI(menTableBody, menCompleted);
+  updateCompletionUI(womenTableBody, womenCompleted);
+
+  function updateStatusMessage(completedSet, planLength, messageElem) {
+    const completedCount = completedSet.size;
+    const remaining = planLength - completedCount;
+    if (remaining === 0) {
+      messageElem.innerHTML = "🎉 Congratulations! You have completed all workout days this month! Keep the momentum going! 💪";
+    } else {
+      messageElem.innerHTML = `You have completed <strong>${completedCount}</strong> days. <strong>${remaining}</strong> days left. Keep pushing! 🚀`;
+    }
+  }
+
+  const menMessage = document.getElementById('completion-message');
+  const womenMessage = document.getElementById('completion-message-women');
+  updateStatusMessage(menCompleted, menPlan.length, menMessage);
+  updateStatusMessage(womenCompleted, womenPlan.length, womenMessage);
+
+  menTableBody.addEventListener('click', e => {
+    if(e.target.tagName === 'TD') handleDayClick(e.target, menCompleted, 'fitlife-men-completed', menTableBody, menPlan, menMessage);
+  });
+  menTableBody.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'TD') {
+      e.preventDefault();
+      handleDayClick(e.target, menCompleted, 'fitlife-men-completed', menTableBody, menPlan, menMessage);
+    }
+  });
+
+  womenTableBody.addEventListener('click', e => {
+    if(e.target.tagName === 'TD') handleDayClick(e.target, womenCompleted, 'fitlife-women-completed', womenTableBody, womenPlan, womenMessage);
+  });
+  womenTableBody.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'TD') {
+      e.preventDefault();
+      handleDayClick(e.target, womenCompleted, 'fitlife-women-completed', womenTableBody, womenPlan, womenMessage);
+    }
+  });
+
+  function handleDayClick(dayTd, completedSet, storageKey, tableBody, plan, messageElem) {
+    const dayNum = dayTd.getAttribute('data-day');
+    if (!dayNum) return;
+    const workout = dayTd.nextElementSibling.textContent;
+    if (workout === "Rest") {
+      alert("Rest day! Take some time to recover and prepare for your next workout.");
+      return;
+    }
+    if (completedSet.has(dayNum)) {
+      if (confirm(`Day ${dayNum} already marked completed. Do you want to mark it as incomplete?`)) {
+        completedSet.delete(dayNum);
+      }
+    } else {
+      completedSet.add(dayNum);
+      alert(`Great! You have completed Day ${dayNum}: ${workout}. Keep it up!`);
+    }
+    saveCompletedDays(storageKey, completedSet);
+    updateCompletionUI(tableBody, completedSet);
+    updateStatusMessage(completedSet, plan.length, messageElem);
+  }
+
+  // Subscription form
+  document.getElementById('subscribe-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const emailInput = document.getElementById('email');
+    const msgElem = document.getElementById('sub-msg');
+    if (emailInput.value && emailInput.checkValidity()) {
+      msgElem.style.color = '#a7f3d0';
+      msgElem.textContent = `Thank you for subscribing, ${emailInput.value}! Stay motivated!`;
+      emailInput.value = '';
+    } else {
+      msgElem.style.color = '#ff6b6b';
+      msgElem.textContent = 'Please enter a valid email address.';
+    }
+  });
+</script>
+<body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

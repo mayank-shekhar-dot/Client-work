@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Word Generator</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #eef2ff, #f0fdf4);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center space-y-6">
+    <h1 class="text-3xl font-bold text-gray-800">Random Word Generator</h1>
+
+    <div id="wordDisplay" class="text-4xl font-semibold text-indigo-600 min-h-[48px] transition-all duration-300">
+      —
+    </div>
+
+    <button 
+      onclick="generateWord()" 
+      class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-xl transition-all duration-200 shadow-md">
+      Generate
+    </button>
+
+    <div>
+      <h2 class="text-sm text-gray-500 mb-2">Last Words</h2>
+      <div id="wordHistory" class="flex flex-wrap gap-2 justify-center text-sm text-gray-700 max-h-40 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    const wordList = [
+      "apple", "banana", "carrot", "dragon", "elephant", "falcon", "guitar", "hotel", "ice", "jungle",
+      "kite", "lion", "moon", "notebook", "ocean", "pizza", "queen", "robot", "sun", "tiger",
+      "umbrella", "violin", "whale", "xylophone", "yogurt", "zebra", "anchor", "bottle", "cloud", "door",
+      "eagle", "forest", "gold", "hammer", "island", "jewel", "key", "lamp", "mountain", "nest",
+      "orange", "pearl", "quilt", "rose", "stone", "tree", "unicorn", "vase", "window", "zipper"
+      // Add more words for variety
+    ];
+
+    const history = [];
+
+    function generateWord() {
+      let word;
+      let attempts = 0;
+      do {
+        word = wordList[Math.floor(Math.random() * wordList.length)];
+        attempts++;
+      } while (history.includes(word) && attempts < 1000);
+
+      // Display the word
+      document.getElementById("wordDisplay").textContent = word;
+
+      // Update history
+      history.unshift(word);
+      if (history.length > 500) history.pop();
+
+      // Update history view
+      const wordHistoryDiv = document.getElementById("wordHistory");
+      wordHistoryDiv.innerHTML = history.slice(1, 20).map(w => `<span class="bg-gray-100 px-2 py-1 rounded-md">${w}</span>`).join('');
+    }
+  </script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global Travel Guide - 100 Countries</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      font-family: 'Roboto', sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #222;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: #003366;
+      color: white;
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      user-select: none;
+    }
+    nav {
+      background-color: #004080;
+      display: flex;
+      justify-content: center;
+      padding: 0.6rem;
+    }
+    nav select {
+      font-size: 1rem;
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      width: 280px;
+      max-width: 90vw;
+    }
+    main {
+      flex-grow: 1;
+      padding: 2rem 3rem;
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3 {
+      color: #003366;
+      margin-bottom: 1rem;
+      user-select: none;
+    }
+    section {
+      margin-bottom: 2rem;
+    }
+    ul {
+      margin-left: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    li {
+      margin-bottom: 0.5rem;
+    }
+    footer {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 1rem 2rem;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    a {
+      color: #007acc;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    p {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>Global Travel Guide - Explore 100 Countries</header>
+  <nav>
+    <select id="countrySelect" aria-label="Select a country">
+      <option value="">-- Select a Country --</option>
+      <option value="japan">Japan</option>
+      <option value="france">France</option>
+      <option value="brazil">Brazil</option>
+      <option value="egypt">Egypt</option>
+      <option value="canada">Canada</option>
+      <option value="india">India</option>
+      <option value="germany">Germany</option>
+      <option value="southafrica">South Africa</option>
+      <option value="australia">Australia</option>
+      <option value="mexico">Mexico</option>
+      <!-- Add more countries here -->
+    </select>
+  </nav>
+
+  <main id="content">
+    <h1>Welcome to the Global Travel Guide</h1>
+    <p>Select a country from above to explore its rules, history, best places, dangers, and travel tips.</p>
+  </main>
+
+  <footer>&copy; 2025 Global Travel Guide. All rights reserved.</footer>
+
+  <script>
+    const countryData = {
+      japan: {
+        history: "Japan has a rich history of samurai culture and rapid modernization after the Meiji Restoration.",
+        rules: "No tipping required. Remove shoes indoors. Quiet in public transport. Strict drug laws.",
+        bestPlaces: ["Tokyo Tower", "Kyoto Temples", "Mount Fuji", "Osaka Castle"],
+        dangers: "Natural disasters like earthquakes and typhoons.",
+        dos: ["Respect customs", "Use public transport", "Try local cuisine"],
+        donts: ["Don't tip", "Don't eat while walking", "Don't speak loudly on trains"],
+      },
+      france: {
+        history: "France is known for its Renaissance art, the Enlightenment, and revolutionary history.",
+        rules: "Carry ID. Tipping customary but not mandatory. Smoking banned indoors.",
+        bestPlaces: ["Eiffel Tower", "Louvre Museum", "Versailles", "French Riviera"],
+        dangers: "Pickpocketing in tourist areas.",
+        dos: ["Learn basic French", "Visit museums", "Try local wine and cheese"],
+        donts: ["Don't flash valuables", "Don't enter private property uninvited"],
+      },
+      brazil: {
+        history: "Colonized by Portugal, Brazil is known for its cultural diversity and the Amazon.",
+        rules: "Be cautious with belongings, use registered taxis.",
+        bestPlaces: ["Rio de Janeiro", "Amazon Rainforest", "Iguazu Falls", "Salvador"],
+        dangers: "High crime in some urban areas.",
+        dos: ["Use official taxis", "Learn Portuguese basics", "Attend local festivals"],
+        donts: ["Don't walk alone at night", "Don't display valuables"],
+      },
+      egypt: {
+        history: "Ancient civilization known for pyramids, pharaohs, and the Nile.",
+        rules: "Dress modestly in rural/religious areas. Respect traditions.",
+        bestPlaces: ["Pyramids of Giza", "Luxor Temples", "Nile Cruises", "Cairo Museum"],
+        dangers: "Scams near tourist spots, hot climate.",
+        dos: ["Hire licensed guides", "Drink bottled water", "Respect religious sites"],
+        donts: ["Don't photograph military buildings", "Don't wear revealing clothes"],
+      },
+      canada: {
+        history: "Canada has indigenous roots, French and British colonial history, and strong multiculturalism.",
+        rules: "Respect wildlife and natural parks. Follow local laws strictly.",
+        bestPlaces: ["Niagara Falls", "Banff National Park", "Toronto CN Tower", "Old Quebec"],
+        dangers: "Wildlife encounters in wilderness areas.",
+        dos: ["Carry ID", "Dress for weather", "Explore outdoors"],
+        donts: ["Don't feed wildlife", "Don't litter"],
+      },
+      india: {
+        history: "Cradle of ancient civilizations, rich in diversity, spirituality, and colonial history.",
+        rules: "Dress modestly, especially in religious places. Avoid public displays of affection.",
+        bestPlaces: ["Taj Mahal", "Jaipur", "Kerala Backwaters", "Varanasi"],
+        dangers: "Traffic safety, petty theft, health risks in some areas.",
+        dos: ["Drink bottled water", "Use registered taxis", "Respect customs"],
+        donts: ["Don't drink tap water", "Don't disrespect religion"],
+      },
+      germany: {
+        history: "Central European country known for the Holy Roman Empire, World Wars, and reunification.",
+        rules: "Follow traffic rules, punctuality is valued.",
+        bestPlaces: ["Berlin Wall", "Neuschwanstein Castle", "Black Forest", "Cologne Cathedral"],
+        dangers: "Petty theft in crowded areas.",
+        dos: ["Be punctual", "Recycle waste", "Try local beer and sausages"],
+        donts: ["Don't jaywalk", "Don't be late for appointments"],
+      },
+      southafrica: {
+        history: "Rich history of apartheid, now a vibrant democracy with diverse cultures.",
+        rules: "Be vigilant about safety, especially in cities.",
+        bestPlaces: ["Kruger National Park", "Cape Town", "Table Mountain", "Robben Island"],
+        dangers: "Crime in urban areas.",
+        dos: ["Use guided tours", "Keep valuables secure", "Explore wildlife safaris"],
+        donts: ["Don't walk alone at night", "Don't display expensive items"],
+      },
+      australia: {
+        history: "Indigenous cultures, British colonization, and a modern multicultural nation.",
+        rules: "Respect wildlife, follow beach safety rules.",
+        bestPlaces: ["Sydney Opera House", "Great Barrier Reef", "Uluru", "Bondi Beach"],
+        dangers: "Dangerous wildlife, sun exposure.",
+        dos: ["Use sunscreen", "Follow local rules", "Explore nature parks"],
+        donts: ["Don't feed wildlife", "Don't swim in unsafe areas"],
+      },
+      mexico: {
+        history: "Known for ancient Aztec and Mayan civilizations and vibrant cultural heritage.",
+        rules: "Be cautious in certain areas, carry ID.",
+        bestPlaces: ["Chichen Itza", "Cancun", "Mexico City", "Tulum"],
+        dangers: "Crime in some regions, food safety.",
+        dos: ["Drink bottled water", "Use official taxis", "Try local cuisine"],
+        donts: ["Don't drink tap water", "Don't flash valuables"],
+      },
+    };
+
+    const select = document.getElementById('countrySelect');
+    const content = document.getElementById('content');
+
+    select.addEventListener('change', () => {
+      const country = select.value;
+      if (!country) {
+        content.innerHTML = `
+          <h1>Welcome to the Global Travel Guide</h1>
+          <p>Select a country from above to explore its rules, history, best places, dangers, and travel tips.</p>
+        `;
+        return;
+      }
+      const data = countryData[country];
+      if (!data) {
+        content.innerHTML = `<p>Data not available for this country yet.</p>`;
+        return;
+      }
+
+      content.innerHTML = `
+        <h1>${country.charAt(0).toUpperCase() + country.slice(1)}</h1>
+        <section>
+          <h2>History</h2>
+          <p>${data.history}</p>
+        </section>
+        <section>
+          <h2>Rules</h2>
+          <p>${data.rules}</p>
+        </section>
+        <section>
+          <h2>Best Places to Visit</h2>
+          <ul>${data.bestPlaces.map(place => `<li>${place}</li>`).join('')}</ul>
+        </section>
+        <section>
+          <h2>Dangers</h2>
+          <p>${data.dangers}</p>
+        </section>
+        <section>
+          <h2>Dos and Don'ts</h2>
+          <h3>Dos:</h3>
+          <ul>${data.dos.map(item => `<li>${item}</li>`).join('')}</ul>
+          <h3>Don'ts:</h3>
+          <ul>${data.donts.map(item => `<li>${item}</li>`).join('')}</ul>
+        </section>
+      `;
+    });
+  </script>
+  <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

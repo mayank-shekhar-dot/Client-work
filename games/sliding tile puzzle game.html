@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sliding Tile Puzzle Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@500&display=swap');
+
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    font-family: 'Rubik', sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    user-select: none;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    font-weight: 500;
+    font-size: 2.8rem;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(0,0,0,0.4);
+  }
+
+  #gameContainer {
+    background: #222355;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #board {
+    position: relative;
+    width: 360px;
+    height: 360px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    border-radius: 16px;
+    background: #171a3f;
+    box-shadow: inset 0 0 30px #3a3f7f;
+  }
+
+  .tile {
+    background: linear-gradient(145deg, #918da5, #bbb6e0);
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 2.8rem;
+    color: #2e2d45;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    box-shadow:
+      5px 5px 15px #5d5b77,
+      -5px -5px 15px #d3d0ff;
+    transition: transform 0.3s ease;
+  }
+
+  .tile.empty {
+    background: transparent;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  #controls {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    width: 360px;
+  }
+
+  #movesCount {
+    font-size: 1.3rem;
+    font-weight: 600;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.6));
+  }
+
+  #shuffleBtn {
+    background: #6c63ff;
+    padding: 12px 28px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: white;
+    box-shadow:
+      0 6px 20px #756ef6,
+      inset 0 -4px 14px #5d52ff;
+    transition: background 0.3s ease;
+    user-select: none;
+  }
+
+  #shuffleBtn:hover {
+    background: #5148e2;
+  }
+
+  #message {
+    margin-top: 20px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ffde59;
+    text-shadow: 0 0 10px #ffde59bb;
+    min-height: 30px;
+    text-align: center;
+  }
+
+</style>
+</head>
+<body>
+<h1>Sliding Tile Puzzle</h1>
+<div id="gameContainer">
+  <div id="board" aria-label="Sliding Tile Puzzle Board" role="grid"></div>
+  <div id="controls">
+    <div id="movesCount">Moves: 0</div>
+    <button id="shuffleBtn" aria-label="Shuffle Tiles">Shuffle</button>
+  </div>
+  <div id="message"></div>
+</div>
+
+<script>
+(() => {
+
+  const boardElem = document.getElementById('board');
+  const movesCountElem = document.getElementById('movesCount');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const messageElem = document.getElementById('message');
+
+  const SIZE = 4; // 4x4 grid
+  const NUM_TILES = SIZE * SIZE - 1; // 15 tiles + 1 empty
+
+  let tiles = []; // tile numbers with 0 representing empty
+  let moveCount = 0;
+
+  // Initialize solved puzzle state [1..15, 0 as empty]
+  function initTiles() {
+    tiles = [];
+    for (let i = 1; i <= NUM_TILES; i++) {
+      tiles.push(i);
+    }
+    tiles.push(0);
+  }
+
+  // Render board based on tiles array
+  function renderBoard() {
+    boardElem.innerHTML = '';
+    for(let i = 0; i < SIZE * SIZE; i++) {
+      const tileNum = tiles[i];
+      const tile = document.createElement('div');
+      tile.classList.add('tile');
+      tile.setAttribute('role', 'button');
+      tile.setAttribute('aria-label', tileNum ? `Tile ${tileNum}` : 'Empty space');
+      tile.setAttribute('tabindex', tileNum ? '0' : '-1');
+      if(tileNum === 0) {
+        tile.classList.add('empty');
+      } else {
+        tile.textContent = tileNum;
+        tile.addEventListener('click', () => onTileClick(i));
+        tile.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onTileClick(i);
+          }
+        });
+      }
+      boardElem.appendChild(tile);
+    }
+    movesCountElem.textContent = `Moves: ${moveCount}`;
+    messageElem.textContent = '';
+  }
+
+  // Find position of empty tile (0)
+  function findEmpty() {
+    return tiles.indexOf(0);
+  }
+
+  // Check if tile is adjacent to empty space
+  function isAdjacent(pos1, pos2) {
+    // Adjacent means up/down/left/right (not diagonal)
+    const diff = Math.abs(pos1 - pos2);
+    if(diff === SIZE) return true; // vertical neighbour
+    if(diff === 1) {
+      // Check row boundaries to avoid wrap around
+      return Math.floor(pos1 / SIZE) === Math.floor(pos2 / SIZE);
+    }
+    return false;
+  }
+
+  // Swap two tiles (positions)
+  function swapTiles(pos1, pos2){
+    const temp = tiles[pos1];
+    tiles[pos1] = tiles[pos2];
+    tiles[pos2] = temp;
+  }
+
+  // Handle tile click
+  function onTileClick(pos) {
+    const emptyPos = findEmpty();
+    if (isAdjacent(pos, emptyPos)) {
+      moveCount++;
+      swapTiles(pos, emptyPos);
+      renderBoard();
+      if (checkWin()) {
+        messageElem.textContent = `🎉 Congratulations! You solved the puzzle in ${moveCount} moves!`;
+      }
+    }
+  }
+
+  // Check if puzzle solved
+  function checkWin() {
+    for(let i = 0; i < NUM_TILES; i++) {
+      if(tiles[i] !== (i+1)) return false;
+    }
+    return tiles[NUM_TILES] === 0;
+  }
+
+  // Shuffle tiles with solvable configuration
+  function shuffleTiles() {
+    do {
+      tiles = shuffleArray(tiles);
+    } while(!isSolvable(tiles));
+    moveCount = 0;
+    renderBoard();
+  }
+
+  // Shuffle helper: Fisher-Yates
+  function shuffleArray(arr) {
+    let array = arr.slice();
+    let m = array.length, t, i;
+    while(m){
+      i = Math.floor(Math.random() * m--);
+      t = array[m];
+      array[m] = array[i];
+      array[i] = t;
+    }
+    return array;
+  }
+
+  // Count inversions in array (for solvability check)
+  function countInversions(array) {
+    let inv = 0;
+    let len = array.length;
+    for(let i=0; i < len-1; i++){
+      for(let j=i+1; j < len; j++){
+        if(array[i] && array[j] && array[i] > array[j]){
+          inv++;
+        }
+      }
+    }
+    return inv;
+  }
+
+  // Check if a tile arrangement is solvable:
+  // For even grid width (4): 
+  // - if blank on even row counting from bottom (1-based), then number of inversions must be odd
+  // - if blank on odd row from bottom, inversions must be even
+  // Refer https://en.wikipedia.org/wiki/15_puzzle#Solvability
+  function isSolvable(array) {
+    const inversions = countInversions(array);
+    const emptyIndex = array.indexOf(0);
+    const emptyRowFromBottom = SIZE - Math.floor(emptyIndex / SIZE);
+
+    if (SIZE % 2 === 0) {
+      if(emptyRowFromBottom % 2 === 0){
+        return inversions % 2 === 1;
+      } else {
+        return inversions % 2 === 0;
+      }
+    } else {
+      return inversions % 2 === 0;
+    }
+  }
+
+  // Init game
+  function init() {
+    initTiles();
+    shuffleTiles();
+  }
+
+  shuffleBtn.addEventListener('click', () => {
+    shuffleTiles();
+  });
+
+  init();
+})();
+</script>
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

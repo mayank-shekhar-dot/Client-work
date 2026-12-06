@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BMI Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Arial', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f0f4ff;
+      color: #333;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #304FFE;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .input-group input,
+    .gender-select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    .gender-container {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .gender-container label {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #304FFE;
+      margin: 0 5px;
+      cursor: pointer;
+      background: #e0e7ff;
+      font-weight: bold;
+    }
+
+    .gender-container input[type="radio"] {
+      display: none;
+    }
+
+    .gender-container input[type="radio"]:checked + label {
+      background-color: #304FFE;
+      color: #fff;
+    }
+
+    .result {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .result .bmi-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .result .bmi-category {
+      font-size: 1.3rem;
+      margin-top: 5px;
+      font-weight: bold;
+    }
+
+    .result .status {
+      font-size: 1rem;
+      color: #4caf50;
+    }
+
+    .bmi-meter {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      margin-top: 20px;
+    }
+
+    .arc {
+      width: 100%;
+      height: 100%;
+      border-top-left-radius: 200px;
+      border-top-right-radius: 200px;
+      background: linear-gradient(to right, #00BCD4 25%, #4CAF50 50%, #F44336 75%);
+    }
+
+    .needle {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      height: 80px;
+      background: #000;
+      transform-origin: bottom center;
+      transform: rotate(0deg);
+      transition: transform 0.5s ease;
+    }
+
+    .legend {
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+
+    .legend span {
+      display: block;
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>BMI Calculator</h1>
+
+    <div class="gender-container">
+      <input type="radio" id="male" name="gender" value="Male" checked />
+      <label for="male">Male</label>
+      <input type="radio" id="female" name="gender" value="Female" />
+      <label for="female">Female</label>
+    </div>
+
+    <div class="input-group">
+      <label for="height">Height (cm)</label>
+      <input type="number" id="height" placeholder="e.g. 180" />
+    </div>
+
+    <div class="input-group">
+      <label for="weight">Weight (kg)</label>
+      <input type="number" id="weight" placeholder="e.g. 70" />
+    </div>
+
+    <div class="input-group">
+      <label for="age">Age</label>
+      <input type="number" id="age" placeholder="e.g. 25" />
+    </div>
+
+    <button onclick="calculateBMI()" style="width: 100%; padding: 10px; font-size: 1rem; background: #304FFE; color: white; border: none; border-radius: 10px;">Calculate</button>
+
+    <div class="result" id="result" style="display: none;">
+      <div class="bmi-value" id="bmiValue">--</div>
+      <div class="bmi-category" id="bmiCategory">--</div>
+      <div class="status" id="statusText">--</div>
+    </div>
+
+    <div class="bmi-meter">
+      <div class="arc"></div>
+      <div class="needle" id="needle"></div>
+    </div>
+
+    <div class="legend">
+      <strong>Categories:</strong>
+      <span style="color: #00BCD4;">● Underweight: &lt; 18.5</span>
+      <span style="color: #4CAF50;">● Normal: 18.5 - 24.9</span>
+      <span style="color: orange;">● Overweight: 25 - 29.9</span>
+      <span style="color: red;">● Obese: 30+</span>
+    </div>
+  </div>
+  <div class="help-section" aria-label="Help Section">
+      <h2>Contact Information</h2>
+      <p>Email: <a href="mailto:mayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+      <h2>Customer Service</h2>
+      <p>Email: <a href="mailto:mayank@gmail.com" style="color: #aad8ff;">mayank@gmail.com</a></p>
+
+      <h2>Download Options</h2>
+      <p>Coming soon! Stay tuned for updates.</p>
+
+      <h2>Partnership</h2>
+      <p>For partnership inquiries, please contact us via email.</p>
+
+      <h2>Follow Us</h2>
+      <div class="social-links">
+        <a href="https://www.youtube.com/channel/YOUR_CHANNEL_ID" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YouTube Logo" />
+        </a>
+        <a href="https://www.instagram.com/MD_coder" target="_blank" rel="noopener noreferrer" aria-label="Instagram Profile">
+        </a>
+        <p> follow us on YOUTUBE :- MD coder</p>
+      </div>
+
+  <script>
+    function calculateBMI() {
+      const height = parseFloat(document.getElementById("height").value);
+      const weight = parseFloat(document.getElementById("weight").value);
+      const age = parseInt(document.getElementById("age").value);
+
+      if (!height || !weight || !age) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      const heightInMeters = height / 100;
+      const bmi = weight / (heightInMeters ** 2);
+      const roundedBMI = bmi.toFixed(1);
+
+      document.getElementById("result").style.display = "block";
+      document.getElementById("bmiValue").textContent = roundedBMI;
+
+      let category = "", color = "", status = "", angle = 0;
+
+      if (bmi < 18.5) {
+        category = "Underweight";
+        status = "Try to gain some weight";
+        color = "#00BCD4";
+        angle = -45;
+      } else if (bmi < 25) {
+        category = "Normal";
+        status = "Great!";
+        color = "#4CAF50";
+        angle = 0;
+      } else if (bmi < 30) {
+        category = "Overweight";
+        status = "Time to consider fitness";
+        color = "orange";
+        angle = 25;
+      } else {
+        category = "Obese";
+        status = "Health risk. Please consult doctor";
+        color = "red";
+        angle = 45;
+      }
+
+      document.getElementById("bmiCategory").textContent = category;
+      document.getElementById("bmiCategory").style.color = color;
+      document.getElementById("statusText").textContent = status;
+
+      const needle = document.getElementById("needle");
+      needle.style.transform = `rotate(${angle}deg)`;
+    }
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

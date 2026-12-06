@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Dashboard</title>
+    <style>
+        :root {
+            --bg-color-light: #f0f2f5;
+            --bg-color-dark: #1c1c2e;
+            --text-color-light: #333;
+            --text-color-dark: #ffffff;
+            --accent-color: #4caf50;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #2c2c3e;
+        }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color-light);
+            color: var(--text-color-light);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .card {
+            background: var(--card-bg-light);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: background 0.3s ease;
+        }
+        h2 {
+            margin-top: 0;
+        }
+        .theme-toggle {
+            margin: 10px 0;
+            cursor: pointer;
+            padding: 10px;
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .dark-theme {
+            background-color: var(--bg-color-dark);
+            color: var(--text-color-dark);
+        }
+        .dark-theme .card {
+            background: var(--card-bg-dark);
+        }
+        .quote {
+            font-style: italic;
+            margin: 10px 0;
+        }
+        .todo-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .todo-list li {
+            margin: 5px 0;
+        }
+        .todo-list input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        #calendarTable td {
+            padding: 2px 5px;
+            border: 1px solid #ccc;
+        }
+        #calendarTable th {
+            padding: 5px;
+            background-color: var(--accent-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="card" id="clock">
+            <h2>Clock</h2>
+            <div id="time"></div>
+        </div>
+        <div class="card" id="weather">
+            <h2>Weather</h2>
+            <p>🌤️ Sunny, 25°C</p>
+        </div>
+        <div class="card" id="todo">
+            <h2>To-Do List</h2>
+            <ul class="todo-list" id="todoList"></ul>
+            <input type="text" id="todoInput" placeholder="Add a new task">
+            <button onclick="addTodo()">Add</button>
+        </div>
+        <div class="card" id="notes">
+            <h2>Notes</h2>
+            <textarea id="notesInput" rows="5" placeholder="Write your notes here..."></textarea>
+        </div>
+        <div class="card" id="bookmarks">
+            <h2>Bookmarks</h2>
+            <ul>
+                <li><a href="https://www.google.com" target="_blank">Google</a></li>
+                <li><a href="https://www.github.com" target="_blank">GitHub</a></li>
+                <li><a href="https://www.stackoverflow.com" target="_blank">Stack Overflow</a></li>
+            </ul>
+        </div>
+        <div class="card" id="quote">
+            <h2>Daily Quote</h2>
+            <p class="quote" id="quoteText"></p>
+        </div>
+        <div class="card" id="calendar">
+            <h2>Calendar (2025-2026)</h2>
+            <p>📅 Select a month to view:</p>
+            <select id="monthSelect"></select>
+            <table id="calendarTable"></table>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">Toggle Dark/Light Theme</button>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('time').innerText = timeString;
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const task = input.value.trim();
+            if (task) {
+                const li = document.createElement('li');
+                li.innerHTML = `<input type="checkbox"> ${task}`;
+                document.getElementById('todoList').appendChild(li);
+                input.value = '';
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+        }
+
+        const quotes = [
+            "Believe in yourself.",
+            "Stay focused and never give up.",
+            "Every day is a fresh start.",
+            "Push yourself, because no one else is going to do it for you.",
+            "Great things never come from comfort zones.",
+            "Dream it. Wish it. Do it.",
+            "Success doesn’t just find you.",
+            "Don’t stop when you’re tired. Stop when you’re done.",
+            "Wake up with determination.",
+            "Be stronger than your excuses.",
+            "The key to success is to start before you’re ready.",
+            "You don’t need to see the whole staircase, just take the first step.",
+            "Little things make big days.",
+            "Don’t wait for opportunity. Create it.",
+            "Sometimes we’re tested not to show our weaknesses, but to discover our strengths.",
+            "The harder you work for something, the greater you’ll feel when you achieve it.",
+            "Dream bigger. Do bigger.",
+            "Don’t watch the clock; do what it does. Keep going.",
+            "A little progress each day adds up to big results.",
+            "It’s going to be hard, but hard does not mean impossible.",
+            "Push harder than yesterday if you want a different tomorrow.",
+            "Keep going. Everything you need will come to you at the perfect time.",
+            "Discipline is doing what needs to be done, even if you don’t want to do it.",
+            "Don’t limit your challenges. Challenge your limits.",
+            "Sometimes later becomes never. Do it now.",
+            "Success is what comes after you stop making excuses.",
+            "If it doesn’t challenge you, it won’t change you.",
+            "The pain you feel today will be the strength you feel tomorrow.",
+            "Doubt kills more dreams than failure ever will.",
+            "You are capable of amazing things.",
+            "Don’t be afraid to start over. It’s a chance to build something better.",
+            "Difficult roads often lead to beautiful destinations.",
+            "Success is not for the lazy.",
+            "Your only limit is your mind.",
+            "Push yourself because no one else is going to do it for you.",
+            "Make yourself proud.",
+            "Stay positive, work hard, make it happen.",
+            "A goal without a plan is just a wish.",
+            "One day or day one. You decide.",
+            "Small steps every day.",
+            "You don’t have to be great to start, but you have to start to be great.",
+            "Go the extra mile. It’s never crowded.",
+            "Don’t quit. Suffer now and live the rest of your life a champion.",
+            "Hustle in silence and let your success make the noise.",
+            "If you want it, work for it.",
+            "Discipline is the bridge between goals and accomplishment.",
+            "Great things take time.",
+            "Action is the foundational key to all success.",
+            "No pressure, no diamonds."
+        ];
+
+        function showQuote() {
+            const today = new Date();
+            const index = today.getDate() % quotes.length;
+            document.getElementById('quoteText').innerText = quotes[index];
+        }
+
+        function generateCalendar(year, month) {
+            const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            const table = document.getElementById("calendarTable");
+            table.innerHTML = "";
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const header = document.createElement("tr");
+            days.forEach(day => {
+                const th = document.createElement("th");
+                th.innerText = day;
+                header.appendChild(th);
+            });
+            table.appendChild(header);
+
+            let row = document.createElement("tr");
+            for (let i = 0; i < firstDay; i++) row.appendChild(document.createElement("td"));
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                if (row.children.length === 7) {
+                    table.appendChild(row);
+                    row = document.createElement("tr");
+                }
+                const td = document.createElement("td");
+                td.innerText = d;
+                row.appendChild(td);
+            }
+            table.appendChild(row);
+        }
+
+        function populateMonthSelect() {
+            const select = document.getElementById("monthSelect");
+            for (let year = 2025; year <= 2026; year++) {
+                for (let m = 0; m < 12; m++) {
+                    const option = document.createElement("option");
+                    option.value = `${year}-${m}`;
+                    option.text = `${year} - ${new Date(year, m).toLocaleString('default', { month: 'long' })}`;
+                    select.appendChild(option);
+                }
+            }
+            select.onchange = () => {
+                const [y, m] = select.value.split("-").map(Number);
+                generateCalendar(y, m);
+            };
+            select.selectedIndex = 0;
+            select.onchange();
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+        showQuote();
+        populateMonthSelect();
+    </script>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

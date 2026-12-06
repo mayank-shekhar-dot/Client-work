@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Typing Challenge Game</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffffcc;
+      --accent: #6366f1;
+      --text: #1f2937;
+      --success: #10b981;
+      --error: #ef4444;
+      --font: 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: linear-gradient(to right, #e0e7ff, #fdf2f8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .game-container {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .quote-display {
+      font-size: 1.3rem;
+      padding: 20px;
+      line-height: 2;
+      background: #f9fafb;
+      border-radius: 10px;
+      min-height: 140px;
+      margin-bottom: 20px;
+      transition: background 0.2s ease;
+    }
+
+    .quote-display.flash {
+      background: #dbeafe !important;
+    }
+
+    .quote-display span.correct {
+      color: var(--success);
+    }
+
+    .quote-display span.incorrect {
+      color: var(--error);
+      background: #fecaca;
+    }
+
+    .input-area {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #4338ca;
+    }
+
+    @media (max-width: 600px) {
+      .quote-display {
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Typing Challenge Game</h1>
+    <div class="quote-display" id="quoteDisplay"></div>
+    <input type="text" id="quoteInput" class="input-area" placeholder="Start typing here..." />
+    <div class="stats">
+      <div>⏱ Time: <span id="timer">0</span>s</div>
+      <div>⌨️ WPM: <span id="wpm">0</span></div>
+      <div>🎯 Accuracy: <span id="accuracy">100%</span></div>
+    </div>
+    <button onclick="restartGame()">🔁 Restart</button>
+  </div>
+
+  <script>
+    const QUOTES = [
+      "The quick brown fox jumps over the lazy dog.",
+      "Typing fast is a useful and impressive skill.",
+      "Practice makes perfect when it comes to typing.",
+      "JavaScript is the language of the web.",
+      "Discipline is choosing between what you want now and what you want most.",
+      "Typing games improve speed and accuracy in a fun way.",
+      "Success usually comes to those who are too busy to be looking for it.",
+      "Don’t watch the clock; do what it does. Keep going.",
+      "The only way to do great work is to love what you do.",
+      "Stay focused and never give up on your dreams.",
+      "Every step you take brings you closer to your goal.",
+      "Hard work beats talent when talent doesn’t work hard.",
+      "Stay positive, work hard, and make it happen.",
+      "Your limitation—it’s only your imagination.",
+      "Push yourself, because no one else is going to do it for you.",
+      "Great things never come from comfort zones.",
+      "Dream it. Wish it. Do it.",
+      "Success doesn’t just find you. You have to go out and get it.",
+      "The harder you work for something, the greater you’ll feel when you achieve it.",
+      "Don’t stop when you’re tired. Stop when you’re done.",
+      "Do something today that your future self will thank you for.",
+      "Little things make big days.",
+      "It’s going to be hard, but hard does not mean impossible.",
+      "Don’t wait for opportunity. Create it.",
+      "Sometimes later becomes never. Do it now.",
+      "Great minds discuss ideas; average minds discuss events; small minds discuss people.",
+      "Knowing is not enough; we must apply. Wishing is not enough; we must do.",
+      "Learn as if you will live forever, live like you will die tomorrow.",
+      "Do what you can with all you have, wherever you are.",
+      "You are never too old to set another goal or to dream a new dream.",
+      "Read more books. Type more words.",
+      "Keep practicing and your speed will soar.",
+      "Fast typing is a superpower in the digital age.",
+      "Accuracy always beats speed when you're learning.",
+      "Every expert was once a beginner.",
+      "Never let failure stop you from trying again.",
+      "Consistency is the key to improvement.",
+      "The best preparation for tomorrow is doing your best today.",
+      "Words are powerful—use them wisely.",
+      "Time flies when you're focused.",
+      "Challenge yourself every single day.",
+      "You're doing better than you think.",
+      "Your mind is sharper than you believe.",
+      "Believe in your ability to improve.",
+      "Start slow, finish fast.",
+      "Master the basics before chasing speed.",
+      "Precision creates power.",
+      "Never underestimate the power of a single step.",
+      "You got this!",
+      "Small improvements lead to big results.",
+      "Keep calm and type on.",
+      "Watch your fingers flow like lightning.",
+      "Speed will come. Focus on being mindful first.",
+      "Typing is your digital voice.",
+      "Make every keystroke count.",
+      "Speed is nothing without control.",
+      "One word at a time.",
+      "Type like nobody’s watching.",
+      "Enjoy the rhythm of typing.",
+      "Be proud of every letter you type.",
+      "Effort always pays off.",
+      "Let the keyboard sing.",
+      "Let your fingers dance with precision.",
+      "This is your typing journey.",
+      "Improvement is just one keystroke away.",
+      "You are creating momentum.",
+      "Finish what you started.",
+      "Mistakes are part of mastery.",
+      "You learn more by doing.",
+      "Your persistence is powerful.",
+      "There’s progress in practice.",
+      "Stay grounded. Stay consistent.",
+      "Type smarter, not harder.",
+      "Let go of perfection.",
+      "Each word is a victory.",
+      "The screen is your canvas.",
+      "Your fingers are the brush.",
+      "Flow comes with repetition.",
+      "Typing is a skill you grow.",
+      "Be patient with yourself.",
+      "Your best is yet to come.",
+      "One step at a time.",
+      "Take a deep breath and go.",
+      "No rush. Just focus.",
+      "Trust the process.",
+      "Perseverance is everything.",
+      "You're leveling up right now.",
+      "Every keystroke teaches something new.",
+      "Make today count.",
+      "Push through the resistance.",
+      "The world needs your words.",
+      "You’re unlocking your full potential.",
+      "Let momentum carry you forward.",
+      "Create confidence through consistency.",
+      "Your story is being written.",
+      "Keep moving. Keep growing.",
+      "You're typing your way to greatness.",
+      "Never settle. Keep learning.",
+      "Every session is progress.",
+      "Focus on effort, not outcome.",
+      "You’re doing amazing—keep going!",
+      "Welcome to your typing quest.",
+      "Make this round count!"
+    ];
+
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const quoteInput = document.getElementById("quoteInput");
+    const timerElement = document.getElementById("timer");
+    const wpmElement = document.getElementById("wpm");
+    const accuracyElement = document.getElementById("accuracy");
+
+    let startTime;
+    let interval;
+    let quoteIndex = 0;
+    let totalTyped = 0;
+    let totalCorrect = 0;
+
+    function startTimer() {
+      timerElement.innerText = '0';
+      startTime = new Date();
+      interval = setInterval(() => {
+        timerElement.innerText = getTimerTime();
+        updateStats();
+      }, 1000);
+    }
+
+    function getTimerTime() {
+      return Math.floor((new Date() - startTime) / 1000);
+    }
+
+    function renderNewQuote() {
+      const quote = QUOTES[quoteIndex % QUOTES.length];
+      quoteDisplay.classList.add("flash");
+      setTimeout(() => quoteDisplay.classList.remove("flash"), 200);
+
+      quoteDisplay.innerHTML = '';
+      quote.split('').forEach(char => {
+        const span = document.createElement("span");
+        span.innerText = char;
+        quoteDisplay.appendChild(span);
+      });
+
+      quoteInput.value = '';
+      quoteInput.focus();
+    }
+
+    function updateStats() {
+      const minutes = getTimerTime() / 60;
+      const wpm = Math.floor((totalTyped / 5) / (minutes || 1));
+      const accuracy = totalTyped === 0 ? 100 : (totalCorrect / totalTyped) * 100;
+
+      wpmElement.innerText = wpm;
+      accuracyElement.innerText = `${Math.floor(accuracy)}%`;
+    }
+
+    quoteInput.addEventListener("input", () => {
+      const arrayQuote = quoteDisplay.querySelectorAll("span");
+      const arrayValue = quoteInput.value.split("");
+
+      let complete = true;
+
+      arrayQuote.forEach((charSpan, index) => {
+        const char = arrayValue[index];
+        if (char == null) {
+          charSpan.classList.remove("correct", "incorrect");
+          complete = false;
+        } else if (char === charSpan.innerText) {
+          charSpan.classList.add("correct");
+          charSpan.classList.remove("incorrect");
+        } else {
+          charSpan.classList.add("incorrect");
+          charSpan.classList.remove("correct");
+          complete = false;
+        }
+      });
+
+      totalTyped += arrayValue.length;
+      totalCorrect += arrayQuote.length === arrayValue.length && complete ? arrayValue.length : 0;
+      updateStats();
+
+      if (complete && arrayValue.length === arrayQuote.length) {
+        quoteIndex++;
+        renderNewQuote();
+      }
+    });
+
+    function restartGame() {
+      clearInterval(interval);
+      quoteIndex = 0;
+      totalTyped = 0;
+      totalCorrect = 0;
+      startTimer();
+      renderNewQuote();
+    }
+
+    restartGame();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

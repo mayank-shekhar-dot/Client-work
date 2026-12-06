@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Professional Color Palette Generator</title>
+<style>
+  /* Reset and base */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: #1e2a38;
+    color: #e1e8f0;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    user-select: none;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.2);
+  }
+  main {
+    flex-grow: 1;
+    max-width: 960px;
+    margin: 2rem auto 4rem;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .color-area {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .color-box {
+    width: 120px;
+    height: 120px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: transform 0.25s ease;
+  }
+  .color-box:hover {
+    transform: scale(1.1);
+    z-index: 10;
+  }
+  .color-hex {
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
+    font-size: 1rem;
+    user-select: text;
+  }
+  .color-info {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    color: rgba(255 255 255 / 0.8);
+    user-select: text;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .btn {
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgb(30 136 229 / 0.6);
+    transition: background 0.3s ease;
+  }
+  .btn:hover, .btn:focus {
+    background: #1565c0;
+    outline: none;
+  }
+  .slider-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  label {
+    font-weight: 700;
+    color: #1e2a38;
+    margin-left: 8px;
+    margin-bottom: 2px;
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 10px;
+    border-radius: 5px;
+    background: #cfd8dc;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1e88e5;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    box-shadow: 0 0 6px rgba(30,136,229,0.7);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: #1565c0;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1e88e5;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(30,136,229,0.7);
+  }
+  main footer {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #555;
+    user-select: none;
+  }
+  @media (max-width: 600px) {
+    .color-box {
+      width: 100px;
+      height: 100px;
+    }
+    .btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+<header>Professional Color Palette Generator</header>
+<main>
+  <section class="controls" aria-label="Palette controls">
+    <button class="btn" id="generate-palette-btn" aria-label="Generate random palette">Generate Palette</button>
+    <button class="btn" id="copy-all-btn" aria-label="Copy entire palette hex codes">Copy All HEX</button>
+  </section>
+
+  <section class="color-area" aria-live="polite" aria-atomic="true" aria-label="Generated color palette">
+    <!-- Color boxes here dynamically generated -->
+  </section>
+
+  <section aria-label="Color adjustment sliders" class="slider-container" aria-live="polite" aria-atomic="true">
+    <label for="hue-range">Hue</label>
+    <input type="range" id="hue-range" min="0" max="360" value="0" aria-describedby="hue-desc" />
+    <span id="hue-desc" class="visually-hidden">Adjust hue of palette</span>
+
+    <label for="saturation-range">Saturation</label>
+    <input type="range" id="saturation-range" min="0" max="100" value="50" aria-describedby="saturation-desc" />
+    <span id="saturation-desc" class="visually-hidden">Adjust saturation of palette</span>
+
+    <label for="lightness-range">Lightness</label>
+    <input type="range" id="lightness-range" min="0" max="100" value="50" aria-describedby="lightness-desc" />
+    <span id="lightness-desc" class="visually-hidden">Adjust lightness of palette</span>
+  </section>
+
+  <footer>
+    &copy; 2024 Color Palette Generator.
+  </footer>
+</main>
+<script>
+  function hslToHex(h, s, l) {
+    s /= 100;
+    l /= 100;
+    const k = n => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = n =>
+      l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    const r = Math.round(255 * f(0));
+    const g = Math.round(255 * f(8));
+    const b = Math.round(255 * f(4));
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  function randomHue() {
+    return Math.floor(Math.random() * 360);
+  }
+
+  function generatePalette(baseHue, saturation, lightness) {
+    const colors = [];
+    const step = 360 / 5;
+    for (let i = 0; i < 5; i++) {
+      let hue = (baseHue + step * i) % 360;
+      colors.push(hslToHex(hue, saturation, lightness));
+    }
+    return colors;
+  }
+
+  const colorArea = document.querySelector('.color-area');
+  const generateBtn = document.getElementById('generate-palette-btn');
+  const copyAllBtn = document.getElementById('copy-all-btn');
+  const hueSlider = document.getElementById('hue-range');
+  const saturationSlider = document.getElementById('saturation-range');
+  const lightnessSlider = document.getElementById('lightness-range');
+
+  let baseHue = randomHue();
+  hueSlider.value = baseHue;
+  let saturation = parseInt(saturationSlider.value);
+  let lightness = parseInt(lightnessSlider.value);
+  let currentPalette = generatePalette(baseHue, saturation, lightness);
+
+  function renderPalette(colors) {
+    colorArea.innerHTML = '';
+    colors.forEach(color => {
+      const box = document.createElement('div');
+      box.className = 'color-box';
+      box.style.backgroundColor = color;
+      const c = hexToRgb(color);
+      const luminance = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+      box.style.color = luminance > 0.6 ? '#111' : '#f0f0f0';
+
+      const hexText = document.createElement('div');
+      hexText.className = 'color-hex';
+      hexText.textContent = color.toUpperCase();
+      box.appendChild(hexText);
+
+      const rgbText = document.createElement('div');
+      rgbText.className = 'color-info';
+      rgbText.textContent = `RGB(${c.r}, ${c.g}, ${c.b})`;
+      box.appendChild(rgbText);
+
+      box.tabIndex = 0;
+      box.setAttribute('role', 'button');
+      box.setAttribute('aria-label', `Color swatch ${color.toUpperCase()}, click to copy`);
+
+      box.addEventListener('click', () => {
+        copyToClipboard(color);
+        showTemporaryTooltip(box, 'Copied!');
+      });
+      box.addEventListener('keypress', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          copyToClipboard(color);
+          showTemporaryTooltip(box, 'Copied!');
+        }
+      });
+
+      colorArea.appendChild(box);
+    });
+  }
+
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).catch(() => {
+      alert('Failed to copy, please copy manually.');
+    });
+  }
+
+  function showTemporaryTooltip(element, text) {
+    const tooltip = document.createElement('span');
+    tooltip.textContent = text;
+    tooltip.style.cssText = `
+      position: absolute;
+      top: -28px;
+      background: rgba(0,0,0,0.75);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    `;
+    element.style.position = 'relative';
+    element.appendChild(tooltip);
+    requestAnimationFrame(() => {
+      tooltip.style.opacity = '1';
+    });
+    setTimeout(() => {
+      tooltip.style.opacity = '0';
+      setTimeout(() => element.removeChild(tooltip), 300);
+    }, 1500);
+  }
+
+  function hexToRgb(hex) {
+    hex = hex.replace('#', '');
+    const bigint = parseInt(hex, 16);
+    return {
+      r: (bigint >> 16) & 255,
+      g: (bigint >> 8) & 255,
+      b: bigint & 255,
+    };
+  }
+
+  generateBtn.addEventListener('click', () => {
+    baseHue = randomHue();
+    hueSlider.value = baseHue;
+    currentPalette = generatePalette(baseHue, saturation, lightness);
+    renderPalette(currentPalette);
+  });
+
+  copyAllBtn.addEventListener('click', () => {
+    copyToClipboard(currentPalette.join(', '));
+    alert('All colors copied to clipboard!');
+  });
+
+  hueSlider.addEventListener('input', () => {
+    baseHue = parseInt(hueSlider.value);
+    currentPalette = generatePalette(baseHue, saturation, lightness);
+    renderPalette(currentPalette);
+  });
+
+  saturationSlider.addEventListener('input', () => {
+    saturation = parseInt(saturationSlider.value);
+    currentPalette = generatePalette(baseHue, saturation, lightness);
+    renderPalette(currentPalette);
+  });
+
+  lightnessSlider.addEventListener('input', () => {
+    lightness = parseInt(lightnessSlider.value);
+    currentPalette = generatePalette(baseHue, saturation, lightness);
+    renderPalette(currentPalette);
+  });
+
+  // Initial render
+  renderPalette(currentPalette);
+</script>
+<style>.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  clip-path: inset(100%);
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+}
+</style>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+

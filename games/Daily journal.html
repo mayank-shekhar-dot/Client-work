@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Man Ki Baat - Daily Journal & Notes</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: linear-gradient(rgb(71, 178, 182) ,rgb(160, 44, 54));
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+
+    }
+    header {
+      background-color: #ff6f61;
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 10px;
+      user-select: none;
+      box-shadow: 0 4px 8px rgb(255 111 97 / 0.3);
+      margin-bottom: 25px;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background-color: #f3a683;
+      border-radius: 10px;
+      max-width: 900px;
+      width: 100%;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 6px rgb(243 166 131 / 0.3);
+    }
+    nav button {
+      flex: 1;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: none;
+      background: #f3a683;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      border-radius: 10px;
+      font-weight: 600;
+      user-select: none;
+      box-shadow: inset 0 -3px 5px rgb(243 166 131 / 0.7);
+    }
+    nav button.active,
+    nav button:hover {
+      background: #ee6c4d;
+      box-shadow: inset 0 0 10px #ee6c4d;
+      font-weight: 700;
+    }
+    main {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.05);
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+    }
+    .toolbar {
+      margin-bottom: 10px;
+      background: #f7d9c4;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: inset 0 2px 6px rgb(247 217 196 / 0.6);
+    }
+    .toolbar button {
+      background: #ee6c4d;
+      border: none;
+      color: white;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      border-radius: 6px;
+      user-select: none;
+      transition: background 0.2s ease;
+      box-shadow: 0 2px 5px rgb(238 108 77 / 0.7);
+    }
+    .toolbar button:hover {
+      background: #d6553a;
+    }
+    #editor {
+      flex: 1;
+      border: 2px solid #ee6c4d;
+      padding: 20px;
+      border-radius: 12px;
+      background: #fffefb;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      overflow-y: auto;
+      outline: none;
+      resize: none;
+      box-shadow: inset 0 5px 10px rgb(255 255 255 / 0.7);
+    }
+    #saveBtn {
+      margin-top: 18px;
+      background: #ee6c4d;
+      border: none;
+      color: white;
+      padding: 14px 28px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.3s ease;
+      align-self: flex-end;
+      box-shadow: 0 5px 15px rgb(238 108 77 / 0.7);
+      font-weight: 700;
+      user-select: none;
+    }
+    #saveBtn:hover {
+      background: #d6553a;
+    }
+    #status {
+      margin-top: 14px;
+      font-style: italic;
+      color: #555;
+      text-align: center;
+      height: 20px;
+      font-size: 1rem;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>Man Ki Baat</header>
+
+<nav>
+  <button id="notesTab" class="active" aria-selected="true" role="tab" aria-controls="editor" tabindex="0">My Notes</button>
+  <button id="diaryTab" aria-selected="false" role="tab" aria-controls="editor" tabindex="-1">My Personal Diary</button>
+</nav>
+
+<main>
+  <div class="toolbar" role="toolbar" aria-label="Text formatting options">
+    <button onclick="execCmd('bold')" title="Bold" aria-label="Bold"><b>B</b></button>
+    <button onclick="execCmd('italic')" title="Italic" aria-label="Italic"><i>I</i></button>
+    <button onclick="execCmd('underline')" title="Underline" aria-label="Underline"><u>U</u></button>
+    <button onclick="execCmd('strikeThrough')" title="Strike Through" aria-label="Strike Through"><s>S</s></button>
+    <button onclick="execCmd('insertUnorderedList')" title="Bullet List" aria-label="Bullet List">• List</button>
+    <button onclick="execCmd('insertOrderedList')" title="Numbered List" aria-label="Numbered List">1. List</button>
+    <button onclick="execCmd('undo')" title="Undo" aria-label="Undo">↺ Undo</button>
+    <button onclick="execCmd('redo')" title="Redo" aria-label="Redo">↻ Redo</button>
+    <button onclick="execCmd('removeFormat')" title="Clear Formatting" aria-label="Clear Formatting">Clear</button>
+  </div>
+
+  <div id="editor" contenteditable="true" spellcheck="true" aria-multiline="true" role="textbox" aria-label="Text editor"></div>
+
+  <button id="saveBtn" aria-label="Save content">Save</button>
+  <div id="status" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+  const notesTab = document.getElementById('notesTab');
+  const diaryTab = document.getElementById('diaryTab');
+  const editor = document.getElementById('editor');
+  const saveBtn = document.getElementById('saveBtn');
+  const status = document.getElementById('status');
+
+  let currentSection = 'notes';
+
+  // Template for diary entry with current date/time
+  function getDiaryTemplate() {
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = now.toLocaleDateString(undefined, options);
+    const timeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return `
+      <h1 style="text-align:center; color:#ee6c4d; font-weight:700;">Diary Entry</h1>
+      <p style="text-align:center; color:#888; font-size:1rem; margin-top:-10px;">
+        ${dateStr} — ${timeStr}
+      </p>
+      <hr style="border:1px solid #ee6c4d; margin:15px 0;">
+      <p><br></p>
+    `;
+  }
+
+  // Load saved content or initialize diary template
+  function loadContent() {
+    const saved = localStorage.getItem('manKiBaat_' + currentSection);
+    if (saved) {
+      editor.innerHTML = saved;
+    } else {
+      if (currentSection === 'diary') {
+        editor.innerHTML = getDiaryTemplate();
+      } else {
+        editor.innerHTML = '';
+      }
+    }
+    status.textContent = '';
+  }
+
+  // Save content
+  function saveContent() {
+    localStorage.setItem('manKiBaat_' + currentSection, editor.innerHTML);
+    status.textContent = 'Saved successfully!';
+    setTimeout(() => (status.textContent = ''), 2500);
+  }
+
+  // Switch section
+  function switchSection(section) {
+    if (section === currentSection) return;
+    saveContent(); // Save before switching
+    currentSection = section;
+
+    notesTab.classList.toggle('active', section === 'notes');
+    notesTab.setAttribute('aria-selected', section === 'notes');
+    notesTab.tabIndex = section === 'notes' ? 0 : -1;
+
+    diaryTab.classList.toggle('active', section === 'diary');
+    diaryTab.setAttribute('aria-selected', section === 'diary');
+    diaryTab.tabIndex = section === 'diary' ? 0 : -1;
+
+    loadContent();
+    editor.focus();
+  }
+
+  // Execute formatting command
+  function execCmd(command) {
+    document.execCommand(command, false, null);
+    editor.focus();
+  }
+
+  // Event listeners
+  notesTab.addEventListener('click', () => switchSection('notes'));
+  diaryTab.addEventListener('click', () => switchSection('diary'));
+  saveBtn.addEventListener('click', saveContent);
+
+  // Load initial content
+  loadContent();
+
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

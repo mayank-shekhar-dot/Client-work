@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Typing Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #e0eafc, #cfdef3);
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+    }
+    .app {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 960px;
+    }
+    .app h1 {
+      margin-bottom: 25px;
+      font-size: 28px;
+      color: #333;
+      text-align: center;
+    }
+    .dropdowns {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    select {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid #bbb;
+    }
+    .text-input, .typing-output {
+      border: 1px solid #ccc;
+      padding: 20px;
+      border-radius: 10px;
+      background: #fdfdfd00;
+      min-height: 140px;
+      font-size: 18px;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      width: 100%;
+      resize: none;
+    }
+    .typing-output {
+      overflow-y: auto;
+      max-height: 300px;
+      scroll-behavior: smooth;
+    }
+    .typing-output span.correct {
+      color: #00b894;
+    }
+    .typing-output span.incorrect {
+      color: #d63031;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+      gap: 6px;
+      justify-items: center;
+      margin-bottom: 30px;
+    }
+    .key {
+      padding: 10px;
+      border-radius: 6px;
+      background: #dfe6e9;
+      font-size: 16px;
+      min-width: 30px;
+      text-align: center;
+    }
+    .results {
+      display: flex;
+      justify-content: space-around;
+      font-size: 16px;
+    }
+    .results div span {
+      font-weight: bold;
+      font-size: 20px;
+      display: block;
+      margin-top: 5px;
+    }
+    button {
+      background: #0984e3;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #0652dd;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Typing Test</h1>
+    <div class="dropdowns">
+      <select id="language">
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Spanish">Spanish</option>
+      </select>
+      <select id="difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+    </div>
+    <div class="typing-output" id="targetText"></div>
+    <textarea id="inputArea" class="text-input" placeholder="Start typing here..."></textarea>
+    <div class="controls">
+      <button id="changeTextBtn">Change Text</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+    <div class="keyboard" id="virtualKeyboard"></div>
+    <div class="results">
+      <div>Time <span id="timer">00:000</span></div>
+      <div>WPM <span id="wpm">0</span></div>
+      <div>Errors <span id="errors">0</span></div>
+      <div>Accuracy <span id="accuracy">100%</span></div>
+    </div>
+  </div>
+  <script>
+    const targetText = document.getElementById("targetText");
+    const inputArea = document.getElementById("inputArea");
+    const timerDisplay = document.getElementById("timer");
+    const wpmDisplay = document.getElementById("wpm");
+    const errorsDisplay = document.getElementById("errors");
+    const accuracyDisplay = document.getElementById("accuracy");
+    const changeTextBtn = document.getElementById("changeTextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const languageSelect = document.getElementById("language");
+
+    const sampleTexts = {
+      English: new Array(1000).fill("Typing is a skill that improves with practice. ").join(" "),
+      Hindi: new Array(1000).fill("टाइपिंग एक कौशल है जो अभ्यास से बेहतर होती है। ").join(" "),
+      Spanish: new Array(1000).fill("La mecanografía mejora con la práctica constante. ").join(" ")
+    };
+
+    let currentText = "";
+    let timer;
+    let milliseconds = 0;
+    let started = false;
+
+    function startTimer() {
+      if (!started) {
+        timer = setInterval(() => {
+          milliseconds += 10;
+          let seconds = Math.floor(milliseconds / 1000);
+          let ms = milliseconds % 1000;
+          timerDisplay.textContent = `${String(seconds).padStart(2, "0")}:${String(ms).padStart(3, "0")}`;
+          updateTypingStatus();
+        }, 10);
+        started = true;
+      }
+    }
+
+    function updateTypingStatus() {
+      const input = inputArea.value;
+      let correctChars = 0;
+      let errors = 0;
+
+      const output = currentText.split("").map((char, i) => {
+        if (!input[i]) return `<span>${char}</span>`;
+        if (input[i] === char) {
+          correctChars++;
+          return `<span class="correct">${char}</span>`;
+        } else {
+          errors++;
+          return `<span class="incorrect">${char}</span>`;
+        }
+      }).join("");
+
+      targetText.innerHTML = output;
+      targetText.scrollTop = targetText.scrollHeight;
+
+      const wpm = Math.round((input.length / 5) / (milliseconds / 60000 || 1));
+      const accuracy = input.length > 0 ? Math.round((correctChars / input.length) * 100) : 100;
+
+      wpmDisplay.textContent = wpm;
+      accuracyDisplay.textContent = `${accuracy}%`;
+      errorsDisplay.textContent = errors;
+    }
+
+    function loadText() {
+      const lang = languageSelect.value;
+      currentText = sampleTexts[lang];
+      targetText.textContent = currentText;
+      inputArea.value = "";
+      resetStats();
+    }
+
+    function resetStats() {
+      clearInterval(timer);
+      milliseconds = 0;
+      started = false;
+      timerDisplay.textContent = "00:000";
+      wpmDisplay.textContent = "0";
+      accuracyDisplay.textContent = "100%";
+      errorsDisplay.textContent = "0";
+    }
+
+    function restartTest() {
+      loadText();
+    }
+
+    function createKeyboard() {
+      const keys = "abcdefghijklmnopqrstuvwxyz ".split("");
+      document.getElementById("virtualKeyboard").innerHTML = keys.map(k => `<div class="key">${k === " " ? "&nbsp;" : k}</div>`).join("");
+    }
+
+    inputArea.addEventListener("input", () => {
+      startTimer();
+      updateTypingStatus();
+    });
+
+    changeTextBtn.addEventListener("click", loadText);
+    restartBtn.addEventListener("click", restartTest);
+
+    createKeyboard();
+    loadText();
+  </script>
+    <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

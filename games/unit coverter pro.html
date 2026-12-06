@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Unit Converter</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f3f4f6;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #7b2ff7, #f107a3);
+      color: white;
+      padding: 20px;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 30px;
+    }
+
+    .sidebar h2 span {
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    .sidebar nav button {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: white;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    .sidebar nav button:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .converter {
+      flex: 1;
+      padding: 40px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: linear-gradient(rgb(250, 248, 248),rgb(19, 9, 9));
+    }
+
+    .converter h3 {
+      margin: 0;
+    }
+
+    .converter input, .converter select, .converter button {
+      padding: 10px;
+      font-size: 16px;
+      width: 300px;
+      border-radius: 5px;
+      background: transparent;
+    }
+
+    .converter button {
+      background-color: #7b2ff7;
+      color: rgb(8, 6, 6);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(rgb(105, 218, 0),white);
+      
+    }
+
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .dropdowns {
+      display: flex;
+      gap: 10px;
+    }
+
+    select {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <h2>Welcome<br><span>Diptu Mathew</span></h2>
+      <nav>
+        <button onclick="showCategory('area')">📏 Area</button>
+        <button onclick="showCategory('currency')">💱 Currency</button>
+        <button onclick="showCategory('data')">💾 Data</button>
+        <button onclick="showCategory('length')">📐 Length</button>
+        <button onclick="showCategory('power')">⚡ Power</button>
+        <button onclick="showCategory('speed')">🏎️ Speed</button>
+        <button onclick="showCategory('pressure')">🔵 Pressure</button>
+        <button onclick="showCategory('temp')">🌡️ Temperature</button>
+      </nav>
+    </aside>
+    <main class="converter">
+      <h3 id="category-title">Currency Converter</h3>
+      <input type="number" id="inputValue" placeholder="Enter value" />
+      <div class="dropdowns">
+        <select id="fromUnit"></select>
+        <select id="toUnit"></select>
+      </div>
+      <button onclick="convert()">Convert</button>
+      <div id="result"></div>
+    </main>
+  </div>
+<div><div class="footer-card">
+    <div class="footer-section">
+      <h2>Contact Information</h2>
+      <p>Email: <a href="mailto:contactmayank@gmail.com">mayank@gmail.com</a></p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Customer Service</h2>
+      <p>Email: <a href="mailto:comtactmayank@gmail.com">mayank@gmail.com</a></p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Download Options</h2>
+      <p>Coming soon! Stay tuned for updates.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Partnership</h2>
+      <p>For partnership inquiries, please contact us via email.</p>
+    </div>
+
+    <div class="footer-section">
+      <h2>Follow Us</h2>
+      <div class="social-icons">
+        <a href="#"><img src="https://img.icons8.com/color/48/000000/youtube-play.png" alt="YouTube"></a>
+        <a href="#"><img src="https://img.icons8.com/fluency/48/000000/instagram-new.png" alt="Instagram"></a>
+      </div>
+      <p>Instagram: <b>MD_coder</b></p>
+    </div>
+  </div>
+</div>
+  <script>
+    const unitCategories = {
+      currency: ['USD', 'INR', 'EUR', 'GBP', 'JPY'],
+      length: ['meter', 'kilometer', 'mile', 'inch', 'foot'],
+      area: ['sq meter', 'sq kilometer', 'acre', 'hectare'],
+      data: ['bit', 'byte', 'KB', 'MB', 'GB'],
+      power: ['watt', 'kilowatt', 'horsepower'],
+      speed: ['m/s', 'km/h', 'mph'],
+      pressure: ['Pa', 'bar', 'atm'],
+      temp: ['Celsius', 'Fahrenheit', 'Kelvin'],
+    };
+
+    let currentCategory = 'currency';
+
+    function populateDropdowns(units) {
+      const from = document.getElementById('fromUnit');
+      const to = document.getElementById('toUnit');
+      from.innerHTML = '';
+      to.innerHTML = '';
+      units.forEach(unit => {
+        const opt1 = document.createElement('option');
+        opt1.value = opt1.textContent = unit;
+        const opt2 = document.createElement('option');
+        opt2.value = opt2.textContent = unit;
+        from.appendChild(opt1);
+        to.appendChild(opt2);
+      });
+      to.selectedIndex = 1;
+    }
+
+    function showCategory(category) {
+      currentCategory = category;
+      document.getElementById('category-title').textContent =
+        category.charAt(0).toUpperCase() + category.slice(1) + ' Converter';
+      populateDropdowns(unitCategories[category]);
+    }
+
+    function convert() {
+      const value = parseFloat(document.getElementById('inputValue').value);
+      const from = document.getElementById('fromUnit').value;
+      const to = document.getElementById('toUnit').value;
+      let result = 0;
+
+      if (isNaN(value)) {
+        alert("Please enter a number.");
+        return;
+      }
+
+      if (currentCategory === 'currency') {
+        const rates = {
+          USD: 1,
+          INR: 83,
+          EUR: 0.92,
+          GBP: 0.78,
+          JPY: 157,
+        };
+        result = (value / rates[from]) * rates[to];
+      }
+
+      else if (currentCategory === 'length') {
+        const meters = {
+          meter: 1,
+          kilometer: 1000,
+          mile: 1609.34,
+          inch: 0.0254,
+          foot: 0.3048,
+        };
+        result = (value * meters[from]) / meters[to];
+      }
+
+      else if (currentCategory === 'temp') {
+        if (from === to) result = value;
+        else if (from === 'Celsius' && to === 'Fahrenheit') result = value * 9/5 + 32;
+        else if (from === 'Celsius' && to === 'Kelvin') result = value + 273.15;
+        else if (from === 'Fahrenheit' && to === 'Celsius') result = (value - 32) * 5/9;
+        else if (from === 'Fahrenheit' && to === 'Kelvin') result = ((value - 32) * 5/9) + 273.15;
+        else if (from === 'Kelvin' && to === 'Celsius') result = value - 273.15;
+        else if (from === 'Kelvin' && to === 'Fahrenheit') result = ((value - 273.15) * 9/5) + 32;
+      }
+
+      else {
+        result = 'Conversion not implemented yet.';
+      }
+
+      document.getElementById('result').textContent =
+        `${value} ${from} = ${isNaN(result) ? result : result.toFixed(3)} ${to}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      showCategory('currency');
+    });
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>
+

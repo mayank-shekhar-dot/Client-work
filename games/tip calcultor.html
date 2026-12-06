@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .container {
+      background: #f9f9f9;
+      padding: 30px 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+      width: 320px;
+    }
+
+    h2 {
+      text-align: center;
+      background: #c0392b;
+      color: white;
+      padding: 10px;
+      margin: -30px -25px 20px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inline input[type="number"] {
+      flex: 1;
+    }
+
+    .inline button {
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      background: #ddd;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #calculate {
+      background: #2ecc71;
+      color: white;
+    }
+
+    #clear {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .answer {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Tip Calculator</h2>
+
+    <div class="field">
+      <label>Total Bill $</label>
+      <input type="number" id="bill" value="0" min="0" step="0.01">
+    </div>
+
+    <div class="checkbox">
+      <input type="checkbox" id="excludeTax" checked>
+      <label for="excludeTax">Do not tip on tax</label>
+    </div>
+
+    <div class="field">
+      <label>Tax Amount $</label>
+      <input type="number" id="tax" value="0" min="0" step="0.01">
+    </div>
+
+    <div class="field">
+      <label>Tip %</label>
+      <div class="inline">
+        <button onclick="adjustTip(-1)">−</button>
+        <input type="number" id="tip" value="18" min="0" max="100">
+        <button onclick="adjustTip(1)">+</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Split the Bill?</label>
+      <div class="inline">
+        <button onclick="adjustPeople(-1)">−</button>
+        <input type="number" id="people" value="1" min="1">
+        <button onclick="adjustPeople(1)">+</button>
+      </div>
+    </div>
+
+    <div class="checkbox">
+      <input type="checkbox" id="roundTotal">
+      <label for="roundTotal">Round total up to dollars</label>
+    </div>
+
+    <div class="actions">
+      <button id="clear">Clear</button>
+      <button id="calculate">Calculate</button>
+    </div>
+
+    <div class="answer" id="result">Answer:</div>
+  </div>
+
+
+</div>
+<footer><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 20px;
+      background-color: #f9f9f9;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+    .section h3 {
+      font-weight: bold;
+    }
+    .section a {
+      color: #0073e6;
+      text-decoration: none;
+    }
+    .follow-us {
+      font-size: 0.9em;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .youtube-logo {
+      width: 300px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <h3>Contact Information</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Customer Service</h3>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+  </div>
+
+  <div class="section">
+    <h3>Download Options</h3>
+    <p>Coming soon! Stay tuned for updates.</p>
+  </div>
+
+  <div class="section">
+    <h3>Partnership</h3>
+    <p>For partnership inquiries, please contact us via email.</p>
+  </div>
+
+  <div class="section follow-us">
+    Follow Us
+  </div>
+
+  <div class="section">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo" class="youtube-logo" />
+  </div>
+
+  <div class="section">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+  
+
+</body>
+</html>
+</footer>
+  <script>
+    const billInput = document.getElementById("bill");
+    const taxInput = document.getElementById("tax");
+    const tipInput = document.getElementById("tip");
+    const peopleInput = document.getElementById("people");
+    const excludeTax = document.getElementById("excludeTax");
+    const roundTotal = document.getElementById("roundTotal");
+    const result = document.getElementById("result");
+
+    document.getElementById("calculate").addEventListener("click", () => {
+      const bill = parseFloat(billInput.value) || 0;
+      const tax = parseFloat(taxInput.value) || 0;
+      const tipPercent = parseFloat(tipInput.value) || 0;
+      const people = parseInt(peopleInput.value) || 1;
+
+      let tipBase = bill;
+      if (excludeTax.checked) {
+        tipBase = bill - tax;
+      }
+
+      let tipAmount = tipBase * (tipPercent / 100);
+      let total = bill + tipAmount;
+
+      if (roundTotal.checked) {
+        total = Math.ceil(total);
+      }
+
+      const perPerson = total / people;
+
+      result.textContent = `Answer: $${perPerson.toFixed(2)} per person`;
+    });
+
+    document.getElementById("clear").addEventListener("click", () => {
+      billInput.value = "0";
+      taxInput.value = "0";
+      tipInput.value = "18";
+      peopleInput.value = "1";
+      excludeTax.checked = true;
+      roundTotal.checked = false;
+      result.textContent = "Answer:";
+    });
+
+    function adjustTip(delta) {
+      let val = parseInt(tipInput.value) || 0;
+      val = Math.max(0, val + delta);
+      tipInput.value = val;
+    }
+
+    function adjustPeople(delta) {
+      let val = parseInt(peopleInput.value) || 1;
+      val = Math.max(1, val + delta);
+      peopleInput.value = val;
+    }
+  </script>
+  <body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Online Restaurant Menu Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto&family=Pacifico&family=Lobster&family=Open+Sans&family=Montserrat&family=Raleway&family=Playfair+Display&family=Oswald&family=Comfortaa&family=Fira+Sans&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: #fafafa;
+    color: #333;
+  }
+
+  header {
+    background: #d32f2f;
+    color: white;
+    padding: 15px 30px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1.2px;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px 50px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  /* Left Panel for controls */
+  .control-panel {
+    flex: 1 1 280px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .control-panel h2 {
+    margin-top: 0;
+    font-weight: 700;
+    color: #d32f2f;
+  }
+
+  /* Template selector */
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .template-card {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+  }
+
+  .template-card.selected {
+    border-color: #d32f2f;
+  }
+
+  .template-card img {
+    width: 100%;
+    display: block;
+    height: 110px;
+    object-fit: cover;
+  }
+
+  /* Font selector */
+  select {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1.5px solid #ccc;
+    font-size: 1rem;
+    margin-bottom: 25px;
+    cursor: pointer;
+  }
+
+  /* Menu editor */
+  .menu-editor {
+    flex: 2 1 600px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
+    padding: 30px 25px;
+    overflow-y: auto;
+    max-height: 90vh;
+  }
+
+  /* Suggestions box */
+  .suggestions {
+    margin-top: 30px;
+    background: #ffe6e6;
+    border-left: 5px solid #d32f2f;
+    padding: 20px 15px;
+    border-radius: 8px;
+  }
+
+  .suggestions h3 {
+    margin-top: 0;
+    color: #b71c1c;
+  }
+
+  /* Editable menu styles - will change with template */
+  .menu-title {
+    text-align: center;
+    font-weight: 900;
+    font-size: 2.8rem;
+    margin-bottom: 12px;
+    user-select: none;
+  }
+
+  .menu-section {
+    margin-bottom: 30px;
+  }
+
+  .menu-section h3 {
+    font-weight: 700;
+    font-size: 1.6rem;
+    border-bottom: 3px solid #d32f2f;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+  }
+
+  .dish-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    align-items: flex-start;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .dish-name, .dish-desc, .dish-price {
+    outline: none;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+  }
+
+  .dish-name {
+    font-weight: 700;
+    font-size: 1.15rem;
+    flex: 1 1 50%;
+    cursor: text;
+  }
+
+  .dish-desc {
+    flex: 1 1 100%;
+    color: #555;
+    font-size: 0.95rem;
+    font-style: italic;
+    cursor: text;
+  }
+
+  .dish-price {
+    font-weight: 700;
+    color: #d32f2f;
+    flex: 0 0 90px;
+    text-align: right;
+    cursor: text;
+  }
+
+  .dish-item:focus-within {
+    background: #fff3f3;
+  }
+
+  .add-dish-btn {
+    background-color: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 15px;
+    width: 100%;
+    user-select: none;
+  }
+
+  .add-dish-btn:hover {
+    background-color: #a02828;
+  }
+
+  /* Template variations */
+  /* Template 1 - Clean */
+  .template-1 .menu-title {
+    font-family: 'Montserrat', sans-serif;
+    color: #d32f2f;
+  }
+  .template-1 .menu-section h3 {
+    font-family: 'Oswald', sans-serif;
+  }
+  .template-1 .dish-price {
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* Template 2 - Elegant */
+  .template-2 {
+    background: #fff8f8;
+    border-radius: 20px;
+    padding: 40px 50px;
+  }
+  .template-2 .menu-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #7b1a1a;
+  }
+  .template-2 .menu-section h3 {
+    font-family: 'Playfair Display', serif;
+    color: #a52a2a;
+  }
+  .template-2 .dish-name {
+    font-family: 'Georgia', serif;
+  }
+  .template-2 .dish-price {
+    font-family: 'Georgia', serif;
+    color: #a52a2a;
+  }
+
+  /* Template 3 - Modern */
+  .template-3 {
+    background: white;
+  }
+  .template-3 .menu-title {
+    font-family: 'Raleway', sans-serif;
+    text-transform: uppercase;
+    color: #d32f2f;
+  }
+  .template-3 .menu-section h3 {
+    font-family: 'Raleway', sans-serif;
+    border-bottom: 2px dashed #d32f2f;
+    margin-bottom: 18px;
+  }
+  .template-3 .dish-name {
+    font-family: 'Open Sans', sans-serif;
+  }
+  .template-3 .dish-price {
+    font-family: 'Open Sans', sans-serif;
+    color: #d32f2f;
+  }
+
+  /* Scrollbar for menu editor */
+  .menu-editor::-webkit-scrollbar {
+    width: 10px;
+  }
+  .menu-editor::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  .menu-editor::-webkit-scrollbar-thumb {
+    background-color: #d32f2f;
+    border-radius: 20px;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    main {
+      flex-direction: column;
+    }
+    .menu-editor {
+      max-height: 60vh;
+    }
+    .control-panel {
+      max-height: none;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<header>Man Ki Bat - Online Menu Builder</header>
+
+<main>
+  <section class="control-panel">
+    <h2>1. Select Template</h2>
+    <div class="templates-grid" id="templatePicker">
+      <div class="template-card selected" data-template="template-1" tabindex="0" title="Clean Template">
+        <img src="https://i.imgur.com/67C9GSI.png" alt="Clean Template" />
+      </div>
+      <div class="template-card" data-template="template-2" tabindex="0" title="Elegant Template">
+        <img src="https://i.imgur.com/5Q7lD7c.png" alt="Elegant Template" />
+      </div>
+      <div class="template-card" data-template="template-3" tabindex="0" title="Modern Template">
+        <img src="https://i.imgur.com/FgKFOhD.png" alt="Modern Template" />
+      </div>
+    </div>
+
+    <h2>2. Choose Font</h2>
+    <select id="fontPicker" aria-label="Choose menu font">
+      <option value="Roboto" style="font-family: Roboto;">Roboto</option>
+      <option value="Pacifico" style="font-family: Pacifico;">Pacifico</option>
+      <option value="Lobster" style="font-family: Lobster;">Lobster</option>
+      <option value="Open Sans" style="font-family: 'Open Sans';">Open Sans</option>
+      <option value="Montserrat" style="font-family: Montserrat;">Montserrat</option>
+      <option value="Raleway" style="font-family: Raleway;">Raleway</option>
+      <option value="Playfair Display" style="font-family: 'Playfair Display';">Playfair Display</option>
+      <option value="Oswald" style="font-family: Oswald;">Oswald</option>
+      <option value="Comfortaa" style="font-family: Comfortaa;">Comfortaa</option>
+      <option value="Fira Sans" style="font-family: 'Fira Sans';">Fira Sans</option>
+    </select>
+
+    <h2>3. Suggestions for Menu Making</h2>
+    <div class="suggestions" tabindex="0" aria-label="Suggestions for creating restaurant menu">
+      <h3>Tips to Create a Great Menu</h3>
+      <ul>
+        <li>Keep the menu simple and organized.</li>
+        <li>Use appetizing dish names and clear descriptions.</li>
+        <li>Highlight specials or signature dishes.</li>
+        <li>Use legible fonts and clear pricing.</li>
+        <li>Group dishes by category for easy browsing.</li>
+        <li>Update your menu seasonally to keep it fresh.</li>
+        <li>Add images only if they enhance clarity and appeal.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="menu-editor template-1" id="menuEditor" contenteditable="false" aria-label="Menu preview and editor">
+
+    <div class="menu-title" contenteditable="true" role="textbox" aria-label="Menu Title">Your Restaurant Name</div>
+
+    <div class="menu-section">
+      <h3 contenteditable="true" role="textbox" aria-label="Section Title">Starters</h3>
+      <div class="dish-item">
+        <div class="dish-name" contenteditable="true" role="textbox" aria-label="Dish Name">Tomato Soup</div>
+        <div class="dish-price" contenteditable="true" role="textbox" aria-label="Dish Price">₹150</div>
+      </div>
+      <div class="dish-desc" contenteditable="true" role="textbox" aria-label="Dish Description" style="margin-left: 5px; margin-bottom: 20px; font-style: italic; color: #555;">Fresh tomato soup with herbs and cream</div>
+
+      <div class="dish-item">
+        <div class="dish-name" contenteditable="true" role="textbox" aria-label="Dish Name">Caesar Salad</div>
+        <div class="dish-price" contenteditable="true" role="textbox" aria-label="Dish Price">₹200</div>
+      </div>
+      <div class="dish-desc" contenteditable="true" role="textbox" aria-label="Dish Description" style="margin-left: 5px; margin-bottom: 20px; font-style: italic; color: #555;">Crisp lettuce, parmesan, and croutons</div>
+    </div>
+
+    <div class="menu-section">
+      <h3 contenteditable="true" role="textbox" aria-label="Section Title">Main Course</h3>
+      <div class="dish-item">
+        <div class="dish-name" contenteditable="true" role="textbox" aria-label="Dish Name">Grilled Chicken</div>
+        <div class="dish-price" contenteditable="true" role="textbox" aria-label="Dish Price">₹450</div>
+      </div>
+      <div class="dish-desc" contenteditable="true" role="textbox" aria-label="Dish Description" style="margin-left: 5px; margin-bottom: 20px; font-style: italic; color: #555;">Served with steamed vegetables and mashed potatoes</div>
+    </div>
+
+    <button class="add-dish-btn" aria-label="Add new dish">+ Add New Dish</button>
+  </section>
+</main>
+
+<script>
+  // Template switching
+  const templateCards = document.querySelectorAll('.template-card');
+  const menuEditor = document.getElementById('menuEditor');
+  const fontPicker = document.getElementById('fontPicker');
+  const addDishBtn = document.querySelector('.add-dish-btn');
+
+  templateCards.forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelector('.template-card.selected').classList.remove('selected');
+      card.classList.add('selected');
+      // Change template class on menuEditor
+      const selectedTemplate = card.getAttribute('data-template');
+      menuEditor.className = 'menu-editor ' + selectedTemplate;
+      // Reset font on switching template
+      menuEditor.style.fontFamily = fontPicker.value;
+    });
+  });
+
+  // Font picker change
+  fontPicker.addEventListener('change', () => {
+    menuEditor.style.fontFamily = fontPicker.value;
+  });
+
+  // Add new dish function
+  addDishBtn.addEventListener('click', () => {
+    // Add new dish to last section (Main Course or last section)
+    let sections = menuEditor.querySelectorAll('.menu-section');
+    let lastSection = sections[sections.length - 1];
+
+    // Create dish-item container
+    const dishItem = document.createElement('div');
+    dishItem.className = 'dish-item';
+    dishItem.innerHTML = `
+      <div class="dish-name" contenteditable="true" role="textbox" aria-label="Dish Name">New Dish</div>
+      <div class="dish-price" contenteditable="true" role="textbox" aria-label="Dish Price">₹0</div>
+    `;
+    // Append dish item
+    lastSection.appendChild(dishItem);
+
+    // Add dish description below dish-item
+    const dishDesc = document.createElement('div');
+    dishDesc.className = 'dish-desc';
+    dishDesc.setAttribute('contenteditable', 'true');
+    dishDesc.setAttribute('role', 'textbox');
+    dishDesc.setAttribute('aria-label', 'Dish Description');
+    dishDesc.style.marginLeft = '5px';
+    dishDesc.style.marginBottom = '20px';
+    dishDesc.style.fontStyle = 'italic';
+    dishDesc.style.color = '#555';
+    dishDesc.innerText = 'Add description here';
+    lastSection.appendChild(dishDesc);
+
+    // Scroll menu editor down for visibility
+    menuEditor.scrollTop = menuEditor.scrollHeight;
+  });
+</script>
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

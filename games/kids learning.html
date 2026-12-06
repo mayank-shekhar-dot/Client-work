@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fun ABC & Hindi Learning for Kids</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+  /* Reset */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 0;
+    font-family: 'Comic Neue', cursive;
+    background: linear-gradient(135deg, #fef6e4, #f9f4f1);
+    color: #333;
+  }
+
+  header {
+    background: #ffb347;
+    padding: 1rem;
+    text-align: center;
+    font-size: 2.5rem;
+    color: #fff;
+    font-weight: 700;
+    text-shadow: 1px 1px 3px #e07b39;
+  }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    background: #ffd59e;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  nav button {
+    background: #ff7f50;
+    border: none;
+    padding: 1rem 1.8rem;
+    font-size: 1.3rem;
+    border-radius: 15px;
+    cursor: pointer;
+    color: white;
+    box-shadow: 2px 2px 8px rgba(255 127 80 / 0.6);
+    transition: background-color 0.3s ease;
+  }
+  nav button:hover,
+  nav button.active {
+    background: #ff4500;
+    box-shadow: 2px 2px 12px rgba(255 69 0 / 0.9);
+  }
+
+  main {
+    max-width: 700px;
+    margin: 1rem auto;
+    padding: 1rem;
+    background: #fff8e1;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #ffd59e;
+    min-height: 400px;
+  }
+
+  .alphabet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(70px,1fr));
+    gap: 15px;
+    justify-items: center;
+    margin-top: 1rem;
+  }
+
+  .letter-box {
+    background: #ffddc1;
+    border-radius: 15px;
+    font-size: 2.5rem;
+    font-weight: 900;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 3px 3px 6px #fca652;
+    cursor: pointer;
+    user-select: none;
+    animation: bounce 2s infinite ease-in-out;
+  }
+  /* Make bounce animation */
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* Test Section styles */
+  .test-question {
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #ff4500;
+  }
+
+  .test-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+  }
+
+  .test-options button {
+    background: #ff7f50;
+    border: none;
+    color: white;
+    font-weight: 700;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    box-shadow: 2px 2px 8px rgba(255 127 80 / 0.6);
+    transition: background-color 0.3s ease;
+  }
+  .test-options button:hover {
+    background: #ff4500;
+  }
+  .test-options button.correct {
+    background: #32cd32 !important;
+    cursor: default;
+  }
+  .test-options button.incorrect {
+    background: #ff3b3b !important;
+    cursor: default;
+  }
+
+  .test-feedback {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 1rem;
+    color: #ff7f50;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>🎉 Fun ABC & Hindi Learning for Kids! 🎉</header>
+
+<nav>
+  <button id="btn-english" class="active" aria-controls="english-section" aria-selected="true">English ABC</button>
+  <button id="btn-hindi" aria-controls="hindi-section" aria-selected="false">Hindi वर्णमाला</button>
+  <button id="btn-test" aria-controls="test-section" aria-selected="false">Quiz Time!</button>
+</nav>
+
+<main>
+  <!-- English Section -->
+  <section id="english-section" aria-label="English Alphabet Section">
+    <h2>Learn English Alphabets</h2>
+    <div class="alphabet-grid" id="english-letters"></div>
+  </section>
+
+  <!-- Hindi Section -->
+  <section id="hindi-section" aria-label="Hindi Alphabet Section" hidden>
+    <h2>हिन्दी वर्णमाला सीखें</h2>
+    <div class="alphabet-grid" id="hindi-letters"></div>
+  </section>
+
+  <!-- Test Section -->
+  <section id="test-section" aria-label="Quiz Section" hidden>
+    <h2>Quiz Time! Test what you learned</h2>
+    <div class="test-question" id="test-question">Select English or Hindi letters first!</div>
+    <div class="test-options" id="test-options"></div>
+    <div class="test-feedback" id="test-feedback"></div>
+    <button id="next-btn" style="display:none; margin: 1rem auto; display: block; font-weight: 700; font-size: 1.3rem; padding: 0.5rem 1.2rem; border-radius: 12px; border:none; background:#ff7f50; color:#fff; cursor:pointer;">Next</button>
+  </section>
+</main>
+
+<footer>Made with ❤️ for kids learning fun!</footer>
+
+<script>
+  // Data for alphabets
+  const englishAlphabets = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const hindiAlphabets = ['क', 'ख', 'ग', 'घ', 'ङ', 'च', 'छ', 'ज', 'झ', 'ञ', 'ट', 'ठ', 'ड', 'ढ', 'ण', 'त', 'थ', 'द', 'ध', 'न', 'प', 'फ', 'ब', 'भ', 'म', 'य', 'र', 'ल', 'व', 'श', 'ष', 'स', 'ह'];
+
+  // Elements
+  const btnEnglish = document.getElementById('btn-english');
+  const btnHindi = document.getElementById('btn-hindi');
+  const btnTest = document.getElementById('btn-test');
+
+  const englishSection = document.getElementById('english-section');
+  const hindiSection = document.getElementById('hindi-section');
+  const testSection = document.getElementById('test-section');
+
+  const englishLettersDiv = document.getElementById('english-letters');
+  const hindiLettersDiv = document.getElementById('hindi-letters');
+
+  const testQuestion = document.getElementById('test-question');
+  const testOptionsDiv = document.getElementById('test-options');
+  const testFeedback = document.getElementById('test-feedback');
+  const nextBtn = document.getElementById('next-btn');
+
+  // Current section
+  let currentSection = 'english';
+
+  // For quiz
+  let quizData = [];
+  let currentQuizIndex = 0;
+  let score = 0;
+  let quizActive = false;
+
+  // Initialize alphabets
+  function createAlphabetBoxes(container, letters) {
+    container.innerHTML = '';
+    letters.forEach(letter => {
+      const box = document.createElement('div');
+      box.className = 'letter-box';
+      box.textContent = letter;
+      // On click, say letter aloud (if desired), or show info (for demo we do a fun alert)
+      box.addEventListener('click', () => {
+        alert(`You clicked on: ${letter}`);
+      });
+      container.appendChild(box);
+    });
+  }
+
+  createAlphabetBoxes(englishLettersDiv, englishAlphabets);
+  createAlphabetBoxes(hindiLettersDiv, hindiAlphabets);
+
+  // Section toggle helper
+  function switchSection(section) {
+    currentSection = section;
+    btnEnglish.classList.remove('active');
+    btnHindi.classList.remove('active');
+    btnTest.classList.remove('active');
+
+    englishSection.hidden = true;
+    hindiSection.hidden = true;
+    testSection.hidden = true;
+
+    btnEnglish.setAttribute('aria-selected', 'false');
+    btnHindi.setAttribute('aria-selected', 'false');
+    btnTest.setAttribute('aria-selected', 'false');
+
+    if (section === 'english') {
+      btnEnglish.classList.add('active');
+      englishSection.hidden = false;
+      btnEnglish.setAttribute('aria-selected', 'true');
+    } else if (section === 'hindi') {
+      btnHindi.classList.add('active');
+      hindiSection.hidden = false;
+      btnHindi.setAttribute('aria-selected', 'true');
+    } else if (section === 'test') {
+      btnTest.classList.add('active');
+      testSection.hidden = false;
+      btnTest.setAttribute('aria-selected', 'true');
+      startQuiz();
+    }
+  }
+
+  btnEnglish.addEventListener('click', () => switchSection('english'));
+  btnHindi.addEventListener('click', () => switchSection('hindi'));
+  btnTest.addEventListener('click', () => switchSection('test'));
+
+  // Prepare quiz data - mix letters and ask for their language name (or meaning)
+  function prepareQuiz() {
+    let letters, language;
+    if (currentSection === 'test' && lastSelected === 'english') {
+      letters = englishAlphabets;
+      language = 'English';
+    } else if (currentSection === 'test' && lastSelected === 'hindi') {
+      letters = hindiAlphabets;
+      language = 'Hindi';
+    } else {
+      letters = [];
+      language = '';
+    }
+    quizData = [];
+    if (letters.length === 0) return;
+
+    // Prepare questions: Ask "Which letter is this?" with multiple choices
+    letters.forEach((letter) => {
+      // Correct answer is letter itself
+      // Options: correct letter + 3 random letters from that alphabet
+
+      let options = new Set();
+      options.add(letter);
+
+      while (options.size < 4) {
+        const randLetter = letters[Math.floor(Math.random() * letters.length)];
+        options.add(randLetter);
+      }
+      // Shuffle options
+      options = Array.from(options);
+      shuffleArray(options);
+
+      quizData.push({
+        question: `What is this letter?`,
+        letter: letter,
+        options: options
+      });
+    });
+
+    // Shuffle quiz questions
+    quizData = shuffleArray(quizData);
+  }
+
+  // Shuffle utility
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length -1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i +1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Quiz flow
+  let lastSelected = 'english'; // Track which alphabet to quiz on
+
+  function startQuiz() {
+    testFeedback.textContent = '';
+    testOptionsDiv.innerHTML = '';
+    nextBtn.style.display = 'none';
+    currentQuizIndex = 0;
+    score = 0;
+    quizActive = true;
+
+    if (lastSelected === 'english') {
+      prepareQuizForLanguage('english');
+    } else if (lastSelected === 'hindi') {
+      prepareQuizForLanguage('hindi');
+    }
+    showQuestion();
+  }
+
+  function prepareQuizForLanguage(lang) {
+    if (lang === 'english') {
+      quizData = englishAlphabets.map(letter => {
+        let options = new Set();
+        options.add(letter);
+        while (options.size < 4) {
+          options.add(englishAlphabets[Math.floor(Math.random() * englishAlphabets.length)]);
+        }
+        options = shuffleArray(Array.from(options));
+        return {question: `What letter is this?`, letter, options};
+      });
+      quizData = shuffleArray(quizData);
+    } else if (lang === 'hindi') {
+      quizData = hindiAlphabets.map(letter => {
+        let options = new Set();
+        options.add(letter);
+        while (options.size < 4) {
+          options.add(hindiAlphabets[Math.floor(Math.random() * hindiAlphabets.length)]);
+        }
+        options = shuffleArray(Array.from(options));
+        return {question: `यह अक्षर कौन सा है?`, letter, options};
+      });
+      quizData = shuffleArray(quizData);
+    }
+  }
+
+  function showQuestion() {
+    testFeedback.textContent = '';
+    testOptionsDiv.innerHTML = '';
+    nextBtn.style.display = 'none';
+
+    if (currentQuizIndex >= quizData.length) {
+      testQuestion.textContent = `Quiz complete! Your score: ${score} / ${quizData.length}`;
+      quizActive = false;
+      return;
+    }
+    const q = quizData[currentQuizIndex];
+    testQuestion.textContent = q.question + ` ( "${q.letter}" )`;
+
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (!quizActive) return;
+        if (opt === q.letter) {
+          btn.classList.add('correct');
+          testFeedback.textContent = 'Great job! 🎉';
+          score++;
+        } else {
+          btn.classList.add('incorrect');
+          testFeedback.textContent = `Oops! The correct answer is "${q.letter}"`;
+        }
+        quizActive = false;
+        nextBtn.style.display = 'block';
+      });
+      testOptionsDiv.appendChild(btn);
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    currentQuizIndex++;
+    quizActive = true;
+    testFeedback.textContent = '';
+    showQuestion();
+  });
+
+  // Remember last selected alphabet section for quiz
+  btnEnglish.addEventListener('click', () => { lastSelected = 'english'; });
+  btnHindi.addEventListener('click', () => { lastSelected = 'hindi'; });
+
+  // Start with English
+  switchSection('english');
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

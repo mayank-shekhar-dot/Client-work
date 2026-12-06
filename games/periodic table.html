@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Periodic Table</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+  body {
+    margin: 0;
+    background: linear-gradient(black,rgb(0, 255, 234));
+    color: #eee;
+    font-family: 'Roboto Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  h1 {
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  #periodic-table {
+    display: grid;
+    grid-template-columns: repeat(18, 60px);
+    grid-gap: 5px;
+    user-select: none;
+  }
+  .element {
+    background: #222;
+    border-radius: 8px;
+    padding: 6px 4px;
+    cursor: pointer;
+    box-shadow: 0 0 4px #333;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+  .element:hover {
+    background: #444;
+    box-shadow: 0 0 8px #76c7c0;
+  }
+  .atomic-number {
+    font-size: 0.75em;
+    color: #aaa;
+    text-align: left;
+  }
+  .symbol {
+    font-size: 1.7em;
+    font-weight: 700;
+    text-align: center;
+    margin: 4px 0 2px;
+  }
+  .name {
+    font-size: 0.75em;
+    text-align: center;
+    color: #bbb;
+  }
+  .atomic-mass {
+    font-size: 0.65em;
+    text-align: center;
+    color: #888;
+  }
+  /* Blank grid spots */
+  .empty {
+    background: transparent !important;
+    pointer-events: none;
+  }
+
+  /* Info popup */
+  #info-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: (black);
+    border-radius: 12px;
+    box-shadow: 0 0 25px #76c7c0aa;
+    width: 320px;
+    max-width: 90vw;
+    padding: 24px 30px;
+    z-index: 999;
+    color: #eee;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  #info-popup.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  #info-popup h2 {
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    font-size: 1.6em;
+    color: #76c7c0;
+  }
+  #info-popup .close-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: #76c7c0;
+    font-size: 1.5em;
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1;
+  }
+  #info-popup .info-row {
+    margin-bottom: 10px;
+    font-size: 1em;
+  }
+  #info-popup .info-label {
+    font-weight: 700;
+    color: #a0e7e5;
+  }
+  @media (max-width: 500px) {
+    #periodic-table {
+      grid-template-columns: repeat(9, 40px);
+      grid-gap: 3px;
+    }
+    .element {
+      padding: 4px 2px;
+      font-size: 0.85em;
+    }
+    .symbol {
+      font-size: 1.2em;
+    }
+    #info-popup {
+      width: 95vw;
+      padding: 18px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>Interactive Periodic Table</h1>
+  <div id="periodic-table" aria-label="Periodic Table of Elements" role="grid"></div>
+
+  <div id="info-popup" role="dialog" aria-modal="true" aria-labelledby="element-name" aria-describedby="element-details">
+    <button class="close-btn" aria-label="Close info popup">&times;</button>
+    <h2 id="element-name"></h2>
+    <div id="element-symbol" class="info-row"></div>
+    <div id="element-atomic-number" class="info-row"></div>
+    <div id="element-atomic-mass" class="info-row"></div>
+    <div id="element-group" class="info-row"></div>
+    <div id="element-period" class="info-row"></div>
+    <div id="element-electron-config" class="info-row"></div>
+  </div>
+
+<script>
+  // Data for all elements (simplified)
+  // Source: Public domain data adapted for this demo
+  // Positions based on group and period for layout
+  
+  const elements = [
+    // Only first 36 elements included here for brevity.
+    // Full 118 can be added similarly.
+
+    {number:1, symbol:"H", name:"Hydrogen", atomicMass:"1.008", group:1, period:1, electronConfig:"1s¹"},
+    {number:2, symbol:"He", name:"Helium", atomicMass:"4.0026", group:18, period:1, electronConfig:"1s²"},
+    {number:3, symbol:"Li", name:"Lithium", atomicMass:"6.94", group:1, period:2, electronConfig:"[He] 2s¹"},
+    {number:4, symbol:"Be", name:"Beryllium", atomicMass:"9.0122", group:2, period:2, electronConfig:"[He] 2s²"},
+    {number:5, symbol:"B", name:"Boron", atomicMass:"10.81", group:13, period:2, electronConfig:"[He] 2s² 2p¹"},
+    {number:6, symbol:"C", name:"Carbon", atomicMass:"12.011", group:14, period:2, electronConfig:"[He] 2s² 2p²"},
+    {number:7, symbol:"N", name:"Nitrogen", atomicMass:"14.007", group:15, period:2, electronConfig:"[He] 2s² 2p³"},
+    {number:8, symbol:"O", name:"Oxygen", atomicMass:"15.999", group:16, period:2, electronConfig:"[He] 2s² 2p⁴"},
+    {number:9, symbol:"F", name:"Fluorine", atomicMass:"18.998", group:17, period:2, electronConfig:"[He] 2s² 2p⁵"},
+    {number:10, symbol:"Ne", name:"Neon", atomicMass:"20.180", group:18, period:2, electronConfig:"[He] 2s² 2p⁶"},
+    {number:11, symbol:"Na", name:"Sodium", atomicMass:"22.990", group:1, period:3, electronConfig:"[Ne] 3s¹"},
+    {number:12, symbol:"Mg", name:"Magnesium", atomicMass:"24.305", group:2, period:3, electronConfig:"[Ne] 3s²"},
+    {number:13, symbol:"Al", name:"Aluminium", atomicMass:"26.982", group:13, period:3, electronConfig:"[Ne] 3s² 3p¹"},
+    {number:14, symbol:"Si", name:"Silicon", atomicMass:"28.085", group:14, period:3, electronConfig:"[Ne] 3s² 3p²"},
+    {number:15, symbol:"P", name:"Phosphorus", atomicMass:"30.974", group:15, period:3, electronConfig:"[Ne] 3s² 3p³"},
+    {number:16, symbol:"S", name:"Sulfur", atomicMass:"32.06", group:16, period:3, electronConfig:"[Ne] 3s² 3p⁴"},
+    {number:17, symbol:"Cl", name:"Chlorine", atomicMass:"35.45", group:17, period:3, electronConfig:"[Ne] 3s² 3p⁵"},
+    {number:18, symbol:"Ar", name:"Argon", atomicMass:"39.948", group:18, period:3, electronConfig:"[Ne] 3s² 3p⁶"},
+    {number:19, symbol:"K", name:"Potassium", atomicMass:"39.098", group:1, period:4, electronConfig:"[Ar] 4s¹"},
+    {number:20, symbol:"Ca", name:"Calcium", atomicMass:"40.078", group:2, period:4, electronConfig:"[Ar] 4s²"},
+    {number:21, symbol:"Sc", name:"Scandium", atomicMass:"44.956", group:3, period:4, electronConfig:"[Ar] 3d¹ 4s²"},
+    {number:22, symbol:"Ti", name:"Titanium", atomicMass:"47.867", group:4, period:4, electronConfig:"[Ar] 3d² 4s²"},
+    {number:23, symbol:"V", name:"Vanadium", atomicMass:"50.942", group:5, period:4, electronConfig:"[Ar] 3d³ 4s²"},
+    {number:24, symbol:"Cr", name:"Chromium", atomicMass:"51.996", group:6, period:4, electronConfig:"[Ar] 3d⁵ 4s¹"},
+    {number:25, symbol:"Mn", name:"Manganese", atomicMass:"54.938", group:7, period:4, electronConfig:"[Ar] 3d⁵ 4s²"},
+    {number:26, symbol:"Fe", name:"Iron", atomicMass:"55.845", group:8, period:4, electronConfig:"[Ar] 3d⁶ 4s²"},
+    {number:27, symbol:"Co", name:"Cobalt", atomicMass:"58.933", group:9, period:4, electronConfig:"[Ar] 3d⁷ 4s²"},
+    {number:28, symbol:"Ni", name:"Nickel", atomicMass:"58.693", group:10, period:4, electronConfig:"[Ar] 3d⁸ 4s²"},
+    {number:29, symbol:"Cu", name:"Copper", atomicMass:"63.546", group:11, period:4, electronConfig:"[Ar] 3d¹⁰ 4s¹"},
+    {number:30, symbol:"Zn", name:"Zinc", atomicMass:"65.38", group:12, period:4, electronConfig:"[Ar] 3d¹⁰ 4s²"},
+    {number:31, symbol:"Ga", name:"Gallium", atomicMass:"69.723", group:13, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p¹"},
+    {number:32, symbol:"Ge", name:"Germanium", atomicMass:"72.63", group:14, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p²"},
+    {number:33, symbol:"As", name:"Arsenic", atomicMass:"74.922", group:15, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p³"},
+    {number:34, symbol:"Se", name:"Selenium", atomicMass:"78.971", group:16, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p⁴"},
+    {number:35, symbol:"Br", name:"Bromine", atomicMass:"79.904", group:17, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p⁵"},
+    {number:36, symbol:"Kr", name:"Krypton", atomicMass:"83.798", group:18, period:4, electronConfig:"[Ar] 3d¹⁰ 4s² 4p⁶"},
+    // ... Add more elements if you want full table ...
+  ];
+
+  const table = document.getElementById('periodic-table');
+  const infoPopup = document.getElementById('info-popup');
+  const closeBtn = infoPopup.querySelector('.close-btn');
+
+  // Create a 2D grid array (period 1 to 7, group 1 to 18)
+  // Fill grid spots with elements or empty spots for spacing
+
+  const grid = [];
+  for(let p=1; p<=7; p++) {
+    grid[p] = [];
+    for(let g=1; g<=18; g++) {
+      grid[p][g] = null; // empty initially
+    }
+  }
+
+  // Place elements in grid by period and group
+  elements.forEach(el => {
+    if(el.period <= 7 && el.group <= 18) {
+      grid[el.period][el.group] = el;
+    }
+  });
+
+  // Render the grid as divs
+  for(let period=1; period<=7; period++) {
+    for(let group=1; group<=18; group++) {
+      const el = grid[period][group];
+      const elDiv = document.createElement('div');
+      if(el === null) {
+        elDiv.className = 'empty';
+      } else {
+        elDiv.className = 'element';
+        elDiv.setAttribute('tabindex', '0');
+        elDiv.setAttribute('role', 'button');
+        elDiv.setAttribute('aria-label', `${el.name}, symbol ${el.symbol}, atomic number ${el.number}`);
+
+        elDiv.innerHTML = `
+          <div class="atomic-number">${el.number}</div>
+          <div class="symbol">${el.symbol}</div>
+          <div class="name">${el.name}</div>
+          <div class="atomic-mass">${el.atomicMass}</div>
+        `;
+
+        elDiv.addEventListener('click', () => showElementInfo(el));
+        elDiv.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            showElementInfo(el);
+          }
+        });
+      }
+      table.appendChild(elDiv);
+    }
+  }
+
+  function showElementInfo(el) {
+    document.getElementById('element-name').textContent = el.name;
+    document.getElementById('element-symbol').innerHTML = `<span class="info-label">Symbol:</span> ${el.symbol}`;
+    document.getElementById('element-atomic-number').innerHTML = `<span class="info-label">Atomic Number:</span> ${el.number}`;
+    document.getElementById('element-atomic-mass').innerHTML = `<span class="info-label">Atomic Mass:</span> ${el.atomicMass}`;
+    document.getElementById('element-group').innerHTML = `<span class="info-label">Group:</span> ${el.group}`;
+    document.getElementById('element-period').innerHTML = `<span class="info-label">Period:</span> ${el.period}`;
+    document.getElementById('element-electron-config').innerHTML = `<span class="info-label">Electron Configuration:</span> ${el.electronConfig}`;
+    infoPopup.classList.add('visible');
+    closeBtn.focus();
+  }
+
+  closeBtn.addEventListener('click', () => {
+    infoPopup.classList.remove('visible');
+  });
+
+  // Close popup on ESC key
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && infoPopup.classList.contains('visible')) {
+      infoPopup.classList.remove('visible');
+    }
+  });
+
+</script>
+<body>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</body>
+</html>

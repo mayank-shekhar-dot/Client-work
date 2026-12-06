@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mind Map Creator</title>
+  <style>
+    :root {
+      --bg-color: #1e1e2f;
+      --node-bg: #4e4e90;
+      --text-color: #fff;
+      --toolbar-bg: #2d2d44;
+      --accent-color: #ffd700;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      overflow: hidden;
+    }
+    #canvas {
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    #toolbar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: var(--toolbar-bg);
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      z-index: 100;
+    }
+    #toolbar input, #toolbar select, #toolbar button {
+      margin: 5px 0;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+    }
+    #toolbar input[type="color"] {
+      padding: 4px;
+    }
+    #toolbar button {
+      background-color: var(--accent-color);
+      color: #000;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #toolbar button:hover {
+      background-color: #e6c200;
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <input type="text" id="nodeText" placeholder="🧠 Enter node text">
+    <input type="color" id="nodeColor" value="#4e4e90">
+    <br>
+    <button onclick="addNode()">➕ Add Node</button>
+    <button onclick="exportPNG()">📤 Export PNG</button>
+    <button onclick="exportJSON()">💾 Save JSON</button>
+    <button onclick="importJSON()">📂 Load JSON</button>
+    <input type="file" id="importFile" style="display:none" onchange="handleImport(event)">
+  </div>
+  <canvas id="canvas"></canvas>
+  
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let nodes = [];
+    let connections = [];
+    let draggingNode = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    class Node {
+      constructor(text, x, y, color) {
+        this.text = text;
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.id = Date.now() + Math.random();
+      }
+      draw(ctx) {
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 50, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(this.text, this.x, this.y + 5);
+      }
+    }
+
+    function addNode() {
+      const text = document.getElementById("nodeText").value || "Node";
+      const color = document.getElementById("nodeColor").value;
+      const x = canvas.width / 2 + Math.random() * 100 - 50;
+      const y = canvas.height / 2 + Math.random() * 100 - 50;
+      nodes.push(new Node(text, x, y, color));
+      draw();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#aaa";
+      connections.forEach(c => {
+        const from = nodes.find(n => n.id === c.from);
+        const to = nodes.find(n => n.id === c.to);
+        if (from && to) {
+          ctx.beginPath();
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+          ctx.stroke();
+        }
+      });
+      nodes.forEach(n => n.draw(ctx));
+    }
+
+    canvas.addEventListener("mousedown", e => {
+      const x = e.offsetX;
+      const y = e.offsetY;
+      draggingNode = nodes.find(n => Math.hypot(n.x - x, n.y - y) < 50);
+      if (draggingNode) {
+        offsetX = x - draggingNode.x;
+        offsetY = y - draggingNode.y;
+      }
+    });
+
+    canvas.addEventListener("mousemove", e => {
+      if (draggingNode) {
+        draggingNode.x = e.offsetX - offsetX;
+        draggingNode.y = e.offsetY - offsetY;
+        draw();
+      }
+    });
+
+    canvas.addEventListener("mouseup", () => draggingNode = null);
+
+    canvas.addEventListener("dblclick", e => {
+      const x = e.offsetX;
+      const y = e.offsetY;
+      const target = nodes.find(n => Math.hypot(n.x - x, n.y - y) < 50);
+      if (target) {
+        const newText = prompt("Edit node text", target.text);
+        if (newText !== null) target.text = newText;
+        draw();
+      }
+    });
+
+    canvas.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      const x = e.offsetX;
+      const y = e.offsetY;
+      const target = nodes.find(n => Math.hypot(n.x - x, n.y - y) < 50);
+      if (target) {
+        const other = nodes.find(n => n !== target && Math.hypot(n.x - x, n.y - y) < 100);
+        if (other) {
+          connections.push({ from: target.id, to: other.id });
+          draw();
+        }
+      }
+    });
+
+    function exportPNG() {
+      const link = document.createElement('a');
+      link.download = 'mindmap.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+
+    function exportJSON() {
+      const data = JSON.stringify({ nodes, connections });
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mindmap.json';
+      a.click();
+    }
+
+    function importJSON() {
+      document.getElementById("importFile").click();
+    }
+
+    function handleImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const content = JSON.parse(event.target.result);
+        nodes = content.nodes.map(n => Object.assign(new Node(), n));
+        connections = content.connections;
+        draw();
+      };
+      reader.readAsText(file);
+    }
+
+    draw();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

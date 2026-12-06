@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>📖 My Recipe Book</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* Reset */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #faf9f7;
+      color: #333;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto 4rem;
+      background: white;
+      padding: 2rem 2.5rem;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      user-select: none;
+      color: #5d4037;
+      letter-spacing: 0.05em;
+    }
+
+    /* Form Section */
+    .add-recipe {
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 2rem;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    form input[type="text"],
+    form textarea {
+      flex: 1 1 100%;
+      max-width: 100%;
+      font-size: 1.1rem;
+      padding: 0.7rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      transition: border-color 0.3s ease;
+      resize: vertical;
+      font-family: inherit;
+      color: #4e342e;
+    }
+
+    form input[type="text"]:focus,
+    form textarea:focus {
+      border-color: #a1887f;
+      outline: none;
+      box-shadow: 0 0 8px rgba(161,136,127,0.4);
+    }
+
+    form textarea {
+      min-height: 80px;
+      max-height: 150px;
+    }
+
+    form button[type="submit"],
+    #downloadFormBtn {
+      background: #6d4c41;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(109,76,65,0.4);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    form button[type="submit"]:hover,
+    #downloadFormBtn:hover {
+      background: #5d4037;
+      box-shadow: 0 6px 15px rgba(93,64,55,0.5);
+    }
+
+    #downloadFormBtn {
+      width: 100%;
+      max-width: 300px;
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    /* Sections Titles */
+    section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: #6d4c41;
+      text-align: center;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* Recipe Cards */
+    .recipe-card {
+      background: #fff8f1;
+      border: 1.5px solid #d7ccc8;
+      border-radius: 15px;
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 10px rgba(215,204,200,0.2);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .recipe-card:hover {
+      box-shadow: 0 8px 20px rgba(215,204,200,0.35);
+    }
+
+    .recipe-card h3 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      color: #5d4037;
+      user-select: text;
+    }
+
+    .recipe-card ul {
+      list-style-type: disc;
+      margin-left: 1.3rem;
+      margin-bottom: 1rem;
+      color: #4e342e;
+    }
+
+    .recipe-card ul li.ingredient {
+      font-size: 1.1rem;
+      line-height: 1.3;
+      user-select: text;
+    }
+
+    /* Recipe Buttons */
+    .recipe-card button {
+      background: #8d6e63;
+      border: none;
+      padding: 0.55rem 1.3rem;
+      margin-right: 0.7rem;
+      margin-top: 0.5rem;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(141,110,99,0.5);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+
+    .recipe-card button:hover {
+      background: #6d4c41;
+      box-shadow: 0 5px 15px rgba(109,76,65,0.6);
+    }
+
+    .recipe-card button:last-child {
+      background: #e57373;
+      box-shadow: 0 3px 8px rgba(229,115,115,0.6);
+    }
+
+    .recipe-card button:last-child:hover {
+      background: #c62828;
+      box-shadow: 0 5px 15px rgba(198,40,40,0.8);
+    }
+
+    /* Shopping List */
+    .shopping-list ul {
+      list-style: none;
+      padding-left: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .shopping-item {
+      background: #fff3e0;
+      border: 1.3px solid #ffe0b2;
+      border-radius: 12px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 8px rgba(255,224,178,0.4);
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    .shopping-item.dragging {
+      opacity: 0.6;
+      box-shadow: 0 0 10px #ffb74d;
+    }
+
+    .shopping-item label {
+      flex: 1;
+      margin-left: 0.6rem;
+      font-size: 1.1rem;
+      color: #6d4c41;
+      cursor: pointer;
+      user-select: text;
+      transition: color 0.3s ease;
+    }
+
+    .shopping-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #a1887f;
+    }
+
+    .shopping-item input[type="checkbox"]:checked + label {
+      text-decoration: line-through;
+      color: #b0a192;
+      user-select: none;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: #a63f3f;
+      font-size: 1.6rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 0.3rem;
+      user-select: none;
+      transition: color 0.3s ease;
+    }
+
+    .remove-btn:hover {
+      color: #7a1b1b;
+    }
+
+    /* Responsive */
+    @media (min-width: 600px) {
+      form input[type="text"],
+      form textarea {
+        max-width: 480px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Recipe Book Application">
+    <header>
+      <h1>📖 My Recipe Book</h1>
+    </header>
+
+    <section class="add-recipe" aria-labelledby="add-recipe-title">
+      <form id="recipeForm" aria-describedby="form-description">
+        <button type="button" id="downloadFormBtn" aria-label="Download recipe form as PDF">
+          Download Recipe as PDF
+        </button>
+        <input
+          type="text"
+          id="recipeName"
+          placeholder="Recipe Name"
+          required
+          aria-required="true"
+          aria-label="Recipe Name"
+        />
+        <textarea
+          id="recipeIngredients"
+          placeholder="Ingredients (comma separated)"
+          required
+          aria-required="true"
+          aria-label="Recipe Ingredients"
+        ></textarea>
+        <button type="submit" aria-label="Add recipe">Add Recipe</button>
+      </form>
+    </section>
+
+    <section class="recipes" aria-labelledby="recipes-title">
+      <h2 id="recipes-title">🍽️ Favorite Recipes</h2>
+      <div id="recipesList"></div>
+    </section>
+
+    <section class="shopping-list" aria-labelledby="shopping-list-title">
+      <h2 id="shopping-list-title">🛒 Shopping List</h2>
+      <ul id="shoppingUl"></ul>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const recipeForm = document.getElementById('recipeForm');
+      const recipeNameInput = document.getElementById('recipeName');
+      const recipeIngredientsInput = document.getElementById('recipeIngredients');
+      const recipesListDiv = document.getElementById('recipesList');
+      const shoppingUl = document.getElementById('shoppingUl');
+      const downloadFormBtn = document.getElementById('downloadFormBtn');
+
+      let recipes = JSON.parse(localStorage.getItem('recipes')) || [];
+      let shoppingList = JSON.parse(localStorage.getItem('shoppingList')) || [];
+
+      function saveData() {
+        localStorage.setItem('recipes', JSON.stringify(recipes));
+        localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+      }
+
+      function addRecipe(name, ingredients) {
+        recipes.push({ name, ingredients });
+        saveData();
+        renderFavoriteRecipes();
+      }
+
+      function downloadRecipeAsPDF(name, ingredients) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(16);
+        doc.text(name, 10, 20);
+        doc.setFontSize(12);
+        ingredients.forEach((ing, i) => {
+          doc.text(`- ${ing}`, 10, 30 + i * 8);
+        });
+        doc.save(`${name.replace(/\s+/g, '_')}_recipe.pdf`);
+      }
+
+      function downloadFormAsPDF() {
+        const { jsPDF } = window.jspdf;
+        const name = recipeNameInput.value.trim() || 'Untitled Recipe';
+        const ingredients = recipeIngredientsInput.value.trim().split(',').map(x => x.trim());
+        const doc = new jsPDF();
+        doc.setFontSize(16);
+        doc.text(name, 10, 20);
+        doc.setFontSize(12);
+        ingredients.forEach((ing, i) => {
+          doc.text(`- ${ing}`, 10, 30 + i * 8);
+        });
+        doc.save(`${name.replace(/\s+/g, '_')}_entry.pdf`);
+      }
+
+      downloadFormBtn.addEventListener('click', downloadFormAsPDF);
+
+      function renderFavoriteRecipes() {
+        recipesListDiv.innerHTML = '';
+        recipes.forEach((recipe, index) => {
+          const card = document.createElement('div');
+          card.className = 'recipe-card';
+          const title = document.createElement('h3');
+          title.textContent = recipe.name;
+          const list = document.createElement('ul');
+          recipe.ingredients.forEach(ing => {
+            const li = document.createElement('li');
+            li.className = 'ingredient';
+            li.textContent = ing;
+            list.appendChild(li);
+          });
+
+          const addToListBtn = document.createElement('button');
+          addToListBtn.textContent = 'Add Ingredients to List';
+          addToListBtn.addEventListener('click', () => {
+            recipe.ingredients.forEach(ing => {
+              if (!shoppingList.some(item => item.name === ing)) {
+                shoppingList.push({ name: ing, done: false });
+              }
+            });
+            saveData();
+            renderShoppingList();
+          });
+
+          const downloadBtn = document.createElement('button');
+          downloadBtn.textContent = 'Download PDF';
+          downloadBtn.style.marginTop = '0.5rem';
+          downloadBtn.addEventListener('click', () => {
+            downloadRecipeAsPDF(recipe.name, recipe.ingredients);
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.textContent = 'Remove Recipe';
+          deleteBtn.style.background = '#f44336';
+          deleteBtn.style.marginTop = '0.5rem';
+          deleteBtn.addEventListener('click', () => {
+            recipes.splice(index, 1);
+            saveData();
+            renderFavoriteRecipes();
+          });
+
+          card.appendChild(title);
+          card.appendChild(list);
+          card.appendChild(addToListBtn);
+          card.appendChild(downloadBtn);
+          card.appendChild(deleteBtn);
+          recipesListDiv.appendChild(card);
+        });
+      }
+
+      function renderShoppingList() {
+        shoppingUl.innerHTML = '';
+        shoppingList.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'shopping-item';
+          li.setAttribute('draggable', 'true');
+          li.dataset.index = idx;
+
+          const label = document.createElement('label');
+          label.textContent = item.name;
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = item.done;
+          if (item.done) {
+            label.style.textDecoration = 'line-through';
+            label.style.color = '#888';
+          }
+          checkbox.addEventListener('change', () => {
+            item.done = checkbox.checked;
+            saveData();
+            renderShoppingList();
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'remove-btn';
+          removeBtn.innerHTML = '&times;';
+          removeBtn.addEventListener('click', () => {
+            shoppingList.splice(idx, 1);
+            saveData();
+            renderShoppingList();
+          });
+
+          li.appendChild(checkbox);
+          li.appendChild(label);
+          li.appendChild(removeBtn);
+          shoppingUl.appendChild(li);
+        });
+      }
+
+      // Drag and drop for shopping list
+      let draggedIndex = null;
+      shoppingUl.addEventListener('dragstart', e => {
+        if (e.target.matches('.shopping-item')) {
+          draggedIndex = +e.target.dataset.index;
+          e.target.classList.add('dragging');
+        }
+      });
+
+      shoppingUl.addEventListener('dragover', e => {
+        e.preventDefault();
+        const dragging = document.querySelector('.dragging');
+        const siblings = [...shoppingUl.children];
+        const after = siblings.find(sib =>
+          e.clientY < sib.getBoundingClientRect().top + sib.offsetHeight / 2
+        );
+        if (!after) shoppingUl.appendChild(dragging);
+        else shoppingUl.insertBefore(dragging, after);
+      });
+
+      shoppingUl.addEventListener('dragend', () => {
+        const newList = [];
+        [...shoppingUl.children].forEach(li => {
+          newList.push(shoppingList[+li.dataset.index]);
+          li.classList.remove('dragging');
+        });
+        shoppingList = newList;
+        saveData();
+        renderShoppingList();
+      });
+
+      recipeForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = recipeNameInput.value.trim();
+        const ingredientsRaw = recipeIngredientsInput.value.trim();
+        if (name && ingredientsRaw) {
+          const ingredients = ingredientsRaw.split(',').map(x => x.trim()).filter(Boolean);
+          addRecipe(name, ingredients);
+          recipeForm.reset();
+        }
+      });
+
+      renderFavoriteRecipes();
+      renderShoppingList();
+    })();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

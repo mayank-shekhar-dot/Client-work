@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Man Ki Bat - Ebook Downloads & Hide My Media</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f7f9fc;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+  }
+  header {
+    text-align: center;
+    padding-bottom: 25px;
+  }
+  header h1 {
+    color: #1976d2;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  header p {
+    font-size: 1.1rem;
+    color: #555;
+  }
+
+  /* Ebook Section */
+  .ebook-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+    max-width: 1000px;
+    margin: 0 auto 50px auto;
+  }
+  .ebook-item {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgb(0 0 0 / 0.1);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s ease;
+  }
+  .ebook-item:hover {
+    transform: translateY(-5px);
+  }
+  .ebook-cover {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+  .ebook-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+    text-align: center;
+  }
+  .ebook-description {
+    font-size: 0.95rem;
+    color: #444;
+    text-align: center;
+    flex-grow: 1;
+    margin-bottom: 15px;
+  }
+  .download-btn {
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+    transition: background-color 0.3s ease;
+  }
+  .download-btn:hover {
+    background-color: #0d47a1;
+  }
+
+  /* Hide Media Section */
+  #hideMediaSection {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  }
+  #hideMediaSection h2 {
+    color: #1976d2;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  #uploadInput {
+    display: block;
+    margin: 15px auto 30px auto;
+  }
+  #mediaGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+  }
+  .media-item {
+    position: relative;
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  }
+  .media-item img,
+  .media-item video {
+    max-width: 150px;
+    max-height: 150px;
+    display: block;
+    object-fit: cover;
+  }
+  .media-item button {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(255,255,255,0.8);
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    line-height: 25px;
+    padding: 0;
+  }
+  .toggle-btn {
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin: 20px auto 10px auto;
+    display: block;
+    transition: background-color 0.3s ease;
+  }
+  .toggle-btn:hover {
+    background-color: #0d47a1;
+  }
+  footer {
+    text-align: center;
+    margin-top: 50px;
+    font-size: 0.9rem;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Man Ki Bat - Ebook Downloads & Hide My Media</h1>
+  <p>Download ebooks instantly & securely hide your photos/videos locally.</p>
+</header>
+
+<!-- Ebook Download Section -->
+<section class="ebook-list" aria-label="Ebook Download List">
+  <article class="ebook-item">
+    <img src="covers/ebook1.jpg" alt="Mastering JavaScript Cover" class="ebook-cover" />
+    <h2 class="ebook-title">Mastering JavaScript</h2>
+    <p class="ebook-description">A comprehensive guide to JavaScript for beginners and professionals.</p>
+    <a href="ebooks/mastering-javascript.pdf" download class="download-btn" aria-label="Download Mastering JavaScript Ebook">Download PDF</a>
+  </article>
+
+  <article class="ebook-item">
+    <img src="covers/ebook2.jpg" alt="CSS Secrets Cover" class="ebook-cover" />
+    <h2 class="ebook-title">CSS Secrets</h2>
+    <p class="ebook-description">Unlock powerful CSS techniques to style websites like a pro.</p>
+    <a href="ebooks/css-secrets.pdf" download class="download-btn" aria-label="Download CSS Secrets Ebook">Download PDF</a>
+  </article>
+
+  <article class="ebook-item">
+    <img src="covers/ebook3.jpg" alt="HTML5 Essentials Cover" class="ebook-cover" />
+    <h2 class="ebook-title">HTML5 Essentials</h2>
+    <p class="ebook-description">Learn the latest HTML5 features and build modern web pages.</p>
+    <a href="ebooks/html5-essentials.pdf" download class="download-btn" aria-label="Download HTML5 Essentials Ebook">Download PDF</a>
+  </article>
+</section>
+
+<!-- Hide Media Section -->
+<section id="hideMediaSection" aria-label="Hide My Photos and Videos">
+  <h2>Hide My Photos & Videos</h2>
+  <input type="file" id="uploadInput" multiple accept="image/*,video/*" aria-describedby="uploadHelp" />
+  <small id="uploadHelp" style="display:block; text-align:center; margin-bottom:20px; color:#555;">
+    Upload photos and videos to hide locally. They will not be uploaded anywhere.
+  </small>
+  <button id="toggleViewBtn" class="toggle-btn" aria-pressed="false">Hide Media</button>
+  <div id="mediaGrid" aria-live="polite" aria-atomic="true"></div>
+</section>
+
+<footer>
+  &copy; 2025 Man Ki Bat. All rights reserved.
+</footer>
+
+<script>
+  const uploadInput = document.getElementById('uploadInput');
+  const mediaGrid = document.getElementById('mediaGrid');
+  const toggleViewBtn = document.getElementById('toggleViewBtn');
+
+  let mediaItems = JSON.parse(localStorage.getItem('hiddenMedia') || '[]');
+  let isVisible = true;
+
+  // Save media items in localStorage
+  function saveMedia() {
+    localStorage.setItem('hiddenMedia', JSON.stringify(mediaItems));
+  }
+
+  // Remove media by index
+  function removeMedia(index) {
+    mediaItems.splice(index, 1);
+    saveMedia();
+    renderMedia();
+  }
+
+  // Render media items to page
+  function renderMedia() {
+    mediaGrid.innerHTML = '';
+    if (!isVisible) {
+      mediaGrid.style.display = 'none';
+      toggleViewBtn.textContent = 'Show Media';
+      toggleViewBtn.setAttribute('aria-pressed', 'true');
+      return;
+    }
+    mediaGrid.style.display = 'flex';
+    toggleViewBtn.textContent = 'Hide Media';
+    toggleViewBtn.setAttribute('aria-pressed', 'false');
+
+    mediaItems.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'media-item';
+
+      if (item.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = item.data;
+        img.alt = 'Hidden photo';
+        div.appendChild(img);
+      } else if (item.type.startsWith('video/')) {
+        const video = document.createElement('video');
+        video.src = item.data;
+        video.controls = true;
+        video.setAttribute('aria-label', 'Hidden video');
+        div.appendChild(video);
+      }
+
+      const removeBtn = document.createElement('button');
+      removeBtn.innerHTML = '&times;';
+      removeBtn.title = 'Remove this media';
+      removeBtn.setAttribute('aria-label', 'Remove media');
+      removeBtn.onclick = () => removeMedia(i);
+      div.appendChild(removeBtn);
+
+      mediaGrid.appendChild(div);
+    });
+  }
+
+  // Handle file uploads
+  uploadInput.addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    // Read files as base64 strings
+    let loadedCount = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        mediaItems.push({
+          data: event.target.result,
+          type: file.type
+        });
+        loadedCount++;
+        if (loadedCount === files.length) {
+          saveMedia();
+          renderMedia();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Reset input so same file can be uploaded again if needed
+    uploadInput.value = '';
+  });
+
+  toggleViewBtn.addEventListener('click', () => {
+    isVisible = !isVisible;
+    renderMedia();
+  });
+
+  // Initial render
+  renderMedia();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

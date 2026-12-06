@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aadhaar Card Template</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eee;
+      padding: 20px;
+    }
+
+    .aadhaar-card {
+      width: 539px;
+      height: 272px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      overflow: hidden;
+      margin: 20px auto;
+      position: relative;
+    }
+
+    .top-bar {
+      background: linear-gradient(to right, rgba(255, 166, 0, 0), white, rgba(0, 128, 0, 0));
+      height: 10px;
+     <img src="your-image.jpg" alt="Top Image" class="top-image"/>
+
+    }
+
+    .header {
+      text-align: center;
+      padding: 2px 10px 5px;
+      font-weight: bold;
+    }
+
+    .header .hindi {
+      font-size: 14px;
+      background: linear-gradient(to right,white,red,transparent);
+    }
+
+    .header .english {
+      font-size: 16px;
+            background: linear-gradient(to right,white,rgb(0, 255, 85),transparent);
+
+
+    }
+
+    .card-section {
+      display: flex;
+      padding: 10px;
+    }
+
+    .photo {
+      width: 100px;
+      height: 120px;
+      background: #ddd;
+      margin-right: 15px;
+    }
+
+    .details {
+      font-size: 14px;
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    .details b {
+      font-size: 16px;
+    }
+
+    .qr-code {
+      height: 90px;
+      width: 90px;
+      background: transparent;
+      position: absolute;
+      bottom: 50px;
+      right: 20px;
+    }
+
+    .aadhaar-number {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .red-line {
+      width: 90%;
+      height: 2px;
+      background: red;
+      margin: 8px auto 5px;
+    }
+
+    .tagline {
+      text-align: center;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .tagline span {
+      color: red;
+      font-weight: bold;
+    }
+
+    .back {
+      margin-top: 20px;
+      padding: 7px;
+      font-size: 13px;
+      position: relative;
+      height: 272px;
+    }
+
+    .back-header {
+      text-align: center;
+      line-height: 1.4;
+      font-weight: bold;
+    }
+
+    .back-header .hindi {
+      font-size: 14px;
+            background: linear-gradient(to right,white,red,transparent);
+
+    }
+
+    .back-header .english {
+      font-size: 15px;
+            background: linear-gradient(to right,white,rgb(0, 255, 34),transparent);
+
+    }
+
+    .address {
+      margin: 10px 0;
+    }
+
+    .address label {
+      font-weight: bold;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .address textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      font-family: inherit;
+      font-size: 13px;
+      resize: none;
+      line-height: 1.4;
+      background: transparent;
+      margin-top: 2px;
+    }
+
+    .qr-code-back {
+      height: 90px;
+      width: 90px;
+      background: transparent;
+      position: absolute;
+      bottom: 75px;
+      right: 20px;
+    }
+
+    .back-red-line {
+      width: 90%;
+      height: 2px;
+      background: red;
+      margin: 5px auto;
+    }
+
+    .icons {
+      text-align: center;
+      padding-top: 10px;
+      font-size: 12px;
+    }
+
+    input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      background: transparent;
+      outline: none;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      resize: none;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- Front Side -->
+<div class="aadhaar-card">
+  <div class="top-bar"></div>
+  <div class="header">
+    <div class="hindi">भारत सरकार</div>
+    <div class="english">Government of India</div>
+  </div>
+
+  <div class="card-section">
+    <div class="photo" id="photo-section" style="position: relative; cursor: pointer;">
+      <input type="file" id="photo-upload" accept="image/*" style="display:none" />
+      <div id="upload-btn" style="
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 50px;
+        color: #666;
+        user-select: none;
+      ">+</div>
+    </div>
+    <div class="details">
+      <div><input type="text" id="name-hindi" value="निकिता शर्मा" style="border:none; border-bottom:1px solid #ccc; width:90%; font-size:14px;" /></div>
+      <div><input type="text" id="name-english" value="Nikita Sharma" style="border:none; border-bottom:1px solid #ccc; width:90%; font-size:16px;" /></div>
+      <div>जन्म तिथि / DOB: 
+        <input type="text" id="dob" value="08/01/2002" style="border:none; border-bottom:1px solid #ccc; font-size:14px; width:80px;" />
+      </div>
+      <div>
+        <input type="text" id="gender" value="महिला / Female" style="border:none; border-bottom:1px solid #ccc; width:120px; font-size:14px;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-code" id="qr-code"></div>
+
+  <div class="aadhaar-number">
+    <input type="text" id="aadhaar-number" value="9358 0718 3021" style="border:none; border-bottom:1px solid #ccc; text-align:center; font-size:20px; font-weight:bold; width:240px;" />
+  </div>
+
+  <div class="red-line"></div>
+  <div class="tagline">मेरा <span>आधार</span>, मेरी पहचान</div>
+</div>
+<div style="text-align: center; margin-bottom: 20px;">
+  <button onclick="downloadPDF()" style="padding: 10px 20px; font-size: 16px;">Download Aadhaar PDF</button>
+</div>
+
+
+<script>
+  const photoSection = document.getElementById('photo-section');
+  const photoUpload = document.getElementById('photo-upload');
+  const uploadBtn = document.getElementById('upload-btn');
+
+  // Clicking the photo area triggers the file input
+  photoSection.addEventListener('click', () => {
+    photoUpload.click();
+  });
+
+  // When user selects a file, display it inside .photo div as background
+  photoUpload.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        photoSection.style.backgroundImage = `url(${e.target.result})`;
+        photoSection.style.backgroundSize = 'cover';
+        photoSection.style.backgroundPosition = 'center';
+        uploadBtn.style.display = 'none'; // hide the plus button after image loads
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Function to generate QR code with user data
+ function generateQRCode() {
+  const nameHindi = document.getElementById('name-hindi').value;
+  const nameEnglish = document.getElementById('name-english').value;
+  const dob = document.getElementById('dob').value;
+  const gender = document.getElementById('gender').value;
+  const aadhaarNumber = document.getElementById('aadhaar-number').value;
+
+  const qrData = {
+    nameHindi,
+    nameEnglish,
+    dob,
+    gender,
+    aadhaarNumber
+  };
+
+  // Clear previous QR codes
+  $('#qr-code').empty();
+  $('#qr-code-back').empty();
+
+  // Generate QR code as canvas
+  $('#qr-code').qrcode({
+    width: 90,
+    height: 90,
+    text: JSON.stringify(qrData),
+    render: 'canvas'
+  });
+
+  $('#qr-code-back').qrcode({
+    width: 90,
+    height: 90,
+    text: JSON.stringify(qrData),
+    render: 'canvas'
+  });
+
+  // Delay to allow canvas rendering, then convert to image
+  setTimeout(() => {
+    ['qr-code', 'qr-code-back'].forEach(id => {
+      const canvas = document.querySelector(`#${id} canvas`);
+      if (canvas) {
+        const img = new Image();
+        img.src = canvas.toDataURL('image/png');
+        img.style.width = '90px';
+        img.style.height = '90px';
+
+        // Replace canvas with image
+        document.getElementById(id).innerHTML = '';
+        document.getElementById(id).appendChild(img);
+      }
+    });
+  }, 100); // delay to ensure canvas is rendered
+}
+
+
+  // Attach input event listeners to fields to regenerate QR code on any input change
+  $('#name-hindi, #name-english, #dob, #gender, #aadhaar-number').on('input', generateQRCode);
+
+  // Initial QR code generation on page load
+  $(document).ready(() => {
+    generateQRCode();
+  });
+</script>
+
+<!-- Back Side -->
+<div class="aadhaar-card back">
+  <div class="top-bar"></div>
+  <div class="back-header">
+    <div class="hindi">भारतीय विशिष्ट पहचान प्राधिकरण</div>
+    <div class="english">Unique Identification Authority of India</div>
+  </div>
+
+  <div class="address">
+    <label>पता:</label>
+    <textarea rows="2" placeholder="हिंदी में पता लिखें">S/O: प्यारे लाल शर्मा, खोटिया, सीकर, राजस्थान, 331024</textarea>
+    
+    <label>Address:</label>
+    <textarea rows="2" placeholder="Write address in English">S/O: Payare Lal Sharma, Khotiya, Sikar, Rajasthan, 331024</textarea>
+  </div>
+
+  <div class="qr-code-back" id="qr-code-back"></div>
+
+  <div class="aadhaar-number">
+    <input type="text" 
+           value="9358 0718 3021" 
+           style="border:none; border-bottom:1px solid #ccc; text-align:center; font-size:20px; font-weight:bold; width:240px;" />
+  </div>
+
+  <div class="back-red-line"></div>
+
+  <div class="icons">
+    📞 1947 &nbsp; | &nbsp; ✉️ help@uidai.gov.in &nbsp; | &nbsp; 🌐 www.uidai.gov.in
+  </div>
+</div>
+<script>function downloadPDF() {
+  const element = document.createElement('div');
+  
+  // Clone both Aadhaar card divs
+  const front = document.querySelectorAll('.aadhaar-card')[0].cloneNode(true);
+  const back = document.querySelectorAll('.aadhaar-card')[1].cloneNode(true);
+  
+  element.appendChild(front);
+  element.appendChild(document.createElement('br')); // space between
+  element.appendChild(back);
+
+  // Use html2pdf to export
+  html2pdf()
+    .from(element)
+    .set({
+      margin: 5,
+      filename: 'aadhaar_card.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    })
+    .save();
+}
+</script>
+</body>
+</html>

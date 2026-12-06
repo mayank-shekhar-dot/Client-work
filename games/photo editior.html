@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProPhoto Gallery & Editor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+
+  :root {
+    --color-bg: #121721;
+    --color-primary: #0d6efd;
+    --color-secondary: #6c757d;
+    --color-white: #f8f9fa;
+    --color-border: #2c3047;
+    --color-accent: #198754;
+    --font-family: 'Poppins', sans-serif;
+    --transition-fast: 0.3s ease;
+    --border-radius: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-white);
+    font-family: var(--font-family);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1rem 1.5rem;
+    background-color: #1f263b;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+  }
+  header h1 {
+    font-weight: 600;
+    font-size: 1.6rem;
+    color: var(--color-primary);
+    margin: 0;
+  }
+
+  #date-display {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    font-weight: 300;
+    font-size: 0.95rem;
+    color: var(--color-secondary);
+    user-select: none;
+    font-family: var(--font-family);
+  }
+
+  main {
+    flex-grow: 1;
+    padding: 1rem 1.5rem 3rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  section {
+    margin-bottom: 2rem;
+  }
+
+  /* Gallery Showcase */
+  #gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(200px,1fr));
+    gap: 1rem;
+  }
+  #gallery figure {
+    margin: 0;
+    background-color: #1c2333;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 7px rgb(13 110 253 / 0.5);
+    transition: transform var(--transition-fast);
+  }
+  #gallery figure:hover {
+    transform: scale(1.05);
+  }
+  #gallery img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    display: block;
+    transition: filter var(--transition-fast);
+  }
+  #gallery figcaption {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    color: var(--color-secondary);
+    user-select: none;
+  }
+
+  /* Upload Section */
+  #upload-section {
+    background-color: #1c2333;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 0 12px rgb(25 135 84 / 0.6);
+  }
+  #upload-section label {
+    display: inline-block;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 600;
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    border-radius: var(--border-radius);
+    transition: background-color 0.2s ease;
+    user-select: none;
+  }
+  #upload-section label:hover {
+    background-color: #0b5ed7;
+  }
+  #upload-input {
+    display: none;
+  }
+
+  /* Editor */
+  #editor {
+    margin-top: 1.5rem;
+    background-color: #1c2333;
+    border-radius: var(--border-radius);
+    padding: 1rem;
+    box-shadow: 0 0 12px rgb(13 110 253 / 0.6);
+    display: none;
+    max-width: 100%;
+  }
+
+  #editor canvas {
+    display: block;
+    max-width: 100%;
+    border-radius: var(--border-radius);
+    background-color: #000;
+    margin: 0 auto 1.25rem;
+    box-shadow: 0 0 15px rgb(13 110 253 / 0.8);
+  }
+
+  #controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-white);
+    min-width: 120px;
+  }
+
+  .control-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .control-group input[type="range"],
+  .control-group input[type="number"],
+  .control-group select {
+    border-radius: var(--border-radius);
+    border: none;
+    padding: 0.25rem 0.4rem;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .control-group input[type="range"] {
+    cursor: pointer;
+    -webkit-appearance: none;
+    background: #2c3047;
+    height: 8px;
+  }
+  .control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--color-primary);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  #buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+    gap: 1rem;
+  }
+
+  button {
+    padding: 0.6rem 1.5rem;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: background-color 0.2s ease;
+  }
+  button#save-btn {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+  }
+  button#save-btn:hover {
+    background-color: #145c32;
+  }
+  button#reset-btn {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+  }
+  button#reset-btn:hover {
+    background-color: #0b5ed7;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    #controls {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .control-group {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>ProPhoto Gallery &amp; Editor</h1>
+  <div id="date-display" aria-label="Current date"></div>
+</header>
+<main>
+  <section id="gallery-section">
+    <h2>Photography Showcase</h2>
+    <div id="gallery" aria-label="Showcase gallery of professional photos">
+      <figure tabindex="0" aria-label="Mountain Lake by Sarah">
+        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=300&q=80" alt="Mountain Lake" />
+        <figcaption>Mountain Lake by Sarah</figcaption>
+      </figure>
+      <figure tabindex="0" aria-label="City Skyline by David">
+        <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=400&h=300&q=80" alt="City Skyline" />
+        <figcaption>City Skyline by David</figcaption>
+      </figure>
+      <figure tabindex="0" aria-label="Beach Sunrise by Mia">
+        <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=400&h=300&q=80" alt="Beach Sunrise" />
+        <figcaption>Beach Sunrise by Mia</figcaption>
+      </figure>
+      <figure tabindex="0" aria-label="Forest Path by Tom">
+        <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&h=300&q=80" alt="Forest Path" />
+        <figcaption>Forest Path by Tom</figcaption>
+      </figure>
+      <figure tabindex="0" aria-label="Desert Dunes by Emma">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&h=300&q=80" alt="Desert Dunes" />
+        <figcaption>Desert Dunes by Emma</figcaption>
+      </figure>
+      
+    </div>
+  </section>
+
+  <section id="upload-section">
+    <h2>Upload & Edit Your Photo</h2>
+    <label for="upload-input" aria-label="Upload photo from device">Choose a photo to upload</label>
+    <input type="file" id="upload-input" accept="image/*" aria-describedby="upload-desc" />
+    <div id="upload-desc" style="font-size: 0.85rem; margin-top: 0.25rem; color: var(--color-secondary);">
+      Supported formats: JPG, PNG, GIF, BMP. Max file size: 10MB.
+    </div>
+  </section>
+
+  <section id="editor" aria-label="Photo editor panel" aria-live="polite" aria-atomic="true">
+    <canvas id="photo-canvas" width="800" height="600" aria-label="Photo editing canvas"></canvas>
+    <div id="controls">
+      <div class="control-group">
+        <label for="brightness">Brightness</label>
+        <input type="range" id="brightness" min="0" max="200" value="100" />
+      </div>
+      <div class="control-group">
+        <label for="contrast">Contrast</label>
+        <input type="range" id="contrast" min="0" max="200" value="100" />
+      </div>
+      <div class="control-group">
+        <label for="saturation">Saturation</label>
+        <input type="range" id="saturation" min="0" max="300" value="100" />
+      </div>
+      <div class="control-group">
+        <label for="grayscale">Grayscale</label>
+        <input type="range" id="grayscale" min="0" max="100" value="0" />
+      </div>
+      <div class="control-group">
+        <label for="sepia">Sepia</label>
+        <input type="range" id="sepia" min="0" max="100" value="0" />
+      </div>
+      <div class="control-group">
+        <label for="blur">Blur (px)</label>
+        <input type="range" id="blur" min="0" max="10" value="0" step="0.5" />
+      </div>
+    </div>
+    <div id="buttons">
+      <button id="save-btn" aria-label="Save edited photo">Save Photo</button>
+      <button id="reset-btn" aria-label="Reset edits">Reset</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  (function(){
+    // Date display element
+    const dateDisplay = document.getElementById('date-display');
+
+    function updateDate() {
+      const now = new Date();
+      // Format as: Month day, year (e.g. September 5, 2024)
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      const dateStr = now.toLocaleDateString(undefined, options);
+      dateDisplay.textContent = dateStr;
+    }
+
+    updateDate();
+    // Optionally update date at midnight if app is open long
+    // We won't implement that here for simplicity.
+
+    const uploadInput = document.getElementById('upload-input');
+    const editorSection = document.getElementById('editor');
+    const canvas = document.getElementById('photo-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Controls
+    const brightnessControl = document.getElementById('brightness');
+    const contrastControl = document.getElementById('contrast');
+    const saturationControl = document.getElementById('saturation');
+    const grayscaleControl = document.getElementById('grayscale');
+    const sepiaControl = document.getElementById('sepia');
+    const blurControl = document.getElementById('blur');
+    const saveBtn = document.getElementById('save-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    let originalImageDataUrl = '';
+    let imageObj = new Image();
+
+    // Load image on upload
+    uploadInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.match('image.*')) {
+        alert('Please upload a valid image file.');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size exceeds 10MB.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        loadImage(evt.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Load image and show editor
+    function loadImage(src) {
+      imageObj = new Image();
+      imageObj.crossOrigin = "anonymous";
+      imageObj.onload = () => {
+        // Resize canvas to image or max 800x600 maintaining aspect ratio
+        let maxWidth = 800;
+        let maxHeight = 600;
+        let ratio = Math.min(maxWidth / imageObj.width, maxHeight / imageObj.height, 1);
+        canvas.width = Math.round(imageObj.width * ratio);
+        canvas.height = Math.round(imageObj.height * ratio);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(imageObj, 0, 0, canvas.width, canvas.height);
+
+        originalImageDataUrl = canvas.toDataURL();
+        editorSection.style.display = 'block';
+        resetControls();
+      };
+      imageObj.src = src;
+    }
+
+    // Apply filters based on control values
+    function applyFilters() {
+      if (!imageObj.complete) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Compose CSS filters
+      const brightness = brightnessControl.value;
+      const contrast = contrastControl.value;
+      const saturation = saturationControl.value;
+      const grayscale = grayscaleControl.value;
+      const sepia = sepiaControl.value;
+      const blur = blurControl.value;
+
+      const filterStr = 
+        `brightness(${brightness}%) ` +
+        `contrast(${contrast}%) ` +
+        `saturate(${saturation}%) ` +
+        `grayscale(${grayscale}%) ` +
+        `sepia(${sepia}%) ` +
+        `blur(${blur}px)`;
+
+      ctx.filter = filterStr;
+
+      ctx.drawImage(imageObj, 0, 0, canvas.width, canvas.height);
+      ctx.filter = 'none';
+    }
+
+    // Reset controls to default
+    function resetControls() {
+      brightnessControl.value = 100;
+      contrastControl.value = 100;
+      saturationControl.value = 100;
+      grayscaleControl.value = 0;
+      sepiaControl.value = 0;
+      blurControl.value = 0;
+      applyFilters();
+    }
+
+    // Listen for control changes
+    const controls = [brightnessControl, contrastControl, saturationControl, grayscaleControl, sepiaControl, blurControl];
+    controls.forEach(ctrl => {
+      ctrl.addEventListener('input', applyFilters);
+    });
+
+    // Save edited photo
+    saveBtn.addEventListener('click', () => {
+      canvas.toBlob(blob => {
+        if (blob) {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'edited-photo.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(a.href);
+        } else {
+          alert('Failed to save image.');
+        }
+      }, 'image/png');
+    });
+
+    // Reset edits
+    resetBtn.addEventListener('click', () => {
+      loadImage(originalImageDataUrl);
+    });
+
+    // Also enable clicking on the showcase gallery photos to edit them
+    const gallery = document.getElementById('gallery');
+    gallery.addEventListener('click', e => {
+      const fig = e.target.closest('figure');
+      if (!fig) return;
+      const img = fig.querySelector('img');
+      if (!img) return;
+      loadImage(img.src);
+      // Clear the file input for UX
+      uploadInput.value = '';
+    });
+
+    // Enable keyboard accessibility on gallery figures (enter key to open editor)
+    gallery.querySelectorAll('figure').forEach(fig => {
+      fig.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const img = fig.querySelector('img');
+          if (img) loadImage(img.src);
+          uploadInput.value = '';
+        }
+      });
+    });
+  })();
+</script>
+<h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
+
+

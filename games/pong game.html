@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pong Game with Media Hide/Show Feature</title>
+<style>
+  body {
+    margin: 0;
+    background-color: #121212;
+    color: #eee;
+    font-family: 'Roboto Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    user-select: none;
+    padding-bottom: 40px;
+  }
+  h1 {
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: 0.2em;
+    color: #00ff00;
+    text-shadow: 0 0 8px #00ff00cc;
+  }
+  #gameContainer {
+    margin-top: 20px;
+    position: relative;
+  }
+  canvas {
+    background: linear-gradient(135deg, #181818, #0e0e0e);
+    border: 2px solid #00ff00;
+    border-radius: 12px;
+    display: block;
+    box-shadow:
+      0 0 20px #00ff0088,
+      inset 0 0 24px #00ff0044;
+    outline: none;
+  }
+  #scoreBoard {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00ff00;
+    text-shadow: 0 0 6px #00ff0099;
+  }
+  #controls {
+    margin-top: 25px;
+    display: flex;
+    gap: 20px;
+  }
+  button {
+    background: #00ff00;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #121212;
+    box-shadow: 0 0 8px #00ff00bb;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #00cc00;
+  }
+  #instructions {
+    margin-top: 15px;
+    color: #bbb;
+    font-size: 0.9rem;
+    max-width: 480px;
+    text-align: center;
+  }
+  /* New media section styles */
+  #mediaSection {
+    margin-top: 50px;
+    width: 90vw;
+    max-width: 700px;
+    border: 2px solid #00ff00;
+    border-radius: 12px;
+    padding: 20px;
+    background: #181818;
+    box-shadow: 0 0 20px #00ff00aa;
+  }
+  #mediaSection h2 {
+    text-align: center;
+    color: #00ff00;
+    margin-bottom: 15px;
+    letter-spacing: 0.15em;
+  }
+  #mediaInputs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  #mediaInputs input[type="file"] {
+    background: #222;
+    border: 1px solid #00ff00;
+    border-radius: 8px;
+    color: #eee;
+    padding: 8px;
+  }
+  #mediaContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+  }
+  #mediaContainer img,
+  #mediaContainer video {
+    max-width: 150px;
+    max-height: 120px;
+    border: 2px solid #00ff00;
+    border-radius: 8px;
+    box-shadow: 0 0 10px #00ff00aa;
+    object-fit: cover;
+  }
+  #toggleMediaBtn {
+    display: block;
+    margin: 0 auto;
+    margin-top: 15px;
+    background: #009900;
+    color: #eee;
+    padding: 10px 25px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 15px #009900bb;
+    transition: background-color 0.3s ease;
+  }
+  #toggleMediaBtn:hover {
+    background: #006600;
+  }
+</style>
+</head>
+<body>
+<h1>PONG GAME</h1>
+<div id="gameContainer">
+  <canvas id="pongCanvas" width="700" height="450" tabindex="0" aria-label="Pong Game Canvas"></canvas>
+  <div id="scoreBoard">
+    <div>Player 1: <span id="score1">0</span></div>
+    <div id="modeLabel">Player 2: <span id="score2">0</span></div>
+  </div>
+  <div id="controls">
+    <button id="btnTwoPlayer">Two Player</button>
+    <button id="btnVsComputer">Vs Computer</button>
+  </div>
+  <div id="instructions">
+    Player 1: Use <strong>W</strong> (up) and <strong>S</strong> (down) keys to move left paddle.<br/>
+    Player 2: Use <strong>↑</strong> and <strong>↓</strong> arrow keys to move right paddle.<br/>
+    Click on game area (canvas) to focus keyboard control.<br/>
+    <em>Choose game mode and press a button to start playing.</em>
+  </div>
+</div>
+
+<!-- Media section for user pictures/videos -->
+<div id="mediaSection" aria-label="User pictures and videos upload and toggle">
+  <h2>Upload & Toggle Your Pictures and Videos</h2>
+  <div id="mediaInputs">
+    <input type="file" id="imgUpload" accept="image/*" multiple aria-label="Upload images" />
+    <input type="file" id="videoUpload" accept="video/*" multiple aria-label="Upload videos" />
+  </div>
+  <div id="mediaContainer" aria-live="polite" aria-atomic="true"></div>
+  <button id="toggleMediaBtn" aria-pressed="true">Hide Media</button>
+</div>
+
+<script>
+(() => {
+  // Pong game code (unchanged, copy-paste from previous)
+  const canvas = document.getElementById('pongCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const paddleWidth = 12;
+  const paddleHeight = 90;
+  const ballRadius = 8;
+  const canvasWidth = canvas.width;
+  const canvasHeight = canvas.height;
+
+  let mode = 'twoPlayer'; // or 'vsComputer'
+
+  const paddle1 = {
+    x: 20,
+    y: canvasHeight / 2 - paddleHeight / 2,
+    height: paddleHeight,
+    width: paddleWidth,
+    speed: 7
+  };
+
+  const paddle2 = {
+    x: canvasWidth - 20 - paddleWidth,
+    y: canvasHeight / 2 - paddleHeight / 2,
+    height: paddleHeight,
+    width: paddleWidth,
+    speed: 7
+  };
+
+  const ball = {
+    x: canvasWidth / 2,
+    y: canvasHeight / 2,
+    radius: ballRadius,
+    speed: 6,
+    dx: 0,
+    dy: 0
+  };
+
+  let score1 = 0;
+  let score2 = 0;
+
+  const keysPressed = {};
+
+  const score1Span = document.getElementById('score1');
+  const score2Span = document.getElementById('score2');
+  const modeLabel = document.getElementById('modeLabel');
+
+  const btnTwoPlayer = document.getElementById('btnTwoPlayer');
+  const btnVsComputer = document.getElementById('btnVsComputer');
+
+  function resetBall() {
+    ball.x = canvasWidth / 2;
+    ball.y = canvasHeight / 2;
+    ball.dx = (Math.random() > 0.5 ? 1 : -1) * ball.speed;
+    ball.dy = (Math.random() * 4 + 1) * (Math.random() > 0.5 ? 1 : -1);
+  }
+
+  function drawRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function drawBall(x, y, r) {
+    ctx.fillStyle = '#00ff00';
+    ctx.shadowColor = '#00ff00';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawNet() {
+    ctx.strokeStyle = '#00ff0055';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.moveTo(canvasWidth / 2, 0);
+    ctx.lineTo(canvasWidth / 2, canvasHeight);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    drawNet();
+    drawRect(paddle1.x, paddle1.y, paddle1.width, paddle1.height, '#00ff00');
+    drawRect(paddle2.x, paddle2.y, paddle2.width, paddle2.height, '#00ff00');
+    drawBall(ball.x, ball.y, ball.radius);
+  }
+
+  function collision(ball, paddle) {
+    return (
+      ball.x - ball.radius < paddle.x + paddle.width &&
+      ball.x + ball.radius > paddle.x &&
+      ball.y - ball.radius < paddle.y + paddle.height &&
+      ball.y + ball.radius > paddle.y
+    );
+  }
+
+  function update() {
+    if (mode === 'twoPlayer') {
+      if (keysPressed['KeyW']) paddle1.y -= paddle1.speed;
+      if (keysPressed['KeyS']) paddle1.y += paddle1.speed;
+      if (keysPressed['ArrowUp']) paddle2.y -= paddle2.speed;
+      if (keysPressed['ArrowDown']) paddle2.y += paddle2.speed;
+
+      paddle1.y = Math.max(0, Math.min(canvasHeight - paddle1.height, paddle1.y));
+      paddle2.y = Math.max(0, Math.min(canvasHeight - paddle2.height, paddle2.y));
+    } else if (mode === 'vsComputer') {
+      if (keysPressed['KeyW']) paddle1.y -= paddle1.speed;
+      if (keysPressed['KeyS']) paddle1.y += paddle1.speed;
+      paddle1.y = Math.max(0, Math.min(canvasHeight - paddle1.height, paddle1.y));
+
+      const targetY = ball.y - paddle2.height / 2;
+      const diff = targetY - paddle2.y;
+      if (Math.abs(diff) > 5) {
+        paddle2.y += Math.sign(diff) * paddle2.speed * 0.9;
+        paddle2.y = Math.max(0, Math.min(canvasHeight - paddle2.height, paddle2.y));
+      }
+    }
+
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    if (ball.y + ball.radius > canvasHeight) {
+      ball.y = canvasHeight - ball.radius;
+      ball.dy = -ball.dy;
+      playBounceSound();
+    }
+    if (ball.y - ball.radius < 0) {
+      ball.y = ball.radius;
+      ball.dy = -ball.dy;
+      playBounceSound();
+    }
+
+    if (collision(ball, paddle1)) {
+      ball.x = paddle1.x + paddle1.width + ball.radius;
+      ball.dx = -ball.dx;
+      const deltaY = ball.y - (paddle1.y + paddle1.height / 2);
+      ball.dy = deltaY * 0.3;
+      playBounceSound();
+    }
+    if (collision(ball, paddle2)) {
+      ball.x = paddle2.x - ball.radius;
+      ball.dx = -ball.dx;
+      const deltaY = ball.y - (paddle2.y + paddle2.height / 2);
+      ball.dy = deltaY * 0.3;
+      playBounceSound();
+    }
+
+    if (ball.x + ball.radius < 0) {
+      score2++;
+      updateScoreDisplay();
+      resetBall();
+      playScoreSound();
+    }
+    if (ball.x - ball.radius > canvasWidth) {
+      score1++;
+      updateScoreDisplay();
+      resetBall();
+      playScoreSound();
+    }
+  }
+
+  function updateScoreDisplay() {
+    score1Span.textContent = score1;
+    score2Span.textContent = score2;
+  }
+
+  function playBounceSound() {
+    if (window.AudioContext) {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.05);
+    }
+  }
+  function playScoreSound() {
+    if (window.AudioContext) {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.2);
+    }
+  }
+
+  function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.addEventListener('keydown', e => {
+    keysPressed[e.code] = true;
+  });
+  window.addEventListener('keyup', e => {
+    keysPressed[e.code] = false;
+  });
+
+  canvas.addEventListener('click', () => {
+    canvas.focus();
+  });
+
+  btnTwoPlayer.addEventListener('click', () => {
+    mode = 'twoPlayer';
+    score1 = 0;
+    score2 = 0;
+    paddle1.y = canvasHeight / 2 - paddleHeight / 2;
+    paddle2.y = canvasHeight / 2 - paddleHeight / 2;
+    updateScoreDisplay();
+    resetBall();
+    canvas.focus();
+  });
+
+  btnVsComputer.addEventListener('click', () => {
+    mode = 'vsComputer';
+    score1 = 0;
+    score2 = 0;
+    paddle1.y = canvasHeight / 2 - paddleHeight / 2;
+    paddle2.y = canvasHeight / 2 - paddleHeight / 2;
+    updateScoreDisplay();
+    resetBall();
+    canvas.focus();
+  });
+
+  resetBall();
+  gameLoop();
+
+  // ----- Media hide/show feature -----
+
+  const imgUpload = document.getElementById('imgUpload');
+  const videoUpload = document.getElementById('videoUpload');
+  const mediaContainer = document.getElementById('mediaContainer');
+  const toggleMediaBtn = document.getElementById('toggleMediaBtn');
+
+  let mediaVisible = true;
+
+  function createMediaElement(file) {
+    const url = URL.createObjectURL(file);
+    let element;
+
+    if (file.type.startsWith('image/')) {
+      element = document.createElement('img');
+      element.src = url;
+      element.alt = file.name;
+    } else if (file.type.startsWith('video/')) {
+      element = document.createElement('video');
+      element.src = url;
+      element.controls = true;
+      element.setAttribute('aria-label', file.name);
+      element.muted = true;
+      element.loop = true;
+      element.autoplay = false;
+    }
+    element.classList.add('media-item');
+    return element;
+  }
+
+  imgUpload.addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const mediaEl = createMediaElement(file);
+      mediaContainer.appendChild(mediaEl);
+    });
+    imgUpload.value = ''; // reset input
+  });
+
+  videoUpload.addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+      const mediaEl = createMediaElement(file);
+      mediaContainer.appendChild(mediaEl);
+    });
+    videoUpload.value = ''; // reset input
+  });
+
+  toggleMediaBtn.addEventListener('click', () => {
+    mediaVisible = !mediaVisible;
+    if (mediaVisible) {
+      mediaContainer.style.display = 'flex';
+      toggleMediaBtn.textContent = 'Hide Media';
+      toggleMediaBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      mediaContainer.style.display = 'none';
+      toggleMediaBtn.textContent = 'Show Media';
+      toggleMediaBtn.setAttribute('aria-pressed', 'false');
+    }
+  });
+})();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

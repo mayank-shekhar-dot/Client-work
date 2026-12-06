@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Tools Directory & Reviews</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  /* --- Reset & base --- */
+  * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+  body { margin: 0; background: #f9fafb; color: #111827; }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; }
+  /* --- Header --- */
+  header {
+    background: #111827; color: white;
+    padding: 1rem 2rem;
+    display: flex; flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  #searchBar {
+    width: 100%; max-width: 400px;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: none;
+    font-size: 1rem;
+  }
+  /* --- Filters --- */
+  #filters {
+    padding: 1rem 2rem;
+    text-align: center;
+  }
+  #filters button {
+    margin: 0.3rem 0.5rem;
+    padding: 0.5rem 1.2rem;
+    border: none;
+    border-radius: 20px;
+    background: #e5e7eb;
+    transition: background 0.2s;
+    font-weight: 600;
+  }
+  #filters button.active, #filters button:hover {
+    background: #2563eb;
+    color: white;
+  }
+  /* --- Tool Grid --- */
+  #toolGrid {
+    padding: 1rem 2rem 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+    gap: 1.4rem;
+  }
+  .tool {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.2rem 1.5rem;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .tool:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 25px rgb(0 0 0 / 0.1);
+  }
+  .tool h2 {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+  .tool p {
+    color: #4b5563;
+    font-size: 0.95rem;
+    flex-grow: 1;
+  }
+  .tags {
+    margin: 0.6rem 0;
+  }
+  .tags span {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-right: 6px;
+  }
+  /* --- Actions --- */
+  .actions {
+    margin-top: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rating span {
+    font-size: 1.2rem;
+    color: #fbbf24;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+  .rating span:hover, .rating span:hover ~ span {
+    color: #f59e0b;
+  }
+  .fav {
+    font-size: 1.5rem;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s;
+  }
+  .fav:hover {
+    transform: scale(1.3);
+  }
+  /* --- Visit Link --- */
+  a.visit {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background: #111827;
+    color: white;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+  }
+  /* --- Admin Form --- */
+  #adminPanel {
+    background: white;
+    max-width: 480px;
+    margin: 2rem auto 4rem;
+    padding: 1rem 1.5rem 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.07);
+  }
+  #adminPanel h3 {
+    margin-top: 0; margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  #adminPanel form > * {
+    width: 100%;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+  }
+  #adminPanel button {
+    background: #2563eb;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 0.6rem;
+    border-radius: 6px;
+  }
+  #message {
+    color: green;
+    font-weight: 600;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  @media (max-width: 480px) {
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    #searchBar {
+      margin-top: 0.5rem;
+      max-width: 100%;
+    }
+    #filters {
+      padding: 1rem;
+    }
+    #toolGrid {
+      padding: 1rem;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚀 AI Tools Directory & Reviews</h1>
+  <input id="searchBar" type="text" placeholder="Search AI tools..." oninput="renderTools()" />
+</header>
+
+<div id="filters">
+  <button onclick="setCategory('All')" class="active">All</button>
+  <button onclick="setCategory('Image')">Image</button>
+  <button onclick="setCategory('Writing')">Writing</button>
+  <button onclick="setCategory('Video')">Video</button>
+  <button onclick="setCategory('Coding')">Coding</button>
+  <button onclick="toggleFavorites()">❤️ Favorites</button>
+</div>
+
+<div id="toolGrid"></div>
+
+<section id="adminPanel">
+  <h3>Add New AI Tool</h3>
+  <form id="toolForm" onsubmit="addNewTool(event)">
+    <input type="text" id="toolName" placeholder="Tool Name" required />
+    <input type="url" id="toolLink" placeholder="Tool Website URL" required />
+    <input type="text" id="toolCategory" placeholder="Category (e.g. Writing)" required />
+    <input type="text" id="toolTags" placeholder="Tags (comma separated, e.g. Free,Popular)" required />
+    <textarea id="toolDesc" placeholder="Description" rows="3" required></textarea>
+    <button type="submit">Add Tool</button>
+  </form>
+  <div id="message"></div>
+</section>
+
+<script>
+  let tools = [];
+  let currentCategory = 'All';
+  let showFavorites = false;
+
+  async function fetchTools() {
+    try {
+      const res = await fetch('http://localhost:5000/tools');
+      tools = await res.json();
+      renderTools();
+    } catch (err) {
+      console.error('Error fetching tools:', err);
+      document.getElementById('toolGrid').innerHTML = '<p style="text-align:center;color:#777;">Failed to load tools from backend.</p>';
+    }
+  }
+
+  function renderTools() {
+    const search = document.getElementById('searchBar').value.toLowerCase();
+    const grid = document.getElementById('toolGrid');
+    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+    // Highlight active category button
+    document.querySelectorAll('#filters button').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === currentCategory || (currentCategory === 'All' && btn.textContent === 'All'));
+    });
+
+    let filtered = tools.filter(tool =>
+      (currentCategory === 'All' || tool.category === currentCategory) &&
+      (!showFavorites || favorites.includes(tool.name)) &&
+      (tool.name.toLowerCase().includes(search) || tool.description.toLowerCase().includes(search))
+    );
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<p style="text-align:center;color:#777;">No tools found.</p>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(tool => {
+      const isFav = favorites.includes(tool.name);
+      const stars = Array.from({ length: 5 }, (_, i) =>
+        `<span onclick="rateTool('${tool.name}', ${i + 1})">${i < tool.rating ? '★' : '☆'}</span>`
+      ).join('');
+      const tagHTML = tool.tags.map(t => `<span>${t.trim()}</span>`).join('');
+
+      return `
+        <div class="tool">
+          <div>
+            <h2>${tool.name}</h2>
+            <p>${tool.description}</p>
+            <div class="tags">${tagHTML}</div>
+          </div>
+          <div class="actions">
+            <div class="rating" title="Rate this tool">${stars}</div>
+            <div class="fav" onclick="toggleFav('${tool.name}')" title="Toggle Favorite">${isFav ? '❤️' : '🤍'}</div>
+          </div>
+          <a class="visit" href="${tool.link}" target="_blank" rel="noopener noreferrer">Visit Website</a>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function setCategory(cat) {
+    currentCategory = cat;
+    showFavorites = false;
+    renderTools();
+  }
+
+  function toggleFavorites() {
+    showFavorites = !showFavorites;
+    renderTools();
+  }
+
+  function toggleFav(name) {
+    let favs = JSON.parse(localStorage.getItem('favorites') || '[]');
+    if (favs.includes(name)) {
+      favs = favs.filter(f => f !== name);
+    } else {
+      favs.push(name);
+    }
+    localStorage.setItem('favorites', JSON.stringify(favs));
+    renderTools();
+  }
+
+  async function rateTool(name, stars) {
+    try {
+      const res = await fetch('http://localhost:5000/rate_tool', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, stars })
+      });
+      if (res.ok) {
+        const tool = tools.find(t => t.name === name);
+        if (tool) tool.rating = stars;
+        renderTools();
+      } else {
+        alert('Failed to rate tool.');
+      }
+    } catch {
+      alert('Failed to rate tool. Backend error.');
+    }
+  }
+
+  async function addNewTool(event) {
+    event.preventDefault();
+    const name = document.getElementById('toolName').value.trim();
+    const link = document.getElementById('toolLink').value.trim();
+    const category = document.getElementById('toolCategory').value.trim();
+    const tags = document.getElementById('toolTags').value.trim().split(',');
+    const description = document.getElementById('toolDesc').value.trim();
+
+    if (!name || !link || !category || !description) {
+      alert('Please fill all required fields.');
+      return;
+    }
+
+    const newTool = { name, link, category, tags, description, rating: 0 };
+
+    try {
+      const res = await fetch('http://localhost:5000/add_tool', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newTool)
+      });
+      if (res.ok) {
+        document.getElementById('toolForm').reset();
+        document.getElementById('message').textContent = 'Tool added successfully!';
+        setTimeout(() => document.getElementById('message').textContent = '', 3000);
+        fetchTools();
+      } else {
+        alert('Failed to add tool.');
+      }
+    } catch {
+      alert('Failed to add tool. Backend error.');
+    }
+  }
+
+  // Initial fetch
+  fetchTools();
+</script>
+
+</body>
+</html>

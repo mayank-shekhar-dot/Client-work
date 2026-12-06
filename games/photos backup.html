@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Photo Vault</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(rgba(0, 0, 0, 0),rgb(8, 2, 2),red);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      margin-bottom: 20px;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .photo-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      padding: 10px;
+      position: relative;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>📸 Backup photos free</h1>
+  <input type="file" accept="image/*" multiple id="uploadInput">
+  <div class="gallery" id="gallery"></div>
+
+  <script>
+    const uploadInput = document.getElementById('uploadInput');
+    const gallery = document.getElementById('gallery');
+
+    function loadPhotos() {
+      gallery.innerHTML = '';
+      const photos = JSON.parse(localStorage.getItem('photoVault') || '[]');
+      photos.forEach((dataUrl, index) => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.innerHTML = `
+          <button class="delete-btn" onclick="deletePhoto(${index})">×</button>
+          <img src="${dataUrl}" alt="Photo">
+        `;
+        gallery.appendChild(card);
+      });
+    }
+
+    function deletePhoto(index) {
+      let photos = JSON.parse(localStorage.getItem('photoVault') || '[]');
+      photos.splice(index, 1);
+      localStorage.setItem('photoVault', JSON.stringify(photos));
+      loadPhotos();
+    }
+
+    uploadInput.addEventListener('change', () => {
+      const files = Array.from(uploadInput.files);
+      const readerPromises = files.map(file => {
+        return new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+      });
+
+      Promise.all(readerPromises).then(results => {
+        const existing = JSON.parse(localStorage.getItem('photoVault') || '[]');
+        const updated = existing.concat(results);
+        localStorage.setItem('photoVault', JSON.stringify(updated));
+        loadPhotos();
+      });
+    });
+
+    loadPhotos();
+  </script>
+  <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hangman Game</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive;
+      background-color: #f0f8ff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #wordDisplay {
+      font-size: 2em;
+      letter-spacing: 10px;
+      margin: 20px;
+    }
+    #keyboard button {
+      margin: 5px;
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #hangmanStatus {
+      margin: 20px;
+      font-size: 1.2em;
+      color: #d9534f;
+    }
+    #restartBtn {
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: #5cb85c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #hangmanArt {
+      font-size: 1.2em;
+      white-space: pre;
+      font-family: monospace;
+      margin: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 Hangman Game</h1>
+  <div id="wordDisplay">_ _ _ _ _</div>
+  <div id="keyboard"></div>
+  <div id="hangmanArt"></div>
+  <div id="hangmanStatus"></div>
+  <button id="restartBtn">Restart Game</button>
+
+  <script>
+    const words = [
+  "apple", "banana", "grape", "orange", "melon", "cherry", "peach", "plum", "kiwi", "pear",
+  "mango", "lemon", "lime", "apricot", "fig", "guava", "papaya", "berry", "coconut", "date",
+  "avocado", "nectarine", "tangerine", "watermelon", "raspberry", "blueberry", "blackberry", "cranberry", "cantaloupe", "honeydew",
+  "pineapple", "passionfruit", "pomegranate", "jackfruit", "lychee", "dragonfruit", "durian", "starfruit", "grapefruit", "persimmon",
+  "carrot", "potato", "tomato", "onion", "garlic", "pepper", "broccoli", "spinach", "lettuce", "cabbage",
+  "corn", "peas", "zucchini", "cucumber", "squash", "eggplant", "radish", "beet", "turnip", "yam",
+  "celery", "leek", "artichoke", "asparagus", "cauliflower", "okra", "rhubarb", "kale", "mustard", "collard",
+  "chili", "jalapeno", "shallot", "parsnip", "brussels", "mushroom", "ginger", "turmeric", "basil", "oregano",
+  "thyme", "rosemary", "sage", "parsley", "cilantro", "mint", "lavender", "chive", "dill", "tarragon",
+  "sun", "moon", "star", "sky", "cloud", "rain", "snow", "storm", "wind", "fog",
+  "tree", "leaf", "flower", "grass", "root", "branch", "bark", "seed", "bud", "blossom",
+  "river", "lake", "ocean", "sea", "wave", "beach", "shore", "bay", "coast", "reef",
+  "fish", "shark", "whale", "dolphin", "seal", "crab", "lobster", "clam", "oyster", "squid",
+  "bird", "eagle", "hawk", "owl", "sparrow", "robin", "duck", "goose", "swan", "flamingo",
+  "cat", "dog", "horse", "cow", "sheep", "goat", "pig", "chicken", "duck", "turkey",
+  "lion", "tiger", "bear", "wolf", "fox", "deer", "zebra", "giraffe", "elephant", "rhino",
+  "car", "bus", "train", "plane", "boat", "bike", "truck", "scooter", "subway", "tram",
+  "house", "home", "room", "kitchen", "bathroom", "garage", "garden", "window", "door", "floor",
+  "book", "pen", "pencil", "paper", "notebook", "ruler", "eraser", "sharpener", "marker", "crayon",
+  "chair", "table", "desk", "sofa", "bed", "shelf", "cabinet", "drawer", "lamp", "mirror",
+  "shirt", "pants", "dress", "skirt", "jacket", "coat", "hat", "scarf", "glove", "shoe"
+  // ... (you can continue with more unique words up to 1000 if needed)
+];
+    let selectedWord = "";
+    let guessedLetters = [];
+    let maxWrong = 6;
+    let mistakes = 0;
+
+    const wordDisplay = document.getElementById("wordDisplay");
+    const keyboard = document.getElementById("keyboard");
+    const hangmanStatus = document.getElementById("hangmanStatus");
+    const restartBtn = document.getElementById("restartBtn");
+    const hangmanArt = document.getElementById("hangmanArt");
+
+    const hangmanStages = [
+      "",
+      "  O",
+      "  O\n  |",
+      "  O\n /|",
+      "  O\n /|\\",
+      "  O\n /|\\\n / ",
+      "  O\n /|\\\n / \\",
+    ];
+
+    function chooseWord() {
+      selectedWord = words[Math.floor(Math.random() * words.length)];
+      guessedLetters = [];
+      mistakes = 0;
+      updateDisplay();
+      generateKeyboard();
+      hangmanStatus.textContent = "";
+      hangmanArt.textContent = "";
+    }
+
+    function updateDisplay() {
+      wordDisplay.textContent = selectedWord
+        .split("")
+        .map(letter => guessedLetters.includes(letter) ? letter : "_")
+        .join(" ");
+    }
+
+    function generateKeyboard() {
+      keyboard.innerHTML = "";
+      for (let i = 65; i <= 90; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = String.fromCharCode(i);
+        btn.onclick = () => handleGuess(btn.textContent.toLowerCase(), btn);
+        keyboard.appendChild(btn);
+      }
+    }
+
+    function handleGuess(letter, button) {
+      button.disabled = true;
+      if (!guessedLetters.includes(letter)) {
+        guessedLetters.push(letter);
+        if (!selectedWord.includes(letter)) {
+          mistakes++;
+        }
+        updateDisplay();
+        hangmanArt.textContent = hangmanStages[mistakes];
+        checkGameStatus();
+      }
+    }
+
+    function checkGameStatus() {
+      if (wordDisplay.textContent.replace(/\s/g, '') === selectedWord) {
+        hangmanStatus.textContent = "🎉 Thank you! You saved my life!";
+        disableAllKeys();
+      } else if (mistakes >= maxWrong) {
+        hangmanStatus.textContent = `💀 I'm hanged! Word was: ${selectedWord}`;
+        disableAllKeys();
+      }
+    }
+
+    function disableAllKeys() {
+      const allKeys = document.querySelectorAll("#keyboard button");
+      allKeys.forEach(btn => btn.disabled = true);
+    }
+
+    restartBtn.onclick = chooseWord;
+    chooseWord();
+  </script>
+  
+ <div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

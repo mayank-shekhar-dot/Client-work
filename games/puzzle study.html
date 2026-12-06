@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Joyful Drag & Drop Puzzle - 100 Pieces</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+  body {
+    margin: 0;
+    font-family: 'Comic Neue', cursive, Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe066, #ff6b6b);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px 20px;
+    color: #333;
+  }
+
+  #date-time {
+    position: fixed;
+    top: 10px;
+    right: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    background: rgba(255 255 255 / 0.8);
+    padding: 6px 12px;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  h1 {
+    font-size: 2.8rem;
+    color: #2f3542;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 2px #ffa502;
+  }
+
+  .game-container {
+    display: flex;
+    gap: 40px;
+    max-width: 1100px;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .draggables, .droppables {
+    display: grid;
+    grid-template-columns: repeat(10, 50px);
+    grid-auto-rows: 50px;
+    gap: 10px;
+    background: rgba(255 255 255 / 0.8);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+
+  .draggables {
+    max-width: 540px;
+    user-select: none;
+  }
+
+  .droppables {
+    max-width: 540px;
+  }
+
+  .draggable-item, .droppable-slot {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.3rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .draggable-item {
+    background: #ffa502;
+    color: white;
+    box-shadow: 0 5px 10px #ffa502cc;
+  }
+
+  .draggable-item:active {
+    cursor: grabbing;
+  }
+
+  .droppable-slot {
+    background: #dff9fb;
+    border: 3px dashed #7ed6df;
+  }
+
+  .droppable-slot.filled {
+    border-style: solid;
+    background: #70a1ff;
+    color: white;
+    box-shadow: 0 0 12px #70a1ffcc;
+  }
+
+  #status {
+    margin-top: 30px;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: #2f3542;
+    text-align: center;
+  }
+
+  button#reset-btn {
+    margin-top: 20px;
+    background: #3742fa;
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px #3742facc;
+    transition: background-color 0.3s ease;
+  }
+
+  button#reset-btn:hover {
+    background: #2f3542;
+  }
+
+  /* Scroll for smaller screens */
+  .game-container {
+    overflow-x: auto;
+    padding-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+  <div id="date-time">Loading date & time...</div>
+  <h1>Joyful Drag & Drop Puzzle - 100 Pieces</h1>
+
+  <div class="game-container">
+    <div class="draggables" aria-label="Draggable puzzle pieces" id="draggables"></div>
+    <div class="droppables" aria-label="Puzzle slots" id="droppables"></div>
+  </div>
+
+  <div id="status">Drag the pieces to the correct slots!</div>
+  <button id="reset-btn" aria-label="Reset the puzzle game">Reset Game</button>
+
+<script>
+  // Show live date and time
+  const dateTimeEl = document.getElementById('date-time');
+  function updateDateTime() {
+    const now = new Date();
+    const options = {weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'};
+    dateTimeEl.textContent = now.toLocaleDateString(undefined, options);
+  }
+  setInterval(updateDateTime, 1000);
+  updateDateTime();
+
+  // Puzzle game logic
+  const draggablesContainer = document.getElementById('draggables');
+  const droppablesContainer = document.getElementById('droppables');
+  const statusEl = document.getElementById('status');
+  const resetBtn = document.getElementById('reset-btn');
+
+  const totalPieces = 100;
+  let matchedCount = 0;
+
+  // Initialize game
+  function initGame() {
+    matchedCount = 0;
+    statusEl.textContent = `Drag the pieces to the correct slots! 0 / ${totalPieces} completed`;
+
+    // Clear containers
+    draggablesContainer.innerHTML = '';
+    droppablesContainer.innerHTML = '';
+
+    // Create array [1..100]
+    const pieces = Array.from({length: totalPieces}, (_, i) => i + 1);
+
+    // Shuffle draggables order randomly
+    const shuffled = pieces.slice().sort(() => Math.random() - 0.5);
+
+    // Create draggable elements (numbered blocks)
+    shuffled.forEach(num => {
+      const div = document.createElement('div');
+      div.className = 'draggable-item';
+      div.textContent = num;
+      div.setAttribute('draggable', 'true');
+      div.id = `drag-${num}`;
+      div.dataset.number = num;
+      draggablesContainer.appendChild(div);
+    });
+
+    // Create droppable slots in correct order
+    pieces.forEach(num => {
+      const slot = document.createElement('div');
+      slot.className = 'droppable-slot';
+      slot.id = `drop-${num}`;
+      slot.dataset.number = num;
+      slot.setAttribute('aria-label', `Drop slot for piece ${num}`);
+      droppablesContainer.appendChild(slot);
+    });
+
+    addDragAndDropHandlers();
+  }
+
+  function addDragAndDropHandlers() {
+    const draggables = document.querySelectorAll('.draggable-item');
+    const droppables = document.querySelectorAll('.droppable-slot');
+
+    draggables.forEach(drag => {
+      drag.addEventListener('dragstart', dragStart);
+      drag.addEventListener('dragend', dragEnd);
+    });
+
+    droppables.forEach(drop => {
+      drop.addEventListener('dragover', dragOver);
+      drop.addEventListener('drop', dropPiece);
+      drop.addEventListener('dragleave', dragLeave);
+    });
+  }
+
+  let draggedItem = null;
+
+  function dragStart(e) {
+    draggedItem = e.target;
+    setTimeout(() => e.target.classList.add('hide'), 0);
+  }
+
+  function dragEnd(e) {
+    e.target.classList.remove('hide');
+    draggedItem = null;
+  }
+
+  function dragOver(e) {
+    e.preventDefault();
+    if (!e.target.classList.contains('filled')) {
+      e.target.style.borderColor = '#ffa502';
+    }
+  }
+
+  function dragLeave(e) {
+    e.target.style.borderColor = '#7ed6df';
+  }
+
+  function dropPiece(e) {
+    e.preventDefault();
+    const dropSlot = e.target;
+    dropSlot.style.borderColor = '#7ed6df';
+
+    if (dropSlot.classList.contains('filled')) return; // already filled
+
+    const dragNumber = draggedItem.dataset.number;
+    const dropNumber = dropSlot.dataset.number;
+
+    if (dragNumber === dropNumber) {
+      // Correct match
+      dropSlot.textContent = dragNumber;
+      dropSlot.classList.add('filled');
+
+      // Remove draggable piece
+      draggedItem.remove();
+
+      matchedCount++;
+      statusEl.textContent = `Great! ${matchedCount} / ${totalPieces} pieces matched`;
+
+      if (matchedCount === totalPieces) {
+        statusEl.textContent = `🎉 Congratulations! You completed all ${totalPieces} pieces! Game will reset in 5 seconds.`;
+        setTimeout(initGame, 5000);
+      }
+    } else {
+      statusEl.textContent = `Try again! Piece ${dragNumber} doesn't belong here. ${matchedCount} / ${totalPieces} matched`;
+    }
+  }
+
+  resetBtn.addEventListener('click', () => {
+    initGame();
+  });
+
+  // Start game initially
+  initGame();
+</script>
+<div>
+    <h2>Contact Information</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Customer Service</h2>
+    <p>Email: <a href="mailto:mayank@gmail.com">mayank@gmail.com</a></p>
+
+    <h2>Download Options</h2>
+    <p>Coming soon! Stay tuned for updates.</p>
+
+    <h2>Partnership</h2>
+    <p>For partnership inquiries, please contact us via email.</p>
+
+    <h4>Follow Us</h4>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/75/YouTube_social_white_red.png" alt="YouTube" width="200">
+    <p>Instagram: <strong>MD_coder</strong></p>
+  </div>
+
+  <footer style="margin-top: 50px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 14px;">
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Privacy Policy</summary>
+      <p>We collect basic information such as email and usage data to improve our website and services. We do not sell your information. Read more by contacting us at <a href="mailto:mayank@gmail.com">mayank@gmail.com</a>.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Disclaimer</summary>
+      <p>Content on this site is for informational purposes only. We are not liable for any loss due to reliance on this content. Affiliate links may be present.</p>
+    </details>
+
+    <details>
+      <summary style="cursor: pointer; font-weight: bold;">Terms & Conditions</summary>
+      <p>By using this website, you agree to our terms. Content is for personal use. Misuse or illegal activity may result in access restriction.</p>
+    </details>
+
+    <p style="margin-top: 10px;">&copy; 2025 MD_coder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
