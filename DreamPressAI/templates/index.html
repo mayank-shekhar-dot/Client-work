@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamPressAI - AI-Powered Writing Assistant</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .editor-container {
+            min-height: 500px;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 8px;
+            padding: 20px;
+            background-color: var(--bs-body-bg);
+        }
+        
+        .editor-content {
+            min-height: 400px;
+            outline: none;
+            font-family: 'Georgia', serif;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .floating-toolbar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--bs-body-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .theme-zen {
+            background: #f8f9fa;
+            color: #333;
+        }
+        
+        .theme-zen .editor-content {
+            background: #fff;
+            color: #333;
+        }
+        
+        .focus-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bs-body-bg);
+            z-index: 9999;
+            overflow: auto;
+            padding: 40px;
+        }
+        
+        .word-count {
+            font-size: 0.9em;
+            color: var(--bs-secondary);
+        }
+        
+        .ai-suggestions {
+            background: var(--bs-info-bg-subtle);
+            border: 1px solid var(--bs-info-border-subtle);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .template-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--bs-border-color);
+        }
+        
+        .template-card:hover {
+            border-color: var(--bs-primary);
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .voice-recording {
+            color: var(--bs-danger);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .seo-score {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .seo-good { color: var(--bs-success); }
+        .seo-warning { color: var(--bs-warning); }
+        .seo-danger { color: var(--bs-danger); }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-magic"></i> DreamPressAI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light" onclick="toggleTheme()">
+                            <i class="bi bi-palette"></i> Theme
+                        </button>
+                    </li>
+                  
+                    </li>
+                    <li class="nav-item ms-2">
+                        <button class="btn btn-outline-light" onclick="startVoiceRecording()">
+                            <i class="bi bi-mic" id="voiceIcon"></i> Voice
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-tools"></i> Writing Tools</h5>
+                    </div>
+                   
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('generate')">
+                                    <i class="bi bi-magic"></i> AI Generate
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('rewrite')">
+                                    <i class="bi bi-arrow-repeat"></i> Rewrite
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('templates')">
+                                    <i class="bi bi-file-earmark-text"></i> Templates
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('outline')">
+                                    <i class="bi bi-list-ol"></i> Outline
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('seo')">
+                                    <i class="bi bi-search"></i> SEO
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showTab('dream')">
+                                    <i class="bi bi-stars"></i> Dream Mode
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-9">
+                
+                <!-- Generate Tab -->
+                <div id="generate-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-magic"></i> AI Content Generator</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Content Type</label>
+                                        <select class="form-select" id="contentType">
+                                            <option value="article">Article</option>
+                                            <option value="blog">Blog Post</option>
+                                            <option value="story">Story</option>
+                                            <option value="poem">Poem</option>
+                                            <option value="essay">Essay</option>
+                                            <option value="speech">Speech</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tone</label>
+                                        <select class="form-select" id="tone">
+                                            <option value="professional">Professional</option>
+                                            <option value="casual">Casual</option>
+                                            <option value="formal">Formal</option>
+                                            <option value="persuasive">Persuasive</option>
+                                            <option value="poetic">Poetic</option>
+                                            <option value="academic">Academic</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Target Audience</label>
+                                <select class="form-select" id="audience">
+                                    <option value="general">General Public</option>
+                                    <option value="professionals">Professionals</option>
+                                    <option value="students">Students</option>
+                                    <option value="children">Children</option>
+                                    <option value="seniors">Seniors</option>
+                                    <option value="experts">Industry Experts</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Writing Prompt</label>
+                                <textarea class="form-control" id="generatePrompt" rows="3" placeholder="Enter your topic, keywords, or detailed prompt here..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateContent()">
+                                <i class="bi bi-magic"></i> Generate Content
+                            </button>
+                            <div class="loading mt-3" id="generateLoading">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Generating content...</span>
+                            </div>
+                            <div id="generateResult" class="mt-3" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rewrite Tab -->
+                <div id="rewrite-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-arrow-repeat"></i> Content Rewriter</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Rewrite Mode</label>
+                                <select class="form-select" id="rewriteMode">
+                                    <option value="improve">Improve Overall Quality</option>
+                                    <option value="simplify">Simplify Language</option>
+                                    <option value="formal">Make More Formal</option>
+                                    <option value="casual">Make More Casual</option>
+                                    <option value="seo">SEO Optimization</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Original Text</label>
+                                <textarea class="form-control" id="rewriteText" rows="6" placeholder="Paste your text here to rewrite..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="rewriteContent()">
+                                <i class="bi bi-arrow-repeat"></i> Rewrite
+                            </button>
+                            <div class="loading mt-3" id="rewriteLoading">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Rewriting content...</span>
+                            </div>
+                            <div id="rewriteResult" class="mt-3" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Templates Tab -->
+                <div id="templates-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-file-earmark-text"></i> Writing Templates</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="templatesContainer">
+                                <!-- Templates will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outline Tab -->
+                <div id="outline-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-list-ol"></i> AI Outline & Planner</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Content Type</label>
+                                        <select class="form-select" id="outlineType">
+                                            <option value="article">Article</option>
+                                            <option value="blog">Blog Post</option>
+                                            <option value="essay">Essay</option>
+                                            <option value="report">Report</option>
+                                            <option value="book">Book Chapter</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Topic</label>
+                                        <input type="text" class="form-control" id="outlineTopic" placeholder="Enter your topic...">
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateOutline()">
+                                <i class="bi bi-list-ol"></i> Generate Outline
+                            </button>
+                            <div class="loading mt-3" id="outlineLoading">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Creating outline...</span>
+                            </div>
+                            <div id="outlineResult" class="mt-3" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEO Tab -->
+                <div id="seo-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-search"></i> SEO Optimizer</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Target Keyword</label>
+                                <input type="text" class="form-control" id="seoKeyword" placeholder="Enter target keyword...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Content to Analyze</label>
+                                <textarea class="form-control" id="seoContent" rows="6" placeholder="Paste your content here for SEO analysis..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary" onclick="analyzeKeywords()">
+                                        <i class="bi bi-search"></i> Get Keywords
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-success" onclick="checkSEO()">
+                                        <i class="bi bi-check-circle"></i> SEO Check
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="loading mt-3" id="seoLoading">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Analyzing SEO...</span>
+                            </div>
+                            <div id="seoResult" class="mt-3" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dream Mode Tab -->
+                <div id="dream-tab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-stars"></i> Dream Mode</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Article Title</label>
+                                <input type="text" class="form-control" id="dreamTitle" placeholder="Enter your article title...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Keywords (comma-separated)</label>
+                                <input type="text" class="form-control" id="dreamKeywords" placeholder="keyword1, keyword2, keyword3...">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Writing Style</label>
+                                        <select class="form-select" id="dreamStyle">
+                                            <option value="professional">Professional</option>
+                                            <option value="casual">Casual</option>
+                                            <option value="creative">Creative</option>
+                                            <option value="technical">Technical</option>
+                                            <option value="conversational">Conversational</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Article Length</label>
+                                        <select class="form-select" id="dreamLength">
+                                            <option value="short">Short (500-800 words)</option>
+                                            <option value="medium">Medium (1000-1500 words)</option>
+                                            <option value="long">Long (2000+ words)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="activateDreamMode()">
+                                <i class="bi bi-stars"></i> Generate Full Article
+                            </button>
+                            <div class="loading mt-3" id="dreamLoading">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="ms-2">Creating your dream content...</span>
+                            </div>
+                            <div id="dreamResult" class="mt-3" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal fade" id="exportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Export Content</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Document Title</label>
+                        <input type="text" class="form-control" id="exportTitle" placeholder="Enter document title...">
+                    </div>
+                    <div class="export-options">
+                        <button class="btn btn-primary" onclick="exportContent('docx')">
+                            <i class="bi bi-file-earmark-word"></i> Word (.docx)
+                        </button>
+                        <button class="btn btn-danger" onclick="exportContent('pdf')">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </button>
+                        <button class="btn btn-success" onclick="exportContent('md')">
+                            <i class="bi bi-markdown"></i> Markdown
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentTheme = 'dark';
+        let focusMode = false;
+        let voiceRecognition = null;
+        let isRecording = false;
+        let aiSuggestionsTimeout = null;
+        let autoSaveInterval = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTemplates();
+            initializeVoiceRecognition();
+            updateWordCount();
+            startAutoSave();
+        });
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+        }
+
+        // Theme management
+        function toggleTheme() {
+            const themes = ['dark', 'light', 'zen'];
+            const currentIndex = themes.indexOf(currentTheme);
+            currentTheme = themes[(currentIndex + 1) % themes.length];
+            
+            document.documentElement.setAttribute('data-bs-theme', currentTheme === 'zen' ? 'light' : currentTheme);
+            
+            if (currentTheme === 'zen') {
+                document.body.classList.add('theme-zen');
+            } else {
+                document.body.classList.remove('theme-zen');
+            }
+        }
+
+        // Focus mode
+        function toggleFocusMode() {
+            focusMode = !focusMode;
+            const editor = document.getElementById('editor');
+            
+            if (focusMode) {
+                editor.classList.add('focus-mode');
+                editor.innerHTML = editor.innerHTML; // Reset content
+                editor.focus();
+            } else {
+                editor.classList.remove('focus-mode');
+            }
+        }
+
+        // Voice recognition
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                voiceRecognition = new SpeechRecognition();
+                voiceRecognition.continuous = true;
+                voiceRecognition.interimResults = true;
+                voiceRecognition.lang = 'en-US';
+                
+                voiceRecognition.onresult = function(event) {
+                    const editor = document.getElementById('editor');
+                    let transcript = '';
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) {
+                            transcript += event.results[i][0].transcript;
+                        }
+                    }
+                    
+                    if (transcript) {
+                        editor.innerHTML += transcript + ' ';
+                        updateWordCount();
+                    }
+                };
+                
+                voiceRecognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    stopVoiceRecording();
+                };
+            }
+        }
+
+        function startVoiceRecording() {
+            if (!voiceRecognition) {
+                alert('Speech recognition is not supported in your browser.');
+                return;
+            }
+            
+            if (isRecording) {
+                stopVoiceRecording();
+            } else {
+                isRecording = true;
+                document.getElementById('voiceIcon').classList.add('voice-recording');
+                voiceRecognition.start();
+            }
+        }
+
+        function stopVoiceRecording() {
+            if (voiceRecognition && isRecording) {
+                isRecording = false;
+                document.getElementById('voiceIcon').classList.remove('voice-recording');
+                voiceRecognition.stop();
+            }
+        }
+
+        // Word count
+        function updateWordCount() {
+            const editor = document.getElementById('editor');
+            const text = editor.innerText || editor.textContent || '';
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            
+            document.getElementById('wordCount').textContent = words.length;
+            document.getElementById('charCount').textContent = text.length;
+        }
+
+        // Auto-save functionality
+        function startAutoSave() {
+            autoSaveInterval = setInterval(autoSave, 30000); // Auto-save every 30 seconds
+        }
+
+        function autoSave() {
+            const editor = document.getElementById('editor');
+            const content = editor.innerHTML;
+            localStorage.setItem('dreampress_autosave', content);
+        }
+
+        function saveLocal() {
+            const editor = document.getElementById('editor');
+            const content = editor.innerHTML;
+            const timestamp = new Date().toISOString();
+            const saveData = {
+                content: content,
+                timestamp: timestamp,
+                wordCount: document.getElementById('wordCount').textContent,
+                charCount: document.getElementById('charCount').textContent
+            };
+            
+            localStorage.setItem('dreampress_save', JSON.stringify(saveData));
+            alert('Content saved locally!');
+        }
+
+        function loadLocal() {
+            const savedData = localStorage.getItem('dreampress_save');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                document.getElementById('editor').innerHTML = data.content;
+                updateWordCount();
+                alert('Content loaded from local storage!');
+            } else {
+                alert('No saved content found.');
+            }
+        }
+
+        // AI Functions
+        function generateContent() {
+            const prompt = document.getElementById('generatePrompt').value;
+            const type = document.getElementById('contentType').value;
+            const tone = document.getElementById('tone').value;
+            const audience = document.getElementById('audience').value;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a prompt.');
+                return;
+            }
+            
+            document.getElementById('generateLoading').classList.add('show');
+            document.getElementById('generateResult').style.display = 'none';
+            
+            fetch('/api/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    prompt: prompt,
+                    type: type,
+                    tone: tone,
+                    audience: audience
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('generateLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('generateResult').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6>Generated Content (${data.word_count} words, ${data.char_count} characters)</h6>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="insertToEditor(\`${data.content.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-plus-circle"></i> Insert to Editor
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(\`${data.content.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <hr>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.content}</div>
+                        </div>
+                    `;
+                    document.getElementById('generateResult').style.display = 'block';
+                } else {
+                    document.getElementById('generateResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('generateResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('generateLoading').classList.remove('show');
+                document.getElementById('generateResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('generateResult').style.display = 'block';
+            });
+        }
+
+        function rewriteContent() {
+            const text = document.getElementById('rewriteText').value;
+            const mode = document.getElementById('rewriteMode').value;
+            
+            if (!text.trim()) {
+                alert('Please enter text to rewrite.');
+                return;
+            }
+            
+            document.getElementById('rewriteLoading').classList.add('show');
+            document.getElementById('rewriteResult').style.display = 'none';
+            
+            fetch('/api/rewrite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    text: text,
+                    mode: mode
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('rewriteLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('rewriteResult').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6>Rewritten Content (${data.word_count} words, ${data.char_count} characters)</h6>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="insertToEditor(\`${data.rewritten.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-plus-circle"></i> Insert to Editor
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(\`${data.rewritten.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <hr>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.rewritten}</div>
+                        </div>
+                    `;
+                    document.getElementById('rewriteResult').style.display = 'block';
+                } else {
+                    document.getElementById('rewriteResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('rewriteResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('rewriteLoading').classList.remove('show');
+                document.getElementById('rewriteResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('rewriteResult').style.display = 'block';
+            });
+        }
+
+        function getSuggestions() {
+            const editor = document.getElementById('editor');
+            const text = editor.innerText || editor.textContent || '';
+            
+            if (!text.trim()) {
+                alert('Please enter some text to get suggestions.');
+                return;
+            }
+            
+            fetch('/api/suggestions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('aiSuggestions').innerHTML = `
+                        <h6><i class="bi bi-lightbulb"></i> AI Suggestions</h6>
+                        <div style="white-space: pre-wrap;">${data.suggestions}</div>
+                    `;
+                    document.getElementById('aiSuggestions').style.display = 'block';
+                } else {
+                    alert('Error getting suggestions: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error getting suggestions: ' + error.message);
+            });
+        }
+
+        function debounceAISuggestions() {
+            clearTimeout(aiSuggestionsTimeout);
+            aiSuggestionsTimeout = setTimeout(() => {
+                // Auto-suggestions could be implemented here
+                // For now, we'll just update word count
+                updateWordCount();
+            }, 2000);
+        }
+
+        function generateOutline() {
+            const topic = document.getElementById('outlineTopic').value;
+            const type = document.getElementById('outlineType').value;
+            
+            if (!topic.trim()) {
+                alert('Please enter a topic.');
+                return;
+            }
+            
+            document.getElementById('outlineLoading').classList.add('show');
+            document.getElementById('outlineResult').style.display = 'none';
+            
+            fetch('/api/outline', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    topic: topic,
+                    type: type
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('outlineLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('outlineResult').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6>Generated Outline</h6>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="insertToEditor(\`${data.outline.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-plus-circle"></i> Insert to Editor
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(\`${data.outline.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <hr>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.outline}</div>
+                        </div>
+                    `;
+                    document.getElementById('outlineResult').style.display = 'block';
+                } else {
+                    document.getElementById('outlineResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('outlineResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('outlineLoading').classList.remove('show');
+                document.getElementById('outlineResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('outlineResult').style.display = 'block';
+            });
+        }
+
+        function analyzeKeywords() {
+            const topic = document.getElementById('seoKeyword').value;
+            
+            if (!topic.trim()) {
+                alert('Please enter a topic or keyword.');
+                return;
+            }
+            
+            document.getElementById('seoLoading').classList.add('show');
+            document.getElementById('seoResult').style.display = 'none';
+            
+            fetch('/api/keywords', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ topic: topic })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('seoLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('seoResult').innerHTML = `
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-search"></i> Keyword Analysis</h6>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.keywords}</div>
+                        </div>
+                    `;
+                    document.getElementById('seoResult').style.display = 'block';
+                } else {
+                    document.getElementById('seoResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('seoResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('seoLoading').classList.remove('show');
+                document.getElementById('seoResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('seoResult').style.display = 'block';
+            });
+        }
+
+        function checkSEO() {
+            const content = document.getElementById('seoContent').value;
+            const keyword = document.getElementById('seoKeyword').value;
+            
+            if (!content.trim() || !keyword.trim()) {
+                alert('Please enter both content and target keyword.');
+                return;
+            }
+            
+            document.getElementById('seoLoading').classList.add('show');
+            document.getElementById('seoResult').style.display = 'none';
+            
+            fetch('/api/seo-check', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: content,
+                    keyword: keyword
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('seoLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('seoResult').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6><i class="bi bi-check-circle"></i> SEO Analysis</h6>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.analysis}</div>
+                        </div>
+                    `;
+                    document.getElementById('seoResult').style.display = 'block';
+                } else {
+                    document.getElementById('seoResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('seoResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('seoLoading').classList.remove('show');
+                document.getElementById('seoResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('seoResult').style.display = 'block';
+            });
+        }
+
+        function activateDreamMode() {
+            const title = document.getElementById('dreamTitle').value;
+            const keywords = document.getElementById('dreamKeywords').value.split(',').map(k => k.trim());
+            const style = document.getElementById('dreamStyle').value;
+            const length = document.getElementById('dreamLength').value;
+            
+            if (!title.trim()) {
+                alert('Please enter a title.');
+                return;
+            }
+            
+            document.getElementById('dreamLoading').classList.add('show');
+            document.getElementById('dreamResult').style.display = 'none';
+            
+            fetch('/api/dream-mode', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title: title,
+                    keywords: keywords,
+                    style: style,
+                    length: length
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('dreamLoading').classList.remove('show');
+                if (data.success) {
+                    document.getElementById('dreamResult').innerHTML = `
+                        <div class="alert alert-success">
+                            <h6><i class="bi bi-stars"></i> Dream Mode Result (${data.word_count} words, ${data.char_count} characters)</h6>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="insertToEditor(\`${data.content.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-plus-circle"></i> Insert to Editor
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(\`${data.content.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <hr>
+                            <div style="white-space: pre-wrap; font-family: inherit;">${data.content}</div>
+                        </div>
+                    `;
+                    document.getElementById('dreamResult').style.display = 'block';
+                } else {
+                    document.getElementById('dreamResult').innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                    document.getElementById('dreamResult').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('dreamLoading').classList.remove('show');
+                document.getElementById('dreamResult').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+                document.getElementById('dreamResult').style.display = 'block';
+            });
+        }
+
+        // Template management
+        function loadTemplates() {
+            fetch('/api/templates')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const container = document.getElementById('templatesContainer');
+                    container.innerHTML = '';
+                    
+                    Object.entries(data.templates).forEach(([key, template]) => {
+                        const templateCard = document.createElement('div');
+                        templateCard.className = 'col-md-6 mb-3';
+                        templateCard.innerHTML = `
+                            <div class="card template-card" onclick="useTemplate('${key}')">
+                                <div class="card-body">
+                                    <h6 class="card-title">${template.name}</h6>
+                                    <p class="card-text small">${template.prompts[0]} your topic...</p>
+                                </div>
+                            </div>
+                        `;
+                        container.appendChild(templateCard);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading templates:', error);
+            });
+        }
+
+        function useTemplate(templateKey) {
+            fetch('/api/templates')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.templates[templateKey]) {
+                    const template = data.templates[templateKey];
+                    document.getElementById('editor').innerHTML = template.structure;
+                    updateWordCount();
+                    showTab('editor');
+                    alert(`${template.name} template loaded!`);
+                }
+            })
+            .catch(error => {
+                console.error('Error using template:', error);
+            });
+        }
+
+        // Utility functions
+        function insertToEditor(content) {
+            const editor = document.getElementById('editor');
+            editor.innerHTML = content;
+            updateWordCount();
+            showTab('editor');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Content copied to clipboard!');
+            }).catch(err => {
+                console.error('Could not copy text: ', err);
+            });
+        }
+
+        function showExportOptions() {
+            const modal = new bootstrap.Modal(document.getElementById('exportModal'));
+            modal.show();
+        }
+
+        function exportContent(format) {
+            const editor = document.getElementById('editor');
+            const content = editor.innerText || editor.textContent || '';
+            const title = document.getElementById('exportTitle').value || 'Document';
+            
+            if (!content.trim()) {
+                alert('Please enter some content to export.');
+                return;
+            }
+            
+            fetch(`/api/export/${format}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: content,
+                    title: title
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                } else {
+                    throw new Error('Export failed');
+                }
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `${title}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('exportModal'));
+                modal.hide();
+            })
+            .catch(error => {
+                console.error('Export error:', error);
+                alert('Error exporting content: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>

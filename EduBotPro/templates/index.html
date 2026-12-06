@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 EduBotPro - Smart AI Tutor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #1f2937;
+            --dark-surface: #374151;
+            --dark-text: #f9fafb;
+            --light-bg: #ffffff;
+            --light-surface: #f8fafc;
+            --light-text: #1f2937;
+        }
+
+        * {
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1f2937, #374151);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--light-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: 95vh;
+            margin-top: 2.5vh;
+        }
+
+        .dark-mode .main-container {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--light-surface);
+            border-right: 1px solid #e5e7eb;
+            padding: 1rem;
+            height: calc(95vh - 80px);
+            overflow-y: auto;
+        }
+
+        .dark-mode .sidebar {
+            background: var(--dark-surface);
+            border-right-color: #4b5563;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: calc(95vh - 80px);
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: 600px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--light-surface);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            max-height: 400px;
+        }
+
+        .dark-mode .chat-messages {
+            background: var(--dark-surface);
+        }
+
+        .message {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 15px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease;
+        }
+
+        .user-message {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background: #e5e7eb;
+            color: var(--light-text);
+            border-bottom-left-radius: 5px;
+            position: relative;
+        }
+
+        .dark-mode .bot-message {
+            background: #4b5563;
+            color: var(--dark-text);
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 40px;
+            max-height: 120px;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 0.75rem 1rem;
+            resize: none;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+        }
+
+        .dark-mode .form-control,
+        .dark-mode .form-select {
+            background: var(--dark-surface);
+            border-color: #4b5563;
+            color: var(--dark-text);
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, var(--success-color), #34d399);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--primary-color);
+        }
+
+        .dark-mode .timer-display {
+            color: var(--secondary-color);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255,255,255,0.8);
+            border: none;
+            border-radius: 5px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6b7280;
+            font-style: italic;
+            margin: 0.5rem 0;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #6b7280;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingDot {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 0;
+                border-radius: 0;
+                height: 100vh;
+            }
+            
+            .sidebar {
+                position: absolute;
+                left: -280px;
+                top: 0;
+                z-index: 100;
+                height: 100%;
+                transition: left 0.3s ease;
+            }
+            
+            .sidebar.show {
+                left: 0;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .quiz-question {
+            background: var(--light-surface);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .dark-mode .quiz-question {
+            background: var(--dark-surface);
+        }
+
+        .quiz-option {
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .goal-item {
+            background: var(--light-surface);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-left: 4px solid var(--success-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dark-mode .goal-item {
+            background: var(--dark-surface);
+        }
+
+        .challenge-card {
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                EduBotPro
+                <small style="font-size: 0.8rem; opacity: 0.8;">Learn faster. Study smarter.</small>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <select id="learningStyle" class="form-select" style="width: auto;">
+                    <option value="balanced">Balanced Learning</option>
+                    <option value="visual">Visual Learning</option>
+                    <option value="text">Text-heavy</option>
+                    <option value="examples">Examples-first</option>
+                </select>
+                <button class="btn btn-outline-light" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon" id="darkModeIcon"></i>
+                </button>
+                <button class="btn btn-outline-light d-md-none" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="d-flex">
+            <!-- Sidebar -->
+            <nav class="sidebar" id="sidebar">
+                <div class="nav-item active" data-section="chat">
+                    <i class="fas fa-comments"></i>
+                    AI Chat
+                </div>
+                <div class="nav-item" data-section="tutor">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Subject Tutor
+                </div>
+                <div class="nav-item" data-section="notes">
+                    <i class="fas fa-sticky-note"></i>
+                    Note Generator
+                </div>
+                <div class="nav-item" data-section="goals">
+                    <i class="fas fa-target"></i>
+                    Goal Planner
+                </div>
+                <div class="nav-item" data-section="timer">
+                    <i class="fas fa-clock"></i>
+                    Study Timer
+                </div>
+                <div class="nav-item" data-section="homework">
+                    <i class="fas fa-question-circle"></i>
+                    Homework Help
+                </div>
+                <div class="nav-item" data-section="progress">
+                    <i class="fas fa-chart-line"></i>
+                    Progress Tracker
+                </div>
+                <div class="nav-item" data-section="challenges">
+                    <i class="fas fa-trophy"></i>
+                    Daily Challenges
+                </div>
+                <div class="nav-item" data-section="quiz">
+                    <i class="fas fa-question"></i>
+                    Quiz Creator
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="content-area">
+                    <!-- Chat Section -->
+                    <div id="chat-section" class="section">
+                        <h2><i class="fas fa-robot"></i> AI Chat Assistant</h2>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="message bot-message">
+                                    <div>Hi! I'm EduBot, your AI learning companion! 🎓 Ask me anything about any subject, and I'll help you learn faster and study smarter. What would you like to explore today?</div>
+                                </div>
+                            </div>
+                            <div class="typing-indicator" id="typingIndicator">
+                                <i class="fas fa-robot"></i>
+                                EduBot is thinking
+                                <div class="typing-dots">
+                                    <div class="typing-dot"></div>
+                                    <div class="typing-dot"></div>
+                                    <div class="typing-dot"></div>
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <textarea 
+                                    class="chat-input" 
+                                    id="chatInput" 
+                                    placeholder="Ask me anything about any subject..."
+                                    rows="1"
+                                ></textarea>
+                                <button class="btn btn-primary" onclick="sendMessage()">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject Tutor Section -->
+                    <div id="tutor-section" class="section hidden">
+                        <h2><i class="fas fa-chalkboard-teacher"></i> Subject Tutor</h2>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Subject</label>
+                                <select class="form-select" id="tutorSubject">
+                                    <option value="Math">Mathematics</option>
+                                    <option value="Science">Science</option>
+                                    <option value="History">History</option>
+                                    <option value="English">English</option>
+                                    <option value="Programming">Programming</option>
+                                    <option value="Physics">Physics</option>
+                                    <option value="Chemistry">Chemistry</option>
+                                    <option value="Biology">Biology</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Topic</label>
+                                <input type="text" class="form-control" id="tutorTopic" placeholder="Enter specific topic...">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getTutoring()">
+                            <i class="fas fa-play"></i> Start Lesson
+                        </button>
+                        <div id="tutorContent" class="mt-4"></div>
+                    </div>
+
+                    <!-- Notes Section -->
+                    <div id="notes-section" class="section hidden">
+                        <h2><i class="fas fa-sticky-note"></i> Smart Note Generator</h2>
+                        <div class="mb-3">
+                            <label class="form-label">Topic for Notes</label>
+                            <input type="text" class="form-control" id="notesTopic" placeholder="Enter topic to generate notes for...">
+                        </div>
+                        <button class="btn btn-primary" onclick="generateNotes()">
+                            <i class="fas fa-magic"></i> Generate Notes
+                        </button>
+                        <div id="notesContent" class="mt-4"></div>
+                    </div>
+
+                    <!-- Goals Section -->
+                    <div id="goals-section" class="section hidden">
+                        <h2><i class="fas fa-target"></i> Goal Planner</h2>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Learning Goal</label>
+                                <input type="text" class="form-control" id="goalInput" placeholder="e.g., Master algebra fundamentals">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Timeframe</label>
+                                <select class="form-select" id="goalTimeframe">
+                                    <option value="3 days">3 days</option>
+                                    <option value="7 days">1 week</option>
+                                    <option value="14 days">2 weeks</option>
+                                    <option value="30 days">1 month</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="createGoalPlan()">
+                            <i class="fas fa-plus"></i> Create Plan
+                        </button>
+                        <div id="goalPlan" class="mt-4"></div>
+                        <div id="userGoals" class="mt-4">
+                            <h4>Your Goals</h4>
+                            <div id="goalsList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Timer Section -->
+                    <div id="timer-section" class="section hidden">
+                        <h2><i class="fas fa-clock"></i> Smart Study Timer</h2>
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-success" onclick="startTimer()">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            <button class="btn btn-warning" onclick="pauseTimer()">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button class="btn btn-danger" onclick="resetTimer()">
+                                <i class="fas fa-stop"></i> Reset
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Study Subject</label>
+                                <input type="text" class="form-control" id="timerSubject" placeholder="What are you studying?">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Timer Duration (minutes)</label>
+                                <select class="form-select" id="timerDuration">
+                                    <option value="25">25 min (Pomodoro)</option>
+                                    <option value="15">15 min</option>
+                                    <option value="30">30 min</option>
+                                    <option value="45">45 min</option>
+                                    <option value="60">60 min</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="motivationMessage" class="mt-4"></div>
+                    </div>
+
+                    <!-- Homework Section -->
+                    <div id="homework-section" class="section hidden">
+                        <h2><i class="fas fa-question-circle"></i> Homework Explainer</h2>
+                        <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            <select class="form-select" id="homeworkSubject">
+                                <option value="Math">Mathematics</option>
+                                <option value="Science">Science</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="English">English</option>
+                                <option value="History">History</option>
+                                <option value="Programming">Programming</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Homework Question</label>
+                            <textarea class="form-control" id="homeworkQuestion" rows="4" placeholder="Paste your homework question here..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="getHomeworkHelp()">
+                            <i class="fas fa-lightbulb"></i> Explain Step-by-Step
+                        </button>
+                        <div id="homeworkExplanation" class="mt-4"></div>
+                    </div>
+
+                    <!-- Progress Section -->
+                    <div id="progress-section" class="section hidden">
+                        <h2><i class="fas fa-chart-line"></i> Progress Tracker</h2>
+                        <div class="progress-card">
+                            <h4>Today's Progress</h4>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; font-weight: bold;" id="studyTimeToday">0</div>
+                                    <div>Minutes Studied</div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; font-weight: bold;" id="goalsCompleted">0</div>
+                                    <div>Goals Completed</div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div style="font-size: 2rem; font-weight: bold;" id="topicsLearned">0</div>
+                                    <div>Topics Learned</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-primary" onclick="clearProgress()">
+                            <i class="fas fa-refresh"></i> Reset Progress
+                        </button>
+                        <div id="progressHistory" class="mt-4">
+                            <h4>Recent Activity</h4>
+                            <div id="activityList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Challenges Section -->
+                    <div id="challenges-section" class="section hidden">
+                        <h2><i class="fas fa-trophy"></i> Daily Challenges</h2>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Challenge Subject</label>
+                                <select class="form-select" id="challengeSubject">
+                                    <option value="Math">Mathematics</option>
+                                    <option value="Logic">Logic & Reasoning</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Writing">Creative Writing</option>
+                                    <option value="Programming">Programming</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Difficulty Level</label>
+                                <select class="form-select" id="challengeDifficulty">
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="getDailyChallenge()">
+                            <i class="fas fa-dice"></i> Get Today's Challenge
+                        </button>
+                        <div id="challengeContent" class="mt-4"></div>
+                    </div>
+
+                    <!-- Quiz Section -->
+                    <div id="quiz-section" class="section hidden">
+                        <h2><i class="fas fa-question"></i> Quiz Creator</h2>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Quiz Topic</label>
+                                <input type="text" class="form-control" id="quizTopic" placeholder="Enter topic for quiz questions...">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Number of Questions</label>
+                                <select class="form-select" id="quizQuestions">
+                                    <option value="5">5 Questions</option>
+                                    <option value="10">10 Questions</option>
+                                    <option value="15">15 Questions</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="createQuiz()">
+                            <i class="fas fa-plus"></i> Create Quiz
+                        </button>
+                        <div id="quizContent" class="mt-4"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast for notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="fas fa-info-circle text-primary me-2"></i>
+                <strong class="me-auto">EduBot</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastBody">
+                Message here
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentSection = 'chat';
+        let timerInterval = null;
+        let timerSeconds = 1500; // 25 minutes
+        let isTimerRunning = false;
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            loadGoals();
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeIcon').className = 'fas fa-sun';
+            }
+            
+            // Auto-resize chat input
+            const chatInput = document.getElementById('chatInput');
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+            
+            // Enter to send message
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.dataset.section;
+                switchSection(section);
+            });
+        });
+
+        function switchSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+            
+            currentSection = section;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+            
+            const icon = document.getElementById('darkModeIcon');
+            icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Chat functionality
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            showTyping();
+
+            try {
+                const learningStyle = document.getElementById('learningStyle').value;
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        message: message,
+                        learning_style: learningStyle
+                    })
+                });
+
+                const data = await response.json();
+                hideTyping();
+                
+                if (data.error) {
+                    addMessage('Sorry, I encountered an error: ' + data.error, 'bot');
+                } else {
+                    addMessage(data.response, 'bot');
+                    updateProgress('chat');
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('Sorry, I\'m having trouble connecting right now. Please try again.', 'bot');
+            }
+        }
+
+        function addMessage(content, type) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            if (type === 'bot') {
+                messageDiv.innerHTML = `
+                    <div>${formatMessage(content)}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${content.replace(/'/g, '\\\'').replace(/"/g, '\\"')}')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                `;
+            } else {
+                messageDiv.innerHTML = `<div>${content}</div>`;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function formatMessage(content) {
+            // Basic markdown-like formatting
+            return content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/```(.*?)```/gs, '<pre style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin: 0.5rem 0;"><code>$1</code></pre>')
+                .replace(/`(.*?)`/g, '<code style="background: #f8f9fa; padding: 0.2rem 0.4rem; border-radius: 3px;">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!');
+            });
+        }
+
+        // Subject Tutor
+        async function getTutoring() {
+            const subject = document.getElementById('tutorSubject').value;
+            const topic = document.getElementById('tutorTopic').value;
+            
+            if (!topic.trim()) {
+                showToast('Please enter a topic first');
+                return;
+            }
+
+            const contentDiv = document.getElementById('tutorContent');
+            contentDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Preparing your lesson...</div>';
+
+            try {
+                const response = await fetch('/api/subject-tutor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject, topic })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    contentDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    contentDiv.innerHTML = `<div class="quiz-question">${formatMessage(data.response)}</div>`;
+                    updateProgress('lesson');
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="alert alert-danger">Error loading lesson. Please try again.</div>';
+            }
+        }
+
+        // Notes Generator
+        async function generateNotes() {
+            const topic = document.getElementById('notesTopic').value;
+            
+            if (!topic.trim()) {
+                showToast('Please enter a topic first');
+                return;
+            }
+
+            const contentDiv = document.getElementById('notesContent');
+            contentDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Generating notes...</div>';
+
+            try {
+                const response = await fetch('/api/generate-notes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    contentDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    contentDiv.innerHTML = `
+                        <div class="quiz-question">
+                            ${formatMessage(data.response)}
+                            <button class="btn btn-sm btn-outline-primary mt-2" onclick="copyToClipboard('${data.response.replace(/'/g, '\\\'').replace(/"/g, '\\"')}')">
+                                <i class="fas fa-copy"></i> Copy Notes
+                            </button>
+                        </div>
+                    `;
+                    updateProgress('notes');
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="alert alert-danger">Error generating notes. Please try again.</div>';
+            }
+        }
+
+        // Goal Planner
+        async function createGoalPlan() {
+            const goal = document.getElementById('goalInput').value;
+            const timeframe = document.getElementById('goalTimeframe').value;
+            
+            if (!goal.trim()) {
+                showToast('Please enter a learning goal first');
+                return;
+            }
+
+            const planDiv = document.getElementById('goalPlan');
+            planDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Creating your study plan...</div>';
+
+            try {
+                const response = await fetch('/api/goal-planner', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ goal, timeframe })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    planDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    planDiv.innerHTML = `<div class="quiz-question">${formatMessage(data.response)}</div>`;
+                    
+                    // Save goal to localStorage
+                    saveGoal(goal, timeframe);
+                    updateProgress('goal');
+                }
+            } catch (error) {
+                planDiv.innerHTML = '<div class="alert alert-danger">Error creating plan. Please try again.</div>';
+            }
+        }
+
+        function saveGoal(goal, timeframe) {
+            const goals = JSON.parse(localStorage.getItem('goals') || '[]');
+            goals.push({
+                id: Date.now(),
+                text: goal,
+                timeframe: timeframe,
+                created: new Date().toISOString(),
+                completed: false
+            });
+            localStorage.setItem('goals', JSON.stringify(goals));
+            loadGoals();
+        }
+
+        function loadGoals() {
+            const goals = JSON.parse(localStorage.getItem('goals') || '[]');
+            const goalsDiv = document.getElementById('goalsList');
+            
+            if (goals.length === 0) {
+                goalsDiv.innerHTML = '<p class="text-muted">No goals set yet. Create your first learning goal!</p>';
+                return;
+            }
+
+            goalsDiv.innerHTML = goals.map(goal => `
+                <div class="goal-item">
+                    <div>
+                        <strong>${goal.text}</strong>
+                        <br><small class="text-muted">Timeframe: ${goal.timeframe} | Created: ${new Date(goal.created).toLocaleDateString()}</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm ${goal.completed ? 'btn-success' : 'btn-outline-success'}" onclick="toggleGoal(${goal.id})">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteGoal(${goal.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleGoal(goalId) {
+            const goals = JSON.parse(localStorage.getItem('goals') || '[]');
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.completed = !goal.completed;
+                localStorage.setItem('goals', JSON.stringify(goals));
+                loadGoals();
+                if (goal.completed) {
+                    updateProgress('goalCompleted');
+                }
+            }
+        }
+
+        function deleteGoal(goalId) {
+            const goals = JSON.parse(localStorage.getItem('goals') || '[]');
+            const filtered = goals.filter(g => g.id !== goalId);
+            localStorage.setItem('goals', JSON.stringify(filtered));
+            loadGoals();
+        }
+
+        // Study Timer
+        function startTimer() {
+            if (isTimerRunning) return;
+            
+            const duration = document.getElementById('timerDuration').value;
+            timerSeconds = duration * 60;
+            isTimerRunning = true;
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    timerComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            const duration = document.getElementById('timerDuration').value;
+            timerSeconds = duration * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        async function timerComplete() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            
+            const subject = document.getElementById('timerSubject').value || 'studying';
+            const duration = document.getElementById('timerDuration').value;
+            
+            // Get motivation message
+            try {
+                const response = await fetch('/api/study-motivation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        study_time: duration,
+                        subject: subject
+                    })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('motivationMessage').innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-trophy"></i> Study Session Complete!</h5>
+                        <p>${data.response || 'Great job on completing your study session!'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('motivationMessage').innerHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-trophy"></i> Study Session Complete!</h5>
+                        <p>Excellent work! You've successfully completed your ${duration}-minute study session.</p>
+                    </div>
+                `;
+            }
+            
+            updateProgress('studyTime', parseInt(duration));
+            showToast('🎉 Study session complete! Great job!');
+        }
+
+        // Homework Help
+        async function getHomeworkHelp() {
+            const subject = document.getElementById('homeworkSubject').value;
+            const question = document.getElementById('homeworkQuestion').value;
+            
+            if (!question.trim()) {
+                showToast('Please enter your homework question first');
+                return;
+            }
+
+            const explanationDiv = document.getElementById('homeworkExplanation');
+            explanationDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Analyzing your question...</div>';
+
+            try {
+                const response = await fetch('/api/homework-help', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, subject })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    explanationDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    explanationDiv.innerHTML = `<div class="quiz-question">${formatMessage(data.response)}</div>`;
+                    updateProgress('homework');
+                }
+            } catch (error) {
+                explanationDiv.innerHTML = '<div class="alert alert-danger">Error getting homework help. Please try again.</div>';
+            }
+        }
+
+        // Daily Challenges
+        async function getDailyChallenge() {
+            const subject = document.getElementById('challengeSubject').value;
+            const difficulty = document.getElementById('challengeDifficulty').value;
+
+            const contentDiv = document.getElementById('challengeContent');
+            contentDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Generating your daily challenge...</div>';
+
+            try {
+                const response = await fetch('/api/daily-challenge', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subject, difficulty })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    contentDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    contentDiv.innerHTML = `
+                        <div class="challenge-card">
+                            <h4><i class="fas fa-star"></i> Today's Challenge</h4>
+                            ${formatMessage(data.response)}
+                        </div>
+                    `;
+                    updateProgress('challenge');
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="alert alert-danger">Error generating challenge. Please try again.</div>';
+            }
+        }
+
+        // Quiz Creator
+        async function createQuiz() {
+            const topic = document.getElementById('quizTopic').value;
+            const numQuestions = document.getElementById('quizQuestions').value;
+            
+            if (!topic.trim()) {
+                showToast('Please enter a quiz topic first');
+                return;
+            }
+
+            const contentDiv = document.getElementById('quizContent');
+            contentDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Creating your quiz...</div>';
+
+            try {
+                const response = await fetch('/api/create-quiz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, num_questions: numQuestions })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    contentDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    contentDiv.innerHTML = `
+                        <div class="quiz-question">
+                            <h4><i class="fas fa-question-circle"></i> Quiz: ${topic}</h4>
+                            ${formatMessage(data.response)}
+                        </div>
+                    `;
+                    updateProgress('quiz');
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<div class="alert alert-danger">Error creating quiz. Please try again.</div>';
+            }
+        }
+
+        // Progress Tracking
+        function updateProgress(type, value = 1) {
+            const progress = JSON.parse(localStorage.getItem('progress') || '{}');
+            const today = new Date().toDateString();
+            
+            if (!progress[today]) {
+                progress[today] = {
+                    studyTime: 0,
+                    goalsCompleted: 0,
+                    topicsLearned: 0,
+                    activities: []
+                };
+            }
+
+            const activity = {
+                time: new Date().toLocaleTimeString(),
+                type: type,
+                description: getActivityDescription(type)
+            };
+
+            switch (type) {
+                case 'studyTime':
+                    progress[today].studyTime += value;
+                    break;
+                case 'goalCompleted':
+                    progress[today].goalsCompleted += 1;
+                    break;
+                default:
+                    progress[today].topicsLearned += 1;
+                    break;
+            }
+
+            progress[today].activities.unshift(activity);
+            if (progress[today].activities.length > 10) {
+                progress[today].activities = progress[today].activities.slice(0, 10);
+            }
+
+            localStorage.setItem('progress', JSON.stringify(progress));
+            loadProgress();
+        }
+
+        function getActivityDescription(type) {
+            const descriptions = {
+                'chat': 'Had a conversation with EduBot',
+                'lesson': 'Completed a subject lesson',
+                'notes': 'Generated study notes',
+                'goal': 'Created a new learning goal',
+                'goalCompleted': 'Completed a learning goal',
+                'studyTime': 'Completed a study session',
+                'homework': 'Got homework help',
+                'challenge': 'Attempted a daily challenge',
+                'quiz': 'Created a quiz'
+            };
+            return descriptions[type] || 'Learning activity';
+        }
+
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('progress') || '{}');
+            const today = new Date().toDateString();
+            const todayProgress = progress[today] || {
+                studyTime: 0,
+                goalsCompleted: 0,
+                topicsLearned: 0,
+                activities: []
+            };
+
+            document.getElementById('studyTimeToday').textContent = todayProgress.studyTime;
+            document.getElementById('goalsCompleted').textContent = todayProgress.goalsCompleted;
+            document.getElementById('topicsLearned').textContent = todayProgress.topicsLearned;
+
+            const activityList = document.getElementById('activityList');
+            if (todayProgress.activities.length === 0) {
+                activityList.innerHTML = '<p class="text-muted">No activities today yet. Start learning!</p>';
+            } else {
+                activityList.innerHTML = todayProgress.activities.map(activity => `
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span>${activity.description}</span>
+                        <small class="text-muted">${activity.time}</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function clearProgress() {
+            if (confirm('Are you sure you want to reset all progress data?')) {
+                localStorage.removeItem('progress');
+                loadProgress();
+                showToast('Progress data cleared');
+            }
+        }
+
+        // Toast notifications
+        function showToast(message) {
+            document.getElementById('toastBody').textContent = message;
+            const toast = new bootstrap.Toast(document.getElementById('toast'));
+            toast.show();
+        }
+    </script>
+</body>
+</html>

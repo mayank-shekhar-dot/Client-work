@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Quiz Challenge - Premium Quiz Experience</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #ec4899;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-text: #f1f5f9;
+            --light-bg: #f8fafc;
+            --light-card: #ffffff;
+            --light-text: #334155;
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --gradient-secondary: linear-gradient(135deg, #ec4899 0%, #f97316 100%);
+            --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.3);
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-card-dark: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--light-bg);
+            color: var(--light-text);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #ec4899, #f97316);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        .header {
+            background: var(--light-card);
+            box-shadow: var(--shadow-card);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .header {
+            background: var(--dark-card);
+            box-shadow: var(--shadow-card-dark);
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Main Container */
+        .main-container {
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+        }
+
+        /* Quiz Card */
+        .quiz-card {
+            background: var(--light-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+            padding: 2rem;
+            margin: 1rem 0;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        body.dark-mode .quiz-card {
+            background: var(--dark-card);
+            box-shadow: var(--shadow-card-dark);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 50px;
+            height: 12px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-bar-custom {
+            background: var(--gradient-primary);
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-custom::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Timer */
+        .timer {
+            background: var(--gradient-secondary);
+            color: white;
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--light-card);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            box-shadow: var(--shadow-card);
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .question-card {
+            background: var(--dark-card);
+            box-shadow: var(--shadow-card-dark);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .category-badge {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        /* Option Buttons */
+        .option-btn {
+            background: var(--light-card);
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 1rem;
+            color: var(--light-text);
+        }
+
+        body.dark-mode .option-btn {
+            background: var(--dark-card);
+            color: var(--dark-text);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateX(10px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .option-btn.selected {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .option-btn.correct {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .option-btn.incorrect {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        /* Action Buttons */
+        .btn-primary-custom {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 50px;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            font-size: 1rem;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary-custom:active {
+            transform: translateY(-1px);
+        }
+
+        /* Score Display */
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto;
+            box-shadow: var(--shadow-glow);
+            animation: scoreAnimation 1s ease-out;
+        }
+
+        @keyframes scoreAnimation {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            background: var(--light-card);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .leaderboard-item {
+            background: var(--dark-card);
+            box-shadow: var(--shadow-card-dark);
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+        }
+
+        .rank-badge {
+            background: var(--gradient-secondary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+
+        /* Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-card);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        body.dark-mode .calendar-day {
+            background: var(--dark-card);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .calendar-day.completed {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .quiz-card {
+                margin: 0.5rem;
+                padding: 1.5rem;
+                border-radius: 15px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .option-btn {
+                padding: 0.8rem 1rem;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .score-circle {
+                width: 100px;
+                height: 100px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sound toggle */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-glow);
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="logo">
+                        <i class="fas fa-brain me-2"></i>
+                        Daily Quiz Challenge
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="theme-toggle me-3" onclick="toggleTheme()">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </button>
+                    <div class="d-inline-block">
+                        <div class="timer" id="timer">
+                            <i class="fas fa-clock me-1"></i>
+                            <span id="time-display">15:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="container">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="text-center" data-aos="fade-up">
+                <div class="quiz-card">
+                    <h1 class="display-4 mb-4">
+                        <i class="fas fa-trophy text-warning me-3"></i>
+                        Welcome to Daily Quiz Challenge!
+                    </h1>
+                    <p class="lead mb-4">Test your knowledge with our premium daily quiz experience. 10 questions across various categories await you!</p>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+                                <div class="small">10 Questions</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                <div class="small">15 Minutes</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-medal fa-2x text-warning mb-2"></i>
+                                <div class="small">Daily Leaderboard</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-fire fa-2x text-danger mb-2"></i>
+                                <div class="small">Streak Tracking</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary-custom" onclick="startQuiz()" id="start-btn">
+                        <i class="fas fa-play me-2"></i>
+                        Start Today's Challenge
+                    </button>
+                    
+                    <div class="loading-spinner hidden" id="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <!-- Progress Bar -->
+                <div class="quiz-card" data-aos="fade-up">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold">Progress</span>
+                        <span id="question-counter">1 / 10</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar-custom" id="progress-bar" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="question-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="category-badge" id="question-category">Science</div>
+                    <div class="question-text" id="question-text">Loading question...</div>
+                    
+                    <div id="options-container">
+                        <!-- Options will be dynamically inserted here -->
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button class="btn-primary-custom hidden" id="next-btn" onclick="nextQuestion()">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Next Question
+                        </button>
+                        
+                        <button class="btn-primary-custom hidden" id="finish-btn" onclick="finishQuiz()">
+                            <i class="fas fa-flag-checkered me-2"></i>
+                            Finish Quiz
+                        </button>
+                    </div>
+                    
+                    <div class="mt-3 hidden" id="explanation">
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <span id="explanation-text"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden">
+                <div class="quiz-card text-center" data-aos="zoom-in">
+                    <h2 class="mb-4">Quiz Complete!</h2>
+                    
+                    <div class="score-circle mb-4">
+                        <div>
+                            <div id="final-score">8/10</div>
+                            <div style="font-size: 0.8rem;">Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-percentage fa-2x text-success mb-2"></i>
+                                <div class="h5" id="percentage">80%</div>
+                                <div class="small text-muted">Accuracy</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-stopwatch fa-2x text-info mb-2"></i>
+                                <div class="h5" id="time-taken">12:34</div>
+                                <div class="small text-muted">Time Taken</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                <div class="h5" id="rank">#5</div>
+                                <div class="small text-muted">Today's Rank</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <button class="btn-primary-custom" onclick="showLeaderboard()">
+                            <i class="fas fa-trophy me-2"></i>
+                            View Leaderboard
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="showCalendar()">
+                            <i class="fas fa-calendar me-2"></i>
+                            View Calendar
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="resetQuiz()">
+                            <i class="fas fa-redo me-2"></i>
+                            Try Again Tomorrow
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Screen -->
+            <div id="leaderboard-screen" class="hidden">
+                <div class="quiz-card" data-aos="fade-up">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3><i class="fas fa-trophy text-warning me-2"></i>Today's Leaderboard</h3>
+                        <button class="btn btn-outline-primary" onclick="showResults()">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Results
+                        </button>
+                    </div>
+                    
+                    <div id="leaderboard-list">
+                        <!-- Leaderboard items will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Screen -->
+            <div id="calendar-screen" class="hidden">
+                <div class="quiz-card" data-aos="fade-up">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3><i class="fas fa-calendar text-info me-2"></i>Your Quiz Calendar</h3>
+                        <button class="btn btn-outline-primary" onclick="showResults()">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Results
+                        </button>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <div class="h2" id="streak-count">🔥 5</div>
+                        <div class="text-muted">Day Streak</div>
+                    </div>
+                    
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Calendar days will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sound Toggle -->
+    <button class="sound-toggle" onclick="toggleSound()" id="sound-toggle">
+        <i class="fas fa-volume-up" id="sound-icon"></i>
+    </button>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container" class="confetti hidden"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-back',
+            once: true
+        });
+
+        // Global Variables
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+        let quizStartTime = null;
+        let timerInterval = null;
+        let remainingTime = 900; // 15 minutes in seconds
+        let soundEnabled = true;
+
+        // Sound Effects (using Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            const themeIcon = document.getElementById('theme-icon');
+            themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            
+            // Save theme preference
+            localStorage.setItem('darkMode', isDark);
+            playSound(800, 0.2);
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        }
+
+        // Sound Management
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundIcon = document.getElementById('sound-icon');
+            soundIcon.className = soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+            localStorage.setItem('soundEnabled', soundEnabled);
+            
+            if (soundEnabled) {
+                playSound(600, 0.2);
+            }
+        }
+
+        // Load sound preference
+        function loadSoundPreference() {
+            const savedSound = localStorage.getItem('soundEnabled');
+            if (savedSound !== null) {
+                soundEnabled = savedSound === 'true';
+                const soundIcon = document.getElementById('sound-icon');
+                soundIcon.className = soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+            }
+        }
+
+        // Timer Functions
+        function startTimer() {
+            remainingTime = 900; // Reset to 15 minutes
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                updateTimerDisplay();
+                
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+                
+                // Warning sounds
+                if (remainingTime === 300 || remainingTime === 60) { // 5 min and 1 min warnings
+                    playSound(400, 0.5);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(remainingTime / 60);
+            const seconds = remainingTime % 60;
+            document.getElementById('time-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Quiz Functions
+        async function startQuiz() {
+            const startBtn = document.getElementById('start-btn');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            startBtn.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/api/quiz');
+                currentQuiz = await response.json();
+                
+                quizStartTime = new Date();
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                score = 0;
+                
+                showQuizScreen();
+                startTimer();
+                displayQuestion();
+                playSound(600, 0.3);
+                
+            } catch (error) {
+                console.error('Failed to load quiz:', error);
+                alert('Failed to load quiz. Please try again.');
+                startBtn.classList.remove('hidden');
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        function showQuizScreen() {
+            hideAllScreens();
+            document.getElementById('quiz-screen').classList.remove('hidden');
+        }
+
+        function displayQuestion() {
+            if (!currentQuiz || currentQuestionIndex >= currentQuiz.questions.length) {
+                finishQuiz();
+                return;
+            }
+
+            const question = currentQuiz.questions[currentQuestionIndex];
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / currentQuiz.questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('question-counter').textContent = `${currentQuestionIndex + 1} / ${currentQuiz.questions.length}`;
+            
+            // Update question content
+            document.getElementById('question-category').textContent = question.category;
+            document.getElementById('question-text').textContent = question.question;
+            
+            // Create options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                button.onclick = () => selectOption(index);
+                button.id = `option-${index}`;
+                optionsContainer.appendChild(button);
+            });
+            
+            // Hide explanation and buttons
+            document.getElementById('explanation').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('finish-btn').classList.add('hidden');
+        }
+
+        function selectOption(selectedIndex) {
+            const question = currentQuiz.questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mark selected option
+            options[selectedIndex].classList.add('selected');
+            
+            // Show correct/incorrect
+            setTimeout(() => {
+                options.forEach((option, index) => {
+                    if (index === question.correct) {
+                        option.classList.add('correct');
+                    } else if (index === selectedIndex && index !== question.correct) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                // Check if answer is correct
+                const isCorrect = selectedIndex === question.correct;
+                if (isCorrect) {
+                    score++;
+                    playSound(800, 0.5); // Success sound
+                } else {
+                    playSound(200, 0.8); // Error sound
+                }
+                
+                userAnswers.push({
+                    questionIndex: currentQuestionIndex,
+                    selectedAnswer: selectedIndex,
+                    correct: isCorrect
+                });
+                
+                // Show explanation
+                document.getElementById('explanation-text').textContent = question.explanation;
+                document.getElementById('explanation').classList.remove('hidden');
+                
+                // Show next button
+                if (currentQuestionIndex < currentQuiz.questions.length - 1) {
+                    document.getElementById('next-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('finish-btn').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function finishQuiz() {
+            stopTimer();
+            
+            const quizEndTime = new Date();
+            const timeTaken = Math.floor((quizEndTime - quizStartTime) / 1000);
+            
+            // Save results
+            saveQuizResults(score, currentQuiz.questions.length, timeTaken);
+            
+            // Show results
+            showResultsScreen(timeTaken);
+            
+            // Play completion sound and show confetti
+            playSound(1000, 1);
+            showConfetti();
+        }
+
+        function showResultsScreen(timeTaken) {
+            hideAllScreens();
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const total = currentQuiz.questions.length;
+            const percentage = Math.round((score / total) * 100);
+            const timeString = formatTime(timeTaken);
+            
+            document.getElementById('final-score').textContent = `${score}/${total}`;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            document.getElementById('time-taken').textContent = timeString;
+            
+            // Calculate rank (mock ranking)
+            const rank = Math.max(1, Math.floor(Math.random() * 20) + 1);
+            document.getElementById('rank').textContent = `#${rank}`;
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        // Results and Navigation
+        function showResults() {
+            hideAllScreens();
+            document.getElementById('results-screen').classList.remove('hidden');
+        }
+
+        function showLeaderboard() {
+            hideAllScreens();
+            document.getElementById('leaderboard-screen').classList.remove('hidden');
+            generateLeaderboard();
+        }
+
+        function showCalendar() {
+            hideAllScreens();
+            document.getElementById('calendar-screen').classList.remove('hidden');
+            generateCalendar();
+        }
+
+        function resetQuiz() {
+            hideAllScreens();
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            currentQuiz = null;
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            score = 0;
+            stopTimer();
+        }
+
+        function hideAllScreens() {
+            const screens = ['welcome-screen', 'quiz-screen', 'results-screen', 'leaderboard-screen', 'calendar-screen'];
+            screens.forEach(screenId => {
+                document.getElementById(screenId).classList.add('hidden');
+            });
+        }
+
+        // Local Storage Functions
+        function saveQuizResults(score, total, timeTaken) {
+            const today = new Date().toISOString().split('T')[0];
+            const results = getStoredResults();
+            
+            results[today] = {
+                score: score,
+                total: total,
+                percentage: Math.round((score / total) * 100),
+                timeTaken: timeTaken,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('quizResults', JSON.stringify(results));
+        }
+
+        function getStoredResults() {
+            const stored = localStorage.getItem('quizResults');
+            return stored ? JSON.parse(stored) : {};
+        }
+
+        // Leaderboard Generation (Mock Data)
+        function generateLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            const mockLeaderboard = [
+                { name: 'QuizMaster', score: 10, time: '08:45' },
+                { name: 'BrainAce', score: 9, time: '10:22' },
+                { name: 'KnowledgeKing', score: 9, time: '11:15' },
+                { name: 'SmartCookie', score: 8, time: '09:30' },
+                { name: 'You', score: score, time: formatTime(900 - remainingTime) },
+                { name: 'QuizFan', score: 8, time: '12:45' },
+                { name: 'Genius', score: 7, time: '13:20' }
+            ];
+            
+            // Sort by score, then by time
+            mockLeaderboard.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time.localeCompare(b.time);
+            });
+            
+            leaderboardList.innerHTML = '';
+            mockLeaderboard.forEach((player, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="rank-badge">${index + 1}</div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold ${player.name === 'You' ? 'text-primary' : ''}">${player.name}</div>
+                        <div class="small text-muted">Time: ${player.time}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="h5 mb-0">${player.score}/10</div>
+                        <div class="small text-muted">${Math.round((player.score / 10) * 100)}%</div>
+                    </div>
+                `;
+                leaderboardList.appendChild(item);
+            });
+        }
+
+        // Calendar Generation
+        function generateCalendar() {
+            const calendarGrid = document.getElementById('calendar-grid');
+            const today = new Date();
+            const results = getStoredResults();
+            
+            // Generate last 30 days
+            calendarGrid.innerHTML = '';
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(today.getDate() - i);
+                const dateString = date.toISOString().split('T')[0];
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = date.getDate();
+                
+                if (dateString === today.toISOString().split('T')[0]) {
+                    dayElement.classList.add('today');
+                }
+                
+                if (results[dateString]) {
+                    dayElement.classList.add('completed');
+                    dayElement.title = `Score: ${results[dateString].score}/${results[dateString].total}`;
+                }
+                
+                calendarGrid.appendChild(dayElement);
+            }
+            
+            // Calculate streak
+            let streak = 0;
+            for (let i = 0; i < 30; i++) {
+                const date = new Date();
+                date.setDate(today.getDate() - i);
+                const dateString = date.toISOString().split('T')[0];
+                
+                if (results[dateString]) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            document.getElementById('streak-count').textContent = `🔥 ${streak}`;
+        }
+
+        // Confetti Animation
+        function showConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.classList.remove('hidden');
+            
+            const colors = ['#6366f1', '#8b5cf6', '#ec4899', '#f97316', '#10b981', '#f59e0b'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti-piece';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 50);
+            }
+            
+            setTimeout(() => {
+                container.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            loadSoundPreference();
+            
+            // Enable audio context on first user interaction
+            document.addEventListener('click', function enableAudio() {
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                document.removeEventListener('click', enableAudio);
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '1' && e.key <= '4') {
+                const optionIndex = parseInt(e.key) - 1;
+                const optionBtn = document.getElementById(`option-${optionIndex}`);
+                if (optionBtn && !optionBtn.style.pointerEvents) {
+                    selectOption(optionIndex);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

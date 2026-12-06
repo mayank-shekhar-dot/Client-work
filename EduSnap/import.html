@@ -1,0 +1,39 @@
+import os
+from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
+import together
+
+app = Flask(__name__)
+CORS(app)
+app.secret_key = os.environ.get('SESSION_SECRET', 'chat_m_secret')
+
+# Initialize Together AI client
+API_KEY = os.environ.get('21c340b3fdc58cf97d62c7c111a4b599c0824e335b5f7a9268460581cb719ba1')
+MODEL_NAME = 'mistralai/Mixtral-8x7B-Instruct-v0.1'
+
+@app.route('/')
+def serve_frontend():
+    return send_from_directory('templates', 'he.html')
+
+@app.route('/api/chat', methods=['POST'])
+def chat():
+    data = request.json
+    user_message = data.get('message', '')
+    mode = data.get('mode', 'default')
+    system_prompt = ''
+
+    if mode == 'yaari':
+        system_prompt = 'You are a very friendly AI, talking casually with the user.'
+    elif mode == 'lab':
+        system_prompt = 'You are a super-intelligent AI, providing deep insights and multiple perspectives.'
+    else:
+        system_prompt = 'You are Chat_M, an AI chatbot.'
+
+    # Create prompt for Together AI
+    prompt = f"{system_prompt}\nUser: {user_message}\nAI:"
+
+    response = together_client.generate(MODEL_NAME, prompt)
+    return jsonify({'reply': response.text})
+
+if __name__ == '__main__':
+    app.run(debug=True)

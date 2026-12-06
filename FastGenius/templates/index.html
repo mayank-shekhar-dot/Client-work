@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastGenius - AI Content Generation</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .loading-spinner {
+            display: none;
+        }
+        .result-card {
+            display: none;
+            margin-top: 20px;
+        }
+        .template-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .template-card:hover {
+            border-color: var(--bs-primary);
+        }
+        .template-card.active {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary-bg-subtle);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-secondary) 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--bs-primary);
+        }
+        .content-display {
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-md-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-bolt me-2"></i>FastGenius
+                    </h1>
+                    <p class="lead mb-4">
+                        AI-powered content generation in seconds. Create articles, replies, bios, explanations, and more with lightning speed.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span class="badge bg-light text-dark px-3 py-2">⚡ Instant Generation</span>
+                        <span class="badge bg-light text-dark px-3 py-2">🌍 Multi-Language</span>
+                        <span class="badge bg-light text-dark px-3 py-2">📤 Export Ready</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <!-- Template Selection -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="mb-4">Choose Your Content Type</h2>
+                <div class="row" id="templateCards">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="contentForm">
+                            <div class="mb-3">
+                                <label for="topic" class="form-label">
+                                    <i class="fas fa-lightbulb me-2"></i>Topic/Question/Message
+                                </label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="topic" 
+                                    rows="3" 
+                                    placeholder="Enter your topic, question, or message here..."
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <label for="contentType" class="form-label">Content Type</label>
+                                    <select class="form-select" id="contentType">
+                                        <option value="article">Article</option>
+                                        <option value="blog post">Blog Post</option>
+                                        <option value="product description">Product Description</option>
+                                        <option value="essay">Essay</option>
+                                        <option value="email">Email</option>
+                                        <option value="social media post">Social Media</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="tone" class="form-label">Tone</label>
+                                    <select class="form-select" id="tone">
+                                        <option value="professional">Professional</option>
+                                        <option value="friendly">Friendly</option>
+                                        <option value="casual">Casual</option>
+                                        <option value="formal">Formal</option>
+                                        <option value="enthusiastic">Enthusiastic</option>
+                                        <option value="apologetic">Apologetic</option>
+                                        <option value="persuasive">Persuasive</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="length" class="form-label">Length</label>
+                                    <select class="form-select" id="length">
+                                        <option value="short">Short</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="long">Long</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="language" class="form-label">Language</label>
+                                    <select class="form-select" id="language">
+                                        <option value="english">English</option>
+                                        <option value="spanish">Spanish</option>
+                                        <option value="hindi">Hindi</option>
+                                        <option value="french">French</option>
+                                        <option value="german">German</option>
+                                        <option value="italian">Italian</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-magic me-2"></i>Generate Content
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                                    <i class="fas fa-eraser me-2"></i>Clear
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Loading Spinner -->
+                        <div class="loading-spinner text-center mt-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Generating...</span>
+                            </div>
+                            <p class="mt-2">Generating your content...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-info-circle me-2"></i>Quick Tips
+                        </h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Be specific with your topic for better results
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Choose the right tone for your audience
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Select appropriate length for your needs
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Export your content as text file
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card result-card" id="resultCard">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0" id="resultTitle">Generated Content</h5>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard()">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportContent()">
+                                    <i class="fas fa-download me-1"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                        <div class="content-display" id="resultContent">
+                            <!-- Generated content will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentTemplate = 'quickwriter';
+        let generatedContent = null;
+
+        // Templates data
+        const templates = {
+            quickwriter: {
+                name: "📝 QuickWriter",
+                description: "Generate articles, blog posts, product descriptions, or essays",
+                icon: "fas fa-pen-fancy"
+            },
+            instant_replies: {
+                name: "💬 Instant Replies",
+                description: "Generate email/chat replies based on message tone",
+                icon: "fas fa-reply"
+            },
+            resume_bio: {
+                name: "📄 Resume/Job Bio",
+                description: "Generate personal bio or resume intro for job roles",
+                icon: "fas fa-user-tie"
+            },
+            eli5: {
+                name: "📚 Explain Like I'm 5",
+                description: "Explain any topic in a super simple way",
+                icon: "fas fa-child"
+            },
+            homework_helper: {
+                name: "🎓 Homework Helper",
+                description: "Get clean, short educational answers",
+                icon: "fas fa-graduation-cap"
+            },
+            startup_pitch: {
+                name: "🧪 Startup Pitch",
+                description: "Transform your idea into a 3-line elevator pitch",
+                icon: "fas fa-rocket"
+            },
+            custom_prompt: {
+                name: "🧩 Custom Prompt",
+                description: "Create your own prompt templates",
+                icon: "fas fa-cogs"
+            }
+        };
+
+        // Initialize templates
+        function initializeTemplates() {
+            const templateCards = document.getElementById('templateCards');
+            
+            Object.entries(templates).forEach(([key, template]) => {
+                const card = document.createElement('div');
+                card.className = 'col-md-4 col-lg-3 mb-3';
+                card.innerHTML = `
+                    <div class="card template-card h-100" onclick="selectTemplate('${key}')">
+                        <div class="card-body text-center">
+                            <div class="feature-icon">
+                                <i class="${template.icon}"></i>
+                            </div>
+                            <h6 class="card-title">${template.name}</h6>
+                            <p class="card-text small">${template.description}</p>
+                        </div>
+                    </div>
+                `;
+                templateCards.appendChild(card);
+            });
+            
+            // Select first template by default
+            selectTemplate('quickwriter');
+        }
+
+        // Select template
+        function selectTemplate(templateId) {
+            currentTemplate = templateId;
+            
+            // Update visual selection
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            const selectedCard = document.querySelector(`[onclick="selectTemplate('${templateId}')"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('active');
+            }
+            
+            // Update form based on template
+            updateFormForTemplate(templateId);
+        }
+
+        // Update form based on selected template
+        function updateFormForTemplate(templateId) {
+            const topicInput = document.getElementById('topic');
+            const contentTypeSelect = document.getElementById('contentType');
+            
+            switch(templateId) {
+                case 'instant_replies':
+                    topicInput.placeholder = "Enter the message you want to reply to...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                case 'resume_bio':
+                    topicInput.placeholder = "Enter the job role or position...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                case 'eli5':
+                    topicInput.placeholder = "Enter the topic you want explained simply...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                case 'homework_helper':
+                    topicInput.placeholder = "Enter your homework question...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                case 'startup_pitch':
+                    topicInput.placeholder = "Describe your app/business idea...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                case 'custom_prompt':
+                    topicInput.placeholder = "Enter your custom prompt or request...";
+                    contentTypeSelect.style.display = 'none';
+                    break;
+                default:
+                    topicInput.placeholder = "Enter your topic, question, or message here...";
+                    contentTypeSelect.style.display = 'block';
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('contentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+            
+            const formData = {
+                template: currentTemplate,
+                topic: topic,
+                content_type: document.getElementById('contentType').value,
+                tone: document.getElementById('tone').value,
+                length: document.getElementById('length').value,
+                language: document.getElementById('language').value
+            };
+            
+            showLoading(true);
+            hideResult();
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult(data.result);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while generating content');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Show/hide loading spinner
+        function showLoading(show) {
+            const spinner = document.querySelector('.loading-spinner');
+            spinner.style.display = show ? 'block' : 'none';
+        }
+
+        // Show result
+        function showResult(result) {
+            generatedContent = result;
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultContent').textContent = result.content;
+            document.getElementById('resultCard').style.display = 'block';
+            
+            // Scroll to result
+            document.getElementById('resultCard').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Hide result
+        function hideResult() {
+            document.getElementById('resultCard').style.display = 'none';
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            if (!generatedContent) return;
+            
+            const text = `${generatedContent.title}\n\n${generatedContent.content}`;
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                btn.classList.add('btn-success');
+                btn.classList.remove('btn-outline-primary');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-primary');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        // Export content
+        async function exportContent() {
+            if (!generatedContent) return;
+            
+            try {
+                const response = await fetch('/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        title: generatedContent.title,
+                        content: generatedContent.content
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${generatedContent.title.replace(/\s+/g, '_').toLowerCase()}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Failed to export content');
+                }
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Failed to export content');
+            }
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('contentForm').reset();
+            document.getElementById('topic').value = '';
+            hideResult();
+            generatedContent = null;
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTemplates();
+        });
+    </script>
+    <!-- 🌐 MG CODER Footer -->
+<footer style="background:#111; color:#ddd; padding:40px 20px; font-family:Arial, sans-serif;">
+  <div style="max-width:1200px; margin:auto; display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px;">
+
+    <!-- Copyright -->
+    <div>
+      <h3 style="color:#fff; margin-bottom:10px;">GENz coder</h3>
+      <p style="font-size:14px; color:#aaa;">© 2025 GENz coder. All Rights Reserved.</p>
+    </div>
+
+    <!-- Legal Pages -->
+     
+    <div>
+      <h4 style="color:#fff; margin-bottom:10px;">Legal</h4>
+      <ul style="list-style:none; padding:0; margin:0;">
+        <li>
+          <button onclick="toggleContent('privacy')" style="background:none; border:none; color:#ddd; font-size:14px; cursor:pointer; text-align:left; padding:5px 0;">
+            Privacy Policy
+          </button>
+          <div id="privacy" style="display:none; font-size:13px; color:#aaa; margin-top:5px;">
+           Effective Date: 22 August 2025
+
+At MG CODER, we respect your privacy and are committed to being transparent about our practices. This Privacy Policy explains how we handle information on our AI-based platform.
+
+1. Information We Collect
+
+We do not collect, store, or share any personal data from users.
+
+No registration or account details are required.
+
+We do not track your browsing activities.
+
+We do not collect cookies or usage data, except basic anonymous analytics (if enabled by hosting provider).
+
+2. Use of AI Services
+
+Our platform uses AI to generate content or provide results based on your inputs.
+
+The text or queries you enter are processed temporarily for generating responses.
+
+We do not save or reuse this input after your session ends.
+
+3. Data Sharing
+
+We do not sell, rent, or share user information with third parties. Since we do not store any personal information, there is nothing to share.
+
+4. Third-Party Services
+
+Our website may contain links to third-party platforms (e.g., YouTube, external resources). We are not responsible for the privacy practices of these external websites.
+
+5. Children’s Privacy
+
+Our website is not designed to knowingly collect data from children under 13. Since we do not collect data at all, there is no risk of misuse.
+
+6. Your Rights
+
+As we do not store any personal information, users do not need to request access, correction, or deletion of data.
+
+7. Updates to This Policy
+
+We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. Any updates will be posted on this page with a revised effective date.
+
+8. Contact Us
+
+If you have any questions about this Privacy Policy, you may contact us at:
+<a href="mailto:youremail@example.com" style="color:#0867e2; text-decoration:none;">contactmayankproduction@gmail.com</a>
+          </div>
+           <li>
+          <button onclick="toggleContent('about')" style="background:none; border:none; color:#ddd; font-size:14px; cursor:pointer; text-align:left; padding:5px 0;">
+            About Us
+          </button>
+          <div id="about" style="display:none; font-size:13px; color:#aaa; margin-top:5px;">
+            GENz coder is an AI-powered learning platform that helps <strong>students and children sharpen their minds, improve critical thinking, and grow intelligence</strong>.  
+            <br><br>
+            Our mission is to make learning fun, engaging, and effective with safe AI assistance.  
+            <br><br>
+            Contact: <a href="mailto:contactmayankproduction@gmail.com" style="color:#0867e2; text-decoration:none;">contactmayankproduction@gmail.com</a>
+          </div>
+        </li>
+
+        <!-- Disclaimer -->
+        <li>
+          <button onclick="toggleContent('disclaimer')" style="background:none; border:none; color:#ddd; font-size:14px; cursor:pointer; text-align:left; padding:5px 0;">
+            Disclaimer
+          </button>
+          <div id="disclaimer" style="display:none; font-size:13px; color:#aaa; margin-top:5px;">
+            The information and AI responses provided on GENz coder are for educational purposes only.  
+            While we aim to provide helpful and accurate outputs, we do not guarantee 100% accuracy.  
+            GENz coder is not responsible for any errors, losses, or damages resulting from the use of AI-generated content.  
+            <br><br>
+            Always use your judgment and verify important information.
+
+        AI should make mistakes use AI on your risk
+          </div>
+        </li>
+
+      </ul>
+    </div>
+    
+        </li>
+        <li>
+          <button onclick="toggleContent('terms')" style="background:none; border:none; color:#ddd; font-size:14px; cursor:pointer; text-align:left; padding:5px 0;">
+            Terms & Conditions
+          </button>
+          <div id="terms" style="display:none; font-size:13px; color:#aaa; margin-top:5px;">
+            Effective Date: 22 August 2025
+
+Welcome to OUR WEBSITE . By accessing or using our AI-based platform, you agree to the following Terms & Conditions. Please read them carefully.
+
+1. Use of Service
+
+Our website provides AI-generated content and responses for informational purposes only.
+
+You agree to use the platform lawfully and responsibly.
+
+You may not use this website for any activity that is illegal, harmful, or abusive.
+
+2. AI-Generated Content
+
+The responses and outputs generated by AI are automated and may not always be accurate, complete, or up-to-date.
+
+GENz coder is not liable for any decisions, actions, or outcomes based on the AI-generated content.
+
+You are responsible for verifying any information before relying on it.
+
+3. Intellectual Property
+
+All text, design, logos, and other content on this website are the property of GENz coder, unless otherwise stated.
+
+You may not copy, reproduce, or distribute content from this website without prior permission.
+
+4. Limitation of Liability
+
+GENz coder shall not be held responsible for any direct, indirect, or incidental damages resulting from the use of our services.
+
+The website is provided on an “as is” and “as available” basis.
+
+5. Third-Party Links
+
+Our website may contain links to third-party websites (e.g., YouTube or external resources).
+
+We are not responsible for the content, policies, or practices of these external sites.
+
+6. Changes to Terms
+
+We may update these Terms & Conditions from time to time.
+
+Any changes will be posted on this page with the updated effective date.
+
+Continued use of our website after updates means you accept the new terms.
+
+7. Contact Us
+
+If you have any questions regarding these Terms & Conditions, please contact us at:
+        <a href="mailto:youremail@example.com" style="color:#0867e2; text-decoration:none;">contactmayankproduction@gmail.com</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Contact & Social -->
+    <div>
+      <h4 style="color:#fff; margin-bottom:10px;">Contact</h4>
+      <p style="font-size:14px; margin:0;">
+        <a href="mailto:youremail@example.com" style="color:#0867e2; text-decoration:none;">contactmayankproduction@gmail.com</a>
+      </p>
+
+    
+  </div>
+</footer>
+
+<!-- JavaScript for toggle -->
+<script>
+function toggleContent(id) {
+  const content = document.getElementById(id);
+  content.style.display = (content.style.display === "none" || content.style.display === "") ? "block" : "none";
+}
+</script>
+
+</body>
+</html>

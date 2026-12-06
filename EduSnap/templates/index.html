@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSnap - AI-Powered Learning Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6B6B;
+            --accent-color: #4ECDC4;
+            --bg-color: #0F0F23;
+            --card-bg: #1A1A2E;
+            --text-color: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --border-color: #333366;
+            --success-color: #4CAF50;
+            --error-color: #F44336;
+            --warning-color: #FF9800;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text-color: #2D3748;
+            --text-secondary: #718096;
+            --border-color: #E2E8F0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-color), #16213E);
+            color: var(--text-color);
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            padding: 10px 20px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 50px 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn.secondary {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn.danger {
+            background: linear-gradient(135deg, var(--error-color), #D32F2F);
+        }
+
+        .btn.success {
+            background: linear-gradient(135deg, var(--success-color), #388E3C);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--error-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .note-content {
+            line-height: 1.6;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+
+        .note-summary {
+            background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-style: italic;
+            margin: 15px 0;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+            background-color: rgba(78, 205, 196, 0.1);
+            border-radius: 10px;
+        }
+
+        .camera-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .camera-preview {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            border-radius: 15px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            display: none;
+        }
+
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            background: var(--card-bg);
+        }
+
+        .chat-message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 10px;
+            animation: slideInLeft 0.3s ease;
+        }
+
+        .chat-message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: 20%;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .chat-message.ai {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            margin-right: 20%;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .quiz-container {
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quiz-option {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .quiz-option.correct {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .quiz-option.incorrect {
+            background: var(--error-color);
+            color: white;
+            border-color: var(--error-color);
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .floating-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+            transition: all 0.3s ease;
+            z-index: 100;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .floating-fab:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 20px 40px rgba(108, 99, 255, 0.4);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1001;
+            animation: slideInNotification 0.3s ease;
+            max-width: 300px;
+        }
+
+        .notification.success {
+            background: var(--success-color);
+        }
+
+        .notification.error {
+            background: var(--error-color);
+        }
+
+        .notification.info {
+            background: var(--primary-color);
+        }
+
+        @keyframes slideInNotification {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-container {
+                max-width: none;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .floating-fab {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        /* Touch gestures for mobile */
+        .swipe-enabled {
+            touch-action: pan-y;
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover .swipe-indicator {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-camera"></i> EduSnap</h1>
+            <p>AI-Powered Learning Platform</p>
+        </header>
+
+        <div class="controls">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+                <span>Dark Mode</span>
+            </button>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search notes..." id="searchInput">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <button class="btn" onclick="openModal('uploadModal')">
+                <i class="fas fa-plus"></i>
+                Add Note
+            </button>
+        </div>
+
+        <div id="notesContainer">
+            <!-- Notes will be loaded here -->
+        </div>
+
+        <div class="floating-fab" onclick="openModal('chatModal')">
+            <i class="fas fa-robot"></i>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('uploadModal')">&times;</span>
+            <h2><i class="fas fa-upload"></i> Create New Note</h2>
+            <form id="noteForm">
+                <div class="form-group">
+                    <label for="noteTitle">Title</label>
+                    <input type="text" id="noteTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Content</label>
+                    <textarea id="noteContent" name="content" placeholder="Write your note here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="noteTags">Tags (comma-separated)</label>
+                    <input type="text" id="noteTags" name="tags" placeholder="math, algebra, chapter1">
+                </div>
+                <div class="form-group">
+                    <label for="noteFile">Upload File (Image/PDF)</label>
+                    <input type="file" id="noteFile" name="file" accept=".png,.jpg,.jpeg,.gif,.pdf">
+                </div>
+                <div class="camera-container">
+                    <button type="button" class="btn secondary" onclick="startCamera()">
+                        <i class="fas fa-camera"></i>
+                        Capture with Camera
+                    </button>
+                    <video id="cameraPreview" class="camera-preview" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                </div>
+                <button type="submit" class="btn success">
+                    <i class="fas fa-save"></i>
+                    Save Note
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('chatModal')">&times;</span>
+            <h2><i class="fas fa-robot"></i> AI Study Assistant</h2>
+            <div id="chatContainer" class="chat-container">
+                <div class="chat-message ai">
+                    <strong>AI Assistant:</strong> Hello! I'm here to help you with your studies. Ask me anything about your notes or any educational topic!
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeyPress(event)">
+            </div>
+            <button class="btn" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+                Send
+            </button>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quizModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('quizModal')">&times;</span>
+            <h2><i class="fas fa-question-circle"></i> Quiz Time!</h2>
+            <div id="quizContainer" class="quiz-container">
+                <!-- Quiz questions will be loaded here -->
+            </div>
+            <div class="action-buttons">
+                <button class="btn success" onclick="submitQuiz()">
+                    <i class="fas fa-check"></i>
+                    Submit Quiz
+                </button>
+                <button class="btn secondary" onclick="closeModal('quizModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let notes = [];
+        let currentQuiz = null;
+        let currentNoteId = null;
+        let cameraStream = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotes();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', searchNotes);
+            document.getElementById('noteForm').addEventListener('submit', submitNote);
+            
+            // Touch gestures for mobile
+            if ('ontouchstart' in window) {
+                setupTouchGestures();
+            }
+        }
+
+        function setupTouchGestures() {
+            let startX, startY, startTime;
+            
+            document.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                startTime = Date.now();
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                const endTime = Date.now();
+                
+                const diffX = endX - startX;
+                const diffY = endY - startY;
+                const diffTime = endTime - startTime;
+                
+                // Swipe detection
+                if (Math.abs(diffX) > 50 && Math.abs(diffY) < 100 && diffTime < 500) {
+                    const noteCard = e.target.closest('.card');
+                    if (noteCard) {
+                        if (diffX > 0) {
+                            // Swipe right - like note
+                            const noteId = noteCard.dataset.noteId;
+                            if (noteId) likeNote(noteId);
+                        } else {
+                            // Swipe left - share note
+                            const noteId = noteCard.dataset.noteId;
+                            if (noteId) shareNote(noteId);
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.querySelector('.theme-toggle span');
+            const icon = document.querySelector('.theme-toggle i');
+            
+            if (body.hasAttribute('data-theme')) {
+                body.removeAttribute('data-theme');
+                themeToggle.textContent = 'Dark Mode';
+                icon.className = 'fas fa-moon';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeToggle.textContent = 'Light Mode';
+                icon.className = 'fas fa-sun';
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'uploadModal') {
+                stopCamera();
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        async function loadNotes() {
+            try {
+                const response = await fetch('/get_notes');
+                const data = await response.json();
+                notes = data.notes || [];
+                displayNotes();
+            } catch (error) {
+                console.error('Error loading notes:', error);
+                showNotification('Error loading notes', 'error');
+            }
+        }
+
+        function displayNotes() {
+            const container = document.getElementById('notesContainer');
+            
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <h3>No notes yet</h3>
+                        <p>Create your first note to get started!</p>
+                        <button class="btn" onclick="openModal('uploadModal')">
+                            <i class="fas fa-plus"></i>
+                            Add Note
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = notes.map(note => `
+                <div class="card swipe-enabled" data-note-id="${note.id}">
+                    <div class="swipe-indicator">
+                        <i class="fas fa-hand-paper"></i> Swipe
+                    </div>
+                    <h3>${note.title}</h3>
+                    <div class="note-content">${note.content.substring(0, 200)}${note.content.length > 200 ? '...' : ''}</div>
+                    ${note.summary ? `<div class="note-summary"><strong>AI Summary:</strong> ${note.summary}</div>` : ''}
+                    <div class="tags">
+                        ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn secondary" onclick="likeNote(${note.id})">
+                            <i class="fas fa-heart"></i>
+                            ${note.likes || 0}
+                        </button>
+                        <button class="btn" onclick="generateQuiz(${note.id})">
+                            <i class="fas fa-question-circle"></i>
+                            Quiz
+                        </button>
+                        <button class="btn" onclick="openFlashcards(${note.id})">
+                            <i class="fas fa-layer-group"></i>
+                            Flashcards
+                        </button>
+                        <button class="btn secondary" onclick="shareNote(${note.id})">
+                            <i class="fas fa-share"></i>
+                            Share
+                        </button>
+                    </div>
+                    <div class="note-meta">
+                        <small>Created: ${new Date(note.created_at).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchNotes() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filteredNotes = notes.filter(note => 
+                note.title.toLowerCase().includes(query) || 
+                note.content.toLowerCase().includes(query) ||
+                note.tags.some(tag => tag.toLowerCase().includes(query))
+            );
+            
+            const container = document.getElementById('notesContainer');
+            container.innerHTML = filteredNotes.map(note => `
+                <div class="card swipe-enabled" data-note-id="${note.id}">
+                    <div class="swipe-indicator">
+                        <i class="fas fa-hand-paper"></i> Swipe
+                    </div>
+                    <h3>${note.title}</h3>
+                    <div class="note-content">${note.content.substring(0, 200)}${note.content.length > 200 ? '...' : ''}</div>
+                    ${note.summary ? `<div class="note-summary"><strong>AI Summary:</strong> ${note.summary}</div>` : ''}
+                    <div class="tags">
+                        ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn secondary" onclick="likeNote(${note.id})">
+                            <i class="fas fa-heart"></i>
+                            ${note.likes || 0}
+                        </button>
+                        <button class="btn" onclick="generateQuiz(${note.id})">
+                            <i class="fas fa-question-circle"></i>
+                            Quiz
+                        </button>
+                        <button class="btn" onclick="openFlashcards(${note.id})">
+                            <i class="fas fa-layer-group"></i>
+                            Flashcards
+                        </button>
+                        <button class="btn secondary" onclick="shareNote(${note.id})">
+                            <i class="fas fa-share"></i>
+                            Share
+                        </button>
+                    </div>
+                    <div class="note-meta">
+                        <small>Created: ${new Date(note.created_at).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function submitNote(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const submitButton = e.target.querySelector('button[type="submit"]');
+            
+            submitButton.innerHTML = '<div class="loading"></div> Saving...';
+            submitButton.disabled = true;
+            
+            try {
+                const response = await fetch('/upload_note', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Note saved successfully!', 'success');
+                    closeModal('uploadModal');
+                    e.target.reset();
+                    await loadNotes();
+                } else {
+                    showNotification(data.error || 'Error saving note', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error saving note', 'error');
+            } finally {
+                submitButton.innerHTML = '<i class="fas fa-save"></i> Save Note';
+                submitButton.disabled = false;
+            }
+        }
+
+        async function startCamera() {
+            try {
+                const video = document.getElementById('cameraPreview');
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                
+                // Add capture button
+                const captureBtn = document.createElement('button');
+                captureBtn.type = 'button';
+                captureBtn.className = 'btn success';
+                captureBtn.innerHTML = '<i class="fas fa-camera"></i> Capture';
+                captureBtn.onclick = captureImage;
+                captureBtn.id = 'captureBtn';
+                
+                const container = document.querySelector('.camera-container');
+                if (!document.getElementById('captureBtn')) {
+                    container.appendChild(captureBtn);
+                }
+            } catch (error) {
+                console.error('Camera error:', error);
+                showNotification('Camera access denied or not available', 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+                document.getElementById('cameraPreview').style.display = 'none';
+                const captureBtn = document.getElementById('captureBtn');
+                if (captureBtn) captureBtn.remove();
+            }
+        }
+
+        async function captureImage() {
+            const video = document.getElementById('cameraPreview');
+            const canvas = document.getElementById('cameraCanvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+            
+            const imageData = canvas.toDataURL('image/png');
+            
+            try {
+                const response = await fetch('/capture_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ image: imageData })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const contentTextarea = document.getElementById('noteContent');
+                    if (data.extracted_text) {
+                        contentTextarea.value += `\n\n--- Captured Text ---\n${data.extracted_text}`;
+                    }
+                    if (data.summary) {
+                        contentTextarea.value += `\n\n--- AI Summary ---\n${data.summary}`;
+                    }
+                    showNotification('Image captured and processed!', 'success');
+                    stopCamera();
+                } else {
+                    showNotification(data.error || 'Error processing image', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error processing image', 'error');
+            }
+        }
+
+        async function likeNote(noteId) {
+            try {
+                const response = await fetch(`/like_note/${noteId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    await loadNotes();
+                    showNotification('Note liked!', 'success');
+                } else {
+                    showNotification(data.error || 'Error liking note', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error liking note', 'error');
+            }
+        }
+
+        async function generateQuiz(noteId) {
+            currentNoteId = noteId;
+            
+            try {
+                const response = await fetch(`/generate_quiz/${noteId}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    showNotification(data.error, 'error');
+                    return;
+                }
+                
+                currentQuiz = data;
+                displayQuiz();
+                openModal('quizModal');
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error generating quiz', 'error');
+            }
+        }
+
+        function displayQuiz() {
+            const container = document.getElementById('quizContainer');
+            
+            if (!currentQuiz || !currentQuiz.questions) {
+                container.innerHTML = '<p>No quiz questions available.</p>';
+                return;
+            }
+            
+            container.innerHTML = currentQuiz.questions.map((question, index) => `
+                <div class="quiz-question">
+                    <h4>Question ${index + 1}</h4>
+                    <p>${question.question}</p>
+                    <div class="quiz-options">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="quiz-option" data-question="${index}" data-option="${optIndex}">
+                                ${String.fromCharCode(65 + optIndex)}. ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add click handlers for quiz options
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionIndex = this.dataset.question;
+                    const questionOptions = document.querySelectorAll(`[data-question="${questionIndex}"]`);
+                    
+                    questionOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        function submitQuiz() {
+            const selectedAnswers = [];
+            const questions = document.querySelectorAll('.quiz-question');
+            
+            questions.forEach((question, index) => {
+                const selected = question.querySelector('.quiz-option.selected');
+                if (selected) {
+                    selectedAnswers[index] = parseInt(selected.dataset.option);
+                }
+            });
+            
+            // Check answers
+            let score = 0;
+            currentQuiz.questions.forEach((question, index) => {
+                const options = document.querySelectorAll(`[data-question="${index}"]`);
+                const correctAnswer = question.correct_answer;
+                
+                options.forEach((option, optIndex) => {
+                    if (optIndex === correctAnswer) {
+                        option.classList.add('correct');
+                    } else if (option.classList.contains('selected')) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                if (selectedAnswers[index] === correctAnswer) {
+                    score++;
+                }
+            });
+            
+            const percentage = Math.round((score / currentQuiz.questions.length) * 100);
+            showNotification(`Quiz completed! Score: ${score}/${currentQuiz.questions.length} (${percentage}%)`, 'success');
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const chatContainer = document.getElementById('chatContainer');
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chat-message user';
+            userMessage.innerHTML = `<strong>You:</strong> ${message}`;
+            chatContainer.appendChild(userMessage);
+            
+            // Add loading message
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'chat-message ai';
+            loadingMessage.innerHTML = '<strong>AI Assistant:</strong> <div class="loading"></div> Thinking...';
+            chatContainer.appendChild(loadingMessage);
+            
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            try {
+                const response = await fetch('/ask_ai', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        question: message, 
+                        note_id: currentNoteId 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    loadingMessage.innerHTML = `<strong>AI Assistant:</strong> ${data.answer}`;
+                } else {
+                    loadingMessage.innerHTML = `<strong>AI Assistant:</strong> Sorry, I couldn't process your question. ${data.error}`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                loadingMessage.innerHTML = '<strong>AI Assistant:</strong> Sorry, I\'m having trouble connecting right now.';
+            }
+            
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function openFlashcards(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+            
+            // Create flashcards from note content
+            const sentences = note.content.split(/[.!?]+/).filter(s => s.trim().length > 10);
+            
+            let flashcardHTML = `
+                <div class="modal active" id="flashcardModal">
+                    <div class="modal-content">
+                        <span class="close" onclick="closeFlashcards()">&times;</span>
+                        <h2><i class="fas fa-layer-group"></i> Flashcards - ${note.title}</h2>
+                        <div class="flashcard-container">
+                            <div class="flashcard-counter">
+                                <span id="currentCard">1</span> / <span id="totalCards">${sentences.length}</span>
+                            </div>
+                            <div class="flashcard" id="flashcard">
+                                <div class="flashcard-content">
+                                    ${sentences[0] || 'No content available'}
+                                </div>
+                            </div>
+                            <div class="flashcard-controls">
+                                <button class="btn secondary" onclick="previousCard()">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </button>
+                                <button class="btn" onclick="flipCard()">
+                                    <i class="fas fa-sync"></i> Flip
+                                </button>
+                                <button class="btn secondary" onclick="nextCard()">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', flashcardHTML);
+            
+            // Store flashcard data
+            window.flashcardData = {
+                sentences: sentences,
+                currentIndex: 0,
+                isFlipped: false
+            };
+        }
+
+        function closeFlashcards() {
+            const modal = document.getElementById('flashcardModal');
+            if (modal) modal.remove();
+        }
+
+        function shareNote(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: note.title,
+                    text: note.content.substring(0, 200),
+                    url: window.location.href
+                });
+            } else {
+                // Fallback for browsers without native sharing
+                const shareText = `${note.title}\n\n${note.content.substring(0, 200)}...`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Note copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case 'n':
+                        event.preventDefault();
+                        openModal('uploadModal');
+                        break;
+                    case 'f':
+                        event.preventDefault();
+                        document.getElementById('searchInput').focus();
+                        break;
+                    case 'k':
+                        event.preventDefault();
+                        openModal('chatModal');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

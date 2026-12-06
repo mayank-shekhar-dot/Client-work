@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreativeBotics - AI Creative Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0e0e10;
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 10s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Glassmorphism container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Title and branding */
+        .title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #00ffff, #00cccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 30px rgba(0, 255, 255, 0.3); }
+            to { text-shadow: 0 0 40px rgba(0, 255, 255, 0.6); }
+        }
+
+        .subtitle {
+            color: #cccccc;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        /* Loading animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0e0e10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            color: #00ffff;
+            margin-bottom: 20px;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #00cccc);
+            border-radius: 2px;
+            animation: loadingProgress 3s ease-in-out forwards;
+        }
+
+        @keyframes loadingProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: 600;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .textarea-field {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .select-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2300ffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        /* Button styles */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #00cccc);
+            border: none;
+            border-radius: 10px;
+            color: #0e0e10;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Output styles */
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .output-card {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            min-height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-text {
+            line-height: 1.6;
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: #00ffff;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* History styles */
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 255, 255, 0.3);
+        }
+
+        .history-prompt {
+            font-size: 0.9rem;
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+
+        .history-mode {
+            font-size: 0.8rem;
+            color: #00ffff;
+            text-transform: uppercase;
+        }
+
+        /* Error styles */
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: #ff6b6b;
+            margin-top: 20px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .glass-card {
+                padding: 25px;
+            }
+
+            .title h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">Initializing CreativeBotics...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="glass-card">
+            <div class="title">
+                <h1>CreativeBotics</h1>
+                <p class="subtitle">AI-Powered Creative Writing Assistant</p>
+            </div>
+
+            <form id="creativeForm">
+                <div class="form-group">
+                    <label for="creativeMode">Creative Mode</label>
+                    <select id="creativeMode" class="input-field select-field" required>
+                        <option value="creative_writing">Creative Writing</option>
+                        <option value="story_builder">Story Builder</option>
+                        <option value="poetry_generator">Poetry Generator</option>
+                        <option value="marketing_copywriter">Marketing Copywriter</option>
+                        <option value="song_lyrics_writer">Song Lyrics Writer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prompt">Your Prompt</label>
+                    <textarea 
+                        id="prompt" 
+                        class="input-field textarea-field" 
+                        placeholder="Enter your creative prompt here..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Generate Content
+                </button>
+            </form>
+
+            <div class="output-section">
+                <div id="outputCard" class="output-card hidden">
+                    <div id="outputText" class="output-text"></div>
+                </div>
+                <div id="errorMessage" class="error-message hidden"></div>
+            </div>
+        </div>
+
+        <div class="glass-card history-section" id="historySection">
+            <h3 style="color: #00ffff; margin-bottom: 20px;">Recent Generations</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loading screen after 3 seconds
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 3000);
+
+            // Load history from localStorage
+            loadHistory();
+
+            // Form submission
+            document.getElementById('creativeForm').addEventListener('submit', handleSubmit);
+        });
+
+        // Handle form submission
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const prompt = document.getElementById('prompt').value;
+            const mode = document.getElementById('creativeMode').value;
+            
+            if (!prompt.trim()) {
+                showError('Please enter a prompt');
+                return;
+            }
+
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Generating...';
+            hideError();
+            hideOutput();
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        mode: mode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showOutput(data.content);
+                    saveToHistory(prompt, mode, data.content);
+                    loadHistory();
+                } else {
+                    showError(data.error || 'Failed to generate content');
+                }
+            } catch (error) {
+                showError('Network error. USE STABLE NETWORK CONNECTION .');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate Content';
+            }
+        }
+
+        // Show output with typing animation
+        function showOutput(content) {
+            const outputCard = document.getElementById('outputCard');
+            const outputText = document.getElementById('outputText');
+            
+            outputCard.classList.remove('hidden');
+            outputText.innerHTML = '';
+            
+            // Typing animation
+            let index = 0;
+            const cursor = '<span class="typing-cursor"></span>';
+            
+            function typeWriter() {
+                if (index < content.length) {
+                    outputText.innerHTML = content.substring(0, index + 1) + cursor;
+                    index++;
+                    setTimeout(typeWriter, 30); // Adjust speed here
+                } else {
+                    outputText.innerHTML = content; // Remove cursor when done
+                }
+            }
+            
+            typeWriter();
+        }
+
+        // Hide output
+        function hideOutput() {
+            document.getElementById('outputCard').classList.add('hidden');
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        // Hide error message
+        function hideError() {
+            document.getElementById('errorMessage').classList.add('hidden');
+        }
+
+        // Save to history
+        function saveToHistory(prompt, mode, content) {
+            let history = JSON.parse(localStorage.getItem('creativebotics_history') || '[]');
+            
+            const entry = {
+                prompt: prompt,
+                mode: mode,
+                content: content,
+                timestamp: new Date().toISOString()
+            };
+            
+            history.unshift(entry);
+            
+            // Keep only last 10 entries
+            history = history.slice(0, 10);
+            
+            localStorage.setItem('creativebotics_history', JSON.stringify(history));
+        }
+
+        // Load history
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('creativebotics_history') || '[]');
+            const historyList = document.getElementById('historyList');
+            const historySection = document.getElementById('historySection');
+            
+            if (history.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            
+            historySection.classList.remove('hidden');
+            historyList.innerHTML = '';
+            
+            history.forEach((entry, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-mode">${entry.mode.replace('_', ' ')}</div>
+                    <div class="history-prompt">${entry.prompt.substring(0, 100)}${entry.prompt.length > 100 ? '...' : ''}</div>
+                `;
+                
+                historyItem.addEventListener('click', () => {
+                    document.getElementById('prompt').value = entry.prompt;
+                    document.getElementById('creativeMode').value = entry.mode;
+                    showOutput(entry.content);
+                });
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        // Clear history function (optional)
+        function clearHistory() {
+            localStorage.removeItem('creativebotics_history');
+            loadHistory();
+        }
+    </script>
+</body>
+</html>

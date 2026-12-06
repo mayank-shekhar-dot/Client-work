@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10th Preparation - Complete Study Platform</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #06b6d4;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--box-shadow);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .main-container {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .subject-btn {
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 0.25rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .subject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--box-shadow);
+            color: white;
+        }
+
+        .subject-btn.active {
+            background: linear-gradient(135deg, var(--accent-color), var(--success-color));
+            color: white;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: #f3f4f6;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .option-btn.incorrect {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%;
+            margin-bottom: 1rem;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: var(--border-radius);
+        }
+
+        .video-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .note-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .note-form {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover {
+            transform: scale(1.02);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .image-info {
+            padding: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .upload-area.dragover {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: var(--secondary-color);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--box-shadow);
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, var(--success-color), var(--secondary-color));
+            color: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .alert {
+            border-radius: var(--border-radius);
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .section-card {
+                padding: 1rem;
+            }
+            
+            .subject-btn {
+                width: 100%;
+                margin: 0.25rem 0;
+            }
+            
+            .image-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-graduation-cap me-2"></i>
+                10th Preparation
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('subjects')">
+                            <i class="fas fa-book me-1"></i> Subjects
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('notes')">
+                            <i class="fas fa-sticky-note me-1"></i> Notes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('gallery')">
+                            <i class="fas fa-images me-1"></i> Gallery
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-container" style="margin-top: 100px;">
+        <!-- Welcome Section -->
+        <div id="welcomeSection" class="section-card text-center">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-graduation-cap text-primary me-3"></i>
+                Welcome to 10th Preparation
+            </h1>
+            <p class="lead mb-4">Your complete study companion for Class 10 board exams</p>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-question-circle fa-3x text-primary mb-3"></i>
+                            <h5>MCQ Practice</h5>
+                            <p>Thousands of questions across all subjects</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-play-circle fa-3x text-success mb-3"></i>
+                            <h5>Video Lessons</h5>
+                            <p>High-quality Hindi video tutorials</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users fa-3x text-info mb-3"></i>
+                            <h5>Collaborative Study</h5>
+                            <p>Share notes and images with peers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg mt-4" onclick="showSection('subjects')">
+                <i class="fas fa-rocket me-2"></i>Start Learning
+            </button>
+        </div>
+
+        <!-- Subjects Section -->
+        <div id="subjectsSection" class="hidden">
+            <div class="section-card">
+                <h2 class="mb-4">
+                    <i class="fas fa-book me-2"></i>Choose Your Subject
+                </h2>
+                <div id="subjectButtons" class="text-center">
+                    <!-- Subject buttons will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Subject Content -->
+            <div id="subjectContent" class="hidden">
+                <!-- MCQ Section -->
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3><i class="fas fa-question-circle me-2"></i>MCQ Practice</h3>
+                        <div id="scoreDisplay" class="score-display hidden">
+                            Score: <span id="currentScore">0</span>/<span id="totalQuestions">0</span>
+                        </div>
+                    </div>
+                    <div id="quizProgress" class="progress hidden">
+                        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div id="questionsContainer">
+                        <!-- Questions will be loaded here -->
+                    </div>
+                    <div class="text-center mt-3">
+                        <button id="startQuizBtn" class="btn btn-primary" onclick="startQuiz()">
+                            <i class="fas fa-play me-2"></i>Start Quiz
+                        </button>
+                        <button id="nextQuestionBtn" class="btn btn-success hidden" onclick="nextQuestion()">
+                            <i class="fas fa-arrow-right me-2"></i>Next Question
+                        </button>
+                        <button id="restartQuizBtn" class="btn btn-warning hidden" onclick="restartQuiz()">
+                            <i class="fas fa-redo me-2"></i>Restart Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Videos Section -->
+                <div class="section-card">
+                    <h3 class="mb-4">
+                        <i class="fas fa-play-circle me-2"></i>Video Lessons
+                    </h3>
+                    <div id="videosContainer" class="row">
+                        <!-- Videos will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notesSection" class="hidden">
+            <div class="section-card">
+                <h2 class="mb-4">
+                    <i class="fas fa-sticky-note me-2"></i>Study Notes
+                </h2>
+                
+                <!-- Add Note Form -->
+                <div class="note-form">
+                    <h4 class="mb-3">Share Your Notes</h4>
+                    <form id="noteForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="noteAuthor" placeholder="Your Name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-control" id="noteSubject">
+                                    <option value="General">General</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="Science">Science</option>
+                                    <option value="English">English</option>
+                                    <option value="Social Science">Social Science</option>
+                                    <option value="Hindi">Hindi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control" id="noteContent" rows="4" placeholder="Write your note here... (max 500 characters)" maxlength="500" required></textarea>
+                            <div class="form-text">
+                                <span id="charCount">0</span>/500 characters
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Note
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Notes Display -->
+                <div id="notesContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery Section -->
+        <div id="gallerySection" class="hidden">
+            <div class="section-card">
+                <h2 class="mb-4">
+                    <i class="fas fa-images me-2"></i>Study Gallery
+                </h2>
+
+                <!-- Upload Form -->
+                <div class="note-form">
+                    <h4 class="mb-3">Upload Study Material</h4>
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="uploaderName" placeholder="Your Name" required>
+                        </div>
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                            <h5>Drag & Drop or Click to Upload</h5>
+                            <p>Support: PNG, JPG, JPEG, GIF, BMP, WebP (Max: 16MB)</p>
+                            <input type="file" id="fileInput" class="hidden" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">
+                            <i class="fas fa-upload me-2"></i>Upload Image
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Images Gallery -->
+                <div id="imagesContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let currentSubject = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizStarted = false;
+        let subjects = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubjects();
+            setupEventListeners();
+        });
+
+        // Event listeners
+        function setupEventListeners() {
+            // Note form
+            document.getElementById('noteForm').addEventListener('submit', handleNoteSubmit);
+            document.getElementById('noteContent').addEventListener('input', updateCharCount);
+
+            // Upload form
+            document.getElementById('uploadForm').addEventListener('submit', handleFileUpload);
+            document.getElementById('uploadArea').addEventListener('click', () => {
+                document.getElementById('fileInput').click();
+            });
+
+            // Drag and drop
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            const sections = ['welcomeSection', 'subjectsSection', 'notesSection', 'gallerySection'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+
+            // Show selected section
+            const targetSection = sectionName + 'Section';
+            document.getElementById(targetSection).classList.remove('hidden');
+            document.getElementById(targetSection).classList.add('fade-in');
+
+            // Load section-specific content
+            if (sectionName === 'notes') {
+                loadNotes();
+            } else if (sectionName === 'gallery') {
+                loadImages();
+            }
+        }
+
+        // Subject management
+        async function loadSubjects() {
+            try {
+                const response = await fetch('/api/subjects');
+                subjects = await response.json();
+                renderSubjectButtons();
+            } catch (error) {
+                console.error('Error loading subjects:', error);
+                showAlert('Error loading subjects', 'danger');
+            }
+        }
+
+        function renderSubjectButtons() {
+            const container = document.getElementById('subjectButtons');
+            container.innerHTML = subjects.map(subject => 
+                `<button class="btn subject-btn" onclick="selectSubject('${subject}')">${subject}</button>`
+            ).join('');
+        }
+
+        async function selectSubject(subject) {
+            currentSubject = subject;
+            
+            // Update button states
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === subject) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Show subject content
+            document.getElementById('subjectContent').classList.remove('hidden');
+            
+            // Load subject data
+            await loadSubjectData(subject);
+        }
+
+        async function loadSubjectData(subject) {
+            try {
+                const response = await fetch(`/api/subject/${encodeURIComponent(subject)}`);
+                const data = await response.json();
+                
+                currentQuestions = data.questions || [];
+                renderVideos(data.videos || []);
+                resetQuiz();
+            } catch (error) {
+                console.error('Error loading subject data:', error);
+                showAlert('Error loading subject data', 'danger');
+            }
+        }
+
+        // Quiz functions
+        function startQuiz() {
+            if (currentQuestions.length === 0) {
+                showAlert('No questions available for this subject', 'warning');
+                return;
+            }
+
+            quizStarted = true;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Shuffle questions
+            currentQuestions = shuffleArray([...currentQuestions]);
+            
+            document.getElementById('startQuizBtn').classList.add('hidden');
+            document.getElementById('scoreDisplay').classList.remove('hidden');
+            document.getElementById('quizProgress').classList.remove('hidden');
+            
+            updateScore();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                endQuiz();
+                return;
+            }
+
+            const question = currentQuestions[currentQuestionIndex];
+            const container = document.getElementById('questionsContainer');
+            
+            container.innerHTML = `
+                <div class="question-card fade-in">
+                    <h5 class="mb-3">Question ${currentQuestionIndex + 1} of ${currentQuestions.length}</h5>
+                    <p class="h6 mb-4">${question.question}</p>
+                    <div id="optionsContainer">
+                        ${question.options.map((option, index) => 
+                            `<button class="btn option-btn" onclick="selectAnswer(${index})" data-index="${index}">
+                                ${String.fromCharCode(65 + index)}. ${option}
+                            </button>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+
+            updateProgress();
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = currentQuestions[currentQuestionIndex];
+            const optionButtons = document.querySelectorAll('.option-btn');
+            
+            // Disable all buttons
+            optionButtons.forEach(btn => btn.disabled = true);
+            
+            // Show correct/incorrect
+            optionButtons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            // Update score
+            if (selectedIndex === question.correct) {
+                score++;
+                showAlert('Correct!', 'success');
+            } else {
+                showAlert(`Incorrect! The correct answer is: ${question.options[question.correct]}`, 'danger');
+            }
+
+            updateScore();
+            document.getElementById('nextQuestionBtn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            document.getElementById('nextQuestionBtn').classList.add('hidden');
+            showQuestion();
+        }
+
+        function endQuiz() {
+            const container = document.getElementById('questionsContainer');
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            
+            container.innerHTML = `
+                <div class="question-card text-center fade-in">
+                    <h3 class="mb-4">Quiz Complete!</h3>
+                    <div class="score-display">
+                        <h2>${score}/${currentQuestions.length}</h2>
+                        <p class="mb-0">${percentage}% Score</p>
+                    </div>
+                    <p class="mt-3">${getScoreMessage(percentage)}</p>
+                </div>
+            `;
+            
+            document.getElementById('restartQuizBtn').classList.remove('hidden');
+            document.getElementById('quizProgress').classList.add('hidden');
+        }
+
+        function restartQuiz() {
+            resetQuiz();
+            startQuiz();
+        }
+
+        function resetQuiz() {
+            quizStarted = false;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            document.getElementById('startQuizBtn').classList.remove('hidden');
+            document.getElementById('nextQuestionBtn').classList.add('hidden');
+            document.getElementById('restartQuizBtn').classList.add('hidden');
+            document.getElementById('scoreDisplay').classList.add('hidden');
+            document.getElementById('quizProgress').classList.add('hidden');
+            
+            document.getElementById('questionsContainer').innerHTML = `
+                <div class="text-center p-4">
+                    <i class="fas fa-play-circle fa-3x text-primary mb-3"></i>
+                    <h5>Ready to test your knowledge?</h5>
+                    <p>Click "Start Quiz" to begin practicing MCQ questions for ${currentSubject}</p>
+                </div>
+            `;
+        }
+
+        function updateScore() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = currentQuestions.length;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function getScoreMessage(percentage) {
+            if (percentage >= 90) return "Excellent! You're well prepared!";
+            if (percentage >= 70) return "Good job! Keep practicing!";
+            if (percentage >= 50) return "Not bad! You can do better!";
+            return "Keep studying! Practice makes perfect!";
+        }
+
+        // Video functions
+        function renderVideos(videos) {
+            const container = document.getElementById('videosContainer');
+            
+            if (videos.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center p-4"><p>No videos available for this subject</p></div>';
+                return;
+            }
+
+            container.innerHTML = videos.map(video => `
+                <div class="col-lg-6 col-md-12 mb-4">
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="${video.url}" title="${video.title}" 
+                                    frameborder="0" allowfullscreen loading="lazy">
+                            </iframe>
+                        </div>
+                        <div class="p-3">
+                            <h6 class="mb-2">${video.title}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-tag me-1"></i>${video.topic}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Notes functions
+        async function loadNotes() {
+            try {
+                const response = await fetch('/api/notes');
+                const notes = await response.json();
+                renderNotes(notes);
+            } catch (error) {
+                console.error('Error loading notes:', error);
+                showAlert('Error loading notes', 'danger');
+            }
+        }
+
+        function renderNotes(notes) {
+            const container = document.getElementById('notesContainer');
+            
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-4">
+                        <i class="fas fa-sticky-note fa-3x text-muted mb-3"></i>
+                        <h5>No notes yet</h5>
+                        <p>Be the first to share your study notes!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notes.map(note => `
+                <div class="note-card fade-in">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="mb-0">${escapeHtml(note.author)}</h6>
+                        <div class="text-end">
+                            <small class="text-muted">${formatDate(note.timestamp)}</small>
+                            <br>
+                            <span class="badge bg-primary">${note.subject}</span>
+                        </div>
+                    </div>
+                    <p class="mb-0">${escapeHtml(note.content)}</p>
+                </div>
+            `).join('');
+        }
+
+        async function handleNoteSubmit(e) {
+            e.preventDefault();
+            
+            const author = document.getElementById('noteAuthor').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const subject = document.getElementById('noteSubject').value;
+            
+            if (!author || !content) {
+                showAlert('Please fill in all fields', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/notes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ author, content, subject })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Note added successfully!', 'success');
+                    document.getElementById('noteForm').reset();
+                    updateCharCount();
+                    loadNotes();
+                } else {
+                    showAlert(result.error || 'Error adding note', 'danger');
+                }
+            } catch (error) {
+                console.error('Error submitting note:', error);
+                showAlert('Error submitting note', 'danger');
+            }
+        }
+
+        function updateCharCount() {
+            const content = document.getElementById('noteContent').value;
+            document.getElementById('charCount').textContent = content.length;
+        }
+
+        // Gallery functions
+        async function loadImages() {
+            try {
+                const response = await fetch('/api/images');
+                const images = await response.json();
+                renderImages(images);
+            } catch (error) {
+                console.error('Error loading images:', error);
+                showAlert('Error loading images', 'danger');
+            }
+        }
+
+        function renderImages(images) {
+            const container = document.getElementById('imagesContainer');
+            
+            if (images.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-4">
+                        <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                        <h5>No images yet</h5>
+                        <p>Upload your first study material!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="image-gallery">
+                    ${images.map(image => `
+                        <div class="image-card fade-in">
+                            <img src="/uploads/${image.filename}" alt="${escapeHtml(image.original_name)}" loading="lazy">
+                            <div class="image-info">
+                                <h6 class="mb-1">${escapeHtml(image.original_name)}</h6>
+                                <small class="text-muted">
+                                    By ${escapeHtml(image.uploader)} • ${formatDate(image.upload_time)}
+                                </small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function handleFileUpload(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const uploaderName = document.getElementById('uploaderName').value.trim();
+            
+            if (!fileInput.files[0] || !uploaderName) {
+                showAlert('Please select a file and enter your name', 'warning');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('uploader', uploaderName);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Image uploaded successfully!', 'success');
+                    document.getElementById('uploadForm').reset();
+                    loadImages();
+                } else {
+                    showAlert(result.error || 'Upload failed', 'danger');
+                }
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                showAlert('Error uploading file', 'danger');
+            }
+        }
+
+        // Drag and drop handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('uploadArea').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('uploadArea').classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('uploadArea').classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+            }
+        }
+
+        // Utility functions
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            // Insert at the top of the main container
+            const container = document.querySelector('.main-container');
+            container.insertBefore(alert, container.firstChild);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alert && alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamBotPro - AI Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #5b5de7;
+            --secondary-color: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --secondary-color: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 18px;
+            font-weight: 400;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theme-toggle:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .main-card {
+            background: var(--bg-primary);
+            border-radius: var(--border-radius);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .task-selector {
+            margin-bottom: 24px;
+        }
+
+        .task-selector h3 {
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .task-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .task-btn {
+            background: var(--secondary-color);
+            border: 2px solid transparent;
+            border-radius: var(--border-radius-sm);
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .task-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .task-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .input-section {
+            margin-bottom: 24px;
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .voice-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .voice-btn.recording {
+            background: var(--error-color);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .prompt-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .prompt-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .response-section {
+            display: none;
+        }
+
+        .response-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .response-header h3 {
+            color: var(--text-primary);
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .response-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--secondary-color);
+            border: none;
+            border-radius: 50px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .response-content {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .loading.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        .error-message {
+            background: var(--error-color);
+            color: white;
+            padding: 16px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-message {
+            background: var(--success-color);
+            color: white;
+            padding: 12px 16px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .main-card {
+                padding: 24px;
+            }
+
+            .task-buttons {
+                flex-direction: column;
+            }
+
+            .task-btn {
+                text-align: center;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .response-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .response-actions {
+                justify-content: center;
+            }
+
+            .logo-text {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .theme-toggle {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 0 auto 20px;
+                align-self: center;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="container">
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+            <span id="theme-text">Dark</span>
+        </div>
+
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">DreamBotPro</div>
+            </div>
+            <div class="subtitle">Your Intelligent AI Assistant</div>
+        </div>
+
+        <div class="main-card">
+            <div class="error-message" id="error-message"></div>
+            <div class="success-message" id="success-message"></div>
+
+            <div class="task-selector">
+                <h3>Choose Task Type</h3>
+                <div class="task-buttons">
+                    <div class="task-btn active" data-task="text">
+                        <i class="fas fa-pen"></i>
+                        Text Generation
+                    </div>
+                    <div class="task-btn" data-task="code">
+                        <i class="fas fa-code"></i>
+                        Code Assistant
+                    </div>
+                    <div class="task-btn" data-task="chat">
+                        <i class="fas fa-comments"></i>
+                        Chat Mode
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-header">
+                    <h3>Your Prompt</h3>
+                    <button class="voice-btn" id="voice-btn" title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+                <textarea 
+                    class="prompt-input" 
+                    id="prompt-input" 
+                    placeholder="Enter your prompt here..."
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="generate-btn">
+                    <i class="fas fa-magic"></i>
+                    send.....
+                </button>
+                <button class="btn btn-secondary" id="clear-btn">
+                    <i class="fas fa-eraser"></i>
+                    Clear
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating your response...</p>
+            </div>
+
+            <div class="response-section" id="response-section">
+                <div class="response-header">
+                    <h3>AI Response</h3>
+                    <div class="response-actions">
+                        <button class="icon-btn" id="speak-btn" title="Listen to Response">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <button class="icon-btn" id="copy-btn" title="Copy Response">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="icon-btn" id="export-pdf-btn" title="Export as PDF">
+                            <i class="fas fa-file-pdf"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="response-content" id="response-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTask = 'text';
+        let currentResponse = '';
+        let currentPrompt = '';
+        let isRecording = false;
+        let recognition = null;
+        let speechSynthesis = window.speechSynthesis;
+
+        // DOM elements
+        const taskButtons = document.querySelectorAll('.task-btn');
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const voiceBtn = document.getElementById('voice-btn');
+        const speakBtn = document.getElementById('speak-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+        const loading = document.getElementById('loading');
+        const responseSection = document.getElementById('response-section');
+        const responseContent = document.getElementById('response-content');
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSpeechRecognition();
+            attachEventListeners();
+            loadTheme();
+        });
+
+        function initializeSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    isRecording = true;
+                    voiceBtn.classList.add('recording');
+                    voiceBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    promptInput.value = transcript;
+                    showSuccess('Voice input captured successfully!');
+                };
+
+                recognition.onerror = function(event) {
+                    showError('Voice recognition error: ' + event.error);
+                };
+
+                recognition.onend = function() {
+                    isRecording = false;
+                    voiceBtn.classList.remove('recording');
+                    voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                };
+            } else {
+                voiceBtn.style.display = 'none';
+            }
+        }
+
+        function attachEventListeners() {
+            // Task selection
+            taskButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    taskButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTask = this.dataset.task;
+                    updatePlaceholder();
+                });
+            });
+
+            // Voice input
+            voiceBtn.addEventListener('click', function() {
+                if (recognition) {
+                    if (isRecording) {
+                        recognition.stop();
+                    } else {
+                        recognition.start();
+                    }
+                }
+            });
+
+            // Generate response
+            generateBtn.addEventListener('click', generateResponse);
+
+            // Clear input
+            clearBtn.addEventListener('click', function() {
+                promptInput.value = '';
+                hideResponse();
+                hideMessages();
+            });
+
+            // Copy response
+            copyBtn.addEventListener('click', copyResponse);
+
+            // Speak response
+            speakBtn.addEventListener('click', speakResponse);
+
+            // Export PDF
+            exportPdfBtn.addEventListener('click', exportToPDF);
+
+            // Enter key to generate
+            promptInput.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    generateResponse();
+                }
+            });
+        }
+
+        function updatePlaceholder() {
+            const placeholders = {
+                text: 'Enter your text generation prompt here...',
+                code: 'Describe the code you need or ask a programming question...',
+                chat: 'Start a conversation with the AI assistant...'
+            };
+            promptInput.placeholder = placeholders[currentTask] || placeholders.text;
+        }
+
+        async function generateResponse() {
+            const prompt = promptInput.value.trim();
+            
+            if (!prompt) {
+                showError('Please enter a prompt first.');
+                return;
+            }
+
+            hideMessages();
+            hideResponse();
+            showLoading();
+            setButtonsDisabled(true);
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        task_type: currentTask
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentResponse = data.response;
+                    currentPrompt = prompt;
+                    displayResponse(data.response);
+                    showSuccess('Response generated successfully!');
+                } else {
+                    showError(data.error || 'Failed to generate response');
+                }
+            } catch (error) {
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            } finally {
+                hideLoading();
+                setButtonsDisabled(false);
+            }
+        }
+
+        function displayResponse(response) {
+            responseContent.textContent = response;
+            responseSection.classList.add('show');
+        }
+
+        function copyResponse() {
+            if (currentResponse) {
+                navigator.clipboard.writeText(currentResponse).then(() => {
+                    showSuccess('Response copied to clipboard!');
+                }).catch(() => {
+                    showError('Failed to copy response.');
+                });
+            }
+        }
+
+        function speakResponse() {
+            if (currentResponse) {
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.cancel();
+                    speakBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                    return;
+                }
+
+                const utterance = new SpeechSynthesisUtterance(currentResponse);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+
+                utterance.onstart = () => {
+                    speakBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                };
+
+                utterance.onend = () => {
+                    speakBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                };
+
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        async function exportToPDF() {
+            if (!currentResponse) {
+                showError('No response to export.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/export-pdf', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: currentPrompt,
+                        response: currentResponse,
+                        task_type: currentTask
+                    })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `dreambot_response_${currentTask}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showSuccess('PDF exported successfully!');
+                } else {
+                    const data = await response.json();
+                    showError(data.error || 'Failed to export PDF');
+                }
+            } catch (error) {
+                showError('Failed to export PDF. Please try again.');
+                console.error('PDF export error:', error);
+            }
+        }
+
+        function showLoading() {
+            loading.classList.add('show');
+        }
+
+        function hideLoading() {
+            loading.classList.remove('show');
+        }
+
+        function showResponse() {
+            responseSection.classList.add('show');
+        }
+
+        function hideResponse() {
+            responseSection.classList.remove('show');
+        }
+
+        function showError(message) {
+            hideMessages();
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            setTimeout(hideMessages, 5000);
+        }
+
+        function showSuccess(message) {
+            hideMessages();
+            successMessage.textContent = message;
+            successMessage.classList.add('show');
+            setTimeout(hideMessages, 3000);
+        }
+
+        function hideMessages() {
+            errorMessage.classList.remove('show');
+            successMessage.classList.remove('show');
+        }
+
+        function setButtonsDisabled(disabled) {
+            generateBtn.disabled = disabled;
+            clearBtn.disabled = disabled;
+            voiceBtn.disabled = disabled;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            if (body.dataset.theme === 'light') {
+                body.dataset.theme = 'dark';
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'Light';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.dataset.theme = 'light';
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'Dark';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            body.dataset.theme = savedTheme;
+            
+            if (savedTheme === 'dark') {
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'Light';
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'Dark';
+            }
+        }
+
+        // Initialize placeholder
+        updatePlaceholder();
+    </script>
+</body>
+</html>

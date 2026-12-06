@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrawBotics - AI Image Generation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Neon glow effects */
+        .neon-text {
+            text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff, 0 0 15px #00ffff, 0 0 20px #00ffff;
+        }
+
+        .neon-border {
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 10px #00ffff, inset 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #cccccc;
+            margin-bottom: 1rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Main content grid */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Input section */
+        .input-section {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        /* Result section */
+        .result-section {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        .image-container {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .generated-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            color: #00ffff;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-top: 3px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Example prompts section */
+        .examples-section {
+            grid-column: 1 / -1;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            margin-top: 2rem;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .example-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .example-card:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .example-prompt {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .example-style {
+            font-size: 0.8rem;
+            color: #00ffff;
+            text-transform: uppercase;
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            padding: 1rem;
+            color: white;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+
+        .toast.success {
+            border-color: #2ed573;
+            color: #2ed573;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .input-section, .result-section {
+                padding: 1.5rem;
+            }
+
+            .image-actions {
+                flex-direction: column;
+            }
+
+            .examples-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            color: #666;
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: rgba(0, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo neon-text">DrawBotics</div>
+        <div class="tagline">Professional AI Image Generation</div>
+        <p style="color: #999; font-size: 0.9rem;">
+            <i class="fas fa-robot"></i> Powered by Stability AI • Create stunning images from text prompts
+        </p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-magic"></i>
+                    Create Your Image
+                </h2>
+                
+                <form id="imageForm">
+                    <div class="form-group">
+                        <label class="form-label" for="prompt">
+                            <i class="fas fa-pen"></i> Describe your image
+                        </label>
+                        <textarea 
+                            id="prompt" 
+                            class="form-input" 
+                            placeholder="A majestic dragon soaring through cloudy skies at sunset..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="style">
+                            <i class="fas fa-palette"></i> Art Style
+                        </label>
+                        <select id="style" class="form-select">
+                            <option value="realistic">Realistic</option>
+                            <option value="anime">Anime</option>
+                            <option value="sketch">Sketch</option>
+                            <option value="digital_art">Digital Art</option>
+                            <option value="oil_painting">Oil Painting</option>
+                            <option value="watercolor">Watercolor</option>
+                            <option value="cyberpunk">Cyberpunk</option>
+                            <option value="fantasy">Fantasy</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn" id="generateBtn">
+                        <i class="fas fa-image"></i>
+                        Generate Image
+                    </button>
+                </form>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-picture-o"></i>
+                    Generated Image
+                </h2>
+
+                <div class="image-container" id="imageContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-image"></i>
+                        <p>Your generated image will appear here</p>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Generating your masterpiece...</p>
+                    <small>This may take 30-60 seconds</small>
+                </div>
+
+                <div class="image-actions" id="imageActions" style="display: none;">
+                    <button class="btn" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download
+                    </button>
+                    <button class="btn btn-secondary" id="copyPromptBtn">
+                        <i class="fas fa-copy"></i>
+                        Copy Prompt
+                    </button>
+                    <button class="btn btn-secondary" id="generateAnotherBtn">
+                        <i class="fas fa-redo"></i>
+                        Generate Another
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="examples-section fade-in">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i>
+                Example Prompts
+            </h2>
+            <p style="color: #ccc; margin-bottom: 1rem;">
+                Click on any example to use it as your prompt
+            </p>
+            <div class="examples-grid" id="examplesGrid">
+                <!-- Examples will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        class DrawBotics {
+            constructor() {
+                this.initializeElements();
+                this.attachEventListeners();
+                this.loadExamples();
+                this.currentPrompt = '';
+            }
+
+            initializeElements() {
+                this.form = document.getElementById('imageForm');
+                this.promptInput = document.getElementById('prompt');
+                this.styleSelect = document.getElementById('style');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.imageContainer = document.getElementById('imageContainer');
+                this.loading = document.getElementById('loading');
+                this.imageActions = document.getElementById('imageActions');
+                this.downloadBtn = document.getElementById('downloadBtn');
+                this.copyPromptBtn = document.getElementById('copyPromptBtn');
+                this.generateAnotherBtn = document.getElementById('generateAnotherBtn');
+                this.examplesGrid = document.getElementById('examplesGrid');
+            }
+
+            attachEventListeners() {
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                this.downloadBtn.addEventListener('click', () => this.downloadImage());
+                this.copyPromptBtn.addEventListener('click', () => this.copyPrompt());
+                this.generateAnotherBtn.addEventListener('click', () => this.generateAnother());
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                const prompt = this.promptInput.value.trim();
+                const style = this.styleSelect.value;
+
+                if (!prompt) {
+                    this.showToast('Please enter a prompt', 'error');
+                    return;
+                }
+
+                this.currentPrompt = prompt;
+                this.showLoading();
+
+                try {
+                    const response = await fetch('/generate-image', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ prompt, style })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayImage(data.image_data);
+                        this.showToast('Image generated successfully!', 'success');
+                    } else {
+                        throw new Error(data.error || 'Failed to generate image');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.showToast(error.message || 'Failed to generate image', 'error');
+                    this.hideLoading();
+                }
+            }
+
+            showLoading() {
+                this.generateBtn.disabled = true;
+                this.generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                this.imageContainer.innerHTML = '';
+                this.loading.style.display = 'flex';
+                this.imageActions.style.display = 'none';
+            }
+
+            hideLoading() {
+                this.generateBtn.disabled = false;
+                this.generateBtn.innerHTML = '<i class="fas fa-image"></i> Generate Image';
+                this.loading.style.display = 'none';
+            }
+
+            displayImage(imageData) {
+                this.hideLoading();
+                
+                const img = document.createElement('img');
+                img.src = imageData;
+                img.alt = 'Generated Image';
+                img.className = 'generated-image fade-in';
+                
+                this.imageContainer.innerHTML = '';
+                this.imageContainer.appendChild(img);
+                this.imageActions.style.display = 'flex';
+
+                // Store image data for download
+                this.currentImageData = imageData;
+            }
+
+            downloadImage() {
+                if (!this.currentImageData) return;
+
+                const link = document.createElement('a');
+                link.href = this.currentImageData;
+                link.download = `drawbotics-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                this.showToast('Image downloaded!', 'success');
+            }
+
+            async copyPrompt() {
+                try {
+                    await navigator.clipboard.writeText(this.currentPrompt);
+                    this.showToast('Prompt copied to clipboard!', 'success');
+                } catch (error) {
+                    this.showToast('Failed to copy prompt', 'error');
+                }
+            }
+
+            generateAnother() {
+                this.imageContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-image"></i>
+                        <p>Your generated image will appear here</p>
+                    </div>
+                `;
+                this.imageActions.style.display = 'none';
+                this.promptInput.focus();
+            }
+
+            async loadExamples() {
+                try {
+                    const response = await fetch('/example-prompts');
+                    const data = await response.json();
+                    
+                    this.examplesGrid.innerHTML = '';
+                    
+                    data.examples.forEach(example => {
+                        const card = document.createElement('div');
+                        card.className = 'example-card';
+                        card.innerHTML = `
+                            <div class="example-prompt">"${example.prompt}"</div>
+                            <div class="example-style">${example.style.replace('_', ' ')}</div>
+                        `;
+                        
+                        card.addEventListener('click', () => {
+                            this.promptInput.value = example.prompt;
+                            this.styleSelect.value = example.style;
+                            this.promptInput.focus();
+                            this.showToast('Example loaded!', 'success');
+                        });
+                        
+                        this.examplesGrid.appendChild(card);
+                    });
+                } catch (error) {
+                    console.error('Failed to load examples:', error);
+                }
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check' : 'info'}"></i>
+                    ${message}
+                `;
+                
+                document.getElementById('toastContainer').appendChild(toast);
+                
+                setTimeout(() => toast.classList.add('show'), 100);
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new DrawBotics();
+        });
+    </script>
+</body>
+</html>
