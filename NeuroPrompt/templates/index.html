@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroPrompt - AI Prompt Engineering Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="neural-background">
+            <div class="neural-node"></div>
+            <div class="neural-node"></div>
+            <div class="neural-node"></div>
+            <div class="neural-node"></div>
+            <div class="neural-node"></div>
+        </div>
+        <div class="intro-content">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <span>NeuroPrompt</span>
+            </div>
+            <div class="loading-text">
+                <span id="loading-text">Activating NeuroPrompt Cortex</span>
+                <span class="cursor">|</span>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>NeuroPrompt</span>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Neural Score</span>
+                        <span class="stat-value" id="neural-score">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Command Strength</span>
+                        <span class="stat-value" id="command-strength">--</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tool Selector -->
+            <div class="tool-selector">
+                <button class="tool-btn active" data-tool="enhancer">
+                    <i class="fas fa-magic"></i>
+                    <span>Prompt Enhancer</span>
+                </button>
+                <button class="tool-btn" data-tool="analyzer">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Prompt Analyzer</span>
+                </button>
+                <button class="tool-btn" data-tool="mutator">
+                    <i class="fas fa-dna"></i>
+                    <span>NeuroVariations</span>
+                </button>
+                <button class="tool-btn" data-tool="comparison">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Comparison Lab</span>
+                </button>
+                <button class="tool-btn" data-tool="reverse">
+                    <i class="fas fa-undo"></i>
+                    <span>Reverse Prompt</span>
+                </button>
+                <button class="tool-btn" data-tool="heatmap">
+                    <i class="fas fa-fire"></i>
+                    <span>Prompt Heatmap</span>
+                </button>
+            </div>
+
+            <!-- Tool Panels -->
+            <div class="tool-panels">
+                <!-- Prompt Enhancer -->
+                <div class="tool-panel active" id="enhancer-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-magic"></i> Prompt Enhancer</h2>
+                        <p>Refine your prompts with better structure, clarity, and effectiveness</p>
+                    </div>
+                    <div class="input-section">
+                        <div class="persona-selector">
+                            <label>Persona:</label>
+                            <select id="persona-select">
+                                <option value="neutral">Neutral</option>
+                                <option value="formal">Formal</option>
+                                <option value="creative">Creative</option>
+                                <option value="analytical">Analytical</option>
+                                <option value="friendly">Friendly</option>
+                            </select>
+                        </div>
+                        <textarea id="original-prompt" placeholder="Enter your prompt here to enhance it..."></textarea>
+                        <button class="action-btn" onclick="enhancePrompt()">
+                            <i class="fas fa-magic"></i>
+                            Enhance Prompt
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <h3>Enhanced Prompt</h3>
+                        <div class="enhanced-output" id="enhanced-output">
+                            <div class="empty-state">
+                                <i class="fas fa-brain"></i>
+                                <p>Enhanced prompt will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prompt Analyzer -->
+                <div class="tool-panel" id="analyzer-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-chart-line"></i> Prompt Analyzer</h2>
+                        <p>Get detailed analysis of your prompt's effectiveness</p>
+                    </div>
+                    <div class="input-section">
+                        <textarea id="analyze-prompt" placeholder="Enter your prompt to analyze..."></textarea>
+                        <button class="action-btn" onclick="analyzePrompt()">
+                            <i class="fas fa-chart-line"></i>
+                            Analyze Prompt
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <div class="analysis-results" id="analysis-results">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <p>Analysis results will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NeuroVariations -->
+                <div class="tool-panel" id="mutator-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-dna"></i> NeuroVariations</h2>
+                        <p>Generate alternative versions of your prompt for exploration</p>
+                    </div>
+                    <div class="input-section">
+                        <textarea id="mutate-prompt" placeholder="Enter your prompt to generate variations..."></textarea>
+                        <button class="action-btn" onclick="mutatePrompt()">
+                            <i class="fas fa-dna"></i>
+                            Generate Variations
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <div class="variations-grid" id="variations-grid">
+                            <div class="empty-state">
+                                <i class="fas fa-code-branch"></i>
+                                <p>Prompt variations will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Lab -->
+                <div class="tool-panel" id="comparison-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-balance-scale"></i> Comparison Lab</h2>
+                        <p>Compare multiple prompts side by side</p>
+                    </div>
+                    <div class="input-section">
+                        <div class="prompt-inputs">
+                            <div class="prompt-input-group">
+                                <label>Prompt 1:</label>
+                                <textarea id="compare-prompt-1" placeholder="Enter first prompt..."></textarea>
+                            </div>
+                            <div class="prompt-input-group">
+                                <label>Prompt 2:</label>
+                                <textarea id="compare-prompt-2" placeholder="Enter second prompt..."></textarea>
+                            </div>
+                            <div class="prompt-input-group">
+                                <label>Prompt 3 (Optional):</label>
+                                <textarea id="compare-prompt-3" placeholder="Enter third prompt..."></textarea>
+                            </div>
+                        </div>
+                        <button class="action-btn" onclick="comparePrompts()">
+                            <i class="fas fa-balance-scale"></i>
+                            Compare Prompts
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <div class="comparison-results" id="comparison-results">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <p>Comparison results will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reverse Prompt -->
+                <div class="tool-panel" id="reverse-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-undo"></i> Reverse Prompt</h2>
+                        <p>Guess the prompt that could have generated an AI output</p>
+                    </div>
+                    <div class="input-section">
+                        <textarea id="reverse-output" placeholder="Paste AI output here to reverse engineer the prompt..."></textarea>
+                        <button class="action-btn" onclick="reversePrompt()">
+                            <i class="fas fa-undo"></i>
+                            Reverse Engineer
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <div class="reverse-results" id="reverse-results">
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>Possible prompts will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prompt Heatmap -->
+                <div class="tool-panel" id="heatmap-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-fire"></i> Prompt Heatmap</h2>
+                        <p>Visualize strong and weak parts of your prompt</p>
+                    </div>
+                    <div class="input-section">
+                        <textarea id="heatmap-prompt" placeholder="Enter your prompt to generate heatmap..."></textarea>
+                        <button class="action-btn" onclick="generateHeatmap()">
+                            <i class="fas fa-fire"></i>
+                            Generate Heatmap
+                        </button>
+                    </div>
+                    <div class="output-section">
+                        <div class="heatmap-results" id="heatmap-results">
+                            <div class="empty-state">
+                                <i class="fas fa-thermometer-half"></i>
+                                <p>Heatmap visualization will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing with NeuroPrompt Cortex...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+<style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+    color: #05dce4;
+    overflow: hidden;
+    min-height: 100vh;
+}
+
+/* Intro Screen */
+.intro-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeOut 1s ease-in-out 4s forwards;
+}
+
+.neural-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.neural-node {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #00ffff;
+    border-radius: 50%;
+    box-shadow: 0 0 20px #00ffff;
+    animation: neuralPulse 2s infinite;
+}
+
+.neural-node:nth-child(1) {
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.neural-node:nth-child(2) {
+    top: 50%;
+    left: 30%;
+    animation-delay: 0.5s;
+}
+
+.neural-node:nth-child(3) {
+    top: 70%;
+    left: 60%;
+    animation-delay: 1s;
+}
+
+.neural-node:nth-child(4) {
+    top: 30%;
+    left: 80%;
+    animation-delay: 1.5s;
+}
+
+.neural-node:nth-child(5) {
+    top: 80%;
+    left: 20%;
+    animation-delay: 2s;
+}
+
+@keyframes neuralPulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.5);
+        opacity: 0.7;
+    }
+}
+
+.intro-content {
+    text-align: center;
+    z-index: 1;
+}
+
+.intro-content .logo {
+    font-size: 4rem;
+    margin-bottom: 2rem;
+    color: #00ffff;
+    text-shadow: 0 0 30px #00ffff;
+}
+
+.intro-content .logo i {
+    margin-right: 1rem;
+    animation: brainPulse 2s infinite;
+}
+
+@keyframes brainPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.loading-text {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    color: #ffffff;
+}
+
+.loading-text .cursor {
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+.loading-bar {
+    width: 300px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.loading-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #00ffff, #ff00ff);
+    border-radius: 2px;
+    animation: loadingProgress 3s ease-in-out forwards;
+}
+
+@keyframes loadingProgress {
+    0% {
+        width: 0%;
+    }
+    100% {
+        width: 100%;
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Main App */
+.main-app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    animation: fadeIn 1s ease-in-out 4.5s forwards;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Header */
+.app-header {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+    padding: 1rem 2rem;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.logo i {
+    margin-right: 0.5rem;
+}
+
+.header-stats {
+    display: flex;
+    gap: 2rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #00ffff;
+    text-shadow: 0 0 5px #00ffff;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+/* Tool Selector */
+.tool-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.tool-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    color: #ffffff;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(5px);
+}
+
+.tool-btn:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: #00ffff;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.tool-btn.active {
+    background: rgba(0, 255, 255, 0.2);
+    border-color: #00ffff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+}
+
+/* Tool Panels */
+.tool-panels {
+    position: relative;
+}
+
+.tool-panel {
+    display: none;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 15px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.tool-panel.active {
+    display: block;
+    animation: slideIn 0.5s ease-in-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.panel-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.panel-header h2 {
+    font-size: 2rem;
+    color: #00ffff;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.panel-header p {
+    color: #aaa;
+    font-size: 1.1rem;
+}
+
+/* Input Section */
+.input-section {
+    margin-bottom: 2rem;
+}
+
+.persona-selector {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.persona-selector label {
+    color: #00ffff;
+    font-weight: bold;
+}
+
+.persona-selector select {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+textarea {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 10px;
+    padding: 1rem;
+    color: #ffffff;
+    font-size: 1rem;
+    resize: vertical;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #00ffff;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+}
+
+textarea::placeholder {
+    color: #666;
+}
+
+.action-btn {
+    background: linear-gradient(45deg, #00ffff, #ff00ff);
+    border: none;
+    color: #ffffff;
+    padding: 0.75rem 2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-top: 1rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 255, 255, 0.4);
+}
+
+.action-btn:active {
+    transform: translateY(0);
+}
+
+/* Output Section */
+.output-section {
+    margin-top: 2rem;
+}
+
+.output-section h3 {
+    color: #00ffff;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.enhanced-output, .analysis-results, .variations-grid, .comparison-results, .reverse-results, .heatmap-results {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 1.5rem;
+    min-height: 200px;
+    backdrop-filter: blur(5px);
+}
+
+.empty-state {
+    text-align: center;
+    color: #666;
+    padding: 2rem;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+/* Analysis Results */
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.analysis-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.analysis-card h4 {
+    color: #00ffff;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.score {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+}
+
+.score.high {
+    color: #00ff00;
+}
+
+.score.medium {
+    color: #ffff00;
+}
+
+.score.low {
+    color: #ff0000;
+}
+
+.feedback {
+    font-size: 0.9rem;
+    color: #aaa;
+}
+
+/* Variations Grid */
+.variation-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.variation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.variation-title {
+    color: #00ffff;
+    font-weight: bold;
+}
+
+.variation-approach {
+    background: rgba(255, 0, 255, 0.2);
+    color: #ff00ff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+}
+
+.variation-content {
+    color: #ffffff;
+    line-height: 1.5;
+}
+
+/* Comparison Results */
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.comparison-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.comparison-header {
+    color: #00ffff;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.comparison-prompt {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 5px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #ddd;
+}
+
+.comparison-response {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 5px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #fff;
+}
+
+.comparison-scores {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.8rem;
+}
+
+.comparison-score {
+    text-align: center;
+}
+
+.comparison-score .label {
+    color: #aaa;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.comparison-score .value {
+    color: #00ffff;
+    font-weight: bold;
+}
+
+/* Prompt Input Groups */
+.prompt-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.prompt-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.prompt-input-group label {
+    color: #00ffff;
+    font-weight: bold;
+}
+
+/* Reverse Results */
+.reverse-prompt-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.reverse-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.reverse-confidence {
+    background: rgba(0, 255, 255, 0.2);
+    color: #00ffff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.reverse-prompt {
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+}
+
+.reverse-reasoning {
+    color: #aaa;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* Heatmap Results */
+.heatmap-text {
+    line-height: 2;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+.heatmap-word {
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    margin: 0.1rem;
+    display: inline-block;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.heatmap-word.weak {
+    background: rgba(255, 0, 0, 0.3);
+    border: 1px solid rgba(255, 0, 0, 0.5);
+}
+
+.heatmap-word.medium {
+    background: rgba(255, 255, 0, 0.3);
+    border: 1px solid rgba(255, 255, 0, 0.5);
+}
+
+.heatmap-word.strong {
+    background: rgba(0, 255, 0, 0.3);
+    border: 1px solid rgba(0, 255, 0, 0.5);
+}
+
+.heatmap-word:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.2);
+}
+
+.heatmap-legend {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+.legend-color.weak {
+    background: rgba(255, 0, 0, 0.5);
+}
+
+.legend-color.medium {
+    background: rgba(255, 255, 0, 0.5);
+}
+
+.legend-color.strong {
+    background: rgba(0, 255, 0, 0.5);
+}
+
+.heatmap-suggestions {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.heatmap-suggestions h4 {
+    color: #00ffff;
+    margin-bottom: 0.5rem;
+}
+
+.heatmap-suggestions ul {
+    list-style: none;
+    padding: 0;
+}
+
+.heatmap-suggestions li {
+    color: #ddd;
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.heatmap-suggestions li:before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: #00ffff;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    backdrop-filter: blur(5px);
+}
+
+.loading-spinner {
+    text-align: center;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(0, 255, 255, 0.3);
+    border-top: 3px solid #00ffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem;
+    }
+    
+    .tool-selector {
+        flex-direction: column;
+    }
+    
+    .tool-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .header-stats {
+        gap: 1rem;
+    }
+    
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .prompt-inputs {
+        gap: 1rem;
+    }
+    
+    .heatmap-legend {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 255, 0.5);
+}
+</style>
+<script>// Global variables
+let currentTool = 'enhancer';
+let isLoading = false;
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+    // Start intro animation
+    setTimeout(hideIntroScreen, 5000);
+    
+    // Initialize tool selector
+    initializeToolSelector();
+    
+    // Add event listeners
+    addEventListeners();
+});
+
+function hideIntroScreen() {
+    const introScreen = document.getElementById('intro-screen');
+    const mainApp = document.getElementById('main-app');
+    
+    introScreen.style.display = 'none';
+    mainApp.classList.remove('hidden');
+}
+
+function initializeToolSelector() {
+    const toolButtons = document.querySelectorAll('.tool-btn');
+    const toolPanels = document.querySelectorAll('.tool-panel');
+    
+    toolButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const toolName = this.dataset.tool;
+            switchTool(toolName);
+        });
+    });
+}
+
+function switchTool(toolName) {
+    // Update current tool
+    currentTool = toolName;
+    
+    // Update button states
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-tool="${toolName}"]`).classList.add('active');
+    
+    // Update panel visibility
+    document.querySelectorAll('.tool-panel').forEach(panel => {
+        panel.classList.remove('active');
+    });
+    document.getElementById(`${toolName}-panel`).classList.add('active');
+}
+
+function addEventListeners() {
+    // Add keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+            // Trigger current tool action
+            const activePanel = document.querySelector('.tool-panel.active');
+            const actionBtn = activePanel.querySelector('.action-btn');
+            if (actionBtn) {
+                actionBtn.click();
+            }
+        }
+    });
+}
+
+function showLoading() {
+    if (isLoading) return;
+    isLoading = true;
+    document.getElementById('loading-overlay').classList.remove('hidden');
+}
+
+function hideLoading() {
+    isLoading = false;
+    document.getElementById('loading-overlay').classList.add('hidden');
+}
+
+function updateNeuralScore(score) {
+    document.getElementById('neural-score').textContent = score;
+}
+
+function updateCommandStrength(strength) {
+    document.getElementById('command-strength').textContent = strength;
+}
+
+// Tool Functions
+
+async function enhancePrompt() {
+    const promptText = document.getElementById('original-prompt').value.trim();
+    const persona = document.getElementById('persona-select').value;
+    
+    if (!promptText) {
+        alert('Please enter a prompt to enhance');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/enhance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: promptText,
+                persona: persona
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayEnhancedPrompt(data.enhanced_prompt);
+        
+    } catch (error) {
+        console.error('Error enhancing prompt:', error);
+        document.getElementById('enhanced-output').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error enhancing prompt: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayEnhancedPrompt(enhancedPrompt) {
+    const output = document.getElementById('enhanced-output');
+    output.innerHTML = `
+        <div class="enhanced-prompt">
+            <div class="enhanced-text">${enhancedPrompt}</div>
+            <div class="enhanced-actions">
+                <button onclick="copyToClipboard('${enhancedPrompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+                <button onclick="useAsInput('${enhancedPrompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-arrow-right"></i> Use in Analyzer
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+async function analyzePrompt() {
+    const promptText = document.getElementById('analyze-prompt').value.trim();
+    
+    if (!promptText) {
+        alert('Please enter a prompt to analyze');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: promptText
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayAnalysisResults(data);
+        updateNeuralScore(data.overall_score || 70);
+        updateCommandStrength(getCommandStrength(data.overall_score || 70));
+        
+    } catch (error) {
+        console.error('Error analyzing prompt:', error);
+        document.getElementById('analysis-results').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error analyzing prompt: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayAnalysisResults(analysis) {
+    const resultsDiv = document.getElementById('analysis-results');
+    
+    const clarityScore = analysis.clarity?.score || 7;
+    const specificityScore = analysis.specificity?.score || 7;
+    const structureScore = analysis.structure?.score || 7;
+    const creativityScore = analysis.creativity?.score || 7;
+    
+    resultsDiv.innerHTML = `
+        <div class="analysis-grid">
+            <div class="analysis-card">
+                <h4>Clarity</h4>
+                <div class="score ${getScoreClass(clarityScore)}">${clarityScore}/10</div>
+                <div class="feedback">${analysis.clarity?.feedback || 'Good clarity'}</div>
+            </div>
+            <div class="analysis-card">
+                <h4>Specificity</h4>
+                <div class="score ${getScoreClass(specificityScore)}">${specificityScore}/10</div>
+                <div class="feedback">${analysis.specificity?.feedback || 'Good specificity'}</div>
+            </div>
+            <div class="analysis-card">
+                <h4>Structure</h4>
+                <div class="score ${getScoreClass(structureScore)}">${structureScore}/10</div>
+                <div class="feedback">${analysis.structure?.feedback || 'Good structure'}</div>
+            </div>
+            <div class="analysis-card">
+                <h4>Creativity</h4>
+                <div class="score ${getScoreClass(creativityScore)}">${creativityScore}/10</div>
+                <div class="feedback">${analysis.creativity?.feedback || 'Good creativity'}</div>
+            </div>
+        </div>
+        
+        <div class="analysis-summary">
+            <div class="overall-score">
+                <h3>Overall NeuroScore: <span class="score ${getScoreClass(analysis.overall_score / 10)}">${analysis.overall_score || 70}/100</span></h3>
+            </div>
+            
+            <div class="strengths-weaknesses">
+                <div class="strengths">
+                    <h4><i class="fas fa-check-circle"></i> Strengths</h4>
+                    <ul>
+                        ${(analysis.strengths || ['Good prompt structure']).map(strength => `<li>${strength}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="weaknesses">
+                    <h4><i class="fas fa-exclamation-circle"></i> Areas for Improvement</h4>
+                    <ul>
+                        ${(analysis.weaknesses || ['Consider adding more specificity']).map(weakness => `<li>${weakness}</li>`).join('')}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="suggestions">
+                <h4><i class="fas fa-lightbulb"></i> Suggestions</h4>
+                <ul>
+                    ${(analysis.suggestions || ['Review and refine the prompt']).map(suggestion => `<li>${suggestion}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+    `;
+}
+
+async function mutatePrompt() {
+    const promptText = document.getElementById('mutate-prompt').value.trim();
+    
+    if (!promptText) {
+        alert('Please enter a prompt to generate variations');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/mutate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: promptText
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayVariations(data.variations);
+        
+    } catch (error) {
+        console.error('Error generating variations:', error);
+        document.getElementById('variations-grid').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error generating variations: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayVariations(variations) {
+    const grid = document.getElementById('variations-grid');
+    
+    grid.innerHTML = variations.map(variation => `
+        <div class="variation-card">
+            <div class="variation-header">
+                <span class="variation-title">Variation ${variation.variation}</span>
+                <span class="variation-approach">${variation.approach}</span>
+            </div>
+            <div class="variation-content">${variation.prompt}</div>
+            <div class="variation-actions">
+                <button onclick="copyToClipboard('${variation.prompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+                <button onclick="useAsInput('${variation.prompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-arrow-right"></i> Use
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function comparePrompts() {
+    const prompt1 = document.getElementById('compare-prompt-1').value.trim();
+    const prompt2 = document.getElementById('compare-prompt-2').value.trim();
+    const prompt3 = document.getElementById('compare-prompt-3').value.trim();
+    
+    if (!prompt1 || !prompt2) {
+        alert('Please enter at least two prompts to compare');
+        return;
+    }
+    
+    const prompts = [prompt1, prompt2];
+    if (prompt3) {
+        prompts.push(prompt3);
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/compare', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompts: prompts
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayComparisonResults(data.comparison_results);
+        
+    } catch (error) {
+        console.error('Error comparing prompts:', error);
+        document.getElementById('comparison-results').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error comparing prompts: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayComparisonResults(results) {
+    const resultsDiv = document.getElementById('comparison-results');
+    
+    resultsDiv.innerHTML = `
+        <div class="comparison-grid">
+            ${results.map(result => `
+                <div class="comparison-card">
+                    <div class="comparison-header">Prompt ${result.index}</div>
+                    <div class="comparison-prompt">${result.prompt}</div>
+                    <div class="comparison-response">${result.response}</div>
+                    <div class="comparison-scores">
+                        <div class="comparison-score">
+                            <span class="label">Clarity</span>
+                            <span class="value">${result.analysis.clarity || 7}/10</span>
+                        </div>
+                        <div class="comparison-score">
+                            <span class="label">Effectiveness</span>
+                            <span class="value">${result.analysis.effectiveness || 7}/10</span>
+                        </div>
+                        <div class="comparison-score">
+                            <span class="label">Specificity</span>
+                            <span class="value">${result.analysis.specificity || 7}/10</span>
+                        </div>
+                        <div class="comparison-score">
+                            <span class="label">Total</span>
+                            <span class="value">${result.analysis.total || 21}/30</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+async function reversePrompt() {
+    const outputText = document.getElementById('reverse-output').value.trim();
+    
+    if (!outputText) {
+        alert('Please enter AI output to reverse engineer');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/reverse', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                output: outputText
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayReverseResults(data.possible_prompts);
+        
+    } catch (error) {
+        console.error('Error reverse engineering prompt:', error);
+        document.getElementById('reverse-results').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error reverse engineering prompt: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayReverseResults(possiblePrompts) {
+    const resultsDiv = document.getElementById('reverse-results');
+    
+    resultsDiv.innerHTML = possiblePrompts.map(prompt => `
+        <div class="reverse-prompt-card">
+            <div class="reverse-header">
+                <span class="reverse-title">Possible Prompt</span>
+                <span class="reverse-confidence">${prompt.confidence}% confidence</span>
+            </div>
+            <div class="reverse-prompt">${prompt.prompt}</div>
+            <div class="reverse-reasoning">${prompt.reasoning}</div>
+            <div class="reverse-actions">
+                <button onclick="copyToClipboard('${prompt.prompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+                <button onclick="useAsInput('${prompt.prompt.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-arrow-right"></i> Test
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function generateHeatmap() {
+    const promptText = document.getElementById('heatmap-prompt').value.trim();
+    
+    if (!promptText) {
+        alert('Please enter a prompt to generate heatmap');
+        return;
+    }
+    
+    showLoading();
+    
+    try {
+        const response = await fetch('/heatmap', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                prompt: promptText
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            throw new Error(data.error);
+        }
+        
+        displayHeatmapResults(data, promptText);
+        
+    } catch (error) {
+        console.error('Error generating heatmap:', error);
+        document.getElementById('heatmap-results').innerHTML = `
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Error generating heatmap: ${error.message}</p>
+            </div>
+        `;
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayHeatmapResults(heatmapData, originalPrompt) {
+    const resultsDiv = document.getElementById('heatmap-results');
+    
+    // Create heatmap visualization
+    let heatmapHTML = '';
+    
+    if (heatmapData.analysis && heatmapData.analysis.length > 0) {
+        heatmapHTML = heatmapData.analysis.map(item => {
+            const strengthClass = item.strength.toLowerCase();
+            return `<span class="heatmap-word ${strengthClass}" title="${item.reason}">${item.text}</span>`;
+        }).join(' ');
+    } else {
+        // Fallback: simple word-based heatmap
+        const words = originalPrompt.split(' ');
+        heatmapHTML = words.map(word => {
+            const strength = word.length > 6 ? 'strong' : word.length > 3 ? 'medium' : 'weak';
+            return `<span class="heatmap-word ${strength}" title="Word analysis">${word}</span>`;
+        }).join(' ');
+    }
+    
+    resultsDiv.innerHTML = `
+        <div class="heatmap-legend">
+            <div class="legend-item">
+                <div class="legend-color weak"></div>
+                <span>Weak</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color medium"></div>
+                <span>Medium</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color strong"></div>
+                <span>Strong</span>
+            </div>
+        </div>
+        
+        <div class="heatmap-text">${heatmapHTML}</div>
+        
+        <div class="heatmap-overall">
+            <h4>Overall Strength: <span class="overall-strength ${heatmapData.overall_strength || 'medium'}">${heatmapData.overall_strength || 'Medium'}</span></h4>
+        </div>
+        
+        <div class="heatmap-suggestions">
+            <h4>Suggestions for Improvement</h4>
+            <ul>
+                ${(heatmapData.suggestions || ['Review prompt structure', 'Add more specific details']).map(suggestion => `<li>${suggestion}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+}
+
+// Utility Functions
+
+function getScoreClass(score) {
+    if (score >= 8) return 'high';
+    if (score >= 6) return 'medium';
+    return 'low';
+}
+
+function getCommandStrength(score) {
+    if (score >= 80) return 'Strong';
+    if (score >= 60) return 'Medium';
+    return 'Weak';
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        // Show temporary feedback
+        showToast('Copied to clipboard!');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+    });
+}
+
+function useAsInput(text) {
+    // Switch to analyzer and populate input
+    switchTool('analyzer');
+    document.getElementById('analyze-prompt').value = text;
+    showToast('Prompt moved to analyzer!');
+}
+
+function showToast(message) {
+    // Create and show toast notification
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 255, 255, 0.9);
+        color: #000;
+        padding: 1rem 2rem;
+        border-radius: 5px;
+        z-index: 3000;
+        animation: toastSlide 0.3s ease-in-out;
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// Add toast animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes toastSlide {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

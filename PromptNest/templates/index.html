@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptNest - AI Prompt Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* CSS Variables for theming */
+        :root {
+            --bg-color: #1a1a1a;
+            --secondary-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --accent-color: #4a9eff;
+            --border-color: #555;
+            --button-bg: #3a3a3a;
+            --button-hover: #4a4a4a;
+            --input-bg: #2a2a2a;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        .light-mode {
+            --bg-color: #ffffff;
+            --secondary-bg: #f5f5f5;
+            --text-color: #333333;
+            --accent-color: #2196f3;
+            --border-color: #ddd;
+            --button-bg: #e0e0e0;
+            --button-hover: #d0d0d0;
+            --input-bg: #ffffff;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        .header {
+            background-color: var(--secondary-bg);
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle {
+            background: var(--button-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--button-hover);
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .left-panel, .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background-color: var(--secondary-bg);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .task-select {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .btn {
+            background: var(--button-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: var(--button-hover);
+        }
+
+        .btn.primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn.primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn.success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn.danger {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .textarea {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: none;
+            line-height: 1.4;
+        }
+
+        .textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .saved-prompts {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 1rem;
+            height: 200px;
+            overflow-y: auto;
+        }
+
+        .saved-prompt-item {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .saved-prompt-item:hover {
+            background: var(--button-hover);
+        }
+
+        .saved-prompt-text {
+            flex: 1;
+            font-size: 0.8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+        }
+
+        .status-bar {
+            background: var(--secondary-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .error {
+            color: var(--error-color);
+        }
+
+        .success {
+            color: var(--success-color);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-panel, .right-panel {
+                min-height: 300px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .controls > * {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>PromptNest</h1>
+            <div>AI Prompt Management & Testing Tool</div>
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="panel-header">
+                <div class="panel-title">Prompt Input</div>
+                <div class="controls">
+                    <select class="task-select" id="taskSelect">
+                        <option value="Test">Test</option>
+                        <option value="Improve">Improve</option>
+                    </select>
+                    <button class="btn primary" onclick="runPrompt()">ASK</button>
+                    <button class="btn success" onclick="savePrompt()">Save</button>
+                    <button class="btn" onclick="clearAll()">Clear</button>
+                </div>
+            </div>
+            <textarea class="textarea" id="promptInput" placeholder="Enter your prompt here..."></textarea>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-header">
+                <div class="panel-title">AI Response</div>
+                <div class="controls">
+                    <button class="btn" onclick="copyResult()">Copy</button>
+                </div>
+            </div>
+            <textarea class="textarea" id="resultOutput" readonly placeholder="AI response will appear here..."></textarea>
+        </div>
+    </div>
+
+    <div class="saved-prompts">
+        <h3 style="margin-bottom: 0.5rem; color: var(--accent-color);">Saved Prompts</h3>
+        <div id="savedPromptsList"></div>
+    </div>
+
+    <div class="status-bar">
+        <div id="statusMessage">Ready</div>
+        <div id="promptCount">Saved: 0</div>
+    </div>
+
+    <script>
+        // Global variables
+        let savedPrompts = [];
+        let currentTheme = 'dark';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedPrompts();
+            updatePromptsList();
+            updateStatusBar();
+            
+            // Load theme preference
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                if (currentTheme === 'light') {
+                    document.body.classList.add('light-mode');
+                }
+            }
+        });
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            if (currentTheme === 'dark') {
+                document.body.classList.add('light-mode');
+                currentTheme = 'light';
+            } else {
+                document.body.classList.remove('light-mode');
+                currentTheme = 'dark';
+            }
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        // Run prompt through AI API
+        async function runPrompt() {
+            const promptInput = document.getElementById('promptInput');
+            const resultOutput = document.getElementById('resultOutput');
+            const taskSelect = document.getElementById('taskSelect');
+            
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                alert('Please enter a prompt');
+                return;
+            }
+
+            // Show loading state
+            setLoading(true);
+            updateStatus('Processing prompt...', 'info');
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        input: prompt,
+                        task: taskSelect.value
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                resultOutput.value = data.result || 'No response received';
+                updateStatus('Prompt processed successfully', 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultOutput.value = '';
+                updateStatus(`Error: ${error.message}`, 'error');
+                alert(`Error processing prompt: ${error.message}`);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Save prompt to localStorage
+        function savePrompt() {
+            const promptInput = document.getElementById('promptInput');
+            const prompt = promptInput.value.trim();
+            
+            if (!prompt) {
+                alert('Please enter a prompt to save');
+                return;
+            }
+
+            const savedPrompt = {
+                id: Date.now().toString(),
+                text: prompt,
+                timestamp: new Date().toISOString(),
+                task: document.getElementById('taskSelect').value
+            };
+
+            savedPrompts.push(savedPrompt);
+            localStorage.setItem('promptnest_prompts', JSON.stringify(savedPrompts));
+            
+            updatePromptsList();
+            updateStatusBar();
+            updateStatus('Prompt saved', 'success');
+        }
+
+        // Load saved prompts from localStorage
+        function loadSavedPrompts() {
+            const saved = localStorage.getItem('promptnest_prompts');
+            if (saved) {
+                try {
+                    savedPrompts = JSON.parse(saved);
+                } catch (error) {
+                    console.error('Error loading saved prompts:', error);
+                    savedPrompts = [];
+                }
+            }
+        }
+
+        // Update the saved prompts list display
+        function updatePromptsList() {
+            const container = document.getElementById('savedPromptsList');
+            container.innerHTML = '';
+
+            if (savedPrompts.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-color); opacity: 0.7; font-size: 0.8rem;">No saved prompts yet</div>';
+                return;
+            }
+
+            savedPrompts.forEach(prompt => {
+                const item = document.createElement('div');
+                item.className = 'saved-prompt-item';
+                
+                const textDiv = document.createElement('div');
+                textDiv.className = 'saved-prompt-text';
+                textDiv.textContent = prompt.text;
+                textDiv.title = prompt.text; // Full text on hover
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = '×';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deletePrompt(prompt.id);
+                };
+                
+                item.appendChild(textDiv);
+                item.appendChild(deleteBtn);
+                
+                // Click to load prompt
+                item.onclick = () => loadPrompt(prompt);
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Load a saved prompt into the editor
+        function loadPrompt(prompt) {
+            document.getElementById('promptInput').value = prompt.text;
+            document.getElementById('taskSelect').value = prompt.task || 'Test';
+            updateStatus('Prompt loaded', 'info');
+        }
+
+        // Delete a saved prompt
+        function deletePrompt(id) {
+            if (confirm('Are you sure you want to delete this prompt?')) {
+                savedPrompts = savedPrompts.filter(p => p.id !== id);
+                localStorage.setItem('promptnest_prompts', JSON.stringify(savedPrompts));
+                updatePromptsList();
+                updateStatusBar();
+                updateStatus('Prompt deleted', 'info');
+            }
+        }
+
+        // Copy result to clipboard
+        async function copyResult() {
+            const resultOutput = document.getElementById('resultOutput');
+            const text = resultOutput.value;
+            
+            if (!text) {
+                alert('No result to copy');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                updateStatus('Result copied to clipboard', 'success');
+            } catch (error) {
+                console.error('Error copying to clipboard:', error);
+                // Fallback method
+                resultOutput.select();
+                document.execCommand('copy');
+                updateStatus('Result copied to clipboard', 'success');
+            }
+        }
+
+        // Clear all inputs and outputs
+        function clearAll() {
+            if (confirm('Clear both input and output?')) {
+                document.getElementById('promptInput').value = '';
+                document.getElementById('resultOutput').value = '';
+                updateStatus('Cleared', 'info');
+            }
+        }
+
+        // Update status message
+        function updateStatus(message, type = 'info') {
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = message;
+            statusElement.className = type;
+            
+            // Auto clear status after 3 seconds
+            setTimeout(() => {
+                if (statusElement.textContent === message) {
+                    statusElement.textContent = 'Ready';
+                    statusElement.className = '';
+                }
+            }, 3000);
+        }
+
+        // Update status bar with prompt count
+        function updateStatusBar() {
+            document.getElementById('promptCount').textContent = `Saved: ${savedPrompts.length}`;
+        }
+
+        // Set loading state
+        function setLoading(isLoading) {
+            const container = document.querySelector('.main-container');
+            if (isLoading) {
+                container.classList.add('loading');
+            } else {
+                container.classList.remove('loading');
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter to run prompt
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runPrompt();
+            }
+            
+            // Ctrl/Cmd + S to save prompt
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                savePrompt();
+            }
+            
+            // Ctrl/Cmd + L to clear
+            if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+                e.preventDefault();
+                clearAll();
+            }
+        });
+    </script>
+</body>
+</html>

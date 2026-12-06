@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QwikGen AI - Your ultimate AI-powered platform for text generation, code writing, translation, and more. 14 powerful AI tools in one place.">
+    <meta name="keywords" content="AI tools, text generation, code writer, chatbot, translator, homework help, resume maker">
+    <meta name="author" content="QwikGen AI">
+    <title>QwikGen AI - Ultimate AI Platform</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Light theme variables */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-sidebar: #f5f5f5;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-primary: #4a90e2;
+            --accent-hover: #357abd;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        [data-theme="dark"] {
+            /* Dark theme variables */
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-sidebar: #252525;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-primary: #5ba3f5;
+            --accent-hover: #4a90e2;
+            --border-color: #404040;
+            --shadow: 0 2px 10px rgba(0,0,0,0.3);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: 'Arial', 'Roboto', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 300px;
+            right: 0;
+            height: 70px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-primary);
+        }
+
+        .theme-toggle {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 300px;
+            height: 100vh;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            z-index: 200;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h1 {
+            color: var(--accent-primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 15px 25px;
+            color: var(--text-primary);
+            text-decoration: none;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background-color: var(--bg-secondary);
+            border-left-color: var(--accent-primary);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background-color: var(--accent-primary);
+            color: white;
+            border-left-color: var(--accent-hover);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 300px;
+            margin-top: 70px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            color: var(--accent-primary);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Canvas */
+        .canvas-container {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        #drawingCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .canvas-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            align-items: center;
+        }
+
+        .color-picker, .size-picker {
+            margin: 0 10px;
+        }
+
+        /* Output Areas */
+        .output-area {
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 150px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 50px;
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .header {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                color: var(--text-primary);
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .menu-toggle {
+                display: none;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>QwikGen AI</h1>
+            <p>Ultimate AI Platform</p>
+        </div>
+       no
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <div id="welcome" class="content-section active">
+            <div class="section-header">
+                <h2>Welcome to QwikGen AI</h2>
+                <p>Your ultimate AI-powered platform with 14 powerful tools to boost your productivity.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0;">
+                <div style="background: var(--bg-secondary); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--accent-primary); margin-bottom: 15px;">✨ AI-Powered Tools</h3>
+                    <p>Access 14 different AI tools including text generation, code writing, translation, and more.</p>
+                </div>
+                <div style="background: var(--bg-secondary); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--accent-primary); margin-bottom: 15px;">🌓 Dark/Light Theme</h3>
+                    <p>Switch between dark and light themes for comfortable usage at any time of day.</p>
+                </div>
+                <div style="background: var(--bg-secondary); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <h3 style="color: var(--accent-primary); margin-bottom: 15px;">📱 Mobile Friendly</h3>
+                    <p>Fully responsive design that works perfectly on desktop, tablet, and mobile devices.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Generator Section -->
+        <div id="text-generator" class="content-section">
+            <div class="section-header">
+                <i class="fas fa-robot"></i>
+                <h2>Text Generator</h2>
+                <p>Generate high-quality text for blogs, emails, startup ideas, and more.</p>
+            </div>
+            <div class="form-group">
+                <label for="textType">Text Type:</label>
+                <select id="textType" class="form-control">
+                    <option value="general">General Text</option>
+                    <option value="blog">Blog Post</option>
+                    <option value="email">Professional Email</option>
+                    <option value="startup">Startup Idea</option>
+                    <option value="product">Product Description</option>
+                    <option value="essay">Essay</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="textPrompt">Enter your prompt:</label>
+                <textarea id="textPrompt" class="form-control" placeholder="Describe what you want to generate..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="generateText()">Generate Text</button>
+            <div id="textOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Code Writer Section -->
+        <div id="code-writer" class="content-section">
+            <div class="section-header">
+                <h2>Code Writer</h2>
+                <p>Generate code in multiple programming languages with syntax highlighting.</p>
+            </div>
+            <div class="form-group">
+                <label for="codeLanguage">Programming Language:</label>
+                <select id="codeLanguage" class="form-control">
+                    <option value="python">Python</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="java">Java</option>
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="codePrompt">Describe the code you need:</label>
+                <textarea id="codePrompt" class="form-control" placeholder="Describe the functionality you want to implement..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="generateCode()">Generate Code</button>
+            <div id="codeOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- AI Chatbot Section -->
+        <div id="chatbot" class="content-section">
+            <div class="section-header">
+                <h2>AI Chatbot</h2>
+                <p>Have a conversation with our intelligent AI assistant.</p>
+            </div>
+            <div id="chatHistory" class="output-area" style="min-height: 300px; max-height: 400px; overflow-y: auto;"></div>
+            <div class="form-group">
+                <label for="chatMessage">Your message:</label>
+                <textarea id="chatMessage" class="form-control" placeholder="Type your message here..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="sendChatMessage()">Send Message</button>
+        </div>
+
+        <!-- Text Summarizer Section -->
+        <div id="summarizer" class="content-section">
+            <div class="section-header">
+                <h2>Text Summarizer</h2>
+                <p>Get concise summaries of long texts in any language.</p>
+            </div>
+            <div class="form-group">
+                <label for="summaryText">Text to summarize:</label>
+                <textarea id="summaryText" class="form-control" style="min-height: 150px;" placeholder="Paste your long text here to get a detailed summary..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="summarizeText()">Summarize Text</button>
+            <div id="summaryOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Translator Section -->
+        <div id="translator" class="content-section">
+            <div class="section-header">
+                <h2>Translator</h2>
+                <p>Translate text between multiple languages including Hindi, English, and Bhojpuri.</p>
+            </div>
+            <div class="form-group">
+                <label for="targetLanguage">Target Language:</label>
+                <select id="targetLanguage" class="form-control">
+                    <option value="english">English</option>
+                    <option value="hindi">Hindi</option>
+                    <option value="bhojpuri">Bhojpuri</option>
+                    <option value="spanish">Spanish</option>
+                    <option value="french">French</option>
+                    <option value="german">German</option>
+                    <option value="chinese">Chinese</option>
+                    <option value="japanese">Japanese</option>
+                    <option value="korean">Korean</option>
+                    <option value="arabic">Arabic</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="translateText">Text to translate:</label>
+                <textarea id="translateText" class="form-control" placeholder="Enter text you want to translate..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="translateText()">Translate</button>
+            <div id="translateOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Homework Helper Section -->
+        <div id="homework-helper" class="content-section">
+            <div class="section-header">
+                <h2>Homework Helper</h2>
+                <p>Get help with homework across multiple subjects.</p>
+            </div>
+            <div class="form-group">
+                <label for="homeworkSubject">Subject:</label>
+                <select id="homeworkSubject" class="form-control">
+                    <option value="hindi">Hindi</option>
+                    <option value="english">English</option>
+                    <option value="biology">Biology</option>
+                    <option value="chemistry">Chemistry</option>
+                    <option value="physics">Physics</option>
+                    <option value="science">Science</option>
+                    <option value="sst">Social Studies (SST)</option>
+                    <option value="geography">Geography</option>
+                    <option value="computer">Computer Science</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="homeworkQuestion">Your question:</label>
+                <textarea id="homeworkQuestion" class="form-control" placeholder="Ask your homework question here..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="getHomeworkHelp()">Get Help</button>
+            <div id="homeworkOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Explain Like I'm 5 Section -->
+        <div id="explain-simple" class="content-section">
+            <div class="section-header">
+                <h2>Explain Like I'm 5</h2>
+                <p>Get simple explanations for complex topics that anyone can understand.</p>
+            </div>
+            <div class="form-group">
+                <label for="explainTopic">Complex topic to explain:</label>
+                <textarea id="explainTopic" class="form-control" placeholder="Enter a complex topic you want explained simply..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="explainSimple()">Explain Simply</button>
+            <div id="explainOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Yaari Mode Section -->
+        <div id="yaari-mode" class="content-section">
+            <div class="section-header">
+                <h2>Yaari Mode</h2>
+                <p>Chat with AI like a friend - casual, friendly conversations.</p>
+            </div>
+            <div id="yaariChatHistory" class="output-area" style="min-height: 300px; max-height: 400px; overflow-y: auto;">
+                <div style="padding: 10px; background: var(--accent-primary); color: white; border-radius: 8px; margin-bottom: 10px;">
+                    <strong>AI Friend:</strong> Hey there! I'm here to chat with you like a friend. What's on your mind today?
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="yaariMessage">Your message:</label>
+                <textarea id="yaariMessage" class="form-control" placeholder="Chat with me like a friend..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="yaariChat()">Send</button>
+        </div>
+
+        <!-- Canvas Mode Section -->
+        <div id="canvas-mode" class="content-section">
+            <div class="section-header">
+                <h2>Canvas Mode</h2>
+                <p>Draw freely with multiple pencil sizes and colors.</p>
+            </div>
+            <div class="canvas-controls">
+                <div class="color-picker">
+                    <label>Color: </label>
+                    <input type="color" id="brushColor" value="#000000">
+                </div>
+                <div class="size-picker">
+                    <label>Brush Size: </label>
+                    <input type="range" id="brushSize" min="1" max="50" value="5">
+                    <span id="sizeDisplay">5</span>px
+                </div>
+                <button class="btn btn-secondary" onclick="clearCanvas()">Clear Canvas</button>
+                <button class="btn btn-primary" onclick="saveCanvas()">Save Drawing</button>
+            </div>
+            <div class="canvas-container">
+                <canvas id="drawingCanvas" width="800" height="600"></canvas>
+            </div>
+        </div>
+
+        <!-- Image Generator Section -->
+        <div id="image-generator" class="content-section">
+            <div class="section-header">
+                <h2>Image Generator</h2>
+                <p>Generate AI-powered images from text descriptions.</p>
+            </div>
+            <div class="form-group">
+                <label for="imagePrompt">Image description:</label>
+                <textarea id="imagePrompt" class="form-control" placeholder="Describe the image you want to generate..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="imageStyle">Style:</label>
+                <select id="imageStyle" class="form-control">
+                    <option value="realistic">Realistic</option>
+                    <option value="anime">Anime</option>
+                    <option value="sketch">Sketch</option>
+                    <option value="artistic">Artistic</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="generateImage()">Generate Image</button>
+            <div id="imageOutput" style="margin: 20px 0; display: none;">
+                <img id="generatedImage" style="max-width: 100%; border-radius: 8px; box-shadow: var(--shadow);" alt="Generated image">
+            </div>
+        </div>
+
+        <!-- Resume Maker Section -->
+        <div id="resume-maker" class="content-section">
+            <div class="section-header">
+                <h2>Resume Maker</h2>
+                <p>Create professional resumes with customizable templates.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label for="resumeName">Full Name:</label>
+                    <input type="text" id="resumeName" class="form-control" placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                    <label for="resumeEmail">Email:</label>
+                    <input type="email" id="resumeEmail" class="form-control" placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="resumePhone">Phone:</label>
+                    <input type="tel" id="resumePhone" class="form-control" placeholder="+1 (555) 123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="resumeLocation">Location:</label>
+                    <input type="text" id="resumeLocation" class="form-control" placeholder="City, Country">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="resumeSummary">Professional Summary:</label>
+                <textarea id="resumeSummary" class="form-control" placeholder="Brief summary of your professional background..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="resumeExperience">Work Experience:</label>
+                <textarea id="resumeExperience" class="form-control" style="min-height: 150px;" placeholder="List your work experience with job titles, companies, and descriptions..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="resumeEducation">Education:</label>
+                <textarea id="resumeEducation" class="form-control" placeholder="Your educational background..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="resumeSkills">Skills:</label>
+                <textarea id="resumeSkills" class="form-control" placeholder="List your relevant skills..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="generateResume()">Generate Resume</button>
+            <div id="resumeOutput" class="output-area" style="display: none;"></div>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notes" class="content-section">
+            <div class="section-header">
+                <h2>Notes</h2>
+                <p>Take notes with rich formatting options.</p>
+            </div>
+            <div style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-secondary" onclick="formatText('bold')"><strong>B</strong></button>
+                <button class="btn btn-secondary" onclick="formatText('italic')"><em>I</em></button>
+                <button class="btn btn-secondary" onclick="formatText('underline')"><u>U</u></button>
+                <input type="color" id="textColor" onchange="formatText('foreColor', this.value)">
+                <button class="btn btn-secondary" onclick="saveNotes()">Save Notes</button>
+                <button class="btn btn-secondary" onclick="loadNotes()">Load Notes</button>
+            </div>
+            <div id="notesEditor" contenteditable="true" class="form-control" style="min-height: 300px; padding: 15px;" placeholder="Start typing your notes here...">
+            </div>
+        </div>
+
+        <!-- Project Management Section -->
+        <div id="project-management" class="content-section">
+            <div class="section-header">
+                <h2>Project Management</h2>
+                <p>AI-powered task and project organization.</p>
+            </div>
+            <div class="form-group">
+                <label for="projectName">Project Name:</label>
+                <input type="text" id="projectName" class="form-control" placeholder="Enter project name">
+            </div>
+            <div class="form-group">
+                <label for="projectDescription">Project Description:</label>
+                <textarea id="projectDescription" class="form-control" placeholder="Describe your project..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="projectDeadline">Deadline:</label>
+                <input type="date" id="projectDeadline" class="form-control">
+            </div>
+            <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+            <div id="projectList" style="margin: 30px 0;">
+                <h3>Your Projects</h3>
+                <div id="projects" class="output-area">
+                    No projects created yet. Create your first project above!
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>
+                    <a href="/disclaimer" target="_blank">Disclaimer</a>
+                    <a href="/about-us" target="_blank">About Us</a>
+                    <a href="/terms-and-conditions" target="_blank">Terms & Conditions</a>
+                    <a href="/contact-us" target="_blank">Contact Us</a>
+                </div>
+                <div class="footer-text">
+                    © 2025 QwikGen AI. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const button = document.querySelector('.theme-toggle');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                button.innerHTML = '🌙 Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                button.innerHTML = '☀️ Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const button = document.querySelector('.theme-toggle');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                button.innerHTML = '☀️ Light Mode';
+            }
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Section Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Update menu items
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Close mobile sidebar
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('mobile-open');
+            }
+        }
+
+        // API Helper Function
+        async function apiRequest(endpoint, data) {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            return response.json();
+        }
+
+        // Text Generator
+        async function generateText() {
+            const type = document.getElementById('textType').value;
+            const prompt = document.getElementById('textPrompt').value;
+            const output = document.getElementById('textOutput');
+            
+            if (!prompt.trim()) {
+                alert('Please enter a prompt for text generation.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Generating text...';
+
+            try {
+                const result = await apiRequest('/api/generate-text', { type, prompt });
+                if (result.success) {
+                    output.innerHTML = result.content;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to generate text';
+            }
+        }
+
+        // Code Generator
+        async function generateCode() {
+            const language = document.getElementById('codeLanguage').value;
+            const prompt = document.getElementById('codePrompt').value;
+            const output = document.getElementById('codeOutput');
+            
+            if (!prompt.trim()) {
+                alert('Please describe the code you need.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Generating code...';
+
+            try {
+                const result = await apiRequest('/api/generate-code', { language, prompt });
+                if (result.success) {
+                    output.innerHTML = `<pre><code>${result.code}</code></pre>`;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to generate code';
+            }
+        }
+
+        // Chatbot
+        async function sendChatMessage() {
+            const message = document.getElementById('chatMessage').value;
+            const history = document.getElementById('chatHistory');
+            
+            if (!message.trim()) {
+                alert('Please enter a message.');
+                return;
+            }
+
+            // Add user message to history
+            history.innerHTML += `<div style="padding: 10px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 10px;"><strong>You:</strong> ${message}</div>`;
+            document.getElementById('chatMessage').value = '';
+
+            // Add loading message
+            history.innerHTML += '<div class="loading"></div> AI is typing...';
+            history.scrollTop = history.scrollHeight;
+
+            try {
+                const result = await apiRequest('/api/chat', { message });
+                // Remove loading message
+                history.removeChild(history.lastChild);
+                
+                if (result.success) {
+                    history.innerHTML += `<div style="padding: 10px; background: var(--accent-primary); color: white; border-radius: 8px; margin-bottom: 10px;"><strong>AI:</strong> ${result.response}</div>`;
+                } else {
+                    history.innerHTML += `<div style="padding: 10px; background: red; color: white; border-radius: 8px; margin-bottom: 10px;"><strong>Error:</strong> ${result.error}</div>`;
+                }
+                history.scrollTop = history.scrollHeight;
+            } catch (error) {
+                history.removeChild(history.lastChild);
+                history.innerHTML += '<div style="padding: 10px; background: red; color: white; border-radius: 8px; margin-bottom: 10px;"><strong>Error:</strong> Failed to send message</div>';
+                history.scrollTop = history.scrollHeight;
+            }
+        }
+
+        // Text Summarizer
+        async function summarizeText() {
+            const text = document.getElementById('summaryText').value;
+            const output = document.getElementById('summaryOutput');
+            
+            if (!text.trim()) {
+                alert('Please enter text to summarize.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Summarizing text...';
+
+            try {
+                const result = await apiRequest('/api/summarize', { text });
+                if (result.success) {
+                    output.innerHTML = result.summary;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to summarize text';
+            }
+        }
+
+        // Translator
+        async function translateText() {
+            const text = document.getElementById('translateText').value;
+            const targetLanguage = document.getElementById('targetLanguage').value;
+            const output = document.getElementById('translateOutput');
+            
+            if (!text.trim()) {
+                alert('Please enter text to translate.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Translating text...';
+
+            try {
+                const result = await apiRequest('/api/translate', { text, target_language: targetLanguage });
+                if (result.success) {
+                    output.innerHTML = `<strong>Translated to ${result.target_language}:</strong><br>${result.translation}`;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to translate text';
+            }
+        }
+
+        // Homework Helper
+        async function getHomeworkHelp() {
+            const subject = document.getElementById('homeworkSubject').value;
+            const question = document.getElementById('homeworkQuestion').value;
+            const output = document.getElementById('homeworkOutput');
+            
+            if (!question.trim()) {
+                alert('Please enter your homework question.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Getting homework help...';
+
+            try {
+                const result = await apiRequest('/api/homework-help', { subject, question });
+                if (result.success) {
+                    output.innerHTML = `<strong>${result.subject} Help:</strong><br>${result.answer}`;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to get homework help';
+            }
+        }
+
+        // Explain Like I'm 5
+        async function explainSimple() {
+            const topic = document.getElementById('explainTopic').value;
+            const output = document.getElementById('explainOutput');
+            
+            if (!topic.trim()) {
+                alert('Please enter a topic to explain.');
+                return;
+            }
+
+            output.style.display = 'block';
+            output.innerHTML = '<div class="loading"></div> Creating simple explanation...';
+
+            try {
+                const result = await apiRequest('/api/explain-simple', { topic });
+                if (result.success) {
+                    output.innerHTML = result.explanation;
+                } else {
+                    output.innerHTML = 'Error: ' + result.error;
+                }
+            } catch (error) {
+                output.innerHTML = 'Error: Failed to create explanation';
+            }
+        }
+
+        // Yaari Mode Chat
+        async function yaariChat() {
+            const message = document.getElementById('yaariMessage').value;
+            const history = document.getElementById('yaariChatHistory');
+            
+            if (!message.trim()) {
+                alert('Please enter a message.');
+                return;
+            }
+
+            // Add user message
+            history.innerHTML += `<div style="padding: 10px; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 10px;"><strong>You:</strong> ${message}</div>`;
+            document.getElementById('yaariMessage').value = '';
+
+            // Add loading
+            history.innerHTML += '<div class="loading"></div> Your AI friend is thinking...';
+            history.scrollTop = history.scrollHeight;
+
+            try {
+                const result = await apiRequest('/api/chat', { message });
+                history.removeChild(history.lastChild);
+                
+                if (result.success) {
+                    history.innerHTML += `<div style="padding: 10px; background: var(--accent-primary); color: white; border-radius: 8px; margin-bottom: 10px;"><strong>AI Friend:</strong> ${result.response}</div>`;
+                } else {
+                    history.innerHTML += `<div style="padding: 10px; background: red; color: white; border-radius: 8px; margin-bottom: 10px;"><strong>Error:</strong> ${result.error}</div>`;
+                }
+                history.scrollTop = history.scrollHeight;
+            } catch (error) {
+                history.removeChild(history.lastChild);
+                history.innerHTML += '<div style="padding: 10px; background: red; color: white; border-radius: 8px; margin-bottom: 10px;"><strong>Error:</strong> Failed to send message</div>';
+            }
+        }
+
+        // Canvas Drawing
+        let canvas, ctx, isDrawing = false;
+
+        function initializeCanvas() {
+            canvas = document.getElementById('drawingCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas background
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Drawing event listeners
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+
+            // Brush size display update
+            document.getElementById('brushSize').addEventListener('input', function() {
+                document.getElementById('sizeDisplay').textContent = this.value;
+            });
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ctx.lineWidth = document.getElementById('brushSize').value;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = document.getElementById('brushColor').value;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function stopDrawing() {
+            if (isDrawing) {
+                isDrawing = false;
+                ctx.beginPath();
+            }
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function saveCanvas() {
+            const link = document.createElement('a');
+            link.download = 'drawing.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // Image Generator
+        async function generateImage() {
+            const prompt = document.getElementById('imagePrompt').value;
+            const style = document.getElementById('imageStyle').value;
+            const output = document.getElementById('imageOutput');
+            const img = document.getElementById('generatedImage');
+            
+            if (!prompt.trim()) {
+                alert('Please enter an image description.');
+                return;
+            }
+
+            output.style.display = 'block';
+            img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%23f0f0f0"/><text x="200" y="150" text-anchor="middle" font-family="Arial" font-size="16">Generating...</text></svg>';
+
+            try {
+                const result = await apiRequest('/api/generate-image', { prompt, style });
+                if (result.success) {
+                    img.src = result.image_url;
+                    img.alt = `Generated image: ${result.prompt}`;
+                } else {
+                    img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%23ffcccc"/><text x="200" y="150" text-anchor="middle" font-family="Arial" font-size="16">Generation Failed</text></svg>';
+                }
+            } catch (error) {
+                img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%23ffcccc"/><text x="200" y="150" text-anchor="middle" font-family="Arial" font-size="16">Error Occurred</text></svg>';
+            }
+        }
+
+        // Resume Generator
+        function generateResume() {
+            const name = document.getElementById('resumeName').value;
+            const email = document.getElementById('resumeEmail').value;
+            const phone = document.getElementById('resumePhone').value;
+            const location = document.getElementById('resumeLocation').value;
+            const summary = document.getElementById('resumeSummary').value;
+            const experience = document.getElementById('resumeExperience').value;
+            const education = document.getElementById('resumeEducation').value;
+            const skills = document.getElementById('resumeSkills').value;
+            const output = document.getElementById('resumeOutput');
+
+            if (!name || !email) {
+                alert('Please fill in at least your name and email.');
+                return;
+            }
+
+            const resumeHTML = `
+                <div style="max-width: 800px; margin: 0 auto; padding: 40px; background: white; color: black; line-height: 1.6;">
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px solid var(--accent-primary); padding-bottom: 20px;">
+                        <h1 style="font-size: 2.5rem; margin: 0; color: var(--accent-primary);">${name}</h1>
+                        <div style="margin-top: 10px; font-size: 1.1rem;">
+                            ${email} | ${phone} | ${location}
+                        </div>
+                    </div>
+                    
+                    ${summary ? `<div style="margin-bottom: 30px;">
+                        <h2 style="color: var(--accent-primary); border-bottom: 2px solid var(--accent-primary); padding-bottom: 5px;">Professional Summary</h2>
+                        <p>${summary}</p>
+                    </div>` : ''}
+                    
+                    ${experience ? `<div style="margin-bottom: 30px;">
+                        <h2 style="color: var(--accent-primary); border-bottom: 2px solid var(--accent-primary); padding-bottom: 5px;">Work Experience</h2>
+                        <div style="white-space: pre-line;">${experience}</div>
+                    </div>` : ''}
+                    
+                    ${education ? `<div style="margin-bottom: 30px;">
+                        <h2 style="color: var(--accent-primary); border-bottom: 2px solid var(--accent-primary); padding-bottom: 5px;">Education</h2>
+                        <div style="white-space: pre-line;">${education}</div>
+                    </div>` : ''}
+                    
+                    ${skills ? `<div style="margin-bottom: 30px;">
+                        <h2 style="color: var(--accent-primary); border-bottom: 2px solid var(--accent-primary); padding-bottom: 5px;">Skills</h2>
+                        <div style="white-space: pre-line;">${skills}</div>
+                    </div>` : ''}
+                </div>
+            `;
+
+            output.style.display = 'block';
+            output.innerHTML = resumeHTML;
+        }
+
+        // Notes Functions
+        function formatText(command, value) {
+            document.execCommand(command, false, value);
+            document.getElementById('notesEditor').focus();
+        }
+
+        function saveNotes() {
+            const content = document.getElementById('notesEditor').innerHTML;
+            localStorage.setItem('userNotes', content);
+            alert('Notes saved successfully!');
+        }
+
+        function loadNotes() {
+            const savedNotes = localStorage.getItem('userNotes');
+            if (savedNotes) {
+                document.getElementById('notesEditor').innerHTML = savedNotes;
+                alert('Notes loaded successfully!');
+            } else {
+                alert('No saved notes found.');
+            }
+        }
+
+        // Project Management
+        let projects = [];
+
+        function createProject() {
+            const name = document.getElementById('projectName').value;
+            const description = document.getElementById('projectDescription').value;
+            const deadline = document.getElementById('projectDeadline').value;
+
+            if (!name.trim()) {
+                alert('Please enter a project name.');
+                return;
+            }
+
+            const project = {
+                id: Date.now(),
+                name: name,
+                description: description,
+                deadline: deadline,
+                status: 'In Progress',
+                createdAt: new Date().toLocaleDateString()
+            };
+
+            projects.push(project);
+            updateProjectList();
+            
+            // Clear form
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectDescription').value = '';
+            document.getElementById('projectDeadline').value = '';
+        }
+
+        function updateProjectList() {
+            const projectsDiv = document.getElementById('projects');
+            
+            if (projects.length === 0) {
+                projectsDiv.innerHTML = 'No projects created yet. Create your first project above!';
+                return;
+            }
+
+            let html = '';
+            projects.forEach(project => {
+                html += `
+                    <div style="background: var(--bg-secondary); padding: 20px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="color: var(--accent-primary); margin: 0;">${project.name}</h4>
+                            <span style="background: var(--accent-primary); color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">${project.status}</span>
+                        </div>
+                        <p style="margin: 10px 0; color: var(--text-secondary);">${project.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text-secondary);">
+                            <span>Created: ${project.createdAt}</span>
+                            ${project.deadline ? `<span>Deadline: ${new Date(project.deadline).toLocaleDateString()}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            projectsDiv.innerHTML = html;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            initializeCanvas();
+            
+            // Load saved projects
+            const savedProjects = localStorage.getItem('userProjects');
+            if (savedProjects) {
+                projects = JSON.parse(savedProjects);
+                updateProjectList();
+            }
+
+            // Auto-save projects
+            setInterval(() => {
+                if (projects.length > 0) {
+                    localStorage.setItem('userProjects', JSON.stringify(projects));
+                }
+            }, 30000); // Save every 30 seconds
+        });
+
+        // Handle Enter key in chat
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                const activeElement = document.activeElement;
+                if (activeElement.id === 'chatMessage') {
+                    e.preventDefault();
+                    sendChatMessage();
+                } else if (activeElement.id === 'yaariMessage') {
+                    e.preventDefault();
+                    yaariChat();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

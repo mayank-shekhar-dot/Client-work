@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Sticky Notes - AI Powered</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff0080;
+            --neon-blue: #00bfff;
+            --neon-green: #00ff80;
+            --neon-yellow: #ffff00;
+            --neon-purple: #8000ff;
+            --neon-orange: #ff8000;
+            --bg-dark: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--bg-dark);
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, var(--neon-pink) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, var(--neon-blue) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, var(--neon-green) 0%, transparent 50%);
+            opacity: 0.1;
+            animation: backgroundPulse 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px var(--neon-pink)); }
+            to { filter: drop-shadow(0 0 20px var(--neon-blue)); }
+        }
+
+        .header-controls {
+            margin-left: auto;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .neon-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .neon-btn:hover {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .search-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: white;
+            backdrop-filter: blur(10px);
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Board tabs */
+        .board-tabs {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 999;
+            overflow-x: auto;
+        }
+
+        .board-tab {
+            min-width: 120px;
+            height: 35px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .board-tab.active {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .board-tab:hover:not(.active) {
+            border-color: var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .add-board-btn {
+            min-width: 40px;
+            height: 35px;
+            background: var(--glass-bg);
+            border: 1px dashed var(--neon-green);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--neon-green);
+            transition: all 0.3s ease;
+        }
+
+        .add-board-btn:hover {
+            background: var(--neon-green);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* Main workspace */
+        .workspace {
+            position: fixed;
+            top: 110px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .workspace.dragging {
+            cursor: grabbing;
+        }
+
+        .board {
+            position: relative;
+            width: 3000px;
+            height: 2000px;
+            transform-origin: 0 0;
+            transition: transform 0.3s ease;
+        }
+
+        /* Sticky notes */
+        .sticky-note {
+            position: absolute;
+            width: 200px;
+            min-height: 150px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            cursor: move;
+            resize: both;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .sticky-note:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .sticky-note.selected {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .note-header {
+            height: 30px;
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            cursor: move;
+        }
+
+        .note-color-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .note-controls {
+            margin-left: auto;
+            display: flex;
+            gap: 5px;
+        }
+
+        .note-control-btn {
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+            font-size: 12px;
+        }
+
+        .note-control-btn:hover {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+        }
+
+        .note-content {
+            height: calc(100% - 30px);
+            position: relative;
+        }
+
+        .note-textarea {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 10px;
+            resize: none;
+            font-family: inherit;
+        }
+
+        .note-textarea:focus {
+            outline: none;
+        }
+
+        .note-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .drawing-mode .note-canvas {
+            z-index: 2;
+        }
+
+        /* Color palette */
+        .color-palette {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 15px;
+            z-index: 1001;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-option:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .color-option.active {
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 10px 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .tool-btn:hover {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--neon-blue);
+            transform: translateY(-2px);
+        }
+
+        .tool-btn.active {
+            background: var(--neon-green);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            position: fixed;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            z-index: 1001;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .ai-panel h3 {
+            color: var(--neon-pink);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .ai-feature {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--glass-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ai-feature:hover {
+            background: var(--neon-pink);
+            color: var(--bg-dark);
+            transform: translateX(5px);
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: var(--neon-blue);
+            font-size: 24px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--neon-pink);
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--neon-blue);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1001;
+        }
+
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .zoom-btn:hover {
+            background: var(--neon-green);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* Animations */
+        @keyframes noteAppear {
+            from {
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .note-appear {
+            animation: noteAppear 0.5s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Voice recording indicator */
+        .recording-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--neon-pink);
+            color: var(--bg-dark);
+            padding: 20px;
+            border-radius: 50%;
+            font-size: 24px;
+            animation: pulse 1s infinite;
+            z-index: 2001;
+            display: none;
+        }
+
+        .recording-indicator.active {
+            display: block;
+        }
+
+        /* Mind map connections */
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: var(--neon-blue);
+            transform-origin: left center;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-box {
+                width: 150px;
+            }
+            
+            .ai-panel {
+                width: 250px;
+                left: 10px;
+            }
+            
+            .color-palette {
+                right: 10px;
+            }
+            
+            .toolbar {
+                bottom: 10px;
+                padding: 8px 15px;
+                gap: 10px;
+            }
+            
+            .tool-btn {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-sticky-note"></i> Neon Notes AI
+        </div>
+        <div class="header-controls">
+            <input type="text" class="search-box" placeholder="Search notes..." id="searchBox">
+            <button class="neon-btn" id="exportBtn">
+                <i class="fas fa-download"></i> Export
+            </button>
+            <button class="neon-btn" id="settingsBtn">
+                <i class="fas fa-cog"></i> Settings
+            </button>
+        </div>
+    </div>
+
+    <!-- Board tabs -->
+    <div class="board-tabs">
+        <div class="board-tab active" data-board="0">Board 1</div>
+        <div class="add-board-btn" id="addBoardBtn">
+            <i class="fas fa-plus"></i>
+        </div>
+    </div>
+
+    <!-- Workspace -->
+    <div class="workspace" id="workspace">
+        <div class="board" id="board"></div>
+    </div>
+
+    <!-- Color palette -->
+    <div class="color-palette">
+        <div class="color-option" style="background: var(--neon-pink)" data-color="#ff0080"></div>
+        <div class="color-option" style="background: var(--neon-blue)" data-color="#00bfff"></div>
+        <div class="color-option" style="background: var(--neon-green)" data-color="#00ff80"></div>
+        <div class="color-option" style="background: var(--neon-yellow)" data-color="#ffff00"></div>
+        <div class="color-option" style="background: var(--neon-purple)" data-color="#8000ff"></div>
+        <div class="color-option" style="background: var(--neon-orange)" data-color="#ff8000"></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="tool-btn active" id="selectTool" data-tool="select">
+            <i class="fas fa-mouse-pointer"></i>
+        </button>
+        <button class="tool-btn" id="noteTool" data-tool="note">
+            <i class="fas fa-sticky-note"></i>
+        </button>
+        <button class="tool-btn" id="drawTool" data-tool="draw">
+            <i class="fas fa-pen"></i>
+        </button>
+        <button class="tool-btn" id="voiceTool" data-tool="voice">
+            <i class="fas fa-microphone"></i>
+        </button>
+        <button class="tool-btn" id="mindMapTool" data-tool="mindmap">
+            <i class="fas fa-project-diagram"></i>
+        </button>
+    </div>
+
+    <!-- AI Panel -->
+    <div class="ai-panel">
+        <h3><i class="fas fa-robot"></i> AI Assistant</h3>
+        <div class="ai-feature" data-feature="generate-idea">
+            <i class="fas fa-lightbulb"></i> Generate Ideas
+        </div>
+        <div class="ai-feature" data-feature="summarize">
+            <i class="fas fa-compress-alt"></i> Summarize Notes
+        </div>
+        <div class="ai-feature" data-feature="rephrase">
+            <i class="fas fa-edit"></i> Rephrase Text
+        </div>
+        <div class="ai-feature" data-feature="expand">
+            <i class="fas fa-expand-alt"></i> Expand Ideas
+        </div>
+        <div class="ai-feature" data-feature="translate">
+            <i class="fas fa-language"></i> Translate
+        </div>
+        <div class="ai-feature" data-feature="auto-tag">
+            <i class="fas fa-tags"></i> Auto Tag
+        </div>
+        <div class="ai-feature" data-feature="daily-prompt">
+            <i class="fas fa-calendar-day"></i> Daily Prompt
+        </div>
+    </div>
+
+    <!-- Zoom controls -->
+    <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomInBtn">
+            <i class="fas fa-plus"></i>
+        </button>
+        <button class="zoom-btn" id="zoomOutBtn">
+            <i class="fas fa-minus"></i>
+        </button>
+        <button class="zoom-btn" id="resetZoomBtn">
+            <i class="fas fa-home"></i>
+        </button>
+    </div>
+
+    <!-- Recording indicator -->
+    <div class="recording-indicator" id="recordingIndicator">
+        <i class="fas fa-microphone"></i>
+    </div>
+
+    <!-- Modals -->
+    <!-- AI Feature Modal -->
+    <div class="modal" id="aiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="aiModalTitle">AI Feature</h3>
+                <button class="close-btn" onclick="closeModal('aiModal')">&times;</button>
+            </div>
+            <div id="aiModalContent">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Export Board</h3>
+                <button class="close-btn" onclick="closeModal('exportModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Export Format</label>
+                <select class="form-select" id="exportFormat">
+                    <option value="json">JSON</option>
+                    <option value="pdf">PDF</option>
+                    <option value="image">Image</option>
+                </select>
+            </div>
+            <button class="neon-btn" onclick="performExport()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Settings</h3>
+                <button class="close-btn" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Auto-save Interval (seconds)</label>
+                <input type="number" class="form-input" id="autosaveInterval" value="30" min="10" max="300">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Theme</label>
+                <select class="form-select" id="themeSelect">
+                    <option value="neon">Neon Dark</option>
+                    <option value="cyber">Cyber Blue</option>
+                    <option value="matrix">Matrix Green</option>
+                </select>
+            </div>
+            <button class="neon-btn" onclick="saveSettings()">
+                <i class="fas fa-save"></i> Save Settings
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTool = 'select';
+        let currentColor = '#00bfff';
+        let currentBoard = 0;
+        let boards = [{ name: 'Board 1', notes: [], connections: [] }];
+        let selectedNote = null;
+        let isDrawing = false;
+        let zoomLevel = 1;
+        let panX = 0;
+        let panY = 0;
+        let noteIdCounter = 0;
+        let isRecording = false;
+        let mediaRecorder = null;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            loadFromStorage();
+            startAutoSave();
+            showDailyPrompt();
+        });
+
+        function initializeApp() {
+            // Setup keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+            
+            // Load any saved data
+            const savedBoards = localStorage.getItem('neonNotes_boards');
+            if (savedBoards) {
+                boards = JSON.parse(savedBoards);
+                renderBoardTabs();
+                loadBoard(currentBoard);
+            }
+        }
+
+        function setupEventListeners() {
+            // Tool selection
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setCurrentTool(this.dataset.tool);
+                });
+            });
+
+            // Color selection
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    setCurrentColor(this.dataset.color);
+                });
+            });
+
+            // Board management
+            document.getElementById('addBoardBtn').addEventListener('click', addNewBoard);
+            
+            // Workspace interactions
+            const workspace = document.getElementById('workspace');
+            workspace.addEventListener('mousedown', handleWorkspaceMouseDown);
+            workspace.addEventListener('mousemove', handleWorkspaceMouseMove);
+            workspace.addEventListener('mouseup', handleWorkspaceMouseUp);
+            workspace.addEventListener('wheel', handleZoom);
+
+            // AI features
+            document.querySelectorAll('.ai-feature').forEach(feature => {
+                feature.addEventListener('click', function() {
+                    handleAIFeature(this.dataset.feature);
+                });
+            });
+
+            // Search functionality
+            document.getElementById('searchBox').addEventListener('input', handleSearch);
+
+            // Export and settings
+            document.getElementById('exportBtn').addEventListener('click', () => openModal('exportModal'));
+            document.getElementById('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
+
+            // Zoom controls
+            document.getElementById('zoomInBtn').addEventListener('click', () => adjustZoom(0.1));
+            document.getElementById('zoomOutBtn').addEventListener('click', () => adjustZoom(-0.1));
+            document.getElementById('resetZoomBtn').addEventListener('click', resetZoom);
+        }
+
+        function setCurrentTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+            
+            // Update cursor
+            const workspace = document.getElementById('workspace');
+            workspace.className = 'workspace';
+            if (tool === 'draw') workspace.classList.add('drawing-mode');
+        }
+
+        function setCurrentColor(color) {
+            currentColor = color;
+            document.querySelectorAll('.color-option').forEach(option => option.classList.remove('active'));
+            document.querySelector(`[data-color="${color}"]`).classList.add('active');
+        }
+
+        function handleWorkspaceMouseDown(e) {
+            if (e.target === document.getElementById('workspace') || e.target === document.getElementById('board')) {
+                if (currentTool === 'note') {
+                    createNote(e.clientX - 200, e.clientY - 150);
+                } else if (currentTool === 'select') {
+                    startPanning(e);
+                }
+            }
+        }
+
+        function handleWorkspaceMouseMove(e) {
+            if (isPanning) {
+                updatePan(e);
+            }
+        }
+
+        function handleWorkspaceMouseUp(e) {
+            stopPanning();
+        }
+
+        let isPanning = false;
+        let lastPanX = 0;
+        let lastPanY = 0;
+
+        function startPanning(e) {
+            isPanning = true;
+            lastPanX = e.clientX;
+            lastPanY = e.clientY;
+            document.getElementById('workspace').classList.add('dragging');
+        }
+
+        function updatePan(e) {
+            if (!isPanning) return;
+            
+            const deltaX = e.clientX - lastPanX;
+            const deltaY = e.clientY - lastPanY;
+            
+            panX += deltaX;
+            panY += deltaY;
+            
+            updateBoardTransform();
+            
+            lastPanX = e.clientX;
+            lastPanY = e.clientY;
+        }
+
+        function stopPanning() {
+            isPanning = false;
+            document.getElementById('workspace').classList.remove('dragging');
+        }
+
+        function handleZoom(e) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            adjustZoom(delta);
+        }
+
+        function adjustZoom(delta) {
+            zoomLevel = Math.max(0.1, Math.min(3, zoomLevel + delta));
+            updateBoardTransform();
+        }
+
+        function resetZoom() {
+            zoomLevel = 1;
+            panX = 0;
+            panY = 0;
+            updateBoardTransform();
+        }
+
+        function updateBoardTransform() {
+            const board = document.getElementById('board');
+            board.style.transform = `scale(${zoomLevel}) translate(${panX}px, ${panY}px)`;
+        }
+
+        function createNote(x, y) {
+            const noteId = `note_${noteIdCounter++}`;
+            const note = {
+                id: noteId,
+                x: x,
+                y: y,
+                width: 200,
+                height: 150,
+                color: currentColor,
+                text: '',
+                drawing: null,
+                mode: 'text',
+                tags: [],
+                created: new Date().toISOString(),
+                modified: new Date().toISOString()
+            };
+
+            boards[currentBoard].notes.push(note);
+            renderNote(note);
+            saveToStorage();
+        }
+
+        function renderNote(note) {
+            const noteElement = document.createElement('div');
+            noteElement.className = 'sticky-note note-appear';
+            noteElement.id = note.id;
+            noteElement.style.left = note.x + 'px';
+            noteElement.style.top = note.y + 'px';
+            noteElement.style.width = note.width + 'px';
+            noteElement.style.height = note.height + 'px';
+
+            noteElement.innerHTML = `
+                <div class="note-header">
+                    <div class="note-color-indicator" style="background: ${note.color}"></div>
+                    <div class="note-controls">
+                        <button class="note-control-btn" onclick="toggleNoteMode('${note.id}')">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                        <button class="note-control-btn" onclick="deleteNote('${note.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="note-content">
+                    <textarea class="note-textarea" placeholder="Type your note here...">${note.text}</textarea>
+                    <canvas class="note-canvas" width="${note.width - 2}" height="${note.height - 32}"></canvas>
+                </div>
+            `;
+
+            // Make note draggable
+            makeDraggable(noteElement, note);
+            
+            // Setup text area
+            const textarea = noteElement.querySelector('.note-textarea');
+            textarea.addEventListener('input', function() {
+                note.text = this.value;
+                note.modified = new Date().toISOString();
+                saveToStorage();
+            });
+
+            // Setup canvas for drawing
+            const canvas = noteElement.querySelector('.note-canvas');
+            setupCanvas(canvas, note);
+
+            // Add click handler for selection
+            noteElement.addEventListener('click', function(e) {
+                e.stopPropagation();
+                selectNote(note.id);
+            });
+
+            document.getElementById('board').appendChild(noteElement);
+        }
+
+        function makeDraggable(element, note) {
+            let isDragging = false;
+            let startX, startY, initialX, initialY;
+
+            const header = element.querySelector('.note-header');
+            header.addEventListener('mousedown', function(e) {
+                if (currentTool === 'select') {
+                    isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    initialX = note.x;
+                    initialY = note.y;
+                    element.style.zIndex = 1000;
+                }
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    const deltaX = (e.clientX - startX) / zoomLevel;
+                    const deltaY = (e.clientY - startY) / zoomLevel;
+                    
+                    note.x = initialX + deltaX;
+                    note.y = initialY + deltaY;
+                    
+                    element.style.left = note.x + 'px';
+                    element.style.top = note.y + 'px';
+                    
+                    note.modified = new Date().toISOString();
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    element.style.zIndex = '';
+                    saveToStorage();
+                }
+            });
+        }
+
+        function setupCanvas(canvas, note) {
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            // Load existing drawing if any
+            if (note.drawing) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = note.drawing;
+            }
+
+            canvas.addEventListener('mousedown', function(e) {
+                if (currentTool === 'draw' || note.mode === 'drawing') {
+                    isDrawing = true;
+                    const rect = canvas.getBoundingClientRect();
+                    lastX = (e.clientX - rect.left) / zoomLevel;
+                    lastY = (e.clientY - rect.top) / zoomLevel;
+                }
+            });
+
+            canvas.addEventListener('mousemove', function(e) {
+                if (isDrawing) {
+                    const rect = canvas.getBoundingClientRect();
+                    const currentX = (e.clientX - rect.left) / zoomLevel;
+                    const currentY = (e.clientY - rect.top) / zoomLevel;
+
+                    ctx.strokeStyle = currentColor;
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+
+                    ctx.beginPath();
+                    ctx.moveTo(lastX, lastY);
+                    ctx.lineTo(currentX, currentY);
+                    ctx.stroke();
+
+                    lastX = currentX;
+                    lastY = currentY;
+                }
+            });
+
+            canvas.addEventListener('mouseup', function() {
+                if (isDrawing) {
+                    isDrawing = false;
+                    note.drawing = canvas.toDataURL();
+                    note.modified = new Date().toISOString();
+                    saveToStorage();
+                }
+            });
+        }
+
+        function toggleNoteMode(noteId) {
+            const note = boards[currentBoard].notes.find(n => n.id === noteId);
+            const noteElement = document.getElementById(noteId);
+            
+            if (note.mode === 'text') {
+                note.mode = 'drawing';
+                noteElement.classList.add('drawing-mode');
+            } else {
+                note.mode = 'text';
+                noteElement.classList.remove('drawing-mode');
+            }
+            
+            saveToStorage();
+        }
+
+        function deleteNote(noteId) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                boards[currentBoard].notes = boards[currentBoard].notes.filter(n => n.id !== noteId);
+                document.getElementById(noteId).remove();
+                saveToStorage();
+            }
+        }
+
+        function selectNote(noteId) {
+            // Clear previous selection
+            document.querySelectorAll('.sticky-note').forEach(note => note.classList.remove('selected'));
+            
+            // Select new note
+            const noteElement = document.getElementById(noteId);
+            noteElement.classList.add('selected');
+            selectedNote = noteId;
+        }
+
+        function addNewBoard() {
+            const boardName = prompt('Enter board name:') || `Board ${boards.length + 1}`;
+            boards.push({
+                name: boardName,
+                notes: [],
+                connections: []
+            });
+            renderBoardTabs();
+            saveToStorage();
+        }
+
+        function renderBoardTabs() {
+            const container = document.querySelector('.board-tabs');
+            container.innerHTML = '';
+            
+            boards.forEach((board, index) => {
+                const tab = document.createElement('div');
+                tab.className = `board-tab ${index === currentBoard ? 'active' : ''}`;
+                tab.dataset.board = index;
+                tab.textContent = board.name;
+                tab.addEventListener('click', () => switchBoard(index));
+                container.appendChild(tab);
+            });
+            
+            const addBtn = document.createElement('div');
+            addBtn.className = 'add-board-btn';
+            addBtn.id = 'addBoardBtn';
+            addBtn.innerHTML = '<i class="fas fa-plus"></i>';
+            addBtn.addEventListener('click', addNewBoard);
+            container.appendChild(addBtn);
+        }
+
+        function switchBoard(boardIndex) {
+            currentBoard = boardIndex;
+            document.querySelectorAll('.board-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[data-board="${boardIndex}"]`).classList.add('active');
+            loadBoard(boardIndex);
+        }
+
+        function loadBoard(boardIndex) {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            boards[boardIndex].notes.forEach(note => {
+                renderNote(note);
+            });
+            
+            // Render connections
+            renderConnections(boards[boardIndex].connections);
+        }
+
+        function renderConnections(connections) {
+            connections.forEach(connection => {
+                // Implementation for mind map connections
+                // This would draw lines between connected notes
+            });
+        }
+
+        // AI Features
+        async function handleAIFeature(feature) {
+            switch (feature) {
+                case 'generate-idea':
+                    await showIdeaGenerator();
+                    break;
+                case 'summarize':
+                    await summarizeSelectedNote();
+                    break;
+                case 'rephrase':
+                    await rephraseSelectedNote();
+                    break;
+                case 'expand':
+                    await expandSelectedNote();
+                    break;
+                case 'translate':
+                    await translateSelectedNote();
+                    break;
+                case 'auto-tag':
+                    await autoTagSelectedNote();
+                    break;
+                case 'daily-prompt':
+                    await showDailyPrompt();
+                    break;
+            }
+        }
+
+        async function showIdeaGenerator() {
+            const topic = prompt('Enter a topic for idea generation:') || 'creative projects';
+            
+            try {
+                const response = await fetch('/api/ai/generate-idea', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                
+                const data = await response.json();
+                showAIResult('Idea Generator', data.ideas);
+            } catch (error) {
+                showAIResult('Error', 'Failed to generate ideas');
+            }
+        }
+
+        async function summarizeSelectedNote() {
+            if (!selectedNote) {
+                alert('Please select a note first');
+                return;
+            }
+            
+            const note = boards[currentBoard].notes.find(n => n.id === selectedNote);
+            if (!note.text) {
+                alert('Selected note has no text to summarize');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: note.text })
+                });
+                
+                const data = await response.json();
+                showAIResult('Summary', data.summary);
+            } catch (error) {
+                showAIResult('Error', 'Failed to summarize text');
+            }
+        }
+
+        async function rephraseSelectedNote() {
+            if (!selectedNote) {
+                alert('Please select a note first');
+                return;
+            }
+            
+            const note = boards[currentBoard].notes.find(n => n.id === selectedNote);
+            if (!note.text) {
+                alert('Selected note has no text to rephrase');
+                return;
+            }
+            
+            const style = prompt('Enter style (professional, casual, formal, creative):') || 'professional';
+            
+            try {
+                const response = await fetch('/api/ai/rephrase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: note.text, style })
+                });
+                
+                const data = await response.json();
+                showAIResult('Rephrased Text', data.rephrased);
+            } catch (error) {
+                showAIResult('Error', 'Failed to rephrase text');
+            }
+        }
+
+        async function expandSelectedNote() {
+            if (!selectedNote) {
+                alert('Please select a note first');
+                return;
+            }
+            
+            const note = boards[currentBoard].notes.find(n => n.id === selectedNote);
+            if (!note.text) {
+                alert('Selected note has no text to expand');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai/expand', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: note.text })
+                });
+                
+                const data = await response.json();
+                showAIResult('Expanded Text', data.expanded);
+            } catch (error) {
+                showAIResult('Error', 'Failed to expand text');
+            }
+        }
+
+        async function translateSelectedNote() {
+            if (!selectedNote) {
+                alert('Please select a note first');
+                return;
+            }
+            
+            const note = boards[currentBoard].notes.find(n => n.id === selectedNote);
+            if (!note.text) {
+                alert('Selected note has no text to translate');
+                return;
+            }
+            
+            const language = prompt('Enter target language:') || 'Spanish';
+            
+            try {
+                const response = await fetch('/api/ai/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: note.text, language })
+                });
+                
+                const data = await response.json();
+                showAIResult('Translation', data.translated);
+            } catch (error) {
+                showAIResult('Error', 'Failed to translate text');
+            }
+        }
+
+        async function autoTagSelectedNote() {
+            if (!selectedNote) {
+                alert('Please select a note first');
+                return;
+            }
+            
+            const note = boards[currentBoard].notes.find(n => n.id === selectedNote);
+            if (!note.text) {
+                alert('Selected note has no text to analyze');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/ai/auto-tag', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: note.text })
+                });
+                
+                const data = await response.json();
+                note.tags = data.tags;
+                saveToStorage();
+                showAIResult('Generated Tags', data.tags.join(', '));
+            } catch (error) {
+                showAIResult('Error', 'Failed to generate tags');
+            }
+        }
+
+        async function showDailyPrompt() {
+            try {
+                const response = await fetch('/api/daily-prompt');
+                const data = await response.json();
+                showAIResult('Daily Prompt', data.prompt);
+            } catch (error) {
+                showAIResult('Error', 'Failed to fetch daily prompt');
+            }
+        }
+
+        function showAIResult(title, content) {
+            document.getElementById('aiModalTitle').textContent = title;
+            document.getElementById('aiModalContent').innerHTML = `
+                <div style="margin-bottom: 15px;">
+                    <p>${content}</p>
+                </div>
+                <button class="neon-btn" onclick="createNoteFromAI('${content.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-sticky-note"></i> Create Note
+                </button>
+            `;
+            openModal('aiModal');
+        }
+
+        function createNoteFromAI(content) {
+            createNote(Math.random() * 500 + 100, Math.random() * 300 + 200);
+            const latestNote = boards[currentBoard].notes[boards[currentBoard].notes.length - 1];
+            latestNote.text = content;
+            
+            // Update the rendered note
+            const noteElement = document.getElementById(latestNote.id);
+            const textarea = noteElement.querySelector('.note-textarea');
+            textarea.value = content;
+            
+            saveToStorage();
+            closeModal('aiModal');
+        }
+
+        // Voice recording
+        async function startVoiceRecording() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Voice recording not supported in this browser');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                const chunks = [];
+                mediaRecorder.ondataavailable = function(e) {
+                    chunks.push(e.data);
+                };
+                
+                mediaRecorder.onstop = function() {
+                    const blob = new Blob(chunks, { type: 'audio/wav' });
+                    const audioUrl = URL.createObjectURL(blob);
+                    
+                    // Create a note with voice memo
+                    createNote(Math.random() * 500 + 100, Math.random() * 300 + 200);
+                    const latestNote = boards[currentBoard].notes[boards[currentBoard].notes.length - 1];
+                    latestNote.text = `Voice memo recorded at ${new Date().toLocaleTimeString()}`;
+                    latestNote.audioUrl = audioUrl;
+                    
+                    saveToStorage();
+                    stopRecording();
+                };
+                
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('recordingIndicator').classList.add('active');
+                
+                // Auto-stop after 30 seconds
+                setTimeout(() => {
+                    if (isRecording) {
+                        mediaRecorder.stop();
+                    }
+                }, 30000);
+                
+            } catch (error) {
+                alert('Failed to access microphone');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                document.getElementById('recordingIndicator').classList.remove('active');
+            }
+        }
+
+        // Keyboard shortcuts
+        function handleKeyboardShortcuts(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'n':
+                        e.preventDefault();
+                        setCurrentTool('note');
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        saveToStorage();
+                        break;
+                    case 'z':
+                        e.preventDefault();
+                        // Undo functionality would go here
+                        break;
+                    case 'f':
+                        e.preventDefault();
+                        document.getElementById('searchBox').focus();
+                        break;
+                    case 'd':
+                        e.preventDefault();
+                        setCurrentTool('draw');
+                        break;
+                }
+            }
+            
+            if (e.key === 'Delete' && selectedNote) {
+                deleteNote(selectedNote);
+            }
+            
+            if (e.key === 'Escape') {
+                selectedNote = null;
+                document.querySelectorAll('.sticky-note').forEach(note => note.classList.remove('selected'));
+            }
+        }
+
+        // Search functionality
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const notes = document.querySelectorAll('.sticky-note');
+            
+            notes.forEach(noteElement => {
+                const noteId = noteElement.id;
+                const note = boards[currentBoard].notes.find(n => n.id === noteId);
+                const matchesSearch = note.text.toLowerCase().includes(searchTerm) ||
+                                    note.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                
+                if (searchTerm === '' || matchesSearch) {
+                    noteElement.style.opacity = '1';
+                    noteElement.style.transform = 'scale(1)';
+                } else {
+                    noteElement.style.opacity = '0.3';
+                    noteElement.style.transform = 'scale(0.95)';
+                }
+            });
+        }
+
+        // Export functionality
+        function performExport() {
+            const format = document.getElementById('exportFormat').value;
+            const currentBoardData = boards[currentBoard];
+            
+            switch (format) {
+                case 'json':
+                    exportAsJSON(currentBoardData);
+                    break;
+                case 'pdf':
+                    exportAsPDF(currentBoardData);
+                    break;
+                case 'image':
+                    exportAsImage();
+                    break;
+            }
+            
+            closeModal('exportModal');
+        }
+
+        function exportAsJSON(boardData) {
+            const dataStr = JSON.stringify(boardData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${boardData.name}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        function exportAsPDF(boardData) {
+            // This would require a PDF library like jsPDF
+            alert('PDF export feature coming soon!');
+        }
+
+        function exportAsImage() {
+            // Capture the board as an image
+            const board = document.getElementById('board');
+            html2canvas(board).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `board_${currentBoard}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            }).catch(() => {
+                alert('Image export feature requires html2canvas library');
+            });
+        }
+
+        // Storage functions
+        function saveToStorage() {
+            localStorage.setItem('neonNotes_boards', JSON.stringify(boards));
+            localStorage.setItem('neonNotes_currentBoard', currentBoard.toString());
+        }
+
+        function loadFromStorage() {
+            const savedBoards = localStorage.getItem('neonNotes_boards');
+            const savedCurrentBoard = localStorage.getItem('neonNotes_currentBoard');
+            
+            if (savedBoards) {
+                boards = JSON.parse(savedBoards);
+                renderBoardTabs();
+            }
+            
+            if (savedCurrentBoard) {
+                currentBoard = parseInt(savedCurrentBoard);
+                switchBoard(currentBoard);
+            }
+        }
+
+        function startAutoSave() {
+            setInterval(() => {
+                saveToStorage();
+            }, 30000); // Auto-save every 30 seconds
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function saveSettings() {
+            const autosaveInterval = document.getElementById('autosaveInterval').value;
+            const theme = document.getElementById('themeSelect').value;
+            
+            localStorage.setItem('neonNotes_autosaveInterval', autosaveInterval);
+            localStorage.setItem('neonNotes_theme', theme);
+            
+            // Apply theme changes
+            applyTheme(theme);
+            
+            closeModal('settingsModal');
+        }
+
+        function applyTheme(theme) {
+            // Theme switching logic would go here
+            const root = document.documentElement;
+            
+            switch (theme) {
+                case 'cyber':
+                    root.style.setProperty('--neon-pink', '#00ffff');
+                    root.style.setProperty('--neon-blue', '#0080ff');
+                    break;
+                case 'matrix':
+                    root.style.setProperty('--neon-pink', '#00ff00');
+                    root.style.setProperty('--neon-blue', '#40ff40');
+                    break;
+                default:
+                    // Default neon theme
+                    break;
+            }
+        }
+
+        // Tool-specific event handlers
+        document.getElementById('voiceTool').addEventListener('click', function() {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startVoiceRecording();
+            }
+        });
+
+        // Initialize voice tool state
+        setInterval(() => {
+            const voiceBtn = document.getElementById('voiceTool');
+            if (isRecording) {
+                voiceBtn.classList.add('active');
+            } else {
+                voiceBtn.classList.remove('active');
+            }
+        }, 100);
+    </script>
+</body>
+</html>

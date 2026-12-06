@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absurd News Network - Breaking Weird News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .breaking-banner {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+        }
+
+        .news-content {
+            padding: 20px;
+        }
+
+        .news-headline {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .news-category {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .news-excerpt {
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .share-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .load-more {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .load-more-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .load-more-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .trending {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .characters {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 2.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="breaking-banner">
+        🚨 BREAKING: Reality Has Officially Left The Building 🚨
+    </div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">📰 ABSURD NEWS NETWORK</div>
+            <div class="tagline">"Where Logic Goes to Die - Your Premier Source for Impossible Headlines"</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="controls">
+            <input type="text" class="search-bar" placeholder="Search for your favorite absurd character or location..." id="searchInput">
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Stories</button>
+                <button class="filter-btn" data-filter="Florida Man">Florida Man</button>
+                <button class="filter-btn" data-filter="Haunted Toaster">Haunted Toaster</button>
+                <button class="filter-btn" data-filter="Time Traveler">Time Traveler</button>
+                <button class="filter-btn" data-filter="Ghost Chef">Ghost Chef</button>
+                <button class="filter-btn" data-filter="Robot Grandma">Robot Grandma</button>
+                <button class="filter-btn" data-filter="Invisible Cat">Invisible Cat</button>
+                <button class="filter-btn" data-filter="Giant Hamster">Giant Hamster</button>
+                <button class="filter-btn" data-filter="Alien">Alien</button>
+                <button class="filter-btn" data-filter="Talking Dog">Talking Dog</button>
+                <button class="filter-btn" data-filter="Wandering Clown">Wandering Clown</button>
+            </div>
+
+            <div class="stats">
+                <span id="resultCount">Loading stories...</span>
+                <span>Last Updated: <span id="lastUpdated"></span></span>
+            </div>
+        </div>
+
+        <div class="news-grid" id="newsGrid">
+            <!-- News cards will be inserted here -->
+        </div>
+
+        <div class="load-more" id="loadMoreSection">
+            <button class="load-more-btn" onclick="loadMoreNews()">Load More Absurd News</button>
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No stories found!</h3>
+            <p>Even our chaos couldn't match your search criteria.</p>
+        </div>
+    </div>
+
+    <!-- Modal for detailed view -->
+    <div class="modal" id="newsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Story Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // All the absurd news stories
+        const newsStories = [
+            "Invisible Cat gets arrested for his clone in space",
+            "Giant Hamster wins a tree under a bridge",
+            "Haunted Toaster turns into a pillow at a haunted house",
+            "Haunted Toaster wins his clone at a haunted house",
+            "Time Traveler wins a ghost during a Zoom call",
+            "Haunted Toaster befriends a tree on a rollercoaster",
+            "Alien builds a tree at the zoo",
+            "Ghost Chef wins a ghost at Area 51",
+            "Florida Man turns into a ghost in his dreams",
+            "Haunted Toaster wins his past self in space",
+            "Haunted Toaster marries the moon in Walmart",
+            "Florida Man claims to be a ghost in Walmart",
+            "Alien gets arrested for an army of ducks inside a volcano",
+            "Ghost Chef marries his past self in his dreams",
+            "Invisible Cat befriends a ghost inside a volcano",
+            "Giant Hamster claims to be a tree at Area 51",
+            "Florida Man turns into a ghost at a haunted house",
+            "Wandering Clown loses a tree at a haunted house",
+            "Invisible Cat turns into government secrets inside a volcano",
+            "Giant Hamster loses a haunted doll at Area 51",
+            "Florida Man turns into a tree on a rollercoaster",
+            "Haunted Toaster marries his past self at a haunted house",
+            "Time Traveler wins his clone in Walmart",
+            "Robot Grandma loses a pillow in space",
+            "Giant Hamster claims to be the moon during a Zoom call",
+            "Florida Man builds a pillow at a haunted house",
+            "Alien marries his clone in his dreams",
+            "Giant Hamster befriends his past self inside a volcano",
+            "Wandering Clown fights government secrets under a bridge",
+            "Ghost Chef marries the moon on a rollercoaster",
+            "Haunted Toaster fights his clone at the zoo",
+            "Alien wins a haunted doll at a haunted house",
+            "Ghost Chef marries a tree on a rollercoaster",
+            "Alien fights a haunted doll at Area 51",
+            "Florida Man loses government secrets on a rollercoaster",
+            "Ghost Chef wins an army of ducks during a Zoom call",
+            "Florida Man loses government secrets at Area 51",
+            "Florida Man loses an army of ducks under a bridge",
+            "Time Traveler loses government secrets on a rollercoaster",
+            "Time Traveler claims to be a tree inside a volcano",
+            "Florida Man claims to be the moon at a haunted house",
+            "Alien befriends a vending machine at a haunted house",
+            "Invisible Cat befriends his past self in his dreams",
+            "Florida Man befriends his clone during a Zoom call",
+            "Alien claims to be an army of ducks under a bridge",
+            "Robot Grandma accidentally eats a tree in Walmart",
+            "Invisible Cat marries a vending machine on a rollercoaster",
+            "Giant Hamster fights a ghost during a Zoom call",
+            "Talking Dog accidentally eats a haunted doll in his dreams",
+            "Robot Grandma befriends a vending machine in space",
+            "Giant Hamster claims to be the moon inside a volcano",
+            "Alien accidentally eats an army of ducks on a rollercoaster",
+            "Florida Man wins a vending machine in Walmart",
+            "Florida Man marries a pillow at a haunted house",
+            "Talking Dog wins a tree under a bridge",
+            "Robot Grandma claims to be a ghost in Walmart",
+            "Ghost Chef loses a haunted doll in Walmart",
+            "Giant Hamster gets arrested for an army of ducks at Area 51",
+            "Wandering Clown claims to be the moon at a haunted house",
+            "Ghost Chef turns into his past self in space",
+            "Haunted Toaster loses a haunted doll inside a volcano",
+            "Time Traveler fights a tree at Area 51",
+            "Talking Dog fights his clone at Area 51",
+            "Time Traveler accidentally eats an army of ducks at a haunted house",
+            "Robot Grandma loses a vending machine during a Zoom call",
+            "Alien loses a pillow during a Zoom call",
+            "Invisible Cat befriends an army of ducks at Area 51",
+            "Robot Grandma gets arrested for a vending machine in his dreams",
+            "Talking Dog gets arrested for his past self at the zoo",
+            "Wandering Clown accidentally eats his clone under a bridge",
+            "Wandering Clown claims to be an army of ducks in space",
+            "Talking Dog wins an army of ducks during a Zoom call",
+            "Talking Dog befriends the moon inside a volcano",
+            "Talking Dog befriends a vending machine during a Zoom call",
+            "Florida Man builds the moon in space",
+            "Time Traveler loses a pillow in his dreams",
+            "Giant Hamster fights his past self at the zoo",
+            "Giant Hamster builds an army of ducks at the zoo",
+            "Robot Grandma fights a tree in his dreams",
+            "Robot Grandma loses a haunted doll at the zoo",
+            "Ghost Chef loses an army of ducks in space",
+            "Invisible Cat turns into an army of ducks at the zoo",
+            "Invisible Cat turns into a ghost in his dreams",
+            "Alien builds government secrets under a bridge",
+            "Haunted Toaster loses a vending machine in Walmart",
+            "Ghost Chef marries a vending machine at a haunted house",
+            "Time Traveler builds an army of ducks in space",
+            "Robot Grandma claims to be a haunted doll in space",
+            "Alien turns into a pillow at Area 51",
+            "Time Traveler claims to be an army of ducks at Area 51",
+            "Giant Hamster turns into a haunted doll at the zoo",
+            "Time Traveler claims to be government secrets at Area 51",
+            "Ghost Chef fights his clone in space",
+            "Florida Man fights a vending machine inside a volcano",
+            "Talking Dog claims to be an army of ducks on a rollercoaster",
+            "Ghost Chef claims to be a haunted doll under a bridge",
+            "Wandering Clown fights a haunted doll in his dreams",
+            "Alien gets arrested for a haunted doll inside a volcano",
+            "Robot Grandma wins his clone inside a volcano",
+            "Invisible Cat accidentally eats an army of ducks at the zoo",
+            "Time Traveler fights his clone at Area 51",
+            "Haunted Toaster befriends an army of ducks at the zoo",
+            "Giant Hamster fights government secrets on a rollercoaster",
+            "Time Traveler befriends government secrets in Walmart",
+            "Time Traveler claims to be a vending machine on a rollercoaster",
+            "Florida Man fights a vending machine in Walmart",
+            "Robot Grandma wins his past self on a rollercoaster",
+            "Talking Dog wins the moon in space",
+            "Talking Dog befriends an army of ducks inside a volcano",
+            "Time Traveler wins a tree at Area 51",
+            "Alien wins a pillow at Area 51",
+            "Alien loses his past self in his dreams",
+            "Giant Hamster turns into an army of ducks during a Zoom call",
+            "Ghost Chef loses his clone in Walmart",
+            "Robot Grandma loses an army of ducks in space",
+            "Invisible Cat builds a pillow at the zoo",
+            "Alien befriends a pillow under a bridge",
+            "Time Traveler wins an army of ducks at Area 51",
+            "Robot Grandma gets arrested for a pillow at a haunted house",
+            "Talking Dog marries his past self in his dreams",
+            "Wandering Clown fights a vending machine at the zoo",
+            "Time Traveler turns into a haunted doll during a Zoom call",
+            "Giant Hamster loses a pillow at Area 51",
+            "Wandering Clown turns into a ghost during a Zoom call",
+            "Giant Hamster gets arrested for a haunted doll during a Zoom call",
+            "Time Traveler wins a ghost in his dreams",
+            "Robot Grandma loses the moon in space",
+            "Time Traveler gets arrested for a vending machine under a bridge",
+            "Robot Grandma wins a tree at the zoo",
+            "Time Traveler turns into a tree on a rollercoaster",
+            "Giant Hamster fights a tree under a bridge",
+            "Ghost Chef builds an army of ducks in space",
+            "Robot Grandma turns into a tree on a rollercoaster",
+            "Talking Dog loses the moon in space",
+            "Talking Dog wins a pillow in his dreams",
+            "Wandering Clown wins his past self during a Zoom call",
+            "Giant Hamster builds an army of ducks in his dreams",
+            "Florida Man turns into a ghost during a Zoom call",
+            "Florida Man claims to be a tree on a rollercoaster",
+            "Invisible Cat loses government secrets during a Zoom call",
+            "Time Traveler accidentally eats a pillow on a rollercoaster",
+            "Wandering Clown loses government secrets in Walmart",
+            "Florida Man loses his past self at a haunted house",
+            "Alien claims to be a pillow inside a volcano",
+            "Robot Grandma gets arrested for his clone inside a volcano",
+            "Haunted Toaster accidentally eats government secrets in space",
+            "Haunted Toaster gets arrested for government secrets on a rollercoaster",
+            "Robot Grandma gets arrested for an army of ducks under a bridge",
+            "Time Traveler fights the moon inside a volcano",
+            "Haunted Toaster gets arrested for a vending machine under a bridge",
+            "Wandering Clown accidentally eats a ghost during a Zoom call",
+            "Invisible Cat befriends an army of ducks in Walmart",
+            "Alien builds a vending machine inside a volcano",
+            "Talking Dog gets arrested for an army of ducks inside a volcano",
+            "Invisible Cat marries his past self in space",
+            "Ghost Chef turns into a ghost at the zoo",
+            "Florida Man builds a vending machine under a bridge",
+            "Invisible Cat accidentally eats a pillow in Walmart",
+            "Florida Man fights the moon at the zoo",
+            "Haunted Toaster accidentally eats an army of ducks inside a volcano",
+            "Wandering Clown gets arrested for a vending machine during a Zoom call",
+            "Robot Grandma builds his clone at a haunted house",
+            "Invisible Cat loses a tree at the zoo",
+            "Talking Dog builds a ghost at Area 51",
+            "Invisible Cat wins his past self at a haunted house",
+            "Alien loses an army of ducks at the zoo",
+            "Florida Man accidentally eats an army of ducks at Area 51",
+            "Invisible Cat turns into government secrets at the zoo",
+            "Giant Hamster turns into a pillow during a Zoom call",
+            "Giant Hamster befriends his clone during a Zoom call",
+            "Alien gets arrested for his past self at the zoo",
+            "Florida Man claims to be a vending machine in his dreams",
+            "Robot Grandma gets arrested for government secrets at the zoo",
+            "Ghost Chef accidentally eats a ghost in space",
+            "Talking Dog loses an army of ducks under a bridge",
+            "Invisible Cat accidentally eats an army of ducks at Area 51",
+            "Ghost Chef accidentally eats his clone in Walmart",
+            "Time Traveler gets arrested for a ghost inside a volcano",
+            "Alien claims to be a tree in space",
+            "Alien turns into the moon on a rollercoaster",
+            "Wandering Clown loses a tree in Walmart",
+            "Ghost Chef gets arrested for his past self at a haunted house",
+            "Alien befriends a pillow at the zoo",
+            "Time Traveler marries a vending machine in Walmart",
+            "Haunted Toaster fights a vending machine during a Zoom call",
+            "Robot Grandma marries a pillow in space",
+            "Ghost Chef gets arrested for a tree at the zoo",
+            "Time Traveler gets arrested for a ghost in his dreams",
+            "Invisible Cat claims to be a haunted doll on a rollercoaster",
+            "Haunted Toaster befriends a vending machine at the zoo",
+            "Florida Man wins his clone in his dreams",
+            "Florida Man accidentally eats his past self during a Zoom call",
+            "Haunted Toaster fights the moon at a haunted house",
+            "Talking Dog turns into his past self inside a volcano",
+            "Robot Grandma fights a pillow in his dreams",
+            "Giant Hamster claims to be government secrets at the zoo",
+            "Florida Man wins his clone in space",
+            "Wandering Clown befriends a tree under a bridge",
+            "Wandering Clown wins his past self at Area 51",
+            "Giant Hamster marries his past self in his dreams",
+            "Alien claims to be government secrets at a haunted house",
+            "Florida Man loses a ghost in Walmart",
+            "Time Traveler fights government secrets at the zoo",
+            "Wandering Clown claims to be a haunted doll under a bridge",
+            "Invisible Cat wins a vending machine at Area 51",
+            "Invisible Cat builds a tree on a rollercoaster",
+            "Haunted Toaster accidentally eats a tree during a Zoom call",
+            "Alien claims to be his past self under a bridge",
+            "Giant Hamster gets arrested for a vending machine at a haunted house",
+            "Invisible Cat loses a haunted doll under a bridge",
+            "Giant Hamster claims to be a pillow at a haunted house",
+            "Wandering Clown gets arrested for his clone inside a volcano",
+            "Wandering Clown loses a ghost under a bridge",
+            "Time Traveler wins his clone inside a volcano",
+            "Wandering Clown loses his clone at the zoo",
+            "Haunted Toaster marries a ghost at a haunted house",
+            "Ghost Chef gets arrested for government secrets at a haunted house",
+            "Wandering Clown turns into an army of ducks at Area 51",
+            "Talking Dog builds a ghost on a rollercoaster",
+            "Robot Grandma loses a ghost at a haunted house",
+            "Giant Hamster claims to be a vending machine inside a volcano",
+            "Alien wins a pillow at a haunted house",
+            "Haunted Toaster befriends his past self inside a volcano",
+            "Time Traveler fights government secrets at a haunted house",
+            "Florida Man turns into a haunted doll in Walmart",
+            "Wandering Clown builds a haunted doll under a bridge",
+            "Giant Hamster turns into a haunted doll at Area 51",
+            "Ghost Chef marries his clone at the zoo",
+            "Robot Grandma gets arrested for a vending machine during a Zoom call",
+            "Robot Grandma marries his past self on a rollercoaster",
+            "Invisible Cat fights a ghost in Walmart",
+            "Time Traveler builds his past self at Area 51",
+            "Time Traveler wins the moon in Walmart",
+            "Haunted Toaster claims to be an army of ducks in space",
+            "Wandering Clown turns into a ghost at Area 51",
+            "Talking Dog builds government secrets during a Zoom call",
+            "Ghost Chef builds a vending machine during a Zoom call",
+            "Ghost Chef fights his past self in space",
+            "Florida Man befriends an army of ducks at Area 51",
+            "Florida Man claims to be a vending machine inside a volcano",
+            "Ghost Chef builds a ghost on a rollercoaster",
+            "Invisible Cat gets arrested for his clone on a rollercoaster",
+            "Talking Dog befriends the moon in Walmart",
+            "Talking Dog fights an army of ducks inside a volcano",
+            "Time Traveler loses his clone inside a volcano",
+            "Talking Dog builds his clone at the zoo",
+            "Time Traveler wins a pillow at Area 51",
+            "Talking Dog turns into a haunted doll at Area 51",
+            "Ghost Chef befriends a tree under a bridge",
+            "Giant Hamster gets arrested for a ghost at the zoo",
+            "Time Traveler wins a vending machine inside a volcano",
+            "Invisible Cat befriends a tree on a rollercoaster",
+            "Time Traveler turns into a ghost in his dreams",
+            "Haunted Toaster marries a ghost inside a volcano"
+        ];
+
+        // Character emojis for visual appeal
+        const characterEmojis = {
+            'Florida Man': '🐊',
+            'Haunted Toaster': '👻🍞',
+            'Time Traveler': '⏰',
+            'Ghost Chef': '👻👨‍🍳',
+            'Robot Grandma': '🤖👵',
+            'Invisible Cat': '😸',
+            'Giant Hamster': '🐹',
+            'Alien': '👽',
+            'Talking Dog': '🐕',
+            'Wandering Clown': '🤡'
+        };
+
+        // Generate random excerpts based on the headline
+        function generateExcerpt(headline) {
+            const templates = [
+                "Witnesses report complete chaos and bewilderment as this unprecedented event unfolded before their very eyes.",
+                "Local authorities are still trying to piece together how this could possibly happen in our reality.",
+                "Scientists are baffled and have declared this incident 'physically impossible yet somehow occurring.'",
+                "Emergency responders arrived on scene only to question their own sanity upon witnessing the spectacle.",
+                "This breaking story has left experts scratching their heads and philosophers questioning existence itself.",
+                "Social media exploded with theories, none of which make any logical sense whatsoever.",
+                "The incident was captured on security footage that has since been classified as 'too absurd for public viewing.'",
+                "Multiple eyewitness accounts confirm that reality has officially taken a holiday in this particular case."
+            ];
+            return templates[Math.floor(Math.random() * templates.length)];
+        }
+
+        // Get character from headline
+        function getMainCharacter(headline) {
+            for (let character in characterEmojis) {
+                if (headline.includes(character)) {
+                    return character;
+                }
+            }
+            return 'Unknown Entity';
+        }
+
+        // Variables for pagination and filtering
+        let currentFilter = 'all';
+        let currentPage = 0;
+        let itemsPerPage = 12;
+        let filteredStories = [...newsStories];
+
+        // Initialize the page
+        function initializePage() {
+            setupEventListeners();
+            updateLastUpdated();
+            loadNews();
+        }
+
+        function setupEventListeners() {
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                searchStories(e.target.value);
+            });
+
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    filterStories();
+                });
+            });
+
+            // Modal close on background click
+            document.getElementById('newsModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = now.toLocaleString();
+        }
+
+        function searchStories(query) {
+            if (!query.trim()) {
+                filteredStories = [...newsStories];
+            } else {
+                filteredStories = newsStories.filter(story => 
+                    story.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+            currentPage = 0;
+            loadNews();
+        }
+
+        function filterStories() {
+            if (currentFilter === 'all') {
+                filteredStories = [...newsStories];
+            } else {
+                filteredStories = newsStories.filter(story => 
+                    story.includes(currentFilter)
+                );
+            }
+            currentPage = 0;
+            loadNews();
+        }
+
+        function loadNews() {
+            const startIndex = currentPage * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const storiesSubset = filteredStories.slice(startIndex, endIndex);
+
+            if (currentPage === 0) {
+                document.getElementById('newsGrid').innerHTML = '';
+            }
+
+            if (storiesSubset.length === 0) {
+                if (currentPage === 0) {
+                    document.getElementById('noResults').style.display = 'block';
+                    document.getElementById('loadMoreSection').style.display = 'none';
+                }
+                return;
+            }
+
+            document.getElementById('noResults').style.display = 'none';
+
+            storiesSubset.forEach((story, index) => {
+                const card = createNewsCard(story, startIndex + index);
+                document.getElementById('newsGrid').appendChild(card);
+            });
+
+            updateStats();
+            
+            // Show/hide load more button
+            if (endIndex >= filteredStories.length) {
+                document.getElementById('loadMoreSection').style.display = 'none';
+            } else {
+                document.getElementById('loadMoreSection').style.display = 'block';
+            }
+        }
+
+        function createNewsCard(headline, index) {
+            const character = getMainCharacter(headline);
+            const emoji = characterEmojis[character] || '❓';
+            const excerpt = generateExcerpt(headline);
+            const isTrending = Math.random() > 0.7;
+            
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.onclick = () => openModal(headline, character, excerpt, index);
+            
+            card.innerHTML = `
+                <div class="news-image">
+                    <div class="characters">${emoji}</div>
+                    ${isTrending ? '<div class="trending">TRENDING</div>' : ''}
+                </div>
+                <div class="news-content">
+                    <div class="news-headline">${headline}</div>
+                    <div class="news-meta">
+                        <span class="news-category">${character}</span>
+                        <span>${Math.floor(Math.random() * 60)} mins ago</span>
+                    </div>
+                    <div class="news-excerpt">${excerpt}</div>
+                    <div class="share-buttons">
+                        <button class="share-btn" onclick="event.stopPropagation(); shareStory('${headline}')">📢 Share</button>
+                        <button class="share-btn" onclick="event.stopPropagation(); copyStory('${headline}')">📋 Copy</button>
+                        <button class="share-btn" onclick="event.stopPropagation(); saveStory('${headline}')">💾 Save</button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function loadMoreNews() {
+            currentPage++;
+            loadNews();
+        }
+
+        function updateStats() {
+            const total = filteredStories.length;
+            const showing = Math.min((currentPage + 1) * itemsPerPage, total);
+            document.getElementById('resultCount').textContent = 
+                `Showing ${showing} of ${total} impossible stories`;
+        }
+
+        function openModal(headline, character, excerpt, index) {
+            const modal = document.getElementById('newsModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = 'Breaking Absurd News';
+            
+            const fullStory = generateFullStory(headline, character, excerpt);
+            modalBody.innerHTML = `
+                <div class="news-image" style="margin-bottom: 20px;">
+                    <div class="characters">${characterEmojis[character] || '❓'}</div>
+                </div>
+                <h2 style="margin-bottom: 15px; color: #2c3e50;">${headline}</h2>
+                <div style="margin-bottom: 15px; color: #666; border-left: 4px solid #667eea; padding-left: 15px;">
+                    <strong>Category:</strong> ${character} • <strong>Story ID:</strong> ABS-${String(index).padStart(4, '0')}
+                </div>
+                <div style="line-height: 1.6; margin-bottom: 20px;">
+                    ${fullStory}
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong>⚠️ Disclaimer:</strong> This story is completely fictional and designed for entertainment purposes only. Any resemblance to actual events is purely coincidental and probably impossible.
+                </div>
+                <div class="share-buttons">
+                    <button class="share-btn" onclick="shareStory('${headline}')">📢 Share This Absurdity</button>
+                    <button class="share-btn" onclick="copyStory('${headline}')">📋 Copy Headline</button>
+                    <button class="share-btn" onclick="saveStory('${headline}')">💾 Save to Collection</button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function generateFullStory(headline, character, excerpt) {
+            const details = [
+                `In a shocking turn of events that has left reality questioning its own existence, ${headline.toLowerCase()}.`,
+                `The incident reportedly occurred at approximately ${Math.floor(Math.random() * 12) + 1}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')} ${Math.random() > 0.5 ? 'AM' : 'PM'} local time.`,
+                excerpt,
+                `"I've seen a lot in my ${Math.floor(Math.random() * 30) + 10} years of reporting, but this... this defies all logic," said local news correspondent Jane Skeptical.`,
+                `The ${character} was reportedly ${Math.random() > 0.5 ? 'cooperative' : 'uncooperative'} with authorities, though sources indicate that standard procedures don't really apply in situations this bizarre.`,
+                `Social media has been flooded with reactions ranging from complete disbelief to demands for photographic evidence that will never satisfy anyone.`,
+                `This marks the ${Math.floor(Math.random() * 50) + 1}${getSuffix(Math.floor(Math.random() * 50) + 1)} documented case of reality malfunction this month, according to the Department of Impossible Events.`,
+                `We will continue to follow this story as it develops, assuming it continues to exist in our dimension.`
+            ];
+            
+            return details.join(' ');
+        }
+
+        function getSuffix(num) {
+            if (num % 10 === 1 && num % 100 !== 11) return 'st';
+            if (num % 10 === 2 && num % 100 !== 12) return 'nd';
+            if (num % 10 === 3 && num % 100 !== 13) return 'rd';
+            return 'th';
+        }
+
+        function closeModal() {
+            document.getElementById('newsModal').style.display = 'none';
+        }
+
+        function shareStory(headline) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Absurd News Network',
+                    text: headline,
+                    url: window.location.href
+                });
+            } else {
+                copyStory(headline);
+                alert('Story copied to clipboard! Share away!');
+            }
+        }
+
+        function copyStory(headline) {
+            navigator.clipboard.writeText(headline).then(() => {
+                showNotification('Story copied to clipboard!');
+            });
+        }
+
+        function saveStory(headline) {
+            let savedStories = JSON.parse(localStorage.getItem('savedAbsurdNews') || '[]');
+            if (!savedStories.includes(headline)) {
+                savedStories.push(headline);
+                localStorage.setItem('savedAbsurdNews', JSON.stringify(savedStories));
+                showNotification('Story saved to your collection!');
+            } else {
+                showNotification('Story already in your collection!');
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add CSS animation for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializePage);
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    </script>
+</body>
+</html>

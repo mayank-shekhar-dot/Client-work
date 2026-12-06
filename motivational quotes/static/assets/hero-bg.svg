@@ -1,0 +1,47 @@
+<svg width="1200" height="800" viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="heroGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:0.8" />
+      <stop offset="50%" style="stop-color:#7B68EE;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#FF6B9D;stop-opacity:0.4" />
+    </linearGradient>
+    <linearGradient id="heroGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#28A745;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#FFC107;stop-opacity:0.2" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background base -->
+  <rect width="1200" height="800" fill="url(#heroGradient1)" />
+  
+  <!-- Decorative circles -->
+  <circle cx="200" cy="150" r="80" fill="url(#heroGradient2)" opacity="0.6" />
+  <circle cx="1000" cy="200" r="120" fill="rgba(255,255,255,0.1)" />
+  <circle cx="150" cy="600" r="60" fill="rgba(123,104,238,0.3)" />
+  <circle cx="950" cy="650" r="90" fill="rgba(255,107,157,0.4)" />
+  
+  <!-- Floating geometric shapes -->
+  <polygon points="300,100 350,150 300,200 250,150" fill="rgba(255,255,255,0.15)" />
+  <polygon points="800,500 860,530 830,590 770,560" fill="rgba(74,144,226,0.2)" />
+  
+  <!-- Inspirational icons -->
+  <g transform="translate(100, 400)">
+    <circle cx="0" cy="0" r="30" fill="rgba(255,255,255,0.2)" />
+    <path d="M-15,-10 L-5,10 L15,-5" stroke="rgba(255,255,255,0.8)" stroke-width="3" fill="none" />
+  </g>
+  
+  <g transform="translate(1050, 450)">
+    <circle cx="0" cy="0" r="25" fill="rgba(255,255,255,0.2)" />
+    <path d="M-10,-10 L0,10 L10,-10" stroke="rgba(255,255,255,0.8)" stroke-width="3" fill="none" />
+  </g>
+  
+  <!-- Subtle wave pattern -->
+  <path d="M0,400 Q300,350 600,400 T1200,400 L1200,800 L0,800 Z" fill="rgba(255,255,255,0.05)" />
+  
+  <!-- Light rays -->
+  <g opacity="0.3">
+    <line x1="0" y1="0" x2="200" y2="200" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
+    <line x1="1200" y1="0" x2="1000" y2="200" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
+    <line x1="600" y1="0" x2="500" y2="150" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+  </g>
+</svg>

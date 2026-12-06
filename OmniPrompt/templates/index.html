@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniPrompt - AI-Powered Prompt Engine</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 25% 25%, #4f46e5 0%, transparent 70%),
+                        radial-gradient(circle at 75% 75%, #7c3aed 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.1; }
+            100% { transform: scale(1.1); opacity: 0.2; }
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed, #ec4899);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 10px rgba(79, 70, 229, 0.3)); }
+            100% { filter: drop-shadow(0 0 20px rgba(124, 58, 237, 0.6)); }
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            padding: 2rem 0;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .login-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main App */
+        .main-app {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .prompt-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .prompt-form {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 1rem;
+            font-size: 1rem;
+        }
+
+        select option {
+            background: #1a1a3e;
+            color: #ffffff;
+        }
+
+        textarea {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 1rem;
+            font-size: 1rem;
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .token-counter {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Response Section */
+        .response-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .response-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .response-content {
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* History Section */
+        .history-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .history-prompt {
+            color: #4f46e5;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-response {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: between;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #4f46e5;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .login-card {
+                padding: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .response-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-1 {
+            margin-bottom: 1rem;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <header>
+        <div class="container">
+            <h1 class="logo">OmniPrompt</h1>
+            <p class="tagline">AI-Powered Prompt Engine</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="login-screen">
+            <div class="login-card">
+                <h2 class="login-title">Welcome to OmniPrompt</h2>
+                <p class="login-subtitle">Enter your username or continue as guest to start using the AI-powered prompt engine</p>
+                
+                <form id="loginForm" action="/login" method="POST">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter your username">
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="loginAsGuest()">
+                        <i class="fas fa-user"></i> Continue as Guest
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="mainApp" class="main-app">
+            <!-- User Info Bar -->
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div>Welcome, <span id="usernameDisplay">User</span></div>
+                        <div style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.6);">
+                            Prompts this session: <span id="promptCount">0</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()" style="width: auto; padding: 0.5rem 1rem;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+
+            <!-- Prompt Input Section -->
+            <div class="prompt-section">
+                <h3 style="margin-bottom: 1.5rem; color: #ffffff;">Create Your Prompt</h3>
+                <form id="promptForm" class="prompt-form">
+                    <div class="form-row">
+                        <div>
+                            <label for="mode">Mode</label>
+                            <select id="mode" name="mode">
+                                <option value="generate">Generate</option>
+                                <option value="explain">Explain</option>
+                                <option value="fix">Fix</option>
+                                <option value="rewrite">Rewrite</option>
+                                <option value="summarize">Summarize</option>
+                                <option value="plan">Plan</option>
+                                <option value="expand">Expand</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="prompt">Your Prompt</label>
+                        <textarea id="prompt" name="prompt" placeholder="Enter your prompt here..." oninput="updateTokenCount()"></textarea>
+                        <div class="token-counter">
+                            Tokens: <span id="tokenCount">0</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <span id="submitText">
+                            <i class="fas fa-paper-plane"></i> Process Prompt
+                        </span>
+                        <span id="loadingSpinner" class="hidden">
+                            <div class="loading"></div> Processing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Response Section -->
+            <div id="responseSection" class="response-section">
+                <div class="response-header">
+                    <h3>AI Response</h3>
+                    <div class="response-meta">
+                        <span>Mode: <span id="responseMode">-</span></span>
+                        <span>Tokens: <span id="responseTokens">-</span></span>
+                        <span>Time: <span id="responseTime">-</span></span>
+                    </div>
+                </div>
+                <div id="responseContent" class="response-content"></div>
+            </div>
+
+            <!-- History Section -->
+            <div class="history-section">
+                <h3 style="margin-bottom: 1.5rem; color: #ffffff;">Recent Prompts</h3>
+                <div id="historyContainer">
+                    <p style="color: rgba(255, 255, 255, 0.6); text-align: center; padding: 2rem;">
+                        No prompts yet. Start by creating your first prompt!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global state
+        let isLoggedIn = false;
+        let currentUsername = '';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+        });
+
+        // Check if user is already logged in
+        async function checkSession() {
+            try {
+                const response = await fetch('/get_session_info');
+                const data = await response.json();
+                
+                if (data.logged_in) {
+                    isLoggedIn = true;
+                    currentUsername = data.username;
+                    showMainApp();
+                    updateUserInfo();
+                    loadHistory();
+                } else {
+                    showLoginScreen();
+                }
+            } catch (error) {
+                console.error('Error checking session:', error);
+                showLoginScreen();
+            }
+        }
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.submit();
+        });
+
+        // Guest login
+        function loginAsGuest() {
+            const form = document.getElementById('loginForm');
+            document.getElementById('username').value = 'Guest';
+            form.submit();
+        }
+
+        // Logout function
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        // Show/hide screens
+        function showLoginScreen() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        // Update user info
+        function updateUserInfo() {
+            document.getElementById('usernameDisplay').textContent = currentUsername;
+            document.getElementById('userAvatar').textContent = currentUsername.charAt(0).toUpperCase();
+        }
+
+        // Token counter
+        function updateTokenCount() {
+            const prompt = document.getElementById('prompt').value;
+            const tokenCount = prompt.trim().split(/\s+/).length;
+            document.getElementById('tokenCount').textContent = tokenCount;
+        }
+
+        // Prompt form submission
+        document.getElementById('promptForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const prompt = document.getElementById('prompt').value.trim();
+            const mode = document.getElementById('mode').value;
+            
+            if (!prompt) {
+                showError('Please enter a prompt');
+                return;
+            }
+            
+            setLoading(true);
+            
+            try {
+                const response = await fetch('/process_prompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt, mode })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResponse(data);
+                    loadHistory();
+                    updatePromptCount();
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                console.error('Error processing prompt:', error);
+                showError('Network error. Please check your connection and try again.');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Show response
+        function showResponse(data) {
+            document.getElementById('responseSection').style.display = 'block';
+            document.getElementById('responseContent').textContent = data.response;
+            document.getElementById('responseMode').textContent = data.mode;
+            document.getElementById('responseTokens').textContent = data.token_count;
+            document.getElementById('responseTime').textContent = new Date(data.timestamp).toLocaleTimeString();
+            
+            // Scroll to response
+            document.getElementById('responseSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Load history
+        async function loadHistory() {
+            try {
+                const response = await fetch('/get_history');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayHistory(data.history);
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        // Display history
+        function displayHistory(history) {
+            const container = document.getElementById('historyContainer');
+            
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <p style="color: rgba(255, 255, 255, 0.6); text-align: center; padding: 2rem;">
+                        No prompts yet. Start by creating your first prompt!
+                    </p>
+                `;
+                return;
+            }
+            
+            container.innerHTML = history.reverse().map(item => `
+                <div class="history-item">
+                    <div class="history-prompt">${escapeHtml(item.prompt)}</div>
+                    <div class="history-response">${escapeHtml(item.response.substring(0, 200))}${item.response.length > 200 ? '...' : ''}</div>
+                    <div class="history-meta">
+                        <span>Mode: ${item.mode}</span>
+                        <span>Tokens: ${item.token_count}</span>
+                        <span>${new Date(item.timestamp).toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update prompt count
+        async function updatePromptCount() {
+            try {
+                const response = await fetch('/get_session_info');
+                const data = await response.json();
+                
+                if (data.logged_in) {
+                    document.getElementById('promptCount').textContent = data.prompt_count;
+                }
+            } catch (error) {
+                console.error('Error updating prompt count:', error);
+            }
+        }
+
+        // Utility functions
+        function setLoading(loading) {
+            const submitText = document.getElementById('submitText');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const submitButton = document.querySelector('#promptForm button[type="submit"]');
+            
+            if (loading) {
+                submitText.classList.add('hidden');
+                loadingSpinner.classList.remove('hidden');
+                submitButton.disabled = true;
+            } else {
+                submitText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+                submitButton.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            // Remove existing error messages
+            const existingErrors = document.querySelectorAll('.error-message');
+            existingErrors.forEach(error => error.remove());
+            
+            // Create new error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            
+            // Insert before prompt form
+            const promptSection = document.querySelector('.prompt-section');
+            promptSection.insertBefore(errorDiv, promptSection.firstChild);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

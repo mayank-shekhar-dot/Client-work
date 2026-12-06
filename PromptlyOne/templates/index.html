@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptlyOne - Professional Prompt Engineering Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #5b5fcc;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --background-light: #ffffff;
+            --background-dark: #0f172a;
+            --surface-light: #f8fafc;
+            --surface-dark: #1e293b;
+            --text-light: #1f2937;
+            --text-dark: #f1f5f9;
+            --border-light: #e2e8f0;
+            --border-dark: #334155;
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-dark: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--background-light);
+            color: var(--text-light);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        body.dark {
+            background: var(--background-dark);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 3rem 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--surface-light);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        body.dark .card {
+            background: var(--surface-dark);
+            box-shadow: var(--shadow-dark);
+            border-color: var(--border-dark);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        body.dark .form-label {
+            color: var(--text-dark);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--background-light);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        body.dark .form-input,
+        body.dark .form-select,
+        body.dark .form-textarea {
+            background: var(--background-dark);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Response Section */
+        .response-section {
+            grid-column: 1 / -1;
+            background: var(--surface-light);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+
+        body.dark .response-section {
+            background: var(--surface-dark);
+            border-color: var(--border-dark);
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .response-content {
+            background: var(--background-light);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: 'Inter', monospace;
+            line-height: 1.7;
+        }
+
+        body.dark .response-content {
+            background: var(--background-dark);
+            border-color: var(--border-dark);
+        }
+
+        .response-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        body.dark .response-meta {
+            border-color: var(--border-dark);
+        }
+
+        /* A/B Comparison */
+        .ab-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .comparison-side {
+            background: var(--surface-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-light);
+        }
+
+        body.dark .comparison-side {
+            background: var(--surface-dark);
+            border-color: var(--border-dark);
+        }
+
+        .comparison-label {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-light);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error/Success Messages */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        body.dark .alert-error {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-color: #991b1b;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        body.dark .alert-success {
+            background: #14532d;
+            color: #86efac;
+            border-color: #166534;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ab-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .response-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-0 {
+            margin-bottom: 0 !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h1 class="logo-text">PromptlyOne</h1>
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="alert alert-error" id="errorAlert"></div>
+            <div class="alert alert-success" id="successAlert"></div>
+
+            <div class="grid">
+                <!-- Prompt Input Section -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-edit"></i>
+                        Prompt Input
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="taskType">Task Type</label>
+                        <select id="taskType" class="form-select">
+                            <option value="chat">Chat</option>
+                            <option value="text">Text</option>
+                            <option value="code">Code</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="promptInput">Your Prompt</label>
+                        <textarea id="promptInput" class="form-textarea" placeholder="Enter your prompt here..."></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button id="generateBtn" class="btn btn-primary">
+                            <i class="fas fa-magic"></i>
+                            Generate Response
+                        </button>
+                        <button id="optimizeBtn" class="btn btn-secondary">
+                            <i class="fas fa-cog"></i>
+                            Optimize Prompt
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Templates Section -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-templates"></i>
+                        Prompt Templates
+                    </h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="templateSelect">Choose Template</label>
+                        <select id="templateSelect" class="form-select">
+                            <option value="">Select a template...</option>
+                            <option value="seo_blog">SEO Blog Post</option>
+                            <option value="support_email">Support Email</option>
+                            <option value="code_comment">Code Comments</option>
+                            <option value="creative_story">Creative Story</option>
+                            <option value="technical_explanation">Technical Explanation</option>
+                            <option value="marketing_copy">Marketing Copy</option>
+                        </select>
+                    </div>
+
+                    <button id="loadTemplateBtn" class="btn btn-outline">
+                        <i class="fas fa-download"></i>
+                        Load Template
+                    </button>
+                </div>
+            </div>
+
+            <!-- A/B Comparison Section -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-balance-scale"></i>
+                    A/B Prompt Comparison
+                </h2>
+                
+                <div class="ab-comparison">
+                    <div class="comparison-side">
+                        <div class="comparison-label">Prompt A</div>
+                        <textarea id="promptA" class="form-textarea" placeholder="Enter first prompt..."></textarea>
+                        <button id="testPromptA" class="btn btn-primary" style="margin-top: 1rem;">
+                            <i class="fas fa-play"></i>
+                            Test Prompt A
+                        </button>
+                    </div>
+                    
+                    <div class="comparison-side">
+                        <div class="comparison-label">Prompt B</div>
+                        <textarea id="promptB" class="form-textarea" placeholder="Enter second prompt..."></textarea>
+                        <button id="testPromptB" class="btn btn-primary" style="margin-top: 1rem;">
+                            <i class="fas fa-play"></i>
+                            Test Prompt B
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Section -->
+            <div class="response-section">
+                <div class="response-header">
+                    <h2 class="card-title mb-0">
+                        <i class="fas fa-robot"></i>
+                        AI Response
+                    </h2>
+                    <button id="copyBtn" class="btn btn-success" style="display: none;">
+                        <i class="fas fa-copy"></i>
+                        Copy Response
+                    </button>
+                </div>
+
+                <div class="loading" id="loadingSpinner">
+                    <div class="spinner"></div>
+                </div>
+
+                <div id="responseContent" class="response-content">
+                    Your AI-generated response will appear here...
+                </div>
+
+                <div class="response-meta" id="responseMeta" style="display: none;">
+                    <span id="modelInfo"></span>
+                    <span id="actionInfo"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Theme management
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const themeIcon = themeToggle.querySelector('i');
+
+        // Initialize theme
+        let isDark = false;
+
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            body.classList.toggle('dark', isDark);
+            themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // Elements
+        const elements = {
+            promptInput: document.getElementById('promptInput'),
+            taskType: document.getElementById('taskType'),
+            generateBtn: document.getElementById('generateBtn'),
+            optimizeBtn: document.getElementById('optimizeBtn'),
+            templateSelect: document.getElementById('templateSelect'),
+            loadTemplateBtn: document.getElementById('loadTemplateBtn'),
+            promptA: document.getElementById('promptA'),
+            promptB: document.getElementById('promptB'),
+            testPromptA: document.getElementById('testPromptA'),
+            testPromptB: document.getElementById('testPromptB'),
+            responseContent: document.getElementById('responseContent'),
+            responseMeta: document.getElementById('responseMeta'),
+            modelInfo: document.getElementById('modelInfo'),
+            actionInfo: document.getElementById('actionInfo'),
+            copyBtn: document.getElementById('copyBtn'),
+            loadingSpinner: document.getElementById('loadingSpinner'),
+            errorAlert: document.getElementById('errorAlert'),
+            successAlert: document.getElementById('successAlert')
+        };
+
+        // Template definitions
+        const templates = {
+            seo_blog: "Write a comprehensive SEO-optimized blog post about [TOPIC]. Include: compelling title, meta description, headers (H1, H2, H3), keyword integration, and engaging content that provides value to readers.",
+            support_email: "Write a professional customer support email response addressing [ISSUE]. Be empathetic, provide clear solutions, and maintain a friendly tone while ensuring the customer feels heard and valued.",
+            code_comment: "Generate clear, comprehensive code comments for the following code: [CODE]. Explain the purpose, parameters, return values, and any complex logic in a way that helps other developers understand the implementation.",
+            creative_story: "Write a creative short story about [THEME]. Include vivid descriptions, compelling characters, and an engaging plot with a satisfying conclusion. Make it imaginative and emotionally resonant.",
+            technical_explanation: "Explain [TECHNICAL_CONCEPT] in a clear, accessible way. Break down complex ideas into digestible parts, use analogies where helpful, and provide practical examples to illustrate key points.",
+            marketing_copy: "Create compelling marketing copy for [PRODUCT/SERVICE]. Focus on benefits over features, address pain points, include a strong call-to-action, and make it persuasive yet authentic."
+        };
+
+        // Utility functions
+        function showAlert(message, type = 'error') {
+            const alert = type === 'error' ? elements.errorAlert : elements.successAlert;
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        function hideAlerts() {
+            elements.errorAlert.classList.remove('show');
+            elements.successAlert.classList.remove('show');
+        }
+
+        function setLoading(loading) {
+            elements.loadingSpinner.classList.toggle('active', loading);
+            elements.generateBtn.disabled = loading;
+            elements.optimizeBtn.disabled = loading;
+            elements.testPromptA.disabled = loading;
+            elements.testPromptB.disabled = loading;
+        }
+
+        function updateResponse(response, model, action) {
+            elements.responseContent.textContent = response;
+            elements.modelInfo.textContent = `Model: ${model}`;
+            elements.actionInfo.textContent = `Action: ${action}`;
+            elements.responseMeta.style.display = 'flex';
+            elements.copyBtn.style.display = 'inline-flex';
+            elements.responseContent.classList.add('fade-in');
+        }
+
+        async function makeRequest(prompt, taskType, action = 'generate') {
+            try {
+                setLoading(true);
+                hideAlerts();
+
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        task_type: taskType,
+                        action: action
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to generate response');
+                }
+
+                updateResponse(data.response, data.model, data.action);
+                
+                if (action === 'optimize') {
+                    showAlert('Prompt optimized successfully!', 'success');
+                }
+
+            } catch (error) {
+                showAlert(error.message);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Event handlers
+        elements.generateBtn.addEventListener('click', () => {
+            const prompt = elements.promptInput.value.trim();
+            const taskType = elements.taskType.value;
+
+            if (!prompt) {
+                showAlert('Please enter a prompt');
+                return;
+            }
+
+            makeRequest(prompt, taskType, 'generate');
+        });
+
+        elements.optimizeBtn.addEventListener('click', () => {
+            const prompt = elements.promptInput.value.trim();
+            const taskType = elements.taskType.value;
+
+            if (!prompt) {
+                showAlert('Please enter a prompt to optimize');
+                return;
+            }
+
+            makeRequest(prompt, taskType, 'optimize');
+        });
+
+        elements.loadTemplateBtn.addEventListener('click', () => {
+            const selectedTemplate = elements.templateSelect.value;
+            
+            if (!selectedTemplate) {
+                showAlert('Please select a template');
+                return;
+            }
+
+            const template = templates[selectedTemplate];
+            elements.promptInput.value = template;
+            showAlert('Template loaded successfully!', 'success');
+        });
+
+        elements.testPromptA.addEventListener('click', () => {
+            const prompt = elements.promptA.value.trim();
+            const taskType = elements.taskType.value;
+
+            if (!prompt) {
+                showAlert('Please enter Prompt A');
+                return;
+            }
+
+            makeRequest(prompt, taskType, 'compare_a');
+        });
+
+        elements.testPromptB.addEventListener('click', () => {
+            const prompt = elements.promptB.value.trim();
+            const taskType = elements.taskType.value;
+
+            if (!prompt) {
+                showAlert('Please enter Prompt B');
+                return;
+            }
+
+            makeRequest(prompt, taskType, 'compare_b');
+        });
+
+        elements.copyBtn.addEventListener('click', async () => {
+            try {
+                const text = elements.responseContent.textContent;
+                await navigator.clipboard.writeText(text);
+                showAlert('Response copied to clipboard!', 'success');
+            } catch (error) {
+                showAlert('Failed to copy to clipboard');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    elements.generateBtn.click();
+                } else if (e.key === 'o') {
+                    e.preventDefault();
+                    elements.optimizeBtn.click();
+                } else if (e.key === 'c' && elements.copyBtn.style.display !== 'none') {
+                    e.preventDefault();
+                    elements.copyBtn.click();
+                }
+            }
+        });
+
+        // Auto-resize textareas
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        [elements.promptInput, elements.promptA, elements.promptB].forEach(textarea => {
+            textarea.addEventListener('input', () => autoResize(textarea));
+        });
+
+        // Initialize
+        console.log('PromptlyOne initialized successfully!');
+    </script>
+</body>
+</html>

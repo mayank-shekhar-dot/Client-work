@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixCraftAI - AI Image Generation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main Content */
+        .main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-content.visible {
+            opacity: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            opacity: 0.8;
+        }
+
+        .generation-form {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-loading.active {
+            display: flex;
+        }
+
+        .btn-text.loading {
+            display: none;
+        }
+
+        .mini-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Generated Image Section */
+        .image-result {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 3rem;
+            text-align: center;
+            display: none;
+        }
+
+        .image-result.visible {
+            display: block;
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .generated-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .image-info {
+            margin-bottom: 1.5rem;
+            color: #666;
+        }
+
+        .download-btn {
+            padding: 0.8rem 2rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        /* History Section */
+        .history-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .history-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .history-item {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .history-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .history-info {
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+
+        .history-prompt {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-resolution {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .generation-form {
+                padding: 1.5rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .history-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="logo">PixCraftAI</div>
+        <div class="loading-text">Loading AI Image Generation...</div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="header">
+            <h1>PixCraftAI</h1>
+            <p>Transform your imagination into stunning AI-generated images</p>
+        </div>
+
+        <div class="generation-form">
+            <div class="form-group">
+                <label for="prompt">Image Prompt</label>
+                <input type="text" id="prompt" placeholder="Describe the image you want to generate..." maxlength="500">
+            </div>
+            
+            <div class="form-group">
+                <label for="resolution">Image Resolution</label>
+               <select id="resolution">
+  <option value="1024x1024">1024 x 1024</option>
+  <option value="1152x896">1152 x 896</option>
+  <option value="1216x832">1216 x 832</option>
+  <option value="1344x768">1344 x 768</option>
+  <option value="1536x640">1536 x 640</option>
+  <option value="640x1536">640 x 1536</option>
+  <option value="768x1344">768 x 1344</option>
+  <option value="832x1216">832 x 1216</option>
+  <option value="896x1152">896 x 1152</option>
+</select>
+
+            </div>
+
+            <button class="generate-btn" id="generateBtn">
+                <span class="btn-text">Generate Image</span>
+                <div class="btn-loading">
+                    <div class="mini-spinner"></div>
+                    <span>Generating...</span>
+                </div>
+            </button>
+        </div>
+
+        <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+        <div class="image-result" id="imageResult">
+            <img class="generated-image" id="generatedImage" alt="Generated Image">
+            <div class="image-info" id="imageInfo"></div>
+            <button class="download-btn" id="downloadBtn">Download Image</button>
+        </div>
+
+        <div class="history-section">
+            <h2 class="history-title">Generation History</h2>
+            <div class="history-grid" id="historyGrid">
+                <div class="empty-history">No images generated yet. Start creating!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PixCraftAI {
+            constructor() {
+                this.history = JSON.parse(localStorage.getItem('pixcraft-history') || '[]');
+                this.currentImage = null;
+                this.init();
+            }
+
+            init() {
+                // Show loading screen for 2 seconds
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                }, 2000);
+
+                // Bind events
+                document.getElementById('generateBtn').addEventListener('click', () => this.generateImage());
+                document.getElementById('downloadBtn').addEventListener('click', () => this.downloadImage());
+                document.getElementById('prompt').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.generateImage();
+                });
+
+                // Load history
+                this.renderHistory();
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                const mainContent = document.getElementById('mainContent');
+                
+                loadingScreen.classList.add('fade-out');
+                mainContent.classList.add('visible');
+                
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }
+
+            async generateImage() {
+                const prompt = document.getElementById('prompt').value.trim();
+                const resolution = document.getElementById('resolution').value;
+                const [width, height] = resolution.split('x').map(Number);
+
+                if (!prompt) {
+                    this.showError('Please enter a prompt for image generation.');
+                    return;
+                }
+
+                this.setLoading(true);
+                this.hideError();
+
+                try {
+                    const response = await fetch('/generate-image', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            prompt: prompt,
+                            width: width,
+                            height: height
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Failed to generate image');
+                    }
+
+                    this.displayImage(data);
+                    this.addToHistory(data);
+
+                } catch (error) {
+                    console.error('Error generating image:', error);
+                    this.showError(error.message || 'Failed to generate image. Please try again.');
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            setLoading(loading) {
+                const btn = document.getElementById('generateBtn');
+                const btnText = btn.querySelector('.btn-text');
+                const btnLoading = btn.querySelector('.btn-loading');
+
+                btn.disabled = loading;
+                
+                if (loading) {
+                    btnText.classList.add('loading');
+                    btnLoading.classList.add('active');
+                } else {
+                    btnText.classList.remove('loading');
+                    btnLoading.classList.remove('active');
+                }
+            }
+
+            displayImage(data) {
+                const imageResult = document.getElementById('imageResult');
+                const generatedImage = document.getElementById('generatedImage');
+                const imageInfo = document.getElementById('imageInfo');
+
+                generatedImage.src = data.image;
+                imageInfo.innerHTML = `
+                    <strong>Prompt:</strong> ${data.prompt}<br>
+                    <strong>Resolution:</strong> ${data.resolution}
+                `;
+
+                this.currentImage = data;
+                imageResult.classList.add('visible');
+
+                // Scroll to image
+                imageResult.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            downloadImage() {
+                if (!this.currentImage) return;
+
+                const link = document.createElement('a');
+                link.href = this.currentImage.image;
+                link.download = `pixcraft-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            addToHistory(imageData) {
+                const historyItem = {
+                    ...imageData,
+                    timestamp: Date.now()
+                };
+
+                this.history.unshift(historyItem);
+                
+                // Keep only last 20 images
+                if (this.history.length > 20) {
+                    this.history = this.history.slice(0, 20);
+                }
+
+                localStorage.setItem('pixcraft-history', JSON.stringify(this.history));
+                this.renderHistory();
+            }
+
+            renderHistory() {
+                const historyGrid = document.getElementById('historyGrid');
+
+                if (this.history.length === 0) {
+                    historyGrid.innerHTML = '<div class="empty-history">No images generated yet. Start creating!</div>';
+                    return;
+                }
+
+                historyGrid.innerHTML = this.history.map(item => `
+                    <div class="history-item" onclick="app.viewHistoryImage('${item.image}', '${item.prompt}', '${item.resolution}')">
+                        <img class="history-image" src="${item.image}" alt="${item.prompt}">
+                        <div class="history-info">
+                            <div class="history-prompt" title="${item.prompt}">${item.prompt}</div>
+                            <div class="history-resolution">${item.resolution}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            viewHistoryImage(image, prompt, resolution) {
+                this.displayImage({ image, prompt, resolution });
+            }
+
+            showError(message) {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+                errorElement.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            hideError() {
+                document.getElementById('errorMessage').style.display = 'none';
+            }
+        }
+
+        // Initialize the app
+        const app = new PixCraftAI();
+    </script>
+    
+</body>
+</html>

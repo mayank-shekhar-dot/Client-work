@@ -1,0 +1,43 @@
+<svg width="800" height="400" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="quoteGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A90E2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7B68EE;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="quoteLightGradient" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:rgba(255,255,255,0.3);stop-opacity:1" />
+      <stop offset="100%" style="stop-color:rgba(255,255,255,0);stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="400" fill="url(#quoteGradient)" />
+  
+  <!-- Light overlay -->
+  <ellipse cx="400" cy="200" rx="300" ry="150" fill="url(#quoteLightGradient)" />
+  
+  <!-- Decorative quote marks -->
+  <g transform="translate(100, 80)" opacity="0.3">
+    <path d="M0,40 Q0,20 20,20 Q40,20 40,40 Q40,60 20,60 L20,80 L0,80 Z" fill="rgba(255,255,255,0.6)" />
+    <path d="M50,40 Q50,20 70,20 Q90,20 90,40 Q90,60 70,60 L70,80 L50,80 Z" fill="rgba(255,255,255,0.6)" />
+  </g>
+  
+  <g transform="translate(650, 240) rotate(180)" opacity="0.3">
+    <path d="M0,40 Q0,20 20,20 Q40,20 40,40 Q40,60 20,60 L20,80 L0,80 Z" fill="rgba(255,255,255,0.6)" />
+    <path d="M50,40 Q50,20 70,20 Q90,20 90,40 Q90,60 70,60 L70,80 L50,80 Z" fill="rgba(255,255,255,0.6)" />
+  </g>
+  
+  <!-- Inspirational sparkles -->
+  <g opacity="0.4">
+    <star cx="200" cy="150" r1="8" r2="4" fill="rgba(255,255,255,0.8)" />
+    <star cx="600" cy="120" r1="6" r2="3" fill="rgba(255,255,255,0.8)" />
+    <star cx="150" cy="280" r1="5" r2="2.5" fill="rgba(255,255,255,0.8)" />
+    <star cx="650" cy="300" r1="7" r2="3.5" fill="rgba(255,255,255,0.8)" />
+  </g>
+  
+  <!-- Subtle pattern overlay -->
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="40" height="40">
+    <circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)" />
+  </pattern>
+  <rect width="800" height="400" fill="url(#dots)" />
+</svg>

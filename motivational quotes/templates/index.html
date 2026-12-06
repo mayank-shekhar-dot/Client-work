@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motivation Hub - Daily Inspiration & Personal Growth</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js for progress tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #7B68EE;
+            --accent-color: #FF6B9D;
+            --success-color: #28A745;
+            --warning-color: #FFC107;
+            --dark-bg: #1a1a1a;
+            --dark-surface: #2d2d2d;
+            --light-bg: #f8f9fa;
+            --light-surface: #ffffff;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            transition: var(--transition);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Light Theme */
+        body.light-theme {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #e3f2fd 100%);
+            color: var(--text-dark);
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e1e2e 100%);
+            color: var(--text-light);
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .dark-theme .navbar {
+            background: rgba(45, 45, 45, 0.95) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            background: url('/static/assets/hero-bg.svg') center/cover;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            transition: var(--transition);
+        }
+
+        .dark-theme .card {
+            background: rgba(45, 45, 45, 0.9);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .quote-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .quote-text {
+            font-size: 1.5rem;
+            font-style: italic;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .quote-author {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .journal-entry {
+            border: 1px solid #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .dark-theme .journal-entry {
+            background: rgba(45, 45, 45, 0.8);
+            border-color: #555;
+        }
+
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success-color) 0deg, #e0e0e0 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .progress-circle::before {
+            content: '';
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--light-surface);
+            position: absolute;
+        }
+
+        .dark-theme .progress-circle::before {
+            background: var(--dark-surface);
+        }
+
+        .progress-text {
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .challenge-card {
+            border-left: 4px solid var(--accent-color);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .badge-earned {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--warning-color), #ff9800);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 0.2rem;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .dark-theme .chat-container {
+            background: rgba(45, 45, 45, 0.9);
+            border-color: #555;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: #f1f3f4;
+            color: var(--text-dark);
+        }
+
+        .dark-theme .message.ai {
+            background: #3a3a3a;
+            color: var(--text-light);
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .mood-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #dee2e6;
+            background: transparent;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mood-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .audio-player {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .habit-tracker {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .habit-day {
+            aspect-ratio: 1;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .habit-day.completed {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+        }
+
+        .swipeable-quote {
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .quote-text {
+                font-size: 1.2rem;
+            }
+            
+            .category-filter {
+                justify-content: center;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#home">
+                <i class="fas fa-heart text-primary me-2"></i>Motivation Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#quotes">Quotes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#media">Media</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tracker">Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#challenges">Challenges</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#community">Community</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#ai-coach">AI Coach</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <div class="hero-content fade-in">
+                <h1 class="hero-title">Transform Your Mindset</h1>
+                <p class="lead mb-4">Daily inspiration, personal growth, and AI-powered motivation to fuel your journey</p>
+                <p>CHATBOT feature coming soon!</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-primary btn-lg" onclick="scrollToSection('quotes')">
+                        <i class="fas fa-quote-left me-2"></i>Get Inspired
+                    </button>
+                    <button class="btn btn-outline-primary btn-lg" onclick="scrollToSection('ai-coach')">
+                        <i class="fas fa-robot me-2"></i>AI Coach
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Quote Section -->
+    <section id="quotes" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Daily Motivation</h2>
+                <p class="lead">Start your day with inspiration</p>
+            </div>
+
+            <!-- Daily Quote Card -->
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card quote-card swipeable-quote" id="daily-quote-card">
+                        <div id="daily-quote-content">
+                            <div class="loading-spinner mb-3"></div>
+                            <p>Loading today's inspiration...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="text-center mb-4">
+                <div class="category-filter justify-content-center">
+                    <button class="category-btn active" data-category="general">All</button>
+                    <button class="category-btn" data-category="fitness">Fitness</button>
+                    <button class="category-btn" data-category="self-growth">Self Growth</button>
+                    <button class="category-btn" data-category="student">Student Life</button>
+                    <button class="category-btn" data-category="career">Career</button>
+                    <button class="category-btn" data-category="mindset">Mindset</button>
+                    <button class="category-btn" data-category="health">Health</button>
+                    <button class="category-btn" data-category="success">Success</button>
+                    <button class="category-btn" data-category="confidence">Confidence</button>
+                </div>
+            </div>
+
+            <!-- Random Quote Generator -->
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <button class="btn btn-primary btn-lg mb-4" onclick="generateRandomQuote()">
+                        <i class="fas fa-random me-2"></i>Get Random Quote
+                    </button>
+                    <div class="card" id="random-quote-card" style="display: none;">
+                        <div class="card-body" id="random-quote-content">
+                            <!-- Random quote content will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Quote Form -->
+            <div class="row mt-5">
+                <div class="col-lg-6 mx-auto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Submit Your Quote</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="quote-submit-form">
+                                <div class="mb-3">
+                                    <textarea class="form-control" id="user-quote" rows="3" 
+                                              placeholder="Share your motivational quote..."></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="quote-author" 
+                                           placeholder="Author (optional)">
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Quote
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Media Section -->
+    <section id="media" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Motivational Media</h2>
+                <p class="lead">Videos, podcasts, and ambient sounds to boost your energy</p>
+            </div>
+
+            <div class="row">
+                <!-- Video Section -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-play-circle me-2"></i>Motivational Videos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="ratio ratio-16x9 mb-3">
+                                <iframe src="https://www.youtube.com/embed/ZXsQAXx_ao0" 
+                                        title="Motivational Video" allowfullscreen></iframe>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" onclick="loadVideo('success')">Success Stories</button>
+                                <button class="btn btn-outline-primary" onclick="loadVideo('mindset')">Mindset Training</button>
+                                <button class="btn btn-outline-primary" onclick="loadVideo('wellness')">Wellness & Health</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Section -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-headphones me-2"></i>Audio & Podcasts</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="audio-player mb-3">
+                                <h6>🎵 Focus Sounds</h6>
+                                <audio controls class="w-100">
+                                    <source src="https://www.soundjay.com/misc/sounds/rain-01.wav" type="audio/wav">
+                                    Your browser does not support the audio element.
+                                </audio>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-success" onclick="playAmbientSound('rain')">
+                                    <i class="fas fa-cloud-rain me-2"></i>Rain Sounds
+                                </button>
+                                <button class="btn btn-outline-success" onclick="playAmbientSound('forest')">
+                                    <i class="fas fa-tree me-2"></i>Forest Ambience
+                                </button>
+                                <button class="btn btn-outline-success" onclick="playAmbientSound('ocean')">
+                                    <i class="fas fa-water me-2"></i>Ocean Waves
+                                </button>
+                                <button class="btn btn-outline-success" onclick="playAmbientSound('focus')">
+                                    <i class="fas fa-brain me-2"></i>Focus Music
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Personal Tracker Section -->
+    <section id="tracker" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Personal Tracker</h2>
+                <p class="lead">Track your journey, record your thoughts, and build positive habits</p>
+            </div>
+
+            <div class="row">
+                <!-- Mood Tracker -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-smile me-2"></i>Daily Mood</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mood-selector">
+                                <button class="mood-btn" data-mood="happy">😊</button>
+                                <button class="mood-btn" data-mood="neutral">😐</button>
+                                <button class="mood-btn" data-mood="sad">😔</button>
+                                <button class="mood-btn" data-mood="excited">🤩</button>
+                                <button class="mood-btn" data-mood="stressed">😰</button>
+                            </div>
+                            <div class="text-center mt-3">
+                                <div class="progress-circle" id="mood-progress">
+                                    <div class="progress-text" id="mood-streak">0</div>
+                                </div>
+                                <small class="text-muted d-block mt-2">Day Streak</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Journal -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-book me-2"></i>Personal Journal</h5>
+                            <button class="btn btn-sm btn-primary" onclick="addJournalEntry()">
+                                <i class="fas fa-plus me-1"></i>New Entry
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="journal-form" style="display: none;" class="mb-3">
+                                <div class="mb-2">
+                                    <textarea class="form-control" id="journal-text" rows="3" 
+                                              placeholder="How are you feeling today? What are you grateful for?"></textarea>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-success btn-sm" onclick="saveJournalEntry()">Save</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="cancelJournalEntry()">Cancel</button>
+                                </div>
+                            </div>
+                            <div id="journal-entries" class="overflow-auto" style="max-height: 300px;">
+                                <!-- Journal entries will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habit Tracker -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Habit Tracker</h5>
+                            <button class="btn btn-sm btn-primary" onclick="addNewHabit()">
+                                <i class="fas fa-plus me-1"></i>Add Habit
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="habits-container">
+                                <!-- Habits will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenge Zone -->
+    <section id="challenges" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Challenge Zone</h2>
+                <p class="lead">Take on 7-day and 30-day challenges to build better habits</p>
+            </div>
+
+            <div class="row" id="challenges-container">
+                <!-- Challenge cards will be loaded here -->
+            </div>
+
+            <!-- Add Custom Challenge -->
+            <div class="row mt-4">
+                <div class="col-lg-6 mx-auto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Create Custom Challenge</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="custom-challenge-form">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="challenge-name" 
+                                           placeholder="Challenge name (e.g., '10 Minutes Reading Daily')">
+                                </div>
+                                <div class="mb-3">
+                                    <select class="form-select" id="challenge-duration">
+                                        <option value="7">7 Days</option>
+                                        <option value="14">14 Days</option>
+                                        <option value="30">30 Days</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-rocket me-2"></i>Start Challenge
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section id="community" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Community</h2>
+                <p class="lead">Share your wins, inspire others, and get motivated by the community</p>
+            </div>
+
+            <div class="row">
+                <!-- Post Share Form -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-share-alt me-2"></i>Share Your Win</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="community-post-form">
+                                <div class="mb-3">
+                                    <textarea class="form-control" id="post-content" rows="4" 
+                                              placeholder="Share your motivational story or daily win..."></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <select class="form-select" id="post-category">
+                                        <option value="win">Daily Win</option>
+                                        <option value="story">Motivational Story</option>
+                                        <option value="tip">Success Tip</option>
+                                        <option value="gratitude">Gratitude</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Share Post
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Feed -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Community Feed</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="community-feed" class="overflow-auto" style="max-height: 400px;">
+                                <!-- Community posts will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Coach Section -->
+    <section id="ai-coach" class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">AI Motivation Coach</h2>
+                <p class="lead">Get personalized advice and support from your AI coach</p>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-robot me-2"></i>Chat with Your Coach</h5>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearChat()">
+                                <i class="fas fa-trash me-1"></i>Clear
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Mood Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Current Mood:</label>
+                                <div class="mood-selector">
+                                    <button class="mood-btn" data-ai-mood="happy">😊 Happy</button>
+                                    <button class="mood-btn" data-ai-mood="sad">😔 Sad</button>
+                                    <button class="mood-btn" data-ai-mood="stressed">😰 Stressed</button>
+                                    <button class="mood-btn active" data-ai-mood="neutral">😐 Neutral</button>
+                                    <button class="mood-btn" data-ai-mood="motivated">🚀 Motivated</button>
+                                </div>
+                            </div>
+
+                            <!-- Chat Container -->
+                            <div class="chat-container" id="ai-chat-container">
+                                <div class="message ai">
+                                    <strong>AI Coach:</strong> Hello! I'm here to support and motivate you. How are you feeling today, and what would you like to work on?
+                                </div>
+                            </div>
+
+                            <!-- Chat Input -->
+                            <div class="mt-3">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="ai-chat-input" 
+                                           placeholder="Type your message...">
+                                    <button class="btn btn-primary" onclick="sendMessageToAI()">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Suggestions -->
+                            <div class="mt-3">
+                                <small class="text-muted d-block mb-2">Quick suggestions:</small>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="sendQuickMessage('I need motivation')">
+                                        Need motivation
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="sendQuickMessage('Feeling overwhelmed')">
+                                        Feeling overwhelmed
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="sendQuickMessage('Set goals')">
+                                        Help with goals
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="sendQuickMessage('Build habits')">
+                                        Build habits
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Export & Share Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4 fw-bold mb-3">Export & Share</h2>
+                <p class="lead">Create wallpapers, export quotes, and share your progress</p>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-image fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Create Wallpaper</h5>
+                            <p class="card-text">Turn your favorite quotes into beautiful wallpapers</p>
+                            <button class="btn btn-primary" onclick="createWallpaper()">
+                                <i class="fas fa-magic me-2"></i>Create
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-download fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Export Data</h5>
+                            <p class="card-text">Download your journal entries and progress data</p>
+                            <button class="btn btn-success" onclick="exportData()">
+                                <i class="fas fa-file-export me-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="fas fa-share fa-3x text-info mb-3"></i>
+                            <h5 class="card-title">Share Progress</h5>
+                            <p class="card-text">Share your achievements on social media</p>
+                            <button class="btn btn-info" onclick="shareProgress()">
+                                <i class="fas fa-share-alt me-2"></i>Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 bg-dark text-white text-center">
+        <div class="container">
+            <p class="mb-2">&copy; 2024 Motivation Hub. Built with ❤️ to inspire and motivate.</p>
+            <p class="mb-0">
+                <small>Your data is stored locally on your device. No account required.</small>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let currentTheme = 'light';
+        let currentMood = 'neutral';
+        let aiMood = 'neutral';
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        // Initialize app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            loadTheme();
+            loadDailyQuote();
+            loadJournalEntries();
+            loadHabits();
+            loadChallenges();
+            loadCommunityFeed();
+            setupEventListeners();
+            setupNotifications();
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (currentTheme === 'light') {
+                body.className = 'dark-theme';
+                themeIcon.className = 'fas fa-sun';
+                currentTheme = 'dark';
+            } else {
+                body.className = 'light-theme';
+                themeIcon.className = 'fas fa-moon';
+                currentTheme = 'light';
+            }
+            
+            localStorage.setItem('theme', currentTheme);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            currentTheme = savedTheme;
+            document.body.className = savedTheme + '-theme';
+            document.getElementById('theme-icon').className = savedTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // Quote Management
+        async function loadDailyQuote() {
+            try {
+                const response = await fetch('/api/quote/daily');
+                const data = await response.json();
+                
+                const quoteContent = document.getElementById('daily-quote-content');
+                quoteContent.innerHTML = `
+                    <blockquote class="quote-text">"${data.text}"</blockquote>
+                    <p class="quote-author">— ${data.author}</p>
+                    <small class="d-block mt-2 opacity-75">Theme: ${data.theme}</small>
+                `;
+            } catch (error) {
+                console.error('Error loading daily quote:', error);
+                const quoteContent = document.getElementById('daily-quote-content');
+                quoteContent.innerHTML = `
+                    <blockquote class="quote-text">"Today is a new beginning. Make it count!"</blockquote>
+                    <p class="quote-author">— Anonymous</p>
+                `;
+            }
+        }
+
+        async function generateRandomQuote() {
+            const activeCategory = document.querySelector('.category-btn.active').dataset.category;
+            const category = activeCategory === 'general' ? 'general' : activeCategory;
+            
+            try {
+                const response = await fetch(`/api/quote/random?category=${category}`);
+                const data = await response.json();
+                
+                const quoteCard = document.getElementById('random-quote-card');
+                const quoteContent = document.getElementById('random-quote-content');
+                
+                quoteContent.innerHTML = `
+                    <blockquote class="blockquote">
+                        <p class="mb-3">"${data.text}"</p>
+                        <footer class="blockquote-footer">${data.author}</footer>
+                    </blockquote>
+                    <div class="mt-3">
+                        <span class="badge bg-primary">${data.category}</span>
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="saveQuoteToFavorites('${data.text}', '${data.author}')">
+                                <i class="fas fa-heart me-1"></i>Save
+                            </button>
+                            <button class="btn btn-sm btn-outline-success" onclick="shareQuote('${data.text}', '${data.author}')">
+                                <i class="fas fa-share me-1"></i>Share
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                quoteCard.style.display = 'block';
+                quoteCard.classList.add('fade-in');
+            } catch (error) {
+                console.error('Error generating random quote:', error);
+                showNotification('Failed to generate quote. Please try again.', 'error');
+            }
+        }
+
+        // Personal Tracker Functions
+        function addJournalEntry() {
+            document.getElementById('journal-form').style.display = 'block';
+            document.getElementById('journal-text').focus();
+        }
+
+        function saveJournalEntry() {
+            const text = document.getElementById('journal-text').value.trim();
+            if (!text) return;
+
+            const entry = {
+                id: Date.now(),
+                text: text,
+                date: new Date().toISOString(),
+                mood: currentMood
+            };
+
+            let entries = JSON.parse(localStorage.getItem('journalEntries') || '[]');
+            entries.unshift(entry);
+            localStorage.setItem('journalEntries', JSON.stringify(entries));
+
+            document.getElementById('journal-text').value = '';
+            document.getElementById('journal-form').style.display = 'none';
+            loadJournalEntries();
+            showNotification('Journal entry saved!', 'success');
+        }
+
+        function cancelJournalEntry() {
+            document.getElementById('journal-text').value = '';
+            document.getElementById('journal-form').style.display = 'none';
+        }
+
+        function loadJournalEntries() {
+            const entries = JSON.parse(localStorage.getItem('journalEntries') || '[]');
+            const container = document.getElementById('journal-entries');
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No journal entries yet. Start writing!</p>';
+                return;
+            }
+
+            container.innerHTML = entries.slice(0, 10).map(entry => `
+                <div class="journal-entry">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <small class="text-muted">${new Date(entry.date).toLocaleDateString()}</small>
+                        <span class="badge bg-secondary">${getMoodEmoji(entry.mood)}</span>
+                    </div>
+                    <p class="mb-0">${entry.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function getMoodEmoji(mood) {
+            const moods = {
+                happy: '😊',
+                neutral: '😐',
+                sad: '😔',
+                excited: '🤩',
+                stressed: '😰'
+            };
+            return moods[mood] || '😐';
+        }
+
+        // Habit Tracker Functions
+        function loadHabits() {
+            const habits = JSON.parse(localStorage.getItem('habits') || '[]');
+            const container = document.getElementById('habits-container');
+            
+            if (habits.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                        <p>No habits tracked yet. Start building positive habits!</p>
+                        <button class="btn btn-primary" onclick="addNewHabit()">Add Your First Habit</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = habits.map(habit => `
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">${habit.name}</h6>
+                        <small class="text-muted">${habit.streak} day streak</small>
+                    </div>
+                    <div class="habit-tracker" data-habit-id="${habit.id}">
+                        ${generateWeekView(habit)}
+                    </div>
+                </div>
+            `).join('');
+            
+            setupHabitClickHandlers();
+        }
+
+        function addNewHabit() {
+            const name = prompt('Enter habit name (e.g., "Read 10 minutes daily"):');
+            if (!name) return;
+
+            const habit = {
+                id: Date.now(),
+                name: name,
+                streak: 0,
+                completions: {}
+            };
+
+            let habits = JSON.parse(localStorage.getItem('habits') || '[]');
+            habits.push(habit);
+            localStorage.setItem('habits', JSON.stringify(habits));
+            loadHabits();
+            showNotification('New habit added!', 'success');
+        }
+
+        function generateWeekView(habit) {
+            const today = new Date();
+            const weekView = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const isCompleted = habit.completions[dateStr];
+                const isToday = i === 0;
+                
+                weekView.push(`
+                    <div class="habit-day ${isCompleted ? 'completed' : ''} ${isToday ? 'border-primary' : ''}" 
+                         data-date="${dateStr}">
+                        ${date.getDate()}
+                    </div>
+                `);
+            }
+            
+            return weekView.join('');
+        }
+
+        function setupHabitClickHandlers() {
+            document.querySelectorAll('.habit-day').forEach(day => {
+                day.addEventListener('click', function() {
+                    const habitId = this.closest('.habit-tracker').dataset.habitId;
+                    const date = this.dataset.date;
+                    toggleHabitCompletion(habitId, date, this);
+                });
+            });
+        }
+
+        function toggleHabitCompletion(habitId, date, element) {
+            let habits = JSON.parse(localStorage.getItem('habits') || '[]');
+            const habit = habits.find(h => h.id == habitId);
+            
+            if (habit.completions[date]) {
+                delete habit.completions[date];
+                element.classList.remove('completed');
+                habit.streak = Math.max(0, habit.streak - 1);
+            } else {
+                habit.completions[date] = true;
+                element.classList.add('completed');
+                habit.streak += 1;
+            }
+            
+            localStorage.setItem('habits', JSON.stringify(habits));
+            loadHabits();
+        }
+
+        // Challenge Functions
+        function loadChallenges() {
+            const challenges = JSON.parse(localStorage.getItem('challenges') || '[]');
+            const container = document.getElementById('challenges-container');
+            
+            // Default challenges if none exist
+            if (challenges.length === 0) {
+                const defaultChallenges = [
+                    { id: 1, name: 'No Complaining Challenge', duration: 7, description: 'Avoid complaining for 7 days', progress: 0, startDate: null },
+                    { id: 2, name: 'Morning Routine', duration: 21, description: 'Follow a consistent morning routine', progress: 0, startDate: null },
+                    { id: 3, name: 'Gratitude Journal', duration: 30, description: 'Write 3 things you\'re grateful for daily', progress: 0, startDate: null },
+                    { id: 4, name: 'Daily Exercise', duration: 14, description: 'Exercise for at least 20 minutes daily', progress: 0, startDate: null }
+                ];
+                localStorage.setItem('challenges', JSON.stringify(defaultChallenges));
+                loadChallenges();
+                return;
+            }
+
+            container.innerHTML = challenges.map(challenge => {
+                const progressPercent = Math.round((challenge.progress / challenge.duration) * 100);
+                const isActive = challenge.startDate !== null;
+                const daysLeft = isActive ? Math.max(0, challenge.duration - challenge.progress) : challenge.duration;
+                
+                return `
+                    <div class="col-lg-6 mb-4">
+                        <div class="card challenge-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title">${challenge.name}</h5>
+                                        <p class="card-text text-muted">${challenge.description}</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="progress-circle" style="background: conic-gradient(var(--success-color) ${progressPercent * 3.6}deg, #e0e0e0 0deg);">
+                                            <div class="progress-text">${challenge.progress}/${challenge.duration}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="progress mb-3">
+                                    <div class="progress-bar" style="width: ${progressPercent}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">${daysLeft} days ${isActive ? 'remaining' : 'to complete'}</small>
+                                    <div>
+                                        ${isActive ? 
+                                            `<button class="btn btn-success btn-sm me-2" onclick="markChallengeDay(${challenge.id})">
+                                                <i class="fas fa-check me-1"></i>Complete Today
+                                            </button>` :
+                                            `<button class="btn btn-primary btn-sm" onclick="startChallenge(${challenge.id})">
+                                                <i class="fas fa-play me-1"></i>Start Challenge
+                                            </button>`
+                                        }
+                                    </div>
+                                </div>
+                                ${challenge.progress === challenge.duration ? 
+                                    '<div class="badge-earned mt-2">🏆 Challenge Completed!</div>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startChallenge(challengeId) {
+            let challenges = JSON.parse(localStorage.getItem('challenges') || '[]');
+            const challenge = challenges.find(c => c.id === challengeId);
+            
+            challenge.startDate = new Date().toISOString();
+            challenge.progress = 0;
+            
+            localStorage.setItem('challenges', JSON.stringify(challenges));
+            loadChallenges();
+            showNotification(`${challenge.name} started! You've got this! 💪`, 'success');
+        }
+
+        function markChallengeDay(challengeId) {
+            let challenges = JSON.parse(localStorage.getItem('challenges') || '[]');
+            const challenge = challenges.find(c => c.id === challengeId);
+            
+            challenge.progress = Math.min(challenge.progress + 1, challenge.duration);
+            
+            localStorage.setItem('challenges', JSON.stringify(challenges));
+            loadChallenges();
+            
+            if (challenge.progress === challenge.duration) {
+                showNotification(`🎉 Congratulations! You completed the ${challenge.name}!`, 'success');
+            } else {
+                showNotification('Great job! Keep the momentum going! 🚀', 'success');
+            }
+        }
+
+        // Community Functions
+        function loadCommunityFeed() {
+            const posts = JSON.parse(localStorage.getItem('communityPosts') || '[]');
+            const feed = document.getElementById('community-feed');
+            
+            if (posts.length === 0) {
+                feed.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <p>No posts yet. Be the first to share your story!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            feed.innerHTML = posts.slice(0, 10).map(post => `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary">${post.category}</span>
+                            <small class="text-muted">${new Date(post.date).toLocaleDateString()}</small>
+                        </div>
+                        <p class="card-text">${post.content}</p>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-danger" onclick="likePost(${post.id})">
+                                <i class="fas fa-heart me-1"></i>${post.likes || 0}
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="sharePost(${post.id})">
+                                <i class="fas fa-share me-1"></i>Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // AI Chat Functions
+        async function sendMessageToAI() {
+            const input = document.getElementById('ai-chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessageToChat('user', message);
+            input.value = '';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, mood: aiMood })
+                });
+
+                const data = await response.json();
+                addMessageToChat('ai', data.response, data.suggestions);
+            } catch (error) {
+                console.error('Error in AI chat:', error);
+                addMessageToChat('ai', 'I apologize, but I\'m having trouble connecting right now. Remember that you have the strength to overcome any challenge! 💪');
+            }
+        }
+
+        function addMessageToChat(sender, message, suggestions = []) {
+            const chatContainer = document.getElementById('ai-chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            let content = `<strong>${sender === 'user' ? 'You' : 'AI Coach'}:</strong> ${message}`;
+            
+            if (suggestions && suggestions.length > 0) {
+                content += '<div class="mt-2">';
+                content += '<small class="d-block text-light mb-1">Suggestions:</small>';
+                content += suggestions.map(s => `<small class="d-block">• ${s}</small>`).join('');
+                content += '</div>';
+            }
+            
+            messageDiv.innerHTML = content;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('ai-chat-input').value = message;
+            sendMessageToAI();
+        }
+
+        function clearChat() {
+            const chatContainer = document.getElementById('ai-chat-container');
+            chatContainer.innerHTML = `
+                <div class="message ai">
+                    <strong>AI Coach:</strong> Hello! I'm here to support and motivate you. How are you feeling today, and what would you like to work on?
+                </div>
+            `;
+        }
+
+        // Export and Share Functions
+        function createWallpaper() {
+            // This would typically generate a wallpaper with the current quote
+            showNotification('Wallpaper feature coming soon! 🎨', 'info');
+        }
+
+        function exportData() {
+            const data = {
+                journalEntries: JSON.parse(localStorage.getItem('journalEntries') || '[]'),
+                habits: JSON.parse(localStorage.getItem('habits') || '[]'),
+                challenges: JSON.parse(localStorage.getItem('challenges') || '[]'),
+                communityPosts: JSON.parse(localStorage.getItem('communityPosts') || '[]'),
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `motivation-hub-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully! 📁', 'success');
+        }
+
+        function shareProgress() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Motivation Hub Progress',
+                    text: 'Check out my personal growth journey on Motivation Hub!',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                const text = 'Check out my personal growth journey on Motivation Hub! ' + window.location.href;
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('Link copied to clipboard! 📋', 'success');
+                });
+            }
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Category filter buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Mood selectors
+            document.querySelectorAll('[data-mood]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMood = this.dataset.mood;
+                });
+            });
+
+            // AI mood selectors
+            document.querySelectorAll('[data-ai-mood]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-ai-mood]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    aiMood = this.dataset.aiMood;
+                });
+            });
+
+            // Form submissions
+            document.getElementById('quote-submit-form').addEventListener('submit', handleQuoteSubmit);
+            document.getElementById('custom-challenge-form').addEventListener('submit', handleCustomChallenge);
+            document.getElementById('community-post-form').addEventListener('submit', handleCommunityPost);
+
+            // Enter key for AI chat
+            document.getElementById('ai-chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessageToAI();
+                }
+            });
+
+            // Touch gestures for swipeable quotes
+            setupSwipeGestures();
+        }
+
+        // Form Handlers
+        function handleQuoteSubmit(e) {
+            e.preventDefault();
+            const text = document.getElementById('user-quote').value.trim();
+            const author = document.getElementById('quote-author').value.trim() || 'Anonymous';
+            
+            if (!text) return;
+
+            // Moderate content before saving
+            moderateAndSaveQuote(text, author);
+        }
+
+        async function moderateAndSaveQuote(text, author) {
+            try {
+                const response = await fetch('/api/moderate/content', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: text })
+                });
+
+                const moderation = await response.json();
+                
+                if (moderation.approved) {
+                    const quote = { text, author, date: new Date().toISOString(), id: Date.now() };
+                    let userQuotes = JSON.parse(localStorage.getItem('userQuotes') || '[]');
+                    userQuotes.unshift(quote);
+                    localStorage.setItem('userQuotes', JSON.stringify(userQuotes));
+                    
+                    document.getElementById('user-quote').value = '';
+                    document.getElementById('quote-author').value = '';
+                    showNotification('Quote submitted successfully! 🎉', 'success');
+                } else {
+                    showNotification('Please review your quote: ' + moderation.reason, 'warning');
+                }
+            } catch (error) {
+                console.error('Error moderating quote:', error);
+                showNotification('Quote submitted! It will be reviewed before publishing.', 'info');
+            }
+        }
+
+        function handleCustomChallenge(e) {
+            e.preventDefault();
+            const name = document.getElementById('challenge-name').value.trim();
+            const duration = parseInt(document.getElementById('challenge-duration').value);
+            
+            if (!name) return;
+
+            const challenge = {
+                id: Date.now(),
+                name,
+                duration,
+                description: `Custom ${duration}-day challenge`,
+                progress: 0,
+                startDate: null
+            };
+
+            let challenges = JSON.parse(localStorage.getItem('challenges') || '[]');
+            challenges.push(challenge);
+            localStorage.setItem('challenges', JSON.stringify(challenges));
+            
+            document.getElementById('challenge-name').value = '';
+            loadChallenges();
+            showNotification('Custom challenge created! 🚀', 'success');
+        }
+
+        function handleCommunityPost(e) {
+            e.preventDefault();
+            const content = document.getElementById('post-content').value.trim();
+            const category = document.getElementById('post-category').value;
+            
+            if (!content) return;
+
+            const post = {
+                id: Date.now(),
+                content,
+                category,
+                date: new Date().toISOString(),
+                likes: 0
+            };
+
+            let posts = JSON.parse(localStorage.getItem('communityPosts') || '[]');
+            posts.unshift(post);
+            localStorage.setItem('communityPosts', JSON.stringify(posts));
+            
+            document.getElementById('post-content').value = '';
+            loadCommunityFeed();
+            showNotification('Post shared with the community! 🎉', 'success');
+        }
+
+        // Utility Functions
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+            notification.style.cssText = 'top: 80px; right: 20px; z-index: 9999; opacity: 0; transition: opacity 0.3s;';
+            notification.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Fade in
+            setTimeout(() => notification.style.opacity = '1', 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Setup notifications
+        function setupNotifications() {
+            if ('Notification' in window && 'serviceWorker' in navigator) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        // Schedule daily quote notification
+                        scheduleDailyNotification();
+                    }
+                });
+            }
+        }
+
+        function scheduleDailyNotification() {
+            // This would typically use a service worker for persistent notifications
+            // For now, we'll just show a browser notification if the page is open
+            const now = new Date();
+            const notification_time = new Date();
+            notification_time.setHours(9, 0, 0, 0); // 9 AM daily
+            
+            if (notification_time <= now) {
+                notification_time.setDate(notification_time.getDate() + 1);
+            }
+            
+            const timeUntilNotification = notification_time.getTime() - now.getTime();
+            
+            setTimeout(() => {
+                if (document.visibilityState === 'visible') {
+                    new Notification('Motivation Hub', {
+                        body: 'Start your day with inspiration! Check out today\'s motivational quote.',
+                        icon: '/static/assets/icon.png'
+                    });
+                }
+                scheduleDailyNotification(); // Schedule next day
+            }, timeUntilNotification);
+        }
+
+        // Swipe gestures for quotes
+        function setupSwipeGestures() {
+            const quoteCard = document.getElementById('daily-quote-card');
+            
+            quoteCard.addEventListener('touchstart', function(e) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            });
+            
+            quoteCard.addEventListener('touchend', function(e) {
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                
+                const deltaX = touchEndX - touchStartX;
+                const deltaY = touchEndY - touchStartY;
+                
+                // Check if horizontal swipe is more significant than vertical
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                    if (deltaX > 0) {
+                        // Swipe right - load previous quote or random quote
+                        generateRandomQuote();
+                    } else {
+                        // Swipe left - load next quote or random quote
+                        generateRandomQuote();
+                    }
+                }
+            });
+        }
+
+        // Additional helper functions
+        function saveQuoteToFavorites(text, author) {
+            const quote = { text, author, date: new Date().toISOString(), id: Date.now() };
+            let favorites = JSON.parse(localStorage.getItem('favoriteQuotes') || '[]');
+            favorites.unshift(quote);
+            localStorage.setItem('favoriteQuotes', JSON.stringify(favorites));
+            showNotification('Quote saved to favorites! ❤️', 'success');
+        }
+
+        function shareQuote(text, author) {
+            const shareText = `"${text}" - ${author}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Motivational Quote',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Quote copied to clipboard! 📋', 'success');
+                });
+            }
+        }
+
+        function likePost(postId) {
+            let posts = JSON.parse(localStorage.getItem('communityPosts') || '[]');
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.likes = (post.likes || 0) + 1;
+                localStorage.setItem('communityPosts', JSON.stringify(posts));
+                loadCommunityFeed();
+            }
+        }
+
+        function sharePost(postId) {
+            let posts = JSON.parse(localStorage.getItem('communityPosts') || '[]');
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                const shareText = `Check out this motivational post: "${post.content}"`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Motivation Hub Post', text: shareText });
+                } else {
+                    navigator.clipboard.writeText(shareText).then(() => {
+                        showNotification('Post copied to clipboard! 📋', 'success');
+                    });
+                }
+            }
+        }
+
+        // Media functions
+        function loadVideo(category) {
+            const videos = {
+                success: 'ZXsQAXx_ao0',
+                mindset: 'Lp7E973zozc',
+                wellness: 'inpok4MKVLM'
+            };
+            
+            const videoFrame = document.querySelector('iframe');
+            if (videos[category]) {
+                videoFrame.src = `https://www.youtube.com/embed/${videos[category]}`;
+                showNotification(`Loading ${category} video...`, 'info');
+            }
+        }
+
+        function playAmbientSound(type) {
+            // This would typically connect to ambient sound APIs or local files
+            showNotification(`Playing ${type} sounds... 🎵`, 'info');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptForgeX - AI Prompt Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-html.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css" rel="stylesheet" id="prism-theme">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: inherit;
+        }
+        
+        .code-block {
+            border-radius: 0.375rem;
+            overflow: hidden;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .code-container:hover .copy-button {
+            opacity: 1;
+        }
+        
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .split-view {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .loading {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">PromptForgeX</h1>
+                        <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">AI Prompt Interface</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Theme Toggle -->
+                        <button id="theme-toggle" class="p-2 rounded-md bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                            <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                            </svg>
+                            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Fullscreen Toggle -->
+                        <button id="fullscreen-toggle" class="p-2 rounded-md bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Layout Toggle -->
+                        <button id="layout-toggle" class="p-2 rounded-md bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div id="main-container" class="space-y-6">
+                <!-- Mode Selection -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center space-x-4">
+                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Mode:</label>
+                            <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                                <button id="chat-mode" class="px-4 py-2 text-sm font-medium rounded-md transition-colors bg-blue-500 text-white">
+                                    Chat Mode
+                                </button>
+                                <button id="code-mode" class="px-4 py-2 text-sm font-medium rounded-md transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600">
+                                    Code Mode
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Persona:</label>
+                            <select id="persona-select" class="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="default">Default</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="coder">Coder</option>
+                                <option value="interviewer">Interviewer</option>
+                                <option value="teacher">Teacher</option>
+                                <option value="analyst">Analyst</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Prompt Tags -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Quick Tags:</label>
+                        <div class="flex flex-wrap gap-2" id="prompt-tags">
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="email">Email</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="seo">SEO</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="translate">Translate</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="summarize">Summarize</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="debug">Debug</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="explain">Explain</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="review">Review</button>
+                            <button class="tag-btn px-3 py-1 text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600" data-tag="brainstorm">Brainstorm</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split View Container -->
+                <div id="split-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Prompt Input -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Prompt Input</h2>
+                            <div class="flex space-x-2">
+                                <button id="clear-input" class="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600">Clear</button>
+                            </div>
+                        </div>
+                        
+                        <textarea id="prompt-input" 
+                                  class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white" 
+                                  placeholder="Enter your prompt here..."></textarea>
+                        
+                        <div class="flex justify-between items-center mt-4">
+                            <div class="flex space-x-2">
+                                <button id="submit-prompt" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                    </svg>
+                                    Run Prompt
+                                </button>
+                                <button id="chain-prompt" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors hidden">
+                                    Chain Output
+                                </button>
+                            </div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">
+                                <span id="current-model">mistralai/Mixtral-8x7B-Instruct-v0.1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Display -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Output</h2>
+                            <div class="flex space-x-2">
+                                <button id="copy-output" class="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 hidden">Copy</button>
+                            </div>
+                        </div>
+                        
+                        <div id="output-container" class="min-h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700">
+                            <div class="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
+                                <div class="text-center">
+                                    <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    <p>Output will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global state
+        let currentMode = 'chat';
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        let isFullscreen = false;
+        let isSplitView = true;
+        let lastResponse = '';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            initializeEventListeners();
+            updateCurrentModel();
+        });
+
+        // Theme management
+        function initializeTheme() {
+            if (currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('prism-theme').href = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('prism-theme').href = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css';
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', currentTheme);
+            initializeTheme();
+        }
+
+        // Event listeners
+        function initializeEventListeners() {
+            // Theme toggle
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+            // Mode selection
+            document.getElementById('chat-mode').addEventListener('click', () => setMode('chat'));
+            document.getElementById('code-mode').addEventListener('click', () => setMode('code'));
+
+            // Fullscreen toggle
+            document.getElementById('fullscreen-toggle').addEventListener('click', toggleFullscreen);
+
+            // Layout toggle
+            document.getElementById('layout-toggle').addEventListener('click', toggleLayout);
+
+            // Prompt submission
+            document.getElementById('submit-prompt').addEventListener('click', submitPrompt);
+            document.getElementById('prompt-input').addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    submitPrompt();
+                }
+            });
+
+            // Clear input
+            document.getElementById('clear-input').addEventListener('click', () => {
+                document.getElementById('prompt-input').value = '';
+            });
+
+            // Copy output
+            document.getElementById('copy-output').addEventListener('click', copyOutput);
+
+            // Chain prompt
+            document.getElementById('chain-prompt').addEventListener('click', chainPrompt);
+
+            // Prompt tags
+            document.querySelectorAll('.tag-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tag = this.dataset.tag;
+                    applyPromptTag(tag);
+                });
+            });
+        }
+
+        // Mode management
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Update UI
+            const chatBtn = document.getElementById('chat-mode');
+            const codeBtn = document.getElementById('code-mode');
+            
+            if (mode === 'chat') {
+                chatBtn.classList.add('bg-blue-500', 'text-white');
+                chatBtn.classList.remove('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-200', 'dark:hover:bg-gray-600');
+                codeBtn.classList.remove('bg-blue-500', 'text-white');
+                codeBtn.classList.add('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-200', 'dark:hover:bg-gray-600');
+            } else {
+                codeBtn.classList.add('bg-blue-500', 'text-white');
+                codeBtn.classList.remove('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-200', 'dark:hover:bg-gray-600');
+                chatBtn.classList.remove('bg-blue-500', 'text-white');
+                chatBtn.classList.add('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-200', 'dark:hover:bg-gray-600');
+            }
+            
+            updateCurrentModel();
+        }
+
+        function updateCurrentModel() {
+            const modelDisplay = document.getElementById('current-model');
+            if (currentMode === 'chat') {
+                modelDisplay.textContent = 'mistralai/Mixtral-8x7B-Instruct-v0.1';
+            } else {
+                modelDisplay.textContent = 'meta-llama/Llama-3-8b-chat-hf';
+            }
+        }
+
+        // Layout management
+        function toggleFullscreen() {
+            isFullscreen = !isFullscreen;
+            const app = document.getElementById('app');
+            
+            if (isFullscreen) {
+                app.classList.add('fullscreen-mode');
+                document.querySelector('header').style.display = 'none';
+            } else {
+                app.classList.remove('fullscreen-mode');
+                document.querySelector('header').style.display = 'block';
+            }
+        }
+
+        function toggleLayout() {
+            isSplitView = !isSplitView;
+            const container = document.getElementById('split-container');
+            
+            if (isSplitView) {
+                container.classList.remove('grid-cols-1');
+                container.classList.add('lg:grid-cols-2');
+            } else {
+                container.classList.remove('lg:grid-cols-2');
+                container.classList.add('grid-cols-1');
+            }
+        }
+
+        // Prompt management
+        function applyPromptTag(tag) {
+            const tagTexts = {
+                'email': 'Help me write a professional email about: ',
+                'seo': 'Optimize this content for SEO: ',
+                'translate': 'Translate the following text: ',
+                'summarize': 'Summarize this content: ',
+                'debug': 'Help me debug this code: ',
+                'explain': 'Explain this concept: ',
+                'review': 'Review and improve this: ',
+                'brainstorm': 'Help me brainstorm ideas for: '
+            };
+            
+            const input = document.getElementById('prompt-input');
+            const currentText = input.value;
+            const tagText = tagTexts[tag] || '';
+            
+            if (currentText.trim() === '') {
+                input.value = tagText;
+            } else {
+                input.value = tagText + currentText;
+            }
+            
+            input.focus();
+        }
+
+        function chainPrompt() {
+            if (lastResponse) {
+                document.getElementById('prompt-input').value = lastResponse;
+                document.getElementById('chain-prompt').classList.add('hidden');
+            }
+        }
+
+        // API interaction
+        async function submitPrompt() {
+            const prompt = document.getElementById('prompt-input').value.trim();
+            if (!prompt) {
+                alert('Please enter a prompt');
+                return;
+            }
+
+            const persona = document.getElementById('persona-select').value;
+            const submitBtn = document.getElementById('submit-prompt');
+            const outputContainer = document.getElementById('output-container');
+            const copyBtn = document.getElementById('copy-output');
+            const chainBtn = document.getElementById('chain-prompt');
+
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading flex items-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Processing...</div>';
+            
+            outputContainer.innerHTML = '<div class="flex items-center justify-center h-full"><div class="loading text-blue-500">Processing your request...</div></div>';
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        mode: currentMode,
+                        persona: persona
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    lastResponse = data.response;
+                    displayResponse(data.response);
+                    copyBtn.classList.remove('hidden');
+                    chainBtn.classList.remove('hidden');
+                } else {
+                    displayError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                displayError('Network error: ' + error.message);
+            } finally {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>Run Prompt';
+            }
+        }
+
+        function displayResponse(response) {
+            const outputContainer = document.getElementById('output-container');
+            
+            // Detect if response contains code blocks
+            const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
+            let hasCodeBlocks = codeBlockRegex.test(response);
+            
+            if (hasCodeBlocks || currentMode === 'code') {
+                // Format with syntax highlighting
+                let formattedResponse = response.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, lang, code) => {
+                    const language = lang || 'javascript';
+                    return `<div class="code-container relative my-4"><div class="copy-button"><button onclick="copyCode(this)" class="px-2 py-1 bg-gray-600 text-white text-xs rounded hover:bg-gray-700">Copy</button></div><pre class="code-block"><code class="language-${language}">${escapeHtml(code.trim())}</code></pre></div>`;
+                });
+                
+                // Convert remaining text to HTML
+                formattedResponse = formattedResponse.replace(/\n/g, '<br>');
+                
+                outputContainer.innerHTML = `<div class="fade-in text-gray-900 dark:text-white">${formattedResponse}</div>`;
+                
+                // Apply syntax highlighting
+                Prism.highlightAll();
+            } else {
+                // Plain text response
+                outputContainer.innerHTML = `<div class="fade-in text-gray-900 dark:text-white whitespace-pre-wrap">${escapeHtml(response)}</div>`;
+            }
+        }
+
+        function displayError(error) {
+            const outputContainer = document.getElementById('output-container');
+            outputContainer.innerHTML = `<div class="fade-in text-red-500 dark:text-red-400"><div class="flex items-center"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>Error: ${escapeHtml(error)}</div></div>`;
+        }
+
+        function copyOutput() {
+            if (lastResponse) {
+                navigator.clipboard.writeText(lastResponse).then(() => {
+                    const btn = document.getElementById('copy-output');
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                    }, 2000);
+                });
+            }
+        }
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-container').querySelector('code');
+            const code = codeBlock.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                button.textContent = 'Copied!';
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

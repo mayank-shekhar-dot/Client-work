@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptGuru - Your AI Mentor for Mastering Prompts</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #1a1a1a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --accent-cyan: #00ffff;
+            --accent-green: #00ff88;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #666666;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-glow: 0 0 20px rgba(0, 255, 255, 0.2);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Glassmorphism card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Welcome screen */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 10, 10, 0.95) 0%, rgba(26, 26, 46, 0.95) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .welcome-content {
+            text-align: center;
+            animation: welcomeFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes welcomeFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .guru-icon {
+            font-size: 4rem;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+            50% { transform: scale(1.1) rotate(5deg); filter: brightness(1.5); }
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .enter-btn {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            color: var(--primary-bg);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .enter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Navigation tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 0.8rem 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab:hover {
+            background: rgba(0, 255, 255, 0.1);
+            color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            color: var(--primary-bg);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Tab content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tool sections */
+        .tool-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .tool-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tool-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-green));
+            color: var(--primary-bg);
+            border: none;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results area */
+        .result-area {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            min-height: 100px;
+            position: relative;
+        }
+
+        .result-area.empty {
+            color: var(--text-muted);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        /* Templates grid */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .template-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .template-name {
+            font-weight: 600;
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .template-prompt {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .template-category {
+            display: inline-block;
+            background: var(--glass-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            margin-top: 0.5rem;
+        }
+
+        /* Filter buttons */
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: rgba(0, 255, 255, 0.1);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Error messages */
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            color: #ff6b6b;
+            margin-top: 1rem;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-tab {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .tool-section {
+                padding: 1.5rem;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .templates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .flex { display: flex; }
+        .gap-1 { gap: 1rem; }
+    </style>
+</head>
+<body>
+    <!-- Background particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Welcome screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="guru-icon">
+                <i class="fas fa-magic"></i>
+            </div>
+            <h1 class="welcome-title">Welcome,TO PromptGuru...</h1>
+            <p class="welcome-subtitle">Your AI mentor for mastering the art of prompting awaits</p>
+            <button class="enter-btn" onclick="enterApp()">
+                <i class="fas fa-rocket"></i>
+                Begin Your Journey
+            </button>
+        </div>
+    </div>
+
+    <!-- Main application -->
+    <div class="container" id="mainApp">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">
+                <i class="fas fa-brain"></i>
+                PromptGuru
+            </h1>
+            <p class="tagline">Your AI mentor for mastering the art of prompting</p>
+        </header>
+
+        <!-- Navigation tabs -->
+        <nav class="nav-tabs">
+            <div class="nav-tab active" data-tab="playground">
+                <i class="fas fa-play-circle"></i>
+                Playground
+            </div>
+            <div class="nav-tab" data-tab="enhancer">
+                <i class="fas fa-magic"></i>
+                Enhancer
+            </div>
+            <div class="nav-tab" data-tab="lab">
+                <i class="fas fa-flask"></i>
+                Lab
+            </div>
+            <div class="nav-tab" data-tab="rewriter">
+                <i class="fas fa-edit"></i>
+                Rewriter
+            </div>
+            <div class="nav-tab" data-tab="templates">
+                <i class="fas fa-book"></i>
+                Templates
+            </div>
+        </nav>
+
+        <!-- Prompt Playground -->
+        <div class="tab-content active" id="playground">
+            <div class="tool-section">
+                <h2 class="tool-title">
+                    <i class="fas fa-play-circle"></i>
+                    Prompt Playground
+                </h2>
+                <p class="tool-description">
+                    Enter your prompts and get instant AI responses. Perfect for testing ideas and getting quick answers.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Prompt:</label>
+                    <textarea class="form-textarea" id="playgroundPrompt" placeholder="Enter your prompt here..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="runPlayground()" id="playgroundBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    Generate Response
+                </button>
+                
+                <div class="result-area empty" id="playgroundResult">
+                    Results will appear here...
+                    <button class="copy-btn hidden" onclick="copyToClipboard('playgroundResult')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompt Enhancer -->
+        <div class="tab-content" id="enhancer">
+            <div class="tool-section">
+                <h2 class="tool-title">
+                    <i class="fas fa-magic"></i>
+                    Prompt Enhancer
+                </h2>
+                <p class="tool-description">
+                    Transform your basic prompts into powerful, well-structured instructions that get better results.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Original Prompt:</label>
+                    <textarea class="form-textarea" id="enhancerPrompt" placeholder="Enter your prompt to enhance..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="enhancePrompt()" id="enhancerBtn">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    Enhance Prompt
+                </button>
+                
+                <div class="result-area empty" id="enhancerResult">
+                    Enhanced prompt will appear here...
+                    <button class="copy-btn hidden" onclick="copyToClipboard('enhancerResult')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompt Lab -->
+        <div class="tab-content" id="lab">
+            <div class="tool-section">
+                <h2 class="tool-title">
+                    <i class="fas fa-flask"></i>
+                    Prompt Lab
+                </h2>
+                <p class="tool-description">
+                    Test your prompts with different AI personas to see how they respond in various contexts.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Select Persona:</label>
+                    <select class="form-select" id="labPersona">
+                        <option value="default">Default Assistant</option>
+                        <option value="creative">Creative Artist</option>
+                        <option value="analytical">Analytical Expert</option>
+                        <option value="professional">Business Professional</option>
+                        <option value="casual">Casual Friend</option>
+                        <option value="expert">Subject Expert</option>
+                        <option value="teacher">Patient Teacher</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Prompt:</label>
+                    <textarea class="form-textarea" id="labPrompt" placeholder="Enter your prompt to test..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="testInLab()" id="labBtn">
+                    <i class="fas fa-microscope"></i>
+                    Test with Persona
+                </button>
+                
+                <div class="result-area empty" id="labResult">
+                    Persona response will appear here...
+                    <button class="copy-btn hidden" onclick="copyToClipboard('labResult')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompt Rewriter -->
+        <div class="tab-content" id="rewriter">
+            <div class="tool-section">
+                <h2 class="tool-title">
+                    <i class="fas fa-edit"></i>
+                    Prompt Rewriter
+                </h2>
+                <p class="tool-description">
+                    Rewrite your prompts for different purposes - make them simpler, more detailed, formal, or creative.
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Rewrite Style:</label>
+                    <select class="form-select" id="rewriteStyle">
+                        <option value="simplify">Simplify</option>
+                        <option value="detailed">More Detailed</option>
+                        <option value="concise">More Concise</option>
+                        <option value="formal">Formal Tone</option>
+                        <option value="creative">Creative Style</option>
+                        <option value="technical">Technical Language</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Original Prompt:</label>
+                    <textarea class="form-textarea" id="rewriterPrompt" placeholder="Enter your prompt to rewrite..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="rewritePrompt()" id="rewriterBtn">
+                    <i class="fas fa-pen-fancy"></i>
+                    Rewrite Prompt
+                </button>
+                
+                <div class="result-area empty" id="rewriterResult">
+                    Rewritten prompt will appear here...
+                    <button class="copy-btn hidden" onclick="copyToClipboard('rewriterResult')">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompt Templates -->
+        <div class="tab-content" id="templates">
+            <div class="tool-section">
+                <h2 class="tool-title">
+                    <i class="fas fa-book"></i>
+                    Prompt Templates Library
+                </h2>
+                <p class="tool-description">
+                    Browse our collection of expert-crafted prompt templates for various use cases and industries.
+                </p>
+                
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterTemplates('all')">All</button>
+                    <button class="filter-btn" onclick="filterTemplates('business')">Business</button>
+                    <button class="filter-btn" onclick="filterTemplates('writing')">Writing</button>
+                    <button class="filter-btn" onclick="filterTemplates('development')">Development</button>
+                    <button class="filter-btn" onclick="filterTemplates('creative')">Creative</button>
+                </div>
+                
+                <div class="templates-grid" id="templatesGrid">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTemplates = [];
+        let savedPrompts = JSON.parse(localStorage.getItem('promptguru_saved') || '[]');
+
+        // Initialize the application
+        function initApp() {
+            createParticles();
+            loadTemplates();
+            setupEventListeners();
+        }
+
+        // Create animated background particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = Math.random() * 4 + 4 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // Enter key handling for textareas
+            document.querySelectorAll('.form-textarea').forEach(textarea => {
+                textarea.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        const tabId = textarea.closest('.tab-content').id;
+                        switch(tabId) {
+                            case 'playground': runPlayground(); break;
+                            case 'enhancer': enhancePrompt(); break;
+                            case 'lab': testInLab(); break;
+                            case 'rewriter': rewritePrompt(); break;
+                        }
+                    }
+                });
+            });
+        }
+
+        // Enter the main application
+        function enterApp() {
+            document.getElementById('welcomeScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcomeScreen').style.display = 'none';
+                document.getElementById('mainApp').style.opacity = '1';
+            }, 500);
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Update tab buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // API call helper
+        async function apiCall(endpoint, data) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                return {
+                    success: false,
+                    error: 'Network error: ' + error.message
+                };
+            }
+        }
+
+        // Update button loading state
+        function setButtonLoading(buttonId, loading) {
+            const button = document.getElementById(buttonId);
+            if (loading) {
+                button.disabled = true;
+                button.innerHTML = button.innerHTML.replace(/fas fa-[^"]+/, 'loading');
+            } else {
+                button.disabled = false;
+                button.innerHTML = button.innerHTML.replace('loading', button.getAttribute('data-icon') || 'fas fa-paper-plane');
+            }
+        }
+
+        // Display result
+        function displayResult(resultId, content, isError = false) {
+            const resultElement = document.getElementById(resultId);
+            const copyBtn = resultElement.querySelector('.copy-btn');
+            
+            if (isError) {
+                resultElement.innerHTML = `<div class="error-message">${content}</div>`;
+                copyBtn.classList.add('hidden');
+            } else {
+                resultElement.textContent = content;
+                resultElement.classList.remove('empty');
+                copyBtn.classList.remove('hidden');
+                
+                // Save to local storage
+                saveToHistory(resultId, content);
+            }
+        }
+
+        // Save to history
+        function saveToHistory(type, content) {
+            const timestamp = new Date().toISOString();
+            savedPrompts.unshift({ type, content, timestamp });
+            savedPrompts = savedPrompts.slice(0, 100); // Keep last 100
+            localStorage.setItem('promptguru_saved', JSON.stringify(savedPrompts));
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                // Show feedback
+                const copyBtn = element.querySelector('.copy-btn');
+                const originalHtml = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalHtml;
+                }, 1000);
+            });
+        }
+
+        // Prompt Playground
+        async function runPlayground() {
+            const prompt = document.getElementById('playgroundPrompt').value.trim();
+            if (!prompt) {
+                alert('Please enter a prompt');
+                return;
+            }
+
+            setButtonLoading('playgroundBtn', true);
+            
+            const result = await apiCall('/api/prompt-playground', { prompt });
+            
+            setButtonLoading('playgroundBtn', false);
+            
+            if (result.success) {
+                displayResult('playgroundResult', result.content);
+            } else {
+                displayResult('playgroundResult', result.error, true);
+            }
+        }
+
+        // Prompt Enhancer
+        async function enhancePrompt() {
+            const prompt = document.getElementById('enhancerPrompt').value.trim();
+            if (!prompt) {
+                alert('Please enter a prompt to enhance');
+                return;
+            }
+
+            setButtonLoading('enhancerBtn', true);
+            
+            const result = await apiCall('/api/prompt-enhancer', { prompt });
+            
+            setButtonLoading('enhancerBtn', false);
+            
+            if (result.success) {
+                displayResult('enhancerResult', result.content);
+            } else {
+                displayResult('enhancerResult', result.error, true);
+            }
+        }
+
+        // Prompt Lab
+        async function testInLab() {
+            const prompt = document.getElementById('labPrompt').value.trim();
+            const persona = document.getElementById('labPersona').value;
+            
+            if (!prompt) {
+                alert('Please enter a prompt to test');
+                return;
+            }
+
+            setButtonLoading('labBtn', true);
+            
+            const result = await apiCall('/api/prompt-lab', { prompt, persona });
+            
+            setButtonLoading('labBtn', false);
+            
+            if (result.success) {
+                displayResult('labResult', result.content);
+            } else {
+                displayResult('labResult', result.error, true);
+            }
+        }
+
+        // Prompt Rewriter
+        async function rewritePrompt() {
+            const prompt = document.getElementById('rewriterPrompt').value.trim();
+            const style = document.getElementById('rewriteStyle').value;
+            
+            if (!prompt) {
+                alert('Please enter a prompt to rewrite');
+                return;
+            }
+
+            setButtonLoading('rewriterBtn', true);
+            
+            const result = await apiCall('/api/prompt-rewriter', { prompt, style });
+            
+            setButtonLoading('rewriterBtn', false);
+            
+            if (result.success) {
+                displayResult('rewriterResult', result.content);
+            } else {
+                displayResult('rewriterResult', result.error, true);
+            }
+        }
+
+        // Load templates
+        async function loadTemplates(category = 'all') {
+            try {
+                const response = await fetch(`/api/prompt-templates?category=${category}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentTemplates = result.templates;
+                    displayTemplates(currentTemplates);
+                }
+            } catch (error) {
+                console.error('Error loading templates:', error);
+            }
+        }
+
+        // Display templates
+        function displayTemplates(templates) {
+            const grid = document.getElementById('templatesGrid');
+            
+            if (templates.length === 0) {
+                grid.innerHTML = '<p class="text-center text-muted">No templates found for this category.</p>';
+                return;
+            }
+            
+            grid.innerHTML = templates.map(template => `
+                <div class="template-card" onclick="useTemplate('${template.prompt.replace(/'/g, "\\'")}')">
+                    <div class="template-name">${template.name}</div>
+                    <div class="template-prompt">${template.prompt}</div>
+                    <div class="template-category">${template.category}</div>
+                </div>
+            `).join('');
+        }
+
+        // Filter templates
+        function filterTemplates(category) {
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Load templates for category
+            loadTemplates(category);
+        }
+
+        // Use template
+        function useTemplate(prompt) {
+            // Switch to playground and populate prompt
+            switchTab('playground');
+            document.getElementById('playgroundPrompt').value = prompt;
+            document.getElementById('playgroundPrompt').focus();
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
