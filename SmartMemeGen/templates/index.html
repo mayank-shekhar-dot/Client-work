@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMemeGen - AI-Powered Meme Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6f42c1;
+            --secondary-color: #fd7e14;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --dark-color: #212529;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .app-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .nav-tabs .nav-link {
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+            font-weight: 600;
+            color: var(--primary-color);
+            border: 2px solid transparent;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .tab-content {
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .meme-canvas-container {
+            position: relative;
+            display: inline-block;
+            background: #f8f9fa;
+            border: 3px dashed #dee2e6;
+            border-radius: 10px;
+            min-width: 400px;
+            min-height: 400px;
+        }
+
+        #memeCanvas {
+            border-radius: 10px;
+            max-width: 100%;
+            cursor: crosshair;
+        }
+
+        .text-controls {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner-border {
+            color: var(--primary-color);
+        }
+
+        .meme-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .meme-thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .meme-thumbnail:hover {
+            transform: scale(1.1);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            font-weight: 500;
+        }
+
+        .drag-handle {
+            position: absolute;
+            background: rgba(0, 123, 255, 0.8);
+            color: white;
+            padding: 5px;
+            border-radius: 50%;
+            cursor: move;
+            font-size: 12px;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                margin: 10px;
+            }
+            
+            .meme-canvas-container {
+                min-width: 300px;
+                min-height: 300px;
+            }
+            
+            .tab-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="app-container">
+            <div class="app-header">
+                <h1><i class="fas fa-smile-beam me-3"></i>SmartMemeGen</h1>
+                <p class="mb-0">AI-Powered Meme Generator with Smart Captions & Images</p>
+            </div>
+
+            <ul class="nav nav-tabs" id="memeGenTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="caption-tab" data-bs-toggle="tab" data-bs-target="#caption" type="button" role="tab">
+                        <i class="fas fa-comment-alt me-2"></i>Caption
+                    </button>
+                </li>
+                
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="editor-tab" data-bs-toggle="tab" data-bs-target="#editor" type="button" role="tab">
+                        <i class="fas fa-edit me-2"></i>Editor
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="export-tab" data-bs-toggle="tab" data-bs-target="#export" type="button" role="tab">
+                        <i class="fas fa-download me-2"></i>Export
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="memeGenTabContent">
+                <!-- Caption Tab -->
+                <div class="tab-pane fade show active" id="caption" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h3><i class="fas fa-brain me-2"></i>AI Caption Generator</h3>
+                            <div class="mb-3">
+                                <label for="captionTopic" class="form-label">Meme Topic or Idea</label>
+                                <input type="text" class="form-control" id="captionTopic" placeholder="e.g., office meetings, monday morning, coffee addiction">
+                            </div>
+                            <div class="d-flex gap-2 mb-3">
+                                <button type="button" class="btn btn-primary" onclick="generateCaptions()">
+                                    <i class="fas fa-magic me-2"></i>Generate Captions
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="getRandomPrompt()">
+                                    <i class="fas fa-dice me-2"></i>Random Topic
+                                </button>
+                            </div>
+                            <div class="loading" id="captionLoading">
+                                <div class="spinner-border" role="status"></div>
+                                <p class="mt-2">Generating funny captions...</p>
+                            </div>
+                            <div id="captionResult"></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <h3><i class="fas fa-lightbulb me-2"></i>Generated Captions</h3>
+                            <div id="captionPreview" class="text-center p-4 bg-light rounded">
+                                <p class="text-muted">Enter a topic and generate captions to see preview</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- Editor Tab -->
+                <div class="tab-pane fade" id="editor" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h3><i class="fas fa-edit me-2"></i>Meme Editor</h3>
+                            <div class="meme-canvas-container" id="canvasContainer">
+                                <canvas id="memeCanvas" width="500" height="500"></canvas>
+                                <div id="topTextHandle" class="drag-handle" style="top: 10px; left: 50%; transform: translateX(-50%); display: none;">
+                                    <i class="fas fa-arrows-alt"></i>
+                                </div>
+                                <div id="bottomTextHandle" class="drag-handle" style="bottom: 10px; left: 50%; transform: translateX(-50%); display: none;">
+                                    <i class="fas fa-arrows-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="text-controls">
+                                <h5><i class="fas fa-text-height me-2"></i>Text Controls</h5>
+                                
+                                <div class="mb-3">
+                                    <label for="topText" class="form-label">Top Text</label>
+                                    <input type="text" class="form-control" id="topText" value="TOP TEXT" oninput="updateMeme()">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="bottomText" class="form-label">Bottom Text</label>
+                                    <input type="text" class="form-control" id="bottomText" value="BOTTOM TEXT" oninput="updateMeme()">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="fontSize" class="form-label">Font Size: <span id="fontSizeValue">40</span>px</label>
+                                    <input type="range" class="form-range" id="fontSize" min="20" max="80" value="40" oninput="updateMeme()">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="textColor" class="form-label">Text Color</label>
+                                    <input type="color" class="form-control form-control-color" id="textColor" value="#ffffff" onchange="updateMeme()">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="textAlign" class="form-label">Text Alignment</label>
+                                    <select class="form-select" id="textAlign" onchange="updateMeme()">
+                                        <option value="center">Center</option>
+                                        <option value="left">Left</option>
+                                        <option value="right">Right</option>
+                                    </select>
+                                </div>
+                                
+                                <button type="button" class="btn btn-secondary w-100" onclick="resetEditor()">
+                                    <i class="fas fa-undo me-2"></i>Reset Editor
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Tab -->
+                <div class="tab-pane fade" id="export" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h3><i class="fas fa-download me-2"></i>Export Your Meme</h3>
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-primary btn-lg" onclick="downloadMeme()">
+                                    <i class="fas fa-download me-2"></i>Download as PNG
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-lg" onclick="copyMemeToClipboard()">
+                                    <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                                </button>
+                                <button type="button" class="btn btn-success btn-lg" onclick="saveMemeToHistory()">
+                                    <i class="fas fa-save me-2"></i>Save to History
+                                </button>
+                            </div>
+                            <div id="exportResult" class="mt-3"></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <h3><i class="fas fa-history me-2"></i>Meme History</h3>
+                            <div class="meme-history" id="memeHistory">
+                                <p class="text-muted">No memes saved yet. Create and save some memes!</p>
+                            </div>
+                            <button type="button" class="btn btn-danger mt-2" onclick="clearMemeHistory()">
+                                <i class="fas fa-trash me-2"></i>Clear History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentImage = null;
+        let currentCaptions = { top: 'TOP TEXT', bottom: 'BOTTOM TEXT' };
+        let canvas = document.getElementById('memeCanvas');
+        let ctx = canvas.getContext('2d');
+        let textPositions = { top: { x: 250, y: 50 }, bottom: { x: 250, y: 450 } };
+        let isDragging = false;
+        let dragTarget = null;
+
+        // Initialize canvas
+        function initializeCanvas() {
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw placeholder text
+            ctx.fillStyle = '#6c757d';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Upload an image or generate one', canvas.width / 2, canvas.height / 2);
+            
+            updateMeme();
+        }
+
+        // Update font size display
+        document.getElementById('fontSize').oninput = function() {
+            document.getElementById('fontSizeValue').textContent = this.value;
+            updateMeme();
+        };
+
+        // Generate captions
+        async function generateCaptions() {
+            const topic = document.getElementById('captionTopic').value.trim();
+            if (!topic) {
+                showAlert('Please enter a topic for caption generation.', 'warning');
+                return;
+            }
+
+            const loading = document.getElementById('captionLoading');
+            const result = document.getElementById('captionResult');
+            
+            loading.classList.add('show');
+            result.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/generate-captions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ topic: topic })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentCaptions = data.captions;
+                    document.getElementById('topText').value = data.captions.top;
+                    document.getElementById('bottomText').value = data.captions.bottom;
+                    
+                    result.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Generated Captions:</h5>
+                            <p><strong>Top:</strong> ${data.captions.top}</p>
+                            <p><strong>Bottom:</strong> ${data.captions.bottom}</p>
+                        </div>
+                    `;
+                    
+                    updateCaptionPreview();
+                    updateMeme();
+                } else {
+                    throw new Error(data.error || 'Failed to generate captions');
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Get random prompt
+        async function getRandomPrompt() {
+            try {
+                const response = await fetch('/api/random-prompt');
+                const data = await response.json();
+                document.getElementById('captionTopic').value = data.prompt;
+            } catch (error) {
+                showAlert('Failed to get random prompt', 'danger');
+            }
+        }
+
+        // Update caption preview
+        function updateCaptionPreview() {
+            const preview = document.getElementById('captionPreview');
+            const topText = document.getElementById('topText').value || currentCaptions.top;
+            const bottomText = document.getElementById('bottomText').value || currentCaptions.bottom;
+            
+            preview.innerHTML = `
+                <div class="meme-preview-text">
+                    <h4 style="font-weight: bold; text-transform: uppercase; margin-bottom: 20px;">${topText}</h4>
+                    <div style="height: 100px; background: #dee2e6; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 20px 0;">
+                        <span class="text-muted">Meme Image Area</span>
+                    </div>
+                    <h4 style="font-weight: bold; text-transform: uppercase; margin-top: 20px;">${bottomText}</h4>
+                </div>
+            `;
+        }
+
+        // Generate image
+        async function generateImage() {
+            const prompt = document.getElementById('imagePrompt').value.trim();
+            const style = document.getElementById('imageStyle').value;
+            
+            if (!prompt) {
+                showAlert('Please enter an image description.', 'warning');
+                return;
+            }
+
+            const loading = document.getElementById('imageLoading');
+            const result = document.getElementById('imageResult');
+            
+            loading.classList.add('show');
+            result.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt, style: style })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const img = new Image();
+                    img.onload = function() {
+                        currentImage = img;
+                        updateMeme();
+                        document.getElementById('imagePreview').innerHTML = `
+                            <img src="${data.image}" class="img-fluid rounded" alt="Generated image">
+                        `;
+                    };
+                    img.src = data.image;
+                    
+                    result.innerHTML = `
+                        <div class="alert alert-success mt-3">
+                            Image generated successfully! Switch to the Editor tab to add text.
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Failed to generate image');
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="alert alert-danger mt-3">Error: ${error.message}</div>`;
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Update meme canvas
+        function updateMeme() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background or image
+            if (currentImage) {
+                const scale = Math.min(canvas.width / currentImage.width, canvas.height / currentImage.height);
+                const x = (canvas.width - currentImage.width * scale) / 2;
+                const y = (canvas.height - currentImage.height * scale) / 2;
+                ctx.drawImage(currentImage, x, y, currentImage.width * scale, currentImage.height * scale);
+            } else {
+                ctx.fillStyle = '#f8f9fa';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            // Draw text
+            const fontSize = document.getElementById('fontSize').value;
+            const textColor = document.getElementById('textColor').value;
+            const textAlign = document.getElementById('textAlign').value;
+            const topText = document.getElementById('topText').value.toUpperCase();
+            const bottomText = document.getElementById('bottomText').value.toUpperCase();
+            
+            ctx.font = `bold ${fontSize}px Impact, Arial Black, sans-serif`;
+            ctx.fillStyle = textColor;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.textAlign = textAlign;
+            
+            // Draw top text
+            if (topText) {
+                ctx.fillText(topText, textPositions.top.x, textPositions.top.y);
+                ctx.strokeText(topText, textPositions.top.x, textPositions.top.y);
+            }
+            
+            // Draw bottom text
+            if (bottomText) {
+                ctx.fillText(bottomText, textPositions.bottom.x, textPositions.bottom.y);
+                ctx.strokeText(bottomText, textPositions.bottom.x, textPositions.bottom.y);
+            }
+            
+            // Show drag handles if there's an image
+            const topHandle = document.getElementById('topTextHandle');
+            const bottomHandle = document.getElementById('bottomTextHandle');
+            
+            if (currentImage) {
+                topHandle.style.display = 'block';
+                bottomHandle.style.display = 'block';
+                updateHandlePositions();
+            } else {
+                topHandle.style.display = 'none';
+                bottomHandle.style.display = 'none';
+            }
+        }
+
+        // Update drag handle positions
+        function updateHandlePositions() {
+            const rect = canvas.getBoundingClientRect();
+            const topHandle = document.getElementById('topTextHandle');
+            const bottomHandle = document.getElementById('bottomTextHandle');
+            
+            topHandle.style.left = (textPositions.top.x / canvas.width * rect.width - 12.5) + 'px';
+            topHandle.style.top = (textPositions.top.y / canvas.height * rect.height - 12.5) + 'px';
+            
+            bottomHandle.style.left = (textPositions.bottom.x / canvas.width * rect.width - 12.5) + 'px';
+            bottomHandle.style.top = (textPositions.bottom.y / canvas.height * rect.height - 12.5) + 'px';
+        }
+
+        // Reset editor
+        function resetEditor() {
+            document.getElementById('topText').value = 'TOP TEXT';
+            document.getElementById('bottomText').value = 'BOTTOM TEXT';
+            document.getElementById('fontSize').value = '40';
+            document.getElementById('fontSizeValue').textContent = '40';
+            document.getElementById('textColor').value = '#ffffff';
+            document.getElementById('textAlign').value = 'center';
+            
+            textPositions = { top: { x: 250, y: 50 }, bottom: { x: 250, y: 450 } };
+            currentImage = null;
+            
+            initializeCanvas();
+        }
+
+        // Download meme
+        function downloadMeme() {
+            const link = document.createElement('a');
+            link.download = `meme_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            
+            showAlert('Meme downloaded successfully!', 'success');
+        }
+
+        // Copy meme to clipboard
+        async function copyMemeToClipboard() {
+            try {
+                canvas.toBlob(async (blob) => {
+                    try {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({
+                                'image/png': blob
+                            })
+                        ]);
+                        showAlert('Meme copied to clipboard!', 'success');
+                    } catch (error) {
+                        showAlert('Failed to copy to clipboard. Use download instead.', 'warning');
+                    }
+                });
+            } catch (error) {
+                showAlert('Clipboard not supported. Use download instead.', 'warning');
+            }
+        }
+
+        // Save meme to history
+        function saveMemeToHistory() {
+            const memeData = {
+                id: Date.now(),
+                image: canvas.toDataURL(),
+                topText: document.getElementById('topText').value,
+                bottomText: document.getElementById('bottomText').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            let history = JSON.parse(localStorage.getItem('memeHistory') || '[]');
+            history.unshift(memeData);
+            
+            // Keep only last 5 memes
+            if (history.length > 5) {
+                history = history.slice(0, 5);
+            }
+            
+            localStorage.setItem('memeHistory', JSON.stringify(history));
+            updateMemeHistoryDisplay();
+            showAlert('Meme saved to history!', 'success');
+        }
+
+        // Update meme history display
+        function updateMemeHistoryDisplay() {
+            const history = JSON.parse(localStorage.getItem('memeHistory') || '[]');
+            const historyContainer = document.getElementById('memeHistory');
+            
+            if (history.length === 0) {
+                historyContainer.innerHTML = '<p class="text-muted">No memes saved yet. Create and save some memes!</p>';
+                return;
+            }
+            
+            historyContainer.innerHTML = history.map(meme => `
+                <div class="d-flex align-items-center mb-3 p-2 bg-white rounded">
+                    <img src="${meme.image}" class="meme-thumbnail me-3" onclick="loadMemeFromHistory('${meme.id}')" alt="Meme thumbnail">
+                    <div class="flex-grow-1">
+                        <small class="text-muted d-block">${new Date(meme.timestamp).toLocaleDateString()}</small>
+                        <small><strong>Top:</strong> ${meme.topText}</small><br>
+                        <small><strong>Bottom:</strong> ${meme.bottomText}</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteMemeFromHistory('${meme.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Load meme from history
+        function loadMemeFromHistory(memeId) {
+            const history = JSON.parse(localStorage.getItem('memeHistory') || '[]');
+            const meme = history.find(m => m.id.toString() === memeId.toString());
+            
+            if (meme) {
+                const img = new Image();
+                img.onload = function() {
+                    currentImage = img;
+                    document.getElementById('topText').value = meme.topText;
+                    document.getElementById('bottomText').value = meme.bottomText;
+                    updateMeme();
+                    
+                    // Switch to editor tab
+                    const editorTab = new bootstrap.Tab(document.getElementById('editor-tab'));
+                    editorTab.show();
+                };
+                img.src = meme.image;
+            }
+        }
+
+        // Delete meme from history
+        function deleteMemeFromHistory(memeId) {
+            let history = JSON.parse(localStorage.getItem('memeHistory') || '[]');
+            history = history.filter(m => m.id.toString() !== memeId.toString());
+            localStorage.setItem('memeHistory', JSON.stringify(history));
+            updateMemeHistoryDisplay();
+        }
+
+        // Clear meme history
+        function clearMemeHistory() {
+            if (confirm('Are you sure you want to clear all meme history?')) {
+                localStorage.removeItem('memeHistory');
+                updateMemeHistoryDisplay();
+                showAlert('Meme history cleared!', 'info');
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.insertBefore(alertDiv, document.body.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Drag functionality for text positioning
+        function setupDragHandlers() {
+            const topHandle = document.getElementById('topTextHandle');
+            const bottomHandle = document.getElementById('bottomTextHandle');
+            
+            function handleMouseDown(e, target) {
+                isDragging = true;
+                dragTarget = target;
+                e.preventDefault();
+            }
+            
+            function handleMouseMove(e) {
+                if (!isDragging || !dragTarget) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width * canvas.width;
+                const y = (e.clientY - rect.top) / rect.height * canvas.height;
+                
+                if (dragTarget === 'top') {
+                    textPositions.top.x = Math.max(0, Math.min(canvas.width, x));
+                    textPositions.top.y = Math.max(20, Math.min(canvas.height / 2, y));
+                } else if (dragTarget === 'bottom') {
+                    textPositions.bottom.x = Math.max(0, Math.min(canvas.width, x));
+                    textPositions.bottom.y = Math.max(canvas.height / 2, Math.min(canvas.height - 20, y));
+                }
+                
+                updateMeme();
+            }
+            
+            function handleMouseUp() {
+                isDragging = false;
+                dragTarget = null;
+            }
+            
+            topHandle.addEventListener('mousedown', (e) => handleMouseDown(e, 'top'));
+            bottomHandle.addEventListener('mousedown', (e) => handleMouseDown(e, 'bottom'));
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCanvas();
+            updateMemeHistoryDisplay();
+            setupDragHandlers();
+            
+            // Add window resize handler to update handle positions
+            window.addEventListener('resize', updateHandlePositions);
+        });
+    </script>
+</body>
+</html>

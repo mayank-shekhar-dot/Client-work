@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 SkillMint - Grow Smarter. Skill Better.</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-bg: #f8fafc;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --gradient-bg: linear-gradient(135deg, #373942 0%, #a5a5a5 100%);
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 0;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: var(--gradient-bg);
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .main-container {
+            margin-top: 100px;
+            min-height: calc(100vh - 100px);
+        }
+        
+        .skill-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: none;
+            overflow: hidden;
+        }
+        
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .skill-card-header {
+            padding: 1.5rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) var(--progress, 0%), #e5e7eb var(--progress, 0%));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .progress-circle::before {
+            content: '';
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .progress-text {
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: var(--dark-color);
+        }
+        
+        .xp-bar {
+            background: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        
+        .xp-fill {
+            background: linear-gradient(90deg, var(--accent-color), var(--secondary-color));
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s ease;
+            animation: shimmer 2s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-top: 2rem;
+            min-height: 500px;
+        }
+        
+        .nav-pills .nav-link {
+            border-radius: 25px;
+            margin: 0 5px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-pills .nav-link.active {
+            background: var(--primary-color);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        .challenge-card {
+            border-left: 4px solid var(--accent-color);
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .challenge-card:hover {
+            border-left-color: var(--primary-color);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .badge-custom {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 25px;
+            padding: 0.7rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        .quiz-question {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .quiz-option {
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .quiz-option.correct {
+            border-color: var(--secondary-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .quiz-option.incorrect {
+            border-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-message.ai {
+            justify-content: flex-start;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 20px;
+            word-wrap: break-word;
+        }
+        
+        .message-bubble.user {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .message-bubble.ai {
+            background: #f3f4f6;
+            color: var(--dark-color);
+        }
+        
+        .loading-dots {
+            display: inline-block;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: loading-dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes loading-dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 1rem;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .calendar-day.has-goal {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .calendar-day.completed {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                margin-top: 80px;
+            }
+            
+            .skill-card {
+                margin-bottom: 1rem;
+            }
+            
+            .stats-number {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                🌱 SkillMint
+                <small class="text-muted d-block" style="font-size: 0.7rem;">Fresh Skills. Smart Tools. Real Growth.</small>
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown">
+                        <i data-feather="user" class="me-1"></i>
+                        Profile
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><span class="dropdown-item-text">XP: <span id="userXP">0</span></span></li>
+                        <li><span class="dropdown-item-text">Level: <span id="userLevel">1</span></span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="exportProgress()">Export Progress</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="resetProgress()">Reset Progress</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Navigation Pills -->
+        <ul class="nav nav-pills justify-content-center" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="learn-tab" data-bs-toggle="pill" data-bs-target="#learn" type="button">
+                    <i data-feather="book-open" class="me-2"></i>Learn
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="projects-tab" data-bs-toggle="pill" data-bs-target="#projects" type="button">
+                    <i data-feather="folder" class="me-2"></i>Projects
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="mentor-tab" data-bs-toggle="pill" data-bs-target="#mentor" type="button">
+                    <i data-feather="message-circle" class="me-2"></i>AI Mentor
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="planner-tab" data-bs-toggle="pill" data-bs-target="#planner" type="button">
+                    <i data-feather="calendar" class="me-2"></i>Planner
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="dashboard-tab" data-bs-toggle="pill" data-bs-target="#dashboard" type="button">
+                    <i data-feather="bar-chart-2" class="me-2"></i>Dashboard
+                </button>
+            </li>
+        </ul>
+        
+        <!-- Tab Content -->
+        <div class="tab-content" id="mainTabContent">
+            <!-- Learn Tab -->
+            <div class="tab-pane fade show active" id="learn" role="tabpanel">
+                <div class="p-4">
+                    <h2 class="mb-4">Choose Your Learning Path</h2>
+                    
+                    <!-- Skill Paths Grid -->
+                    <div class="row" id="skillPathsGrid">
+                        <!-- Skill paths will be loaded here -->
+                    </div>
+                    
+                    <!-- Quiz Section -->
+                    <div id="quizSection" class="mt-5" style="display: none;">
+                        <h3>Skill Assessment Quiz</h3>
+                        <div id="quizContainer"></div>
+                        <button class="btn btn-primary-custom mt-3" id="submitQuiz" onclick="submitQuiz()">Submit Quiz</button>
+                        <div id="quizResults" class="mt-4"></div>
+                    </div>
+                    
+                    <!-- Micro Challenges -->
+                    <div class="mt-5">
+                        <h3>Daily Micro Challenges</h3>
+                        <div class="row" id="challengesGrid">
+                            <!-- Challenges will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Projects Tab -->
+            <div class="tab-pane fade" id="projects" role="tabpanel">
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Project Journal</h2>
+                        <button class="btn btn-primary-custom" onclick="addProject()">
+                            <i data-feather="plus" class="me-2"></i>Add Project
+                        </button>
+                    </div>
+                    
+                    <!-- AI Project Ideas -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i data-feather="lightbulb" class="me-2"></i>AI Project Ideas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <select class="form-select mb-3" id="projectSkillPath">
+                                        <option value="">Select Skill Path</option>
+                                        <option value="Web Development">Web Development</option>
+                                        <option value="Design">Design</option>
+                                        <option value="Digital Marketing">Digital Marketing</option>
+                                        <option value="AI & Data Science">AI & Data Science</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select mb-3" id="projectLevel">
+                                        <option value="beginner">Beginner</option>
+                                        <option value="intermediate">Intermediate</option>
+                                        <option value="advanced">Advanced</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-outline-primary w-100" onclick="getProjectIdeas()">
+                                        <i data-feather="zap" class="me-1"></i>Generate
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="projectIdeas" class="mt-3"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Projects List -->
+                    <div id="projectsList">
+                        <!-- Projects will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Mentor Tab -->
+            <div class="tab-pane fade" id="mentor" role="tabpanel">
+                <div class="p-4">
+                    <h2 class="mb-4">AI Mentor</h2>
+                    
+                    <!-- Quick Actions -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="askMentor('Can you help me create a learning plan for web development?')">
+                                <i data-feather="map" class="me-2"></i>Learning Plan
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="askMentor('Give me 3 project ideas for a beginner in design')">
+                                <i data-feather="lightbulb" class="me-2"></i>Project Ideas
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="askMentor('How can I improve my coding skills faster?')">
+                                <i data-feather="trending-up" class="me-2"></i>Skill Tips
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Interface -->
+                    <div class="chat-container" id="chatContainer">
+                        <div class="chat-message ai">
+                            <div class="message-bubble ai">
+                                👋 Hi! I'm your AI Mentor. I'm here to help you with your learning journey. Ask me anything about skills, projects, or career advice!
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="mt-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="chatInput" placeholder="Ask your AI mentor anything..." onkeypress="if(event.key==='Enter') sendMessage()">
+                            <button class="btn btn-primary-custom" type="button" onclick="sendMessage()">
+                                <i data-feather="send"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Resume Analyzer -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5><i data-feather="file-text" class="me-2"></i>Resume Skill Enhancer</h5>
+                        </div>
+                        <div class="card-body">
+                            <textarea class="form-control mb-3" id="resumeText" rows="5" placeholder="Paste your resume text here for AI analysis..."></textarea>
+                            <button class="btn btn-primary-custom" onclick="analyzeResume()">
+                                <i data-feather="search" class="me-2"></i>Analyze & Get Suggestions
+                            </button>
+                            <div id="resumeAnalysis" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Planner Tab -->
+            <div class="tab-pane fade" id="planner" role="tabpanel">
+                <div class="p-4">
+                    <h2 class="mb-4">Skill Calendar & Planner</h2>
+                    
+                    <div class="row">
+                        <!-- Calendar View -->
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 id="calendarMonth">December 2024</h5>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-2" onclick="previousMonth()">
+                                            <i data-feather="chevron-left"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="nextMonth()">
+                                            <i data-feather="chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="calendar-grid">
+                                        <div class="text-center fw-bold">Sun</div>
+                                        <div class="text-center fw-bold">Mon</div>
+                                        <div class="text-center fw-bold">Tue</div>
+                                        <div class="text-center fw-bold">Wed</div>
+                                        <div class="text-center fw-bold">Thu</div>
+                                        <div class="text-center fw-bold">Fri</div>
+                                        <div class="text-center fw-bold">Sat</div>
+                                    </div>
+                                    <div class="calendar-grid" id="calendarDays">
+                                        <!-- Calendar days will be generated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Goals and Stats -->
+                        <div class="col-md-4">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6><i data-feather="target" class="me-2"></i>Today's Goals</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="input-group mb-3">
+                                        <input type="text" class="form-control form-control-sm" id="dailyGoal" placeholder="Add daily goal...">
+                                        <button class="btn btn-sm btn-primary-custom" onclick="addDailyGoal()">
+                                            <i data-feather="plus"></i>
+                                        </button>
+                                    </div>
+                                    <div id="dailyGoalsList">
+                                        <!-- Daily goals will be listed here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i data-feather="clock" class="me-2"></i>Time Tracker</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Skill</label>
+                                        <select class="form-select form-select-sm" id="timeSkill">
+                                            <option value="">Select skill</option>
+                                            <option value="web-development">Web Development</option>
+                                            <option value="design">Design</option>
+                                            <option value="marketing">Digital Marketing</option>
+                                            <option value="ai-data">AI & Data Science</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Hours</label>
+                                        <input type="number" class="form-control form-control-sm" id="timeHours" min="0.5" step="0.5" max="12">
+                                    </div>
+                                    <button class="btn btn-sm btn-primary-custom w-100" onclick="logTime()">
+                                        <i data-feather="clock" class="me-2"></i>Log Time
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Tab -->
+            <div class="tab-pane fade" id="dashboard" role="tabpanel">
+                <div class="p-4">
+                    <h2 class="mb-4">Skill Tracker Dashboard</h2>
+                    
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <div class="stats-number" id="totalXP">0</div>
+                                <div class="text-muted">Total XP</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <div class="stats-number" id="skillsCompleted">0</div>
+                                <div class="text-muted">Skills Completed</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <div class="stats-number" id="hoursLearned">0</div>
+                                <div class="text-muted">Hours Learned</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <div class="stats-number" id="averageScore">0%</div>
+                                <div class="text-muted">Avg Quiz Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Skills Progress</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="skillsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Learning Hours This Week</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="hoursChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cross-Skill Recommendations -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5><i data-feather="target" class="me-2"></i>Recommended Next Skills</h5>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary-custom mb-3" onclick="getCrossSkillRecommendations()">
+                                <i data-feather="refresh-cw" class="me-2"></i>Get AI Recommendations
+                            </button>
+                            <div id="skillRecommendations"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Certificates -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5><i data-feather="award" class="me-2"></i>Certificates</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="certificatesList">
+                                <p class="text-muted">Complete a skill path to earn your first certificate!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <!-- Add Project Modal -->
+    <div class="modal fade" id="addProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Project</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="projectForm">
+                        <div class="mb-3">
+                            <label class="form-label">Project Name</label>
+                            <input type="text" class="form-control" id="projectName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Skill Path</label>
+                            <select class="form-select" id="projectSkill" required>
+                                <option value="">Select skill path</option>
+                                <option value="web-development">Web Development</option>
+                                <option value="design">Design</option>
+                                <option value="marketing">Digital Marketing</option>
+                                <option value="ai-data">AI & Data Science</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="projectDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Project URL/Link</label>
+                            <input type="url" class="form-control" id="projectUrl">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="projectStatus">
+                                <option value="planning">Planning</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveProject()">Save Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let skillPaths = {};
+        let userProgress = JSON.parse(localStorage.getItem('skillmint_progress')) || {
+            xp: 0,
+            level: 1,
+            completedTopics: {},
+            quizScores: {},
+            projects: [],
+            dailyGoals: {},
+            timeLog: {},
+            certificates: []
+        };
+        let currentQuiz = null;
+        let currentQuizPath = null;
+        let challenges = [];
+        let currentDate = new Date();
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+            initParticles();
+            loadSkillPaths();
+            loadChallenges();
+            updateUserStats();
+            generateCalendar();
+            initCharts();
+        });
+        
+        // Initialize particles background
+        function initParticles() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 50, density: { enable: true, value_area: 800 } },
+                    color: { value: '#ffffff' },
+                    shape: { type: 'circle' },
+                    opacity: { value: 0.5, random: false },
+                    size: { value: 3, random: true },
+                    line_linked: { enable: true, distance: 150, color: '#ffffff', opacity: 0.4, width: 1 },
+                    move: { enable: true, speed: 2, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false }
+                },
+                interactivity: {
+                    detect_on: 'canvas',
+                    events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                    modes: { grab: { distance: 400, line_linked: { opacity: 1 } }, bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 }, repulse: { distance: 200, duration: 0.4 }, push: { particles_nb: 4 }, remove: { particles_nb: 2 } }
+                },
+                retina_detect: true
+            });
+        }
+        
+        // Load skill paths from API
+        async function loadSkillPaths() {
+            try {
+                const response = await fetch('/api/skill-paths');
+                skillPaths = await response.json();
+                renderSkillPaths();
+            } catch (error) {
+                console.error('Error loading skill paths:', error);
+            }
+        }
+        
+        // Render skill paths grid
+        function renderSkillPaths() {
+            const grid = document.getElementById('skillPathsGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(skillPaths).forEach(([pathId, path]) => {
+                const completedTopics = userProgress.completedTopics[pathId] || [];
+                const progress = Math.round((completedTopics.length / path.topics.length) * 100);
+                
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-3 mb-4';
+                card.innerHTML = `
+                    <div class="skill-card">
+                        <div class="skill-card-header" style="background: linear-gradient(45deg, ${path.color}, ${adjustColor(path.color, -20)});">
+                            <div class="skill-icon">
+                                <i data-feather="${path.icon}" size="30"></i>
+                            </div>
+                            <h5 class="mb-0">${path.name}</h5>
+                            <p class="mb-0 opacity-75">${path.description}</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="progress-circle" style="--progress: ${progress * 3.6}deg;">
+                                    <span class="progress-text">${progress}%</span>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">${completedTopics.length}/${path.topics.length} topics</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="mb-2">Topics:</h6>
+                                ${path.topics.map((topic, index) => `
+                                    <div class="d-flex align-items-center mb-1">
+                                        <input type="checkbox" class="form-check-input me-2" 
+                                               ${completedTopics.includes(index) ? 'checked' : ''} 
+                                               onchange="toggleTopic('${pathId}', ${index})">
+                                        <small>${topic.name}</small>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary-custom btn-sm" onclick="startQuiz('${pathId}')">
+                                    <i data-feather="help-circle" class="me-1"></i>Take Quiz
+                                </button>
+                                ${progress === 100 ? `
+                                    <button class="btn btn-success btn-sm" onclick="generateCertificate('${pathId}')">
+                                        <i data-feather="award" class="me-1"></i>Get Certificate
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            feather.replace();
+        }
+        
+        // Toggle topic completion
+        function toggleTopic(pathId, topicIndex) {
+            if (!userProgress.completedTopics[pathId]) {
+                userProgress.completedTopics[pathId] = [];
+            }
+            
+            const completedTopics = userProgress.completedTopics[pathId];
+            const index = completedTopics.indexOf(topicIndex);
+            
+            if (index > -1) {
+                completedTopics.splice(index, 1);
+                userProgress.xp = Math.max(0, userProgress.xp - 20);
+            } else {
+                completedTopics.push(topicIndex);
+                userProgress.xp += 20;
+                showXPGain(20);
+            }
+            
+            userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+            saveProgress();
+            updateUserStats();
+            renderSkillPaths();
+        }
+        
+        // Start quiz for a skill path
+        async function startQuiz(pathId) {
+            try {
+                const response = await fetch(`/api/quiz/${pathId}`);
+                const questions = await response.json();
+                
+                if (questions.length === 0) {
+                    alert('No quiz available for this skill path yet.');
+                    return;
+                }
+                
+                currentQuiz = questions;
+                currentQuizPath = pathId;
+                renderQuiz();
+                document.getElementById('quizSection').style.display = 'block';
+                document.getElementById('quizSection').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                console.error('Error loading quiz:', error);
+                alert('Failed to load quiz. Please try again.');
+            }
+        }
+        
+        // Render quiz questions
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            
+            currentQuiz.forEach((question, qIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-question';
+                questionDiv.innerHTML = `
+                    <h6>Question ${qIndex + 1}:</h6>
+                    <p>${question.question}</p>
+                    <div class="quiz-options">
+                        ${question.options.map((option, oIndex) => `
+                            <div class="quiz-option" onclick="selectOption(${qIndex}, ${oIndex})">
+                                <input type="radio" name="q${qIndex}" value="${oIndex}" class="me-2">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+        
+        // Select quiz option
+        function selectOption(questionIndex, optionIndex) {
+            const options = document.querySelectorAll(`input[name="q${questionIndex}"]`);
+            options[optionIndex].checked = true;
+            
+            // Visual feedback
+            const optionElements = document.querySelectorAll('.quiz-question')[questionIndex].querySelectorAll('.quiz-option');
+            optionElements.forEach(el => el.classList.remove('selected'));
+            optionElements[optionIndex].classList.add('selected');
+        }
+        
+        // Submit quiz
+        async function submitQuiz() {
+            const answers = [];
+            
+            for (let i = 0; i < currentQuiz.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                answers.push(selected ? parseInt(selected.value) : -1);
+            }
+            
+            try {
+                const response = await fetch(`/api/quiz/${currentQuizPath}/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers })
+                });
+                
+                const results = await response.json();
+                displayQuizResults(results);
+                
+                // Update progress
+                userProgress.quizScores[currentQuizPath] = results.percentage;
+                userProgress.xp += results.score * 10;
+                userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+                
+                saveProgress();
+                updateUserStats();
+                showXPGain(results.score * 10);
+                
+            } catch (error) {
+                console.error('Error submitting quiz:', error);
+                alert('Failed to submit quiz. Please try again.');
+            }
+        }
+        
+        // Display quiz results
+        function displayQuizResults(results) {
+            const container = document.getElementById('quizResults');
+            
+            let resultHTML = `
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Quiz Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3>Score: ${results.score}/${results.total} (${results.percentage}%)</h3>
+                            <div class="xp-bar">
+                                <div class="xp-fill" style="width: ${results.percentage}%;"></div>
+                            </div>
+                            <p class="mt-2">You earned ${results.score * 10} XP!</p>
+                        </div>
+                        
+                        <h6>Detailed Results:</h6>
+            `;
+            
+            results.results.forEach((result, index) => {
+                resultHTML += `
+                    <div class="mb-3 p-3 border rounded ${result.correct ? 'border-success' : 'border-danger'}">
+                        <p class="mb-2"><strong>Q${index + 1}:</strong> ${result.question}</p>
+                        <p class="mb-1"><strong>Your answer:</strong> <span class="${result.correct ? 'text-success' : 'text-danger'}">${result.your_answer}</span></p>
+                        ${!result.correct ? `<p class="mb-1"><strong>Correct answer:</strong> <span class="text-success">${result.correct_answer}</span></p>` : ''}
+                        <p class="mb-0 text-muted"><small>${result.explanation}</small></p>
+                    </div>
+                `;
+            });
+            
+            resultHTML += `
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = resultHTML;
+            
+            // Hide quiz section after showing results
+            setTimeout(() => {
+                document.getElementById('quizSection').style.display = 'none';
+            }, 10000);
+        }
+        
+        // Load challenges
+        async function loadChallenges() {
+            try {
+                const response = await fetch('/api/challenges');
+                challenges = await response.json();
+                renderChallenges();
+            } catch (error) {
+                console.error('Error loading challenges:', error);
+            }
+        }
+        
+        // Render challenges grid
+        function renderChallenges() {
+            const grid = document.getElementById('challengesGrid');
+            grid.innerHTML = '';
+            
+            challenges.forEach(challenge => {
+                const completed = userProgress.completedChallenges && userProgress.completedChallenges.includes(challenge.id);
+                
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-4 mb-3';
+                card.innerHTML = `
+                    <div class="challenge-card card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title">${challenge.title}</h6>
+                                <span class="badge-custom">${challenge.xp} XP</span>
+                            </div>
+                            <p class="card-text small">${challenge.description}</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-secondary">${challenge.difficulty}</span>
+                                <small class="text-muted"><i data-feather="clock" size="14"></i> ${challenge.timeLimit}</small>
+                            </div>
+                            <div class="mb-2">
+                                ${challenge.skills.map(skill => `<span class="badge bg-light text-dark me-1">${skillPaths[skill]?.name || skill}</span>`).join('')}
+                            </div>
+                            ${completed ? 
+                                '<button class="btn btn-success btn-sm w-100" disabled><i data-feather="check" class="me-1"></i>Completed</button>' :
+                                `<button class="btn btn-outline-primary btn-sm w-100" onclick="startChallenge('${challenge.id}')"><i data-feather="play" class="me-1"></i>Start Challenge</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            feather.replace();
+        }
+        
+        // Start challenge
+        function startChallenge(challengeId) {
+            const challenge = challenges.find(c => c.id === challengeId);
+            if (!challenge) return;
+            
+            const confirmed = confirm(`Ready to start "${challenge.title}"?\n\nTime limit: ${challenge.timeLimit}\nXP Reward: ${challenge.xp}\n\nHints:\n${challenge.hints.join('\n')}`);
+            
+            if (confirmed) {
+                // Mark as completed and award XP
+                if (!userProgress.completedChallenges) {
+                    userProgress.completedChallenges = [];
+                }
+                
+                userProgress.completedChallenges.push(challengeId);
+                userProgress.xp += challenge.xp;
+                userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+                
+                saveProgress();
+                updateUserStats();
+                renderChallenges();
+                showXPGain(challenge.xp);
+                
+                alert(`Challenge started! You've been awarded ${challenge.xp} XP for participation. Good luck!`);
+            }
+        }
+        
+        // AI Mentor functions
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Show loading
+            addChatMessage('<span class="loading-dots">AI is thinking</span>', 'ai');
+            
+            try {
+                const response = await fetch('/api/ai-mentor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, context: getCurrentContext() })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading message
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.removeChild(chatContainer.lastChild);
+                
+                addChatMessage(data.response, 'ai');
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addChatMessage('Sorry, I encountered an error. Please try again.', 'ai');
+            }
+        }
+        
+        // Add chat message
+        function addChatMessage(message, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            messageDiv.innerHTML = `
+                <div class="message-bubble ${sender}">
+                    ${message}
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Quick mentor questions
+        function askMentor(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+        
+        // Get current learning context
+        function getCurrentContext() {
+            const completedPaths = Object.keys(userProgress.completedTopics || {});
+            const currentLevel = userProgress.level || 1;
+            return `User is level ${currentLevel} and has progress in: ${completedPaths.join(', ')}`;
+        }
+        
+        // Project management functions
+        function addProject() {
+            const modal = new bootstrap.Modal(document.getElementById('addProjectModal'));
+            modal.show();
+        }
+        
+        function saveProject() {
+            const form = document.getElementById('projectForm');
+            const formData = new FormData(form);
+            
+            const project = {
+                id: Date.now(),
+                name: document.getElementById('projectName').value,
+                skill: document.getElementById('projectSkill').value,
+                description: document.getElementById('projectDescription').value,
+                url: document.getElementById('projectUrl').value,
+                status: document.getElementById('projectStatus').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (!userProgress.projects) {
+                userProgress.projects = [];
+            }
+            
+            userProgress.projects.push(project);
+            saveProgress();
+            renderProjects();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addProjectModal'));
+            modal.hide();
+            form.reset();
+        }
+        
+        // Render projects list
+        function renderProjects() {
+            const container = document.getElementById('projectsList');
+            const projects = userProgress.projects || [];
+            
+            if (projects.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No projects yet. Add your first project to get started!</p>';
+                return;
+            }
+            
+            container.innerHTML = projects.map(project => `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">${project.name}</h5>
+                                <p class="card-text">${project.description}</p>
+                                <div class="mb-2">
+                                    <span class="badge bg-primary me-2">${skillPaths[project.skill]?.name || project.skill}</span>
+                                    <span class="badge bg-secondary">${project.status}</span>
+                                </div>
+                                ${project.url ? `<a href="${project.url}" target="_blank" class="btn btn-sm btn-outline-primary">View Project</a>` : ''}
+                            </div>
+                            <small class="text-muted">${new Date(project.createdAt).toLocaleDateString()}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Get AI project ideas
+        async function getProjectIdeas() {
+            const skillPath = document.getElementById('projectSkillPath').value;
+            const level = document.getElementById('projectLevel').value;
+            
+            if (!skillPath) {
+                alert('Please select a skill path first.');
+                return;
+            }
+            
+            const container = document.getElementById('projectIdeas');
+            container.innerHTML = '<div class="text-center"><span class="loading-dots">Generating ideas</span></div>';
+            
+            try {
+                const response = await fetch('/api/ai-mentor/project-ideas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ skillPath, level })
+                });
+                
+                const data = await response.json();
+                container.innerHTML = `<div class="alert alert-info"><pre>${data.ideas}</pre></div>`;
+            } catch (error) {
+                console.error('Error getting project ideas:', error);
+                container.innerHTML = '<div class="alert alert-danger">Failed to generate project ideas. Please try again.</div>';
+            }
+        }
+        
+        // Resume analyzer
+        async function analyzeResume() {
+            const resume = document.getElementById('resumeText').value.trim();
+            if (!resume) {
+                alert('Please paste your resume text first.');
+                return;
+            }
+            
+            const container = document.getElementById('resumeAnalysis');
+            container.innerHTML = '<div class="text-center"><span class="loading-dots">Analyzing resume</span></div>';
+            
+            try {
+                const response = await fetch('/api/resume-analyzer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ resume })
+                });
+                
+                const data = await response.json();
+                container.innerHTML = `<div class="alert alert-success"><h6>Skill Improvement Suggestions:</h6><pre>${data.suggestions}</pre></div>`;
+            } catch (error) {
+                console.error('Error analyzing resume:', error);
+                container.innerHTML = '<div class="alert alert-danger">Failed to analyze resume. Please try again.</div>';
+            }
+        }
+        
+        // Calendar functions
+        function generateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('calendarMonth').textContent = 
+                new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day';
+                calendarDays.appendChild(dayDiv);
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day';
+                dayDiv.textContent = day;
+                
+                const dateKey = `${year}-${month + 1}-${day}`;
+                const goals = userProgress.dailyGoals && userProgress.dailyGoals[dateKey];
+                
+                if (goals && goals.length > 0) {
+                    dayDiv.classList.add('has-goal');
+                    if (goals.every(goal => goal.completed)) {
+                        dayDiv.classList.add('completed');
+                    }
+                }
+                
+                dayDiv.onclick = () => selectDate(year, month, day);
+                calendarDays.appendChild(dayDiv);
+            }
+        }
+        
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            generateCalendar();
+        }
+        
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            generateCalendar();
+        }
+        
+        function selectDate(year, month, day) {
+            const dateKey = `${year}-${month + 1}-${day}`;
+            loadDailyGoals(dateKey);
+        }
+        
+        // Daily goals functions
+        function addDailyGoal() {
+            const input = document.getElementById('dailyGoal');
+            const goal = input.value.trim();
+            if (!goal) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (!userProgress.dailyGoals) {
+                userProgress.dailyGoals = {};
+            }
+            if (!userProgress.dailyGoals[today]) {
+                userProgress.dailyGoals[today] = [];
+            }
+            
+            userProgress.dailyGoals[today].push({
+                text: goal,
+                completed: false,
+                createdAt: new Date().toISOString()
+            });
+            
+            input.value = '';
+            saveProgress();
+            loadDailyGoals(today);
+            generateCalendar();
+        }
+        
+        function loadDailyGoals(dateKey = null) {
+            if (!dateKey) {
+                dateKey = new Date().toISOString().split('T')[0];
+            }
+            
+            const goals = userProgress.dailyGoals && userProgress.dailyGoals[dateKey] || [];
+            const container = document.getElementById('dailyGoalsList');
+            
+            if (goals.length === 0) {
+                container.innerHTML = '<p class="text-muted small">No goals for this day</p>';
+                return;
+            }
+            
+            container.innerHTML = goals.map((goal, index) => `
+                <div class="d-flex align-items-center mb-2">
+                    <input type="checkbox" class="form-check-input me-2" 
+                           ${goal.completed ? 'checked' : ''} 
+                           onchange="toggleGoal('${dateKey}', ${index})">
+                    <small class="${goal.completed ? 'text-decoration-line-through text-muted' : ''}">${goal.text}</small>
+                </div>
+            `).join('');
+        }
+        
+        function toggleGoal(dateKey, goalIndex) {
+            if (userProgress.dailyGoals[dateKey] && userProgress.dailyGoals[dateKey][goalIndex]) {
+                userProgress.dailyGoals[dateKey][goalIndex].completed = !userProgress.dailyGoals[dateKey][goalIndex].completed;
+                
+                if (userProgress.dailyGoals[dateKey][goalIndex].completed) {
+                    userProgress.xp += 5;
+                    showXPGain(5);
+                } else {
+                    userProgress.xp = Math.max(0, userProgress.xp - 5);
+                }
+                
+                userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+                saveProgress();
+                updateUserStats();
+                loadDailyGoals(dateKey);
+                generateCalendar();
+            }
+        }
+        
+        // Time logging
+        function logTime() {
+            const skill = document.getElementById('timeSkill').value;
+            const hours = parseFloat(document.getElementById('timeHours').value);
+            
+            if (!skill || !hours) {
+                alert('Please select a skill and enter hours.');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (!userProgress.timeLog) {
+                userProgress.timeLog = {};
+            }
+            if (!userProgress.timeLog[today]) {
+                userProgress.timeLog[today] = {};
+            }
+            if (!userProgress.timeLog[today][skill]) {
+                userProgress.timeLog[today][skill] = 0;
+            }
+            
+            userProgress.timeLog[today][skill] += hours;
+            userProgress.xp += Math.floor(hours * 10);
+            userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+            
+            saveProgress();
+            updateUserStats();
+            showXPGain(Math.floor(hours * 10));
+            
+            document.getElementById('timeSkill').value = '';
+            document.getElementById('timeHours').value = '';
+            
+            alert(`Logged ${hours} hours for ${skillPaths[skill]?.name || skill}. You earned ${Math.floor(hours * 10)} XP!`);
+        }
+        
+        // Certificate generation
+        async function generateCertificate(pathId) {
+            const name = prompt('Enter your name for the certificate:');
+            if (!name) return;
+            
+            try {
+                const response = await fetch('/api/certificate/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        skillPath: skillPaths[pathId].name,
+                        date: new Date().toLocaleDateString()
+                    })
+                });
+                
+                if (response.ok) {
+                    // Trigger download
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `skillmint_certificate_${pathId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    // Update progress
+                    if (!userProgress.certificates) {
+                        userProgress.certificates = [];
+                    }
+                    userProgress.certificates.push({
+                        pathId: pathId,
+                        pathName: skillPaths[pathId].name,
+                        name: name,
+                        date: new Date().toISOString()
+                    });
+                    
+                    userProgress.xp += 100;
+                    userProgress.level = Math.floor(userProgress.xp / 100) + 1;
+                    
+                    saveProgress();
+                    updateUserStats();
+                    showXPGain(100);
+                    
+                    alert('Certificate generated successfully! Check your downloads.');
+                } else {
+                    alert('Failed to generate certificate. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error generating certificate:', error);
+                alert('Failed to generate certificate. Please try again.');
+            }
+        }
+        
+        // Cross-skill recommendations
+        async function getCrossSkillRecommendations() {
+            const currentSkills = Object.keys(userProgress.completedTopics || {});
+            
+            if (currentSkills.length === 0) {
+                alert('Complete some skill topics first to get personalized recommendations!');
+                return;
+            }
+            
+            const container = document.getElementById('skillRecommendations');
+            container.innerHTML = '<div class="text-center"><span class="loading-dots">Getting recommendations</span></div>';
+            
+            try {
+                const skillNames = currentSkills.map(skill => skillPaths[skill]?.name || skill);
+                
+                const response = await fetch('/api/cross-skill-recommendations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ skills: skillNames })
+                });
+                
+                const data = await response.json();
+                container.innerHTML = `<div class="alert alert-info"><pre>${data.recommendations}</pre></div>`;
+            } catch (error) {
+                console.error('Error getting recommendations:', error);
+                container.innerHTML = '<div class="alert alert-danger">Failed to get recommendations. Please try again.</div>';
+            }
+        }
+        
+        // Dashboard charts
+        function initCharts() {
+            // Skills progress chart
+            const skillsCtx = document.getElementById('skillsChart');
+            if (skillsCtx) {
+                const skillsData = Object.entries(skillPaths).map(([pathId, path]) => {
+                    const completed = userProgress.completedTopics[pathId] || [];
+                    return {
+                        label: path.name,
+                        value: Math.round((completed.length / path.topics.length) * 100)
+                    };
+                });
+                
+                new Chart(skillsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: skillsData.map(d => d.label),
+                        datasets: [{
+                            data: skillsData.map(d => d.value),
+                            backgroundColor: ['#3b82f6', '#ef4444', '#10b981', '#8b5cf6'],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Hours chart
+            const hoursCtx = document.getElementById('hoursChart');
+            if (hoursCtx) {
+                const last7Days = [];
+                const hoursData = [];
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateKey = date.toISOString().split('T')[0];
+                    
+                    last7Days.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                    
+                    const dayLog = userProgress.timeLog && userProgress.timeLog[dateKey];
+                    let totalHours = 0;
+                    if (dayLog) {
+                        totalHours = Object.values(dayLog).reduce((sum, hours) => sum + hours, 0);
+                    }
+                    hoursData.push(totalHours);
+                }
+                
+                new Chart(hoursCtx, {
+                    type: 'line',
+                    data: {
+                        labels: last7Days,
+                        datasets: [{
+                            label: 'Hours Learned',
+                            data: hoursData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Update user stats
+        function updateUserStats() {
+            // Update navbar
+            document.getElementById('userXP').textContent = userProgress.xp;
+            document.getElementById('userLevel').textContent = userProgress.level;
+            
+            // Update dashboard stats
+            document.getElementById('totalXP').textContent = userProgress.xp;
+            
+            const completedTopics = Object.values(userProgress.completedTopics || {})
+                .reduce((total, topics) => total + topics.length, 0);
+            document.getElementById('skillsCompleted').textContent = completedTopics;
+            
+            const totalHours = Object.values(userProgress.timeLog || {})
+                .reduce((total, dayLog) => {
+                    return total + Object.values(dayLog).reduce((sum, hours) => sum + hours, 0);
+                }, 0);
+            document.getElementById('hoursLearned').textContent = Math.round(totalHours * 10) / 10;
+            
+            const quizScores = Object.values(userProgress.quizScores || {});
+            const avgScore = quizScores.length > 0 
+                ? Math.round(quizScores.reduce((sum, score) => sum + score, 0) / quizScores.length)
+                : 0;
+            document.getElementById('averageScore').textContent = avgScore + '%';
+            
+            // Load today's goals
+            loadDailyGoals();
+            
+            // Render projects
+            renderProjects();
+        }
+        
+        // Show XP gain animation
+        function showXPGain(xp) {
+            const notification = document.createElement('div');
+            notification.className = 'position-fixed top-0 end-0 m-3 alert alert-success';
+            notification.style.zIndex = '9999';
+            notification.innerHTML = `<strong>+${xp} XP!</strong> 🎉`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Utility functions
+        function adjustColor(color, amount) {
+            const usePound = color[0] === '#';
+            const col = usePound ? color.slice(1) : color;
+            const num = parseInt(col, 16);
+            let r = (num >> 16) + amount;
+            let g = (num >> 8 & 0x00FF) + amount;
+            let b = (num & 0x0000FF) + amount;
+            r = r > 255 ? 255 : r < 0 ? 0 : r;
+            g = g > 255 ? 255 : g < 0 ? 0 : g;
+            b = b > 255 ? 255 : b < 0 ? 0 : b;
+            return (usePound ? '#' : '') + (r << 16 | g << 8 | b).toString(16).padStart(6, '0');
+        }
+        
+        function saveProgress() {
+            localStorage.setItem('skillmint_progress', JSON.stringify(userProgress));
+        }
+        
+        function exportProgress() {
+            const dataStr = JSON.stringify(userProgress, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'skillmint_progress.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                localStorage.removeItem('skillmint_progress');
+                location.reload();
+            }
+        }
+        
+        // Tab change handlers
+        document.querySelectorAll('#mainTabs button').forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function(event) {
+                const targetId = event.target.getAttribute('data-bs-target');
+                
+                if (targetId === '#dashboard') {
+                    // Refresh charts when dashboard is shown
+                    setTimeout(() => {
+                        initCharts();
+                    }, 100);
+                }
+            });
+        });
+        
+    </script>
+</body>
+</html>

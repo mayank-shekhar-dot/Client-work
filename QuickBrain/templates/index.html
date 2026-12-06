@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBrain - AI Mental Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a23 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-icon {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(138, 43, 226, 0.3);
+            border-top: 4px solid #8a2be2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            color: #8a2be2;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(138, 43, 226, 0.8); }
+            to { text-shadow: 0 0 30px rgba(138, 43, 226, 1), 0 0 40px rgba(138, 43, 226, 0.8); }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Homepage */
+        .homepage {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .title {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #8a2be2, #ff1493, #00bfff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(138, 43, 226, 0.8)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 20, 147, 0.8)); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 50px;
+            color: #b0b0b0;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(138, 43, 226, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .category-card:hover::before {
+            opacity: 1;
+            animation: shimmer 1.5s ease-in-out;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            border-color: #8a2be2;
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.3);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .category-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #8a2be2;
+        }
+
+        .category-desc {
+            color: #b0b0b0;
+            font-size: 0.9rem;
+        }
+
+        /* App Screens */
+        .app-screen {
+            display: none;
+            padding: 20px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .app-screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .screen-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .screen-title {
+            font-size: 2.5rem;
+            color: #8a2be2;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .back-btn {
+            background: rgba(138, 43, 226, 0.2);
+            border: 2px solid #8a2be2;
+            color: #8a2be2;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #8a2be2;
+            color: white;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        /* Input and Output Areas */
+        .input-area {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #8a2be2, #ff1493);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-area {
+            background: rgba(255, 255, 255, 0.02);
+            border: 2px solid rgba(138, 43, 226, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        /* Speed Challenge Specific */
+        .speed-game {
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 3rem;
+            color: #ff1493;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.8);
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        /* Memory Game */
+        .memory-sequence {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .memory-item {
+            width: 60px;
+            height: 60px;
+            background: rgba(138, 43, 226, 0.3);
+            border: 2px solid #8a2be2;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        .memory-item.active {
+            background: #8a2be2;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.8);
+        }
+
+        .memory-item.correct {
+            background: #00ff00;
+            border-color: #00ff00;
+        }
+
+        .memory-item.wrong {
+            background: #ff0000;
+            border-color: #ff0000;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .category-card {
+                padding: 20px;
+            }
+
+            .screen-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-20 { margin-top: 20px; }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .error {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .success {
+            color: #44ff44;
+            background: rgba(68, 255, 68, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(68, 255, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon"></div>
+        <div class="loading-text">⚙️ Warming Up QuickBrain...</div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="container" id="mainContainer">
+        <!-- Homepage -->
+        <div class="homepage" id="homepage">
+            <h1 class="title">QuickBrain</h1>
+            <p class="subtitle">Welcome, Brain Explorer</p>
+            
+            <div class="categories">
+                <div class="category-card" onclick="showScreen('puzzleGenerator')">
+                    <span class="category-icon">🧩</span>
+                    <h3 class="category-title">Puzzle Generator</h3>
+                    <p class="category-desc">AI-powered logic puzzles and brain teasers</p>
+                </div>
+                
+                <div class="category-card" onclick="showScreen('speedChallenge')">
+                    <span class="category-icon">⏱️</span>
+                    <h3 class="category-title">Speed Challenge</h3>
+                    <p class="category-desc">Test your reaction time and quick thinking</p>
+                </div>
+                
+                <div class="category-card" onclick="showScreen('memoryBooster')">
+                    <span class="category-icon">🧠</span>
+                    <h3 class="category-title">Memory Booster</h3>
+                    <p class="category-desc">Enhance your memory and recall abilities</p>
+                </div>
+                
+                <div class="category-card" onclick="showScreen('logicBot')">
+                    <span class="category-icon">🤖</span>
+                    <h3 class="category-title">Ask LogicBot</h3>
+                    <p class="category-desc">Get AI-powered reasoning and logic help</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Puzzle Generator Screen -->
+        <div class="app-screen" id="puzzleGenerator">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showHomepage()">← Back to Home</button>
+                <h2 class="screen-title">🧩 Puzzle Generator</h2>
+            </div>
+            
+            <div class="input-area">
+                <textarea class="input-field" id="puzzleRequest" placeholder="Describe what kind of puzzle you want... (e.g., 'Create a logic puzzle with 3 friends and different colored shirts')"></textarea>
+                <button class="submit-btn" onclick="generatePuzzle()">Generate Puzzle</button>
+            </div>
+            
+            <div class="output-area" id="puzzleOutput">Your AI-generated puzzle will appear here...</div>
+        </div>
+
+        <!-- Speed Challenge Screen -->
+        <div class="app-screen" id="speedChallenge">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showHomepage()">← Back to Home</button>
+                <h2 class="screen-title">⏱️ Speed Challenge</h2>
+            </div>
+            
+            <div class="speed-game">
+                <div class="timer" id="timer">0.00s</div>
+                
+                <div class="score-display">
+                    <div class="score-item">
+                        <div class="score-label">Best Time</div>
+                        <div class="score-value" id="bestTime">--</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">Avg Time</div>
+                        <div class="score-value" id="avgTime">--</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">Total Games</div>
+                        <div class="score-value" id="totalGames">0</div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <select class="input-field" id="speedDifficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                    <button class="submit-btn" onclick="startSpeedChallenge()">Start Challenge</button>
+                </div>
+                
+                <div class="output-area" id="speedOutput">Click "Start Challenge" to begin!</div>
+            </div>
+        </div>
+
+        <!-- Memory Booster Screen -->
+        <div class="app-screen" id="memoryBooster">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showHomepage()">← Back to Home</button>
+                <h2 class="screen-title">🧠 Memory Booster</h2>
+            </div>
+            
+            <div class="input-area">
+                <select class="input-field" id="memoryType">
+                    <option value="sequence">Number Sequence</option>
+                    <option value="pattern">Pattern Memory</option>
+                    <option value="color">Color Memory</option>
+                    <option value="word">Word Association</option>
+                </select>
+                <button class="submit-btn" onclick="generateMemoryExercise()">Generate Exercise</button>
+            </div>
+            
+            <div class="memory-sequence" id="memorySequence" style="display: none;"></div>
+            
+            <div class="output-area" id="memoryOutput">Choose an exercise type and click "Generate Exercise"</div>
+        </div>
+
+        <!-- Logic Bot Screen -->
+        <div class="app-screen" id="logicBot">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showHomepage()">← Back to Home</button>
+                <h2 class="screen-title">🤖 Ask LogicBot</h2>
+            </div>
+            
+            <div class="input-area">
+                <textarea class="input-field" id="logicQuestion" placeholder="Ask me any logic or reasoning question... (e.g., 'If A is older than B and B is taller than C, who might be the youngest?')"></textarea>
+                <button class="submit-btn" onclick="askLogicBot()">Ask LogicBot</button>
+            </div>
+            
+            <div class="output-area" id="logicOutput">Hello! I'm LogicBot. Ask me any logic or reasoning question and I'll help you work through it step by step.</div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentScreen = 'homepage';
+        let speedChallengeActive = false;
+        let speedStartTime = 0;
+        let memorySequence = [];
+        let userSequence = [];
+        let memoryGameActive = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load stats from localStorage
+            loadSpeedStats();
+            
+            // Auto-transition from loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                document.getElementById('mainContainer').classList.add('visible');
+            }, 2500);
+        });
+
+        // Navigation functions
+        function showScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.app-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('homepage').style.display = 'none';
+            
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+            currentScreen = screenId;
+        }
+
+        function showHomepage() {
+            // Hide all screens
+            document.querySelectorAll('.app-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show homepage
+            document.getElementById('homepage').style.display = 'block';
+            currentScreen = 'homepage';
+        }
+
+        // API call function
+        async function callAPI(endpoint, data) {
+            try {
+                const response = await fetch(`/api/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'API call failed');
+                }
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                return { error: error.message };
+            }
+        }
+
+        // Puzzle Generator functions
+        async function generatePuzzle() {
+            const request = document.getElementById('puzzleRequest').value.trim();
+            if (!request) {
+                document.getElementById('puzzleOutput').innerHTML = '<div class="error">Please enter a puzzle request first!</div>';
+                return;
+            }
+
+            const btn = document.querySelector('#puzzleGenerator .submit-btn');
+            const output = document.getElementById('puzzleOutput');
+            
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            output.innerHTML = 'AI is creating your puzzle...';
+
+            try {
+                const result = await callAPI('puzzle', { request });
+                
+                if (result.error) {
+                    output.innerHTML = `<div class="error">${result.error}</div>`;
+                } else {
+                    output.innerHTML = result.response;
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error">Failed to generate puzzle: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate Puzzle';
+            }
+        }
+
+        // Speed Challenge functions
+        function loadSpeedStats() {
+            const stats = JSON.parse(localStorage.getItem('speedStats') || '{"times": [], "totalGames": 0}');
+            
+            document.getElementById('totalGames').textContent = stats.totalGames;
+            
+            if (stats.times.length > 0) {
+                const bestTime = Math.min(...stats.times);
+                const avgTime = stats.times.reduce((a, b) => a + b, 0) / stats.times.length;
+                
+                document.getElementById('bestTime').textContent = bestTime.toFixed(2) + 's';
+                document.getElementById('avgTime').textContent = avgTime.toFixed(2) + 's';
+            }
+        }
+
+        function saveSpeedStats(time) {
+            const stats = JSON.parse(localStorage.getItem('speedStats') || '{"times": [], "totalGames": 0}');
+            stats.times.push(time);
+            stats.totalGames++;
+            
+            // Keep only last 50 times for average calculation
+            if (stats.times.length > 50) {
+                stats.times = stats.times.slice(-50);
+            }
+            
+            localStorage.setItem('speedStats', JSON.stringify(stats));
+            loadSpeedStats();
+        }
+
+        async function startSpeedChallenge() {
+            const difficulty = document.getElementById('speedDifficulty').value;
+            const output = document.getElementById('speedOutput');
+            const btn = document.querySelector('#speedChallenge .submit-btn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Loading...';
+            output.innerHTML = 'Generating challenge...';
+
+            try {
+                const result = await callAPI('speed-challenge', { difficulty });
+                
+                if (result.error) {
+                    output.innerHTML = `<div class="error">${result.error}</div>`;
+                    btn.disabled = false;
+                    btn.textContent = 'Start Challenge';
+                    return;
+                }
+
+                // Start the speed challenge
+                speedChallengeActive = true;
+                speedStartTime = Date.now();
+                
+                output.innerHTML = result.response + 
+                    '<div style="margin-top: 20px;"><input type="text" id="speedAnswer" class="input-field" placeholder="Enter your answer..." style="margin-bottom: 10px;"><br>' +
+                    '<button onclick="submitSpeedAnswer()" class="submit-btn">Submit Answer</button></div>';
+                
+                document.getElementById('speedAnswer').focus();
+                
+                // Start timer
+                const timer = document.getElementById('timer');
+                const timerInterval = setInterval(() => {
+                    if (!speedChallengeActive) {
+                        clearInterval(timerInterval);
+                        return;
+                    }
+                    const elapsed = (Date.now() - speedStartTime) / 1000;
+                    timer.textContent = elapsed.toFixed(2) + 's';
+                }, 10);
+                
+            } catch (error) {
+                output.innerHTML = `<div class="error">Failed to start challenge: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Start New Challenge';
+            }
+        }
+
+        function submitSpeedAnswer() {
+            if (!speedChallengeActive) return;
+            
+            const endTime = Date.now();
+            const totalTime = (endTime - speedStartTime) / 1000;
+            speedChallengeActive = false;
+            
+            saveSpeedStats(totalTime);
+            
+            const output = document.getElementById('speedOutput');
+            output.innerHTML += `<div class="success">Challenge completed in ${totalTime.toFixed(2)} seconds!</div>`;
+            
+            document.getElementById('timer').textContent = totalTime.toFixed(2) + 's';
+        }
+
+        // Memory Booster functions
+        async function generateMemoryExercise() {
+            const type = document.getElementById('memoryType').value;
+            const output = document.getElementById('memoryOutput');
+            const btn = document.querySelector('#memoryBooster .submit-btn');
+            
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            output.innerHTML = 'Creating memory exercise...';
+
+            try {
+                const result = await callAPI('memory-booster', { type });
+                
+                if (result.error) {
+                    output.innerHTML = `<div class="error">${result.error}</div>`;
+                } else {
+                    output.innerHTML = result.response;
+                    
+                    // Generate interactive memory game based on type
+                    if (type === 'sequence') {
+                        generateSequenceGame();
+                    }
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error">Failed to generate exercise: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Generate Exercise';
+            }
+        }
+
+        function generateSequenceGame() {
+            const sequenceContainer = document.getElementById('memorySequence');
+            sequenceContainer.style.display = 'grid';
+            sequenceContainer.innerHTML = '';
+            
+            // Generate random sequence
+            memorySequence = [];
+            for (let i = 0; i < 6; i++) {
+                memorySequence.push(Math.floor(Math.random() * 9) + 1);
+            }
+            
+            // Show sequence briefly
+            memorySequence.forEach((num, index) => {
+                const item = document.createElement('div');
+                item.className = 'memory-item';
+                item.textContent = num;
+                item.onclick = () => selectMemoryItem(num);
+                sequenceContainer.appendChild(item);
+                
+                setTimeout(() => {
+                    item.classList.add('active');
+                }, index * 500);
+                
+                setTimeout(() => {
+                    item.classList.remove('active');
+                    item.textContent = '?';
+                }, 3000 + index * 500);
+            });
+            
+            // Start game after sequence is shown
+            setTimeout(() => {
+                userSequence = [];
+                memoryGameActive = true;
+                document.getElementById('memoryOutput').innerHTML += 
+                    '<div style="margin-top: 20px;"><strong>Now click the numbers in the correct order!</strong></div>';
+            }, 6000);
+        }
+
+        function selectMemoryItem(num) {
+            if (!memoryGameActive) return;
+            
+            userSequence.push(num);
+            
+            // Check if sequence is correct so far
+            if (userSequence[userSequence.length - 1] !== memorySequence[userSequence.length - 1]) {
+                // Wrong answer
+                memoryGameActive = false;
+                document.getElementById('memoryOutput').innerHTML += 
+                    '<div class="error">Incorrect! Try again.</div>';
+                return;
+            }
+            
+            // Check if sequence is complete
+            if (userSequence.length === memorySequence.length) {
+                memoryGameActive = false;
+                document.getElementById('memoryOutput').innerHTML += 
+                    '<div class="success">Perfect! You remembered the entire sequence!</div>';
+            }
+        }
+
+        // Logic Bot functions
+        async function askLogicBot() {
+            const question = document.getElementById('logicQuestion').value.trim();
+            if (!question) {
+                document.getElementById('logicOutput').innerHTML = '<div class="error">Please enter a question first!</div>';
+                return;
+            }
+
+            const btn = document.querySelector('#logicBot .submit-btn');
+            const output = document.getElementById('logicOutput');
+            
+            btn.disabled = true;
+            btn.textContent = 'Thinking...';
+            output.innerHTML = 'LogicBot is analyzing your question...';
+
+            try {
+                const result = await callAPI('logicbot', { question });
+                
+                if (result.error) {
+                    output.innerHTML = `<div class="error">${result.error}</div>`;
+                } else {
+                    output.innerHTML = `<strong>Question:</strong> ${question}<br><br><strong>LogicBot's Response:</strong><br>${result.response}`;
+                }
+            } catch (error) {
+                output.innerHTML = `<div class="error">Failed to get response: ${error.message}</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ask LogicBot';
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                switch (currentScreen) {
+                    case 'puzzleGenerator':
+                        generatePuzzle();
+                        break;
+                    case 'logicBot':
+                        askLogicBot();
+                        break;
+                    case 'speedChallenge':
+                        if (speedChallengeActive) {
+                            submitSpeedAnswer();
+                        } else {
+                            startSpeedChallenge();
+                        }
+                        break;
+                    case 'memoryBooster':
+                        generateMemoryExercise();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RapidPrompt - AI Lightning Speed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0c0c0c 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .intro-logo {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff, #00ff00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00f5ff, 0 0 40px #00f5ff, 0 0 60px #00f5ff; }
+            to { text-shadow: 0 0 30px #ff00ff, 0 0 50px #ff00ff, 0 0 70px #ff00ff; }
+        }
+
+        .intro-subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .enter-button {
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0;
+            animation: fadeIn 1s ease 2s forwards;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        .enter-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Main App */
+        .main-app {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .main-app.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 0.3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-toggle button {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            border-radius: 50px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-toggle button.active {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+        }
+
+        /* Role Chips */
+        .role-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .role-chip {
+            padding: 0.3rem 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .role-chip:hover, .role-chip.active {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            color: white;
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-action {
+            padding: 0.4rem 0.8rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            border-radius: 15px;
+            color: #00ff00;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .quick-action:hover {
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        /* Input Area */
+        .input-area {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        .prompt-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .prompt-input::placeholder {
+            color: #666;
+        }
+
+        .generate-button {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Response Area */
+        .response-area {
+            min-height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .response-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        .response-meta {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00f5ff;
+            font-size: 1.1rem;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .loading-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00f5ff;
+            margin: 0 2px;
+            animation: loadingDots 1.4s infinite ease-in-out;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0s; }
+
+        @keyframes loadingDots {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .action-button {
+            padding: 0.4rem 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .action-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .chain-button {
+            background: rgba(255, 165, 0, 0.1);
+            border-color: rgba(255, 165, 0, 0.3);
+            color: #ffa500;
+        }
+
+        .chain-button:hover {
+            background: rgba(255, 165, 0, 0.2);
+            box-shadow: 0 0 10px rgba(255, 165, 0, 0.3);
+        }
+
+        /* Error Messages */
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .mode-toggle {
+                align-self: center;
+            }
+
+            .role-chips, .quick-actions {
+                justify-content: center;
+            }
+
+            .intro-logo {
+                font-size: 2.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-logo">RapidPrompt</div>
+        <div class="intro-subtitle">Lightning-Fast AI at Your Fingertips</div>
+        <button class="enter-button" onclick="enterApp()">Enter</button>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <div class="header">
+                <h1>RapidPrompt</h1>
+                <p>Lightning-fast AI responses with futuristic interface</p>
+            </div>
+
+            <div class="glass-card">
+                <div class="controls">
+                    <div class="mode-toggle">
+                        <button class="active" onclick="setMode('text')">Text</button>
+                        <button onclick="setMode('code')">Code</button>
+                    </div>
+                    
+                    <div class="role-chips">
+                        <div class="role-chip" onclick="toggleRole('Expert')">Expert</div>
+                        <div class="role-chip" onclick="toggleRole('Student')">Student</div>
+                        <div class="role-chip" onclick="toggleRole('Marketer')">Marketer</div>
+                        <div class="role-chip" onclick="toggleRole('Coder')">Coder</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="setQuickAction('Summarize')">📝 Summarize</div>
+                    <div class="quick-action" onclick="setQuickAction('Fix Grammar')">✏️ Fix Grammar</div>
+                    <div class="quick-action" onclick="setQuickAction('Translate')">🌐 Translate</div>
+                    <div class="quick-action" onclick="setQuickAction('Write Code')">💻 Write Code</div>
+                </div>
+
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <textarea 
+                            class="prompt-input" 
+                            id="promptInput"
+                            placeholder="Enter your prompt here... Press Enter to generate instantly!"
+                            onkeydown="handleKeyPress(event)"
+                        ></textarea>
+                        <button class="generate-button" onclick="generateResponse()">Generate</button>
+                    </div>
+                </div>
+
+                <div class="response-area" id="responseArea">
+                    <div class="response-content" id="responseContent">
+                        Welcome to RapidPrompt! Enter your prompt above and press Enter for lightning-fast AI responses.
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="actionButtons" style="display: none;">
+                    <button class="action-button" onclick="improveResponse('regenerate')">🔄 Regenerate</button>
+                    <button class="action-button" onclick="improveResponse('improve')">✨ Improve</button>
+                    <button class="action-button" onclick="improveResponse('shorter')">📏 Make Shorter</button>
+                    <button class="action-button chain-button" onclick="chainPrompt()">⛓️ Chain</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentMode = 'text';
+        let currentRole = '';
+        let currentAction = '';
+        let lastResponse = '';
+        let isLoading = false;
+
+        // Initialize app
+        function enterApp() {
+            document.getElementById('introScreen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('mainApp').classList.add('visible');
+            }, 400);
+        }
+
+        // Mode management
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Role management
+        function toggleRole(role) {
+            const chip = event.target;
+            if (currentRole === role) {
+                currentRole = '';
+                chip.classList.remove('active');
+            } else {
+                document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('active'));
+                currentRole = role;
+                chip.classList.add('active');
+            }
+        }
+
+        // Quick action management
+        function setQuickAction(action) {
+            currentAction = action;
+            document.querySelectorAll('.quick-action').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Handle Enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                generateResponse();
+            }
+        }
+
+        // Generate AI response
+        async function generateResponse() {
+            if (isLoading) return;
+            
+            const promptInput = document.getElementById('promptInput');
+            const prompt = promptInput.value.trim();
+            
+            if (!prompt) {
+                showError('Please enter a prompt');
+                return;
+            }
+
+            isLoading = true;
+            showLoading();
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        mode: currentMode,
+                        role: currentRole,
+                        action: currentAction
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse(data.response, data.model, data.mode);
+                    lastResponse = data.response;
+                    document.getElementById('actionButtons').style.display = 'flex';
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        // Improve response
+        async function improveResponse(type) {
+            if (isLoading || !lastResponse) return;
+            
+            isLoading = true;
+            showLoading();
+
+            try {
+                const response = await fetch('/improve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        response: lastResponse,
+                        type: type,
+                        mode: currentMode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse(data.response, data.model, data.mode);
+                    lastResponse = data.response;
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        // Chain prompt functionality
+        function chainPrompt() {
+            if (lastResponse) {
+                document.getElementById('promptInput').value = lastResponse;
+                document.getElementById('promptInput').focus();
+            }
+        }
+
+        // UI Helper functions
+        function showLoading() {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = `
+                <div class="loading">
+                    <span>AI is thinking</span>
+                    <div class="loading-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showResponse(response, model, mode) {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = `
+                <div class="response-content">${response}</div>
+                <div class="response-meta">
+                    Model: ${model} | Mode: ${mode.toUpperCase()}
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = `
+                <div class="error-message">
+                    ⚠️ ${message}
+                </div>
+            `;
+        }
+
+        // Auto-focus on input when app loads
+        setTimeout(() => {
+            document.getElementById('promptInput').focus();
+        }, 1000);
+    </script>
+</body>
+</html>

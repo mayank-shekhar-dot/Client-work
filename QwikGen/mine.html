@@ -1,0 +1,415 @@
+<!--
+Minecraft-style Aim Trainer (single HTML file)
+Features:
+- Welcome screen with settings (mode: Easy/Medium/Hard), timer (default 10 minutes), pixel/Minecraft style visuals
+- Play button to start the game
+- Aim controlled by WASD or Arrow keys (also mouse optional)
+- Arrows auto-fire toward the aim reticle while the game is running
+- Balloons (targets) spawn and move randomly; popping increases score
+- Accuracy calculation: popped / shots fired
+- Placeholder for background image (see #bg-input)
+
+How to use:
+1. Save this file as `minecraft-aim-trainer.html` and open it in a modern browser.
+2. Customize background by entering an image URL in Settings or upload manually in the HTML (bg placeholder)
+
+This is a single-file starting point. You can expand visuals, sounds, or networking later.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Minecraft Aim Trainer</title>
+  <style>
+    /* Basic reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family: 'Minecraftia', monospace, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue';background:#7ec850;}
+
+    /* Pixelated / blocky look */
+    .pixelated { image-rendering: pixelated; }
+
+    /* App container */
+    .app{height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .game-wrapper{width:1000px;max-width:98vw;aspect-ratio:16/9;position:relative;border:10px solid #2b2b2b;background:#8fbf5f;box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden}
+
+    /* Welcome overlay */
+    .overlay{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.2));display:flex;align-items:center;justify-content:center;z-index:40}
+    .panel{width:640px;max-width:92%;background:#efe2c7;border:6px solid #3b3b3b;padding:18px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.35);font-size:16px}
+    .title{font-size:28px;margin-bottom:8px;text-align:center}
+    .controls{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+    .controls-left{flex:1}
+    .label{display:block;margin-bottom:6px;font-weight:700}
+    .select, .input{width:100%;padding:8px;border:2px solid #2b2b2b;background:#fff;font-size:14px}
+    .row{display:flex;gap:10px}
+
+    .btn{display:inline-block;padding:12px 20px;border-radius:6px;background:#2b2b2b;color:#fff;font-weight:700;cursor:pointer;border:3px solid #000;box-shadow:0 6px 0 #000;user-select:none;text-align:center}
+    .btn:active{transform:translateY(3px);box-shadow:none}
+
+    /* Game HUD */
+    .hud{position:absolute;left:12px;top:12px;z-index:50;color:#fff;font-weight:700;text-shadow:0 1px 0 #000}
+    .hud .stat{margin-bottom:6px;background:rgba(0,0,0,.35);padding:8px 10px;border-radius:6px}
+    .hud-right{position:absolute;right:12px;top:12px;z-index:50}
+
+    /* Game canvas / playfield */
+    .playfield{position:absolute;inset:0;background-size:cover;background-position:center;filter:contrast(1.02) saturate(1.05);}
+    .grid{position:absolute;inset:0;pointer-events:none;opacity:.06;background-image:linear-gradient(transparent 94%, rgba(0,0,0,.06) 96%);background-size:40px 40px}
+
+    /* Aim reticle */
+    .reticle{position:absolute;width:36px;height:36px;border:5px solid #1b1b1b;border-radius:4px;transform:translate(-50%,-50%);background:linear-gradient(#fff,#e6e6e6);box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:60}
+    .reticle::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;background:#1b1b1b;transform:translate(-50%,-50%);}
+
+    /* Arrow style (projectile) */
+    .arrow{position:absolute;width:10px;height:4px;background:#4e2b1f;border-radius:2px;transform-origin:left center;z-index:45}
+
+    /* Balloon (target) */
+    .balloon{position:absolute;width:56px;height:72px;border-radius:50% 50% 45% 45%/55% 55% 45% 45%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#111;text-shadow:0 1px 0 #fff;z-index:30;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+    .balloon .string{position:absolute;left:50%;top:72px;width:2px;height:30px;background:#222;transform:translateX(-50%)}
+
+    /* Minecraft block look for UI */
+    .blocky{border:6px solid #222;padding:8px;background:repeating-linear-gradient(45deg,#d6cbb6 0 6px,#cdbd9a 6px 12px)}
+
+    /* Footer small hint */
+    .hint{position:absolute;left:12px;bottom:12px;color:#fff;font-size:12px;text-shadow:0 1px 0 #000}
+
+    /* Responsive small */
+    @media (max-width:640px){.panel{padding:12px}.reticle{width:28px;height:28px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="game-wrapper" id="game">
+
+      <!-- Playfield (background) -->
+      <div class="playfield" id="playfield">
+        <div class="grid"></div>
+      </div>
+
+      <!-- HUD -->
+      <div class="hud" id="hud-left">
+        <div class="stat">Score: <span id="score">0</span></div>
+        <div class="stat">Popped: <span id="popped">0</span></div>
+        <div class="stat">Shots: <span id="shots">0</span></div>
+      </div>
+      <div class="hud-right" id="hud-right">
+        <div class="stat">Accuracy: <span id="accuracy">0%</span></div>
+        <div class="stat">Time: <span id="time">10:00</span></div>
+      </div>
+
+      <!-- Reticle -->
+      <div class="reticle" id="reticle" style="left:50%;top:50%"></div>
+
+      <!-- Welcome / Settings Overlay -->
+      <div class="overlay" id="overlay">
+        <div class="panel blocky">
+          <div class="title">Welcome to <strong>MineAim</strong></div>
+          <p>Train your aim in a Minecraft-styled arena. Use WASD or Arrow keys to move the reticle. Arrows fire automatically — you just aim and pop balloons!</p>
+
+          <div style="margin-top:12px">
+            <label class="label">Mode</label>
+            <select id="mode" class="select">
+              <option value="easy" selected>Easy (slow targets, low spawn)</option>
+              <option value="medium">Medium (balanced)</option>
+              <option value="hard">Hard (fast & many targets)</option>
+            </select>
+          </div>
+
+          <div style="margin-top:10px" class="row">
+            <div style="flex:1">
+              <label class="label">Timer (minutes)</label>
+              <input id="timer-minutes" class="input" type="number" min="0.1" step="0.1" value="10">
+            </div>
+            <div style="flex:1">
+              <label class="label">Background image URL (optional)</label>
+              <input id="bg-input" class="input" placeholder="Paste background image URL or leave blank" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:14px;justify-content:center">
+            <div class="btn" id="play-btn">Play</div>
+            <div class="btn" id="preview-bg">Preview BG</div>
+            <div class="btn" id="tutorial">Controls</div>
+          </div>
+
+          <p style="margin-top:12px;font-size:13px">Controls: Move reticle with <strong>W A S D</strong> or <strong>↑ ← ↓ →</strong>. You can also use the mouse to move reticle. Arrows fire automatically while the game is running. Good luck!</p>
+        </div>
+      </div>
+
+      <div class="hint">Block-style visuals — image placeholder available</div>
+    </div>
+  </div>
+
+  <script>
+    // Basic game variables
+    const game = document.getElementById('game');
+    const playfield = document.getElementById('playfield');
+    const overlay = document.getElementById('overlay');
+    const reticle = document.getElementById('reticle');
+    const scoreEl = document.getElementById('score');
+    const poppedEl = document.getElementById('popped');
+    const shotsEl = document.getElementById('shots');
+    const accuracyEl = document.getElementById('accuracy');
+    const timeEl = document.getElementById('time');
+
+    let settings = { mode: 'easy', minutes: 10, bg: '' };
+    const balloons = new Map(); // id -> balloon object
+    const arrows = new Map();
+    let nextBalloonId = 1;
+    let nextArrowId = 1;
+    let score = 0, popped = 0, shots = 0;
+    let gameRunning = false;
+    let fireInterval = null;
+    let spawnInterval = null;
+    let lastTime = null;
+    let remainingSeconds = 600; // default 10*60
+
+    // Setup UI handlers
+    document.getElementById('mode').addEventListener('change', (e)=> settings.mode = e.target.value);
+    document.getElementById('timer-minutes').addEventListener('input', (e)=> settings.minutes = parseFloat(e.target.value) || 1);
+    document.getElementById('bg-input').addEventListener('input', (e)=> settings.bg = e.target.value.trim());
+
+    document.getElementById('preview-bg').addEventListener('click', ()=>{
+      if(settings.bg) playfield.style.backgroundImage = `url('${settings.bg}')`;
+      else alert('Paste a background image URL or leave blank for default');
+    });
+
+    document.getElementById('tutorial').addEventListener('click', ()=>{
+      alert('Controls:\nWASD or Arrow keys to move reticle. Mouse to move directly. Arrows auto-fire.\nPop balloons to score.');
+    });
+
+    document.getElementById('play-btn').addEventListener('click', startGame);
+
+    // Reticle movement
+    const state = { x: null, y: null, vx:0, vy:0, speed: 320, keys:{} };
+    const bounds = () => ({left:0,top:0,right:playfield.clientWidth, bottom:playfield.clientHeight});
+
+    function setReticlePos(x,y){
+      const b = bounds();
+      const nx = Math.max(0, Math.min(x, b.right));
+      const ny = Math.max(0, Math.min(y, b.bottom));
+      reticle.style.left = nx + 'px';
+      reticle.style.top = ny + 'px';
+      state.x = nx; state.y = ny;
+    }
+
+    // Start at center
+    setReticlePos(playfield.clientWidth/2 || 500, playfield.clientHeight/2 || 300);
+
+    // Keyboard handling
+    window.addEventListener('keydown', (e)=>{ state.keys[e.key.toLowerCase()] = true });
+    window.addEventListener('keyup', (e)=>{ state.keys[e.key.toLowerCase()] = false });
+
+    // Mouse movement override
+    playfield.addEventListener('mousemove', (e)=>{
+      const rect = playfield.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      // move reticle directly when mouse present
+      setReticlePos(mx, my);
+    });
+
+    // Game loops: physics + render using requestAnimationFrame
+    function gameLoop(ts){
+      if(!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      if(gameRunning){
+        updateReticle(dt);
+        updateArrows(dt);
+        updateBalloons(dt);
+        updateHUD();
+        updateTimer(dt);
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+    requestAnimationFrame(gameLoop);
+
+    function updateReticle(dt){
+      const s = state.speed;
+      let dx = 0, dy = 0;
+      if(state.keys['w'] || state.keys['arrowup']) dy -= 1;
+      if(state.keys['s'] || state.keys['arrowdown']) dy += 1;
+      if(state.keys['a'] || state.keys['arrowleft']) dx -= 1;
+      if(state.keys['d'] || state.keys['arrowright']) dx += 1;
+      if(dx||dy){
+        const mag = Math.sqrt(dx*dx+dy*dy);
+        dx = dx/mag; dy = dy/mag;
+        setReticlePos(state.x + dx * s * dt, state.y + dy * s * dt);
+      }
+    }
+
+    function updateHUD(){
+      scoreEl.textContent = score;
+      poppedEl.textContent = popped;
+      shotsEl.textContent = shots;
+      const acc = shots>0? Math.round((popped/shots)*100):0;
+      accuracyEl.textContent = acc + '%';
+    }
+
+    function updateTimer(dt){
+      remainingSeconds -= dt;
+      if(remainingSeconds <= 0){ remainingSeconds = 0; endGame(); }
+      const m = Math.floor(remainingSeconds/60);
+      const s = Math.floor(remainingSeconds%60).toString().padStart(2,'0');
+      timeEl.textContent = `${m}:${s}`;
+    }
+
+    // Balloons management
+    function spawnBalloon(){
+      const id = nextBalloonId++;
+      const el = document.createElement('div');
+      el.className = 'balloon blocky';
+      // choose color
+      const colors = ['#ff5c5c','#ffd86b','#7fe07f','#7fd3ff','#d47fff'];
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      el.style.background = color;
+      el.style.width = '56px'; el.style.height = '72px';
+      el.style.left = Math.random()*(playfield.clientWidth-80)+'px';
+      el.style.top = (Math.random()*(playfield.clientHeight-200)+20)+'px';
+      el.dataset.id = id;
+
+      const stringDiv = document.createElement('div'); stringDiv.className='string'; el.appendChild(stringDiv);
+      playfield.appendChild(el);
+
+      // physics
+      const speedRange = modeSettings().balloonSpeed;
+      const vx = (Math.random()*2-1) * (speedRange);
+      const vy = (Math.random()*2-1) * (speedRange);
+      balloons.set(id, {id,el,x:parseFloat(el.style.left),y:parseFloat(el.style.top),vx,vy,r:28});
+    }
+
+    function updateBalloons(dt){
+      const b = bounds();
+      for(const [id,ball] of balloons.entries()){
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        // bounce
+        if(ball.x < 0){ ball.x = 0; ball.vx *= -1 }
+        if(ball.y < 0){ ball.y = 0; ball.vy *= -1 }
+        if(ball.x > b.right-60){ ball.x = b.right-60; ball.vx *= -1 }
+        if(ball.y > b.bottom-90){ ball.y = b.bottom-90; ball.vy *= -1 }
+        ball.el.style.left = ball.x + 'px';
+        ball.el.style.top = ball.y + 'px';
+      }
+    }
+
+    function removeBalloon(id, poppedByArrow){
+      const ball = balloons.get(id);
+      if(!ball) return;
+      // pop animation
+      ball.el.style.transform = 'scale(0.3)';
+      ball.el.style.transition = 'transform .2s ease-out, opacity .2s';
+      ball.el.style.opacity = '0';
+      setTimeout(()=>{ try{ ball.el.remove() }catch(e){} },250);
+      balloons.delete(id);
+      popped += 1;
+      score += poppedByArrow ? 10 : 5;
+    }
+
+    // Arrow management
+    function fireArrowTowards(targetX, targetY){
+      const id = nextArrowId++;
+      const el = document.createElement('div'); el.className='arrow';
+      const rect = playfield.getBoundingClientRect();
+      const startX = state.x || rect.width/2; const startY = state.y || rect.height/2;
+      el.style.left = startX + 'px'; el.style.top = startY + 'px';
+      playfield.appendChild(el);
+
+      const dx = targetX - startX; const dy = targetY - startY; const ang = Math.atan2(dy,dx);
+      el.style.transform = `rotate(${ang}rad)`; // transform-origin left center
+      const speed = modeSettings().arrowSpeed;
+      arrows.set(id, {id,el,x:startX,y:startY,vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed});
+      shots += 1;
+    }
+
+    function updateArrows(dt){
+      const b = bounds();
+      for(const [id,arrow] of arrows.entries()){
+        arrow.x += arrow.vx * dt;
+        arrow.y += arrow.vy * dt;
+        arrow.el.style.left = arrow.x + 'px';
+        arrow.el.style.top = arrow.y + 'px';
+
+        // remove if out of bounds
+        if(arrow.x < -20 || arrow.y < -20 || arrow.x > b.right+20 || arrow.y > b.bottom+20){
+          arrow.el.remove(); arrows.delete(id); continue;
+        }
+
+        // collision with balloons (simple AABB or distance check)
+        for(const [bid,ball] of balloons.entries()){
+          const cx = ball.x + 28; const cy = ball.y + 36; // balloon center
+          const dx = arrow.x - cx; const dy = arrow.y - cy; const dist = Math.sqrt(dx*dx + dy*dy);
+          if(dist < 36){ // hit
+            // remove arrow
+            try{ arrow.el.remove() }catch(e){}
+            arrows.delete(id);
+            removeBalloon(bid,true);
+            break;
+          }
+        }
+      }
+    }
+
+    // Mode difficulty settings
+    function modeSettings(){
+      const mode = settings.mode;
+      if(mode==='easy') return {spawnRate:1500, balloonSpeed:30, arrowSpeed:700, fireRate:420};
+      if(mode==='medium') return {spawnRate:1000, balloonSpeed:60, arrowSpeed:820, fireRate:320};
+      return {spawnRate:700, balloonSpeed:110, arrowSpeed:960, fireRate:230};
+    }
+
+    // Start & End game
+    function startGame(){
+      // read current settings
+      settings.mode = document.getElementById('mode').value;
+      const mins = parseFloat(document.getElementById('timer-minutes').value) || 10;
+      settings.minutes = mins;
+      settings.bg = document.getElementById('bg-input').value.trim();
+      if(settings.bg) playfield.style.backgroundImage = `url('${settings.bg}')`;
+
+      // reset state
+      score = 0; popped = 0; shots = 0; arrows.forEach(a=>a.el.remove()); balloons.forEach(b=>b.el.remove()); arrows.clear(); balloons.clear(); nextBalloonId=1; nextArrowId=1;
+      remainingSeconds = Math.max(5, Math.floor(settings.minutes*60));
+      gameRunning = true;
+      overlay.style.display = 'none';
+
+      // spawn & auto-fire timers
+      const ms = modeSettings().spawnRate;
+      spawnInterval = setInterval(spawnBalloon, ms);
+      // spawn a few immediately
+      for(let i=0;i<4;i++) spawnBalloon();
+
+      const fireMs = modeSettings().fireRate;
+      fireInterval = setInterval(()=>{
+        if(!gameRunning) return;
+        // fire towards current reticle pos
+        fireArrowTowards(state.x || playfield.clientWidth/2, state.y || playfield.clientHeight/2);
+      }, fireMs);
+    }
+
+    function endGame(){
+      gameRunning = false;
+      clearInterval(spawnInterval); clearInterval(fireInterval);
+      spawnInterval = null; fireInterval = null;
+      // show results
+      overlay.style.display = 'flex';
+      // show a summary overlay content update (quick but effective)
+      const acc = shots>0? Math.round((popped/shots)*100):0;
+      document.querySelector('.panel .title').innerHTML = `Session finished — Score: <strong>${score}</strong>`;
+      document.querySelector('.panel p').textContent = `You popped ${popped} balloons with ${shots} shots. Accuracy: ${acc}%. Mode: ${settings.mode}.`;
+      document.getElementById('play-btn').textContent = 'Play again';
+    }
+
+    // Ensure the reticle stays within the playfield when resizing
+    window.addEventListener('resize', ()=>{
+      const rect = playfield.getBoundingClientRect();
+      if(state.x==null) setReticlePos(rect.width/2, rect.height/2);
+      else setReticlePos(Math.min(state.x, rect.width), Math.min(state.y, rect.height));
+    });
+
+  </script>
+</body>
+</html>

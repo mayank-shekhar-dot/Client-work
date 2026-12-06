@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantumPrompt - AI Prompt Enhancement</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .enhancement-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: none;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .enhance-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            width: 100%;
+        }
+
+        .enhance-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+        }
+
+        .enhance-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .result-card {
+            background: var(--secondary-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-content {
+            color: var(--text-primary);
+            line-height: 1.6;
+            white-space: pre-wrap;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .error-alert {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .copy-btn {
+            background: var(--success-color);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .enhancement-card {
+                padding: 1.5rem;
+            }
+            
+            .main-container {
+                padding: 1rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-magic"></i> QuantumPrompt</h1>
+            <p>Transform your prompts with AI-powered enhancement</p>
+        </div>
+
+        <!-- Main Enhancement Card -->
+        <div class="enhancement-card">
+            <form id="enhanceForm">
+                <div class="input-section">
+                    <label for="originalPrompt" class="form-label">
+                        <i class="fas fa-edit"></i> Your Original Prompt
+                    </label>
+                    <textarea 
+                        id="originalPrompt" 
+                        class="form-control" 
+                        rows="6" 
+                        placeholder="Enter your prompt here... For example: 'Write a story about a robot'"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" id="enhanceBtn" class="enhance-btn">
+                    <span id="btnContent">
+                        <i class="fas fa-rocket"></i> Generate Enhanced Prompt
+                    </span>
+                    <span id="loadingContent" style="display: none;">
+                        <div class="spinner-border loading-spinner" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        Enhancing...
+                    </span>
+                </button>
+            </form>
+
+            <!-- Error Alert -->
+            <div id="errorAlert" class="error-alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorMessage"></span>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section">
+                <div class="result-card">
+                    <div class="result-title">
+                        <i class="fas fa-file-alt"></i> Original Prompt
+                    </div>
+                    <div id="originalDisplay" class="result-content"></div>
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('originalDisplay')">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-title">
+                        <i class="fas fa-stars"></i> Enhanced Prompt
+                    </div>
+                    <div id="enhancedDisplay" class="result-content"></div>
+                    <button type="button" class="copy-btn" onclick="copyToClipboard('enhancedDisplay')">
+                        <i class="fas fa-copy"></i> Copy Enhanced
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-value" id="totalEnhancements">0</div>
+                <div class="stat-label">Prompts Enhanced</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgImprovement">0%</div>
+                <div class="stat-label">Avg Improvement</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalWords">0</div>
+                <div class="stat-label">Words Processed</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Application state
+        let enhancementCount = 0;
+        let totalWordsProcessed = 0;
+
+        // DOM elements
+        const form = document.getElementById('enhanceForm');
+        const originalPrompt = document.getElementById('originalPrompt');
+        const enhanceBtn = document.getElementById('enhanceBtn');
+        const btnContent = document.getElementById('btnContent');
+        const loadingContent = document.getElementById('loadingContent');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultsSection = document.getElementById('resultsSection');
+        const originalDisplay = document.getElementById('originalDisplay');
+        const enhancedDisplay = document.getElementById('enhancedDisplay');
+
+        // Event listeners
+        form.addEventListener('submit', handleSubmit);
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const prompt = originalPrompt.value.trim();
+            if (!prompt) {
+                showError('Please enter a prompt to enhance.');
+                return;
+            }
+
+            setLoading(true);
+            hideError();
+            hideResults();
+
+            try {
+                const response = await fetch('/enhance-prompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to enhance prompt');
+                }
+
+                displayResults(data.original_prompt, data.enhanced_prompt);
+                updateStats(prompt);
+                
+            } catch (error) {
+                console.error('Enhancement error:', error);
+                showError(error.message || 'Failed to enhance prompt. Please try again.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(loading) {
+            enhanceBtn.disabled = loading;
+            btnContent.style.display = loading ? 'none' : 'inline';
+            loadingContent.style.display = loading ? 'inline' : 'none';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'block';
+            errorAlert.classList.add('fade-in');
+        }
+
+        function hideError() {
+            errorAlert.style.display = 'none';
+            errorAlert.classList.remove('fade-in');
+        }
+
+        function displayResults(original, enhanced) {
+            originalDisplay.textContent = original;
+            enhancedDisplay.textContent = enhanced;
+            resultsSection.style.display = 'block';
+            resultsSection.classList.add('fade-in');
+        }
+
+        function hideResults() {
+            resultsSection.style.display = 'none';
+            resultsSection.classList.remove('fade-in');
+        }
+
+        function updateStats(originalPrompt) {
+            enhancementCount++;
+            totalWordsProcessed += originalPrompt.split(/\s+/).length;
+            
+            document.getElementById('totalEnhancements').textContent = enhancementCount;
+            document.getElementById('totalWords').textContent = totalWordsProcessed;
+            
+            // Calculate a mock improvement percentage (this would be more sophisticated in a real app)
+            const avgImprovement = Math.min(95, 30 + (enhancementCount * 5));
+            document.getElementById('avgImprovement').textContent = avgImprovement + '%';
+        }
+
+        async function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                
+                // Visual feedback
+                const originalContent = element.innerHTML;
+                element.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                element.style.background = '#10b981';
+                element.style.color = 'white';
+                
+                setTimeout(() => {
+                    element.innerHTML = originalContent;
+                    element.style.background = '';
+                    element.style.color = '';
+                }, 2000);
+                
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                showError('Failed to copy to clipboard');
+            }
+        }
+
+        // Auto-resize textarea
+        originalPrompt.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        // Add some visual flair
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.enhancement-card, .stat-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 100);
+            });
+        });
+
+        // Add typing indicator
+        let typingTimer;
+        originalPrompt.addEventListener('input', function() {
+            clearTimeout(typingTimer);
+            this.classList.add('pulse');
+            
+            typingTimer = setTimeout(() => {
+                this.classList.remove('pulse');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aadhaar Style UI</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+    .card {
+        width: 350px;
+        background: white;
+        padding: 15px;
+        border: 2px solid #d0d0d0;
+        border-radius: 8px;
+        position: relative;
+    }
+
+    .header-img {
+        width: 100%;
+        height: 60px;
+        background: #eee;
+        border: 1px dashed #999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .photo {
+        width: 90px;
+        height: 110px;
+        background: #eee;
+        border: 1px dashed #999;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 12px;
+    }
+
+    .details {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .qr {
+        width: 100px;
+        height: 100px;
+        background: #eee;
+        border: 1px dashed #999;
+        margin-top: 10px;
+        font-size: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .download-btn {
+        margin-top: 15px;
+        width: 100%;
+        padding: 10px;
+        background: #ff5722;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <div class="header-img">Header Image Placeholder</div>
+
+    <div class="photo">Photo</div>
+
+    <div class="details">
+        <b>नाम / Name:</b> <span>[Your Name Here]</span><br>
+        <b>जन्म तिथि / DOB:</b> <span>[DD/MM/YYYY]</span><br>
+        <b>लिंग / Gender:</b> <span>[Male/Female/Other]</span><br>
+        <b>आधार संख्या / Aadhaar No.:</b> <span>[0000 0000 0000]</span>
+    </div>
+
+    <div class="qr">QR Code</div>
+
+    <button class="download-btn" onclick="downloadCard()">Download Card</button>
+</div>
+
+<script>
+function downloadCard() {
+    html2canvas(document.querySelector("#card")).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "custom_aadhaar_card.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}
+</script>
+
+<!-- HTML2Canvas CDN -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+</body>
+</html>

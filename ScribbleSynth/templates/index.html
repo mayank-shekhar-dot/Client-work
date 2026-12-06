@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScribbleSynth - From Scribble to Structure</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, var(--bs-secondary-bg-subtle) 100%);
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-card {
+            transition: transform 0.2s ease-in-out;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .scribble-input {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .result-output {
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+            background-color: var(--bs-secondary-bg);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 1rem;
+        }
+        
+        .loading-spinner {
+            display: none;
+        }
+        
+        .loading .loading-spinner {
+            display: inline-block;
+        }
+        
+        .loading .btn-text {
+            display: none;
+        }
+        
+        .export-section {
+            background-color: var(--bs-tertiary-bg);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .theme-toggle {
+                position: static;
+                margin-bottom: 1rem;
+            }
+        }
+        
+        .word-count {
+            font-size: 0.8rem;
+            color: var(--bs-text-muted);
+        }
+        
+        .error-message {
+            background-color: var(--bs-danger-bg-subtle);
+            border: 1px solid var(--bs-danger-border-subtle);
+            color: var(--bs-danger-text-emphasis);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-top: 1rem;
+        }
+        
+        .success-message {
+            background-color: var(--bs-success-bg-subtle);
+            border: 1px solid var(--bs-success-border-subtle);
+            color: var(--bs-success-text-emphasis);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-magic text-primary me-3"></i>
+                        WHITE Synth
+                    </h1>
+                    <p class="lead mb-4">From scribble to structure. Transform your messy ideas into polished content with AI.</p>
+                    <div class="d-flex justify-content-center flex-wrap gap-3">
+                        <span class="badge bg-primary fs-6"><i class="fas fa-edit me-1"></i>Blogs</span>
+                        <span class="badge bg-success fs-6"><i class="fas fa-book me-1"></i>Stories</span>
+                        <span class="badge bg-info fs-6"><i class="fas fa-film me-1"></i>Scripts</span>
+                        <span class="badge bg-warning fs-6"><i class="fas fa-feather me-1"></i>Poems</span>
+                        <span class="badge bg-danger fs-6"><i class="fas fa-envelope me-1"></i>Emails</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Input Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-pencil-alt text-primary me-2"></i>
+                            Your Messy Input
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <textarea 
+                                class="form-control scribble-input" 
+                                id="scribbleInput" 
+                                placeholder="Type your messy ideas here... e.g., 'ai future, people scared, but helpful' or 'want to write something on space and time travel, kind of deep and mysterious'"
+                                maxlength="5000">
+                            </textarea>
+                            <div class="word-count mt-1">
+                                <span id="charCount">0</span>/5000 characters
+                            </div>
+                        </div>
+                        
+                        <!-- Controls -->
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="outputType" class="form-label">Output Type</label>
+                                <select class="form-select" id="outputType">
+                                    <option value="paragraph">Paragraph</option>
+                                    <option value="blog">Blog Post</option>
+                                    <option value="story">Short Story</option>
+                                    <option value="script">Script/Screenplay</option>
+                                    <option value="poem">Poem/Lyrics</option>
+                                    <option value="essay">Essay</option>
+                                    <option value="email">Email</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="toneSelect" class="form-label">Tone & Style</label>
+                                <select class="form-select" id="toneSelect">
+                                    <option value="professional">Professional</option>
+                                    <option value="creative">Creative</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="emotional">Emotional</option>
+                                    <option value="casual">Casual</option>
+                                    <option value="humorous">Humorous</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="synthesizeBtn" onclick="synthesizeContent()">
+                                    <span class="btn-text">
+                                        <i class="fas fa-wand-magic-sparkles me-2"></i>
+                                        Synthesize
+                                    </span>
+                                    <span class="loading-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row" id="resultsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-sparkles text-success me-2"></i>
+                            Generated Content
+                        </h3>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="regenerateContent()" id="regenerateBtn">
+                                <i class="fas fa-redo me-1"></i>
+                                Regenerate
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" onclick="copyToClipboard()">
+                                <i class="fas fa-copy me-1"></i>
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-output" id="resultOutput">
+                            <!-- Generated content will appear here -->
+                        </div>
+                        
+                        <!-- Export Section -->
+                        <div class="export-section" id="exportSection" style="display: none;">
+                            <h5 class="mb-3">
+                                <i class="fas fa-download text-primary me-2"></i>
+                                Export Your Content
+                            </h5>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="exportTitle" placeholder="Enter title for export" value="ScribbleSynth Export">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-outline-primary w-100" onclick="exportContent('txt')">
+                                        <i class="fas fa-file-text me-1"></i>
+                                        Export as TXT
+                                    </button>
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-outline-danger w-100" onclick="exportContent('pdf')">
+                                        <i class="fas fa-file-pdf me-1"></i>
+                                        Export as PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error/Success Messages -->
+        <div id="messageContainer"></div>
+
+        <!-- Features Section -->
+        <div class="row mt-5 mb-4">
+            <div class="col-12">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-star text-warning me-2"></i>
+                    Transform Any Idea
+                </h2>
+            </div>
+        </div>
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-edit text-primary fs-1 mb-3"></i>
+                        <h5 class="card-title">Scribble to Blog</h5>
+                        <p class="card-text">Transform messy notes into structured blog posts with engaging content.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-book text-success fs-1 mb-3"></i>
+                        <h5 class="card-title">Ideas to Stories</h5>
+                        <p class="card-text">Convert plot ideas into compelling short stories with characters and narrative.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-palette text-info fs-1 mb-3"></i>
+                        <h5 class="card-title">Tone Switching</h5>
+                        <p class="card-text">Rewrite the same idea in various tones - professional, creative, or emotional.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-download text-warning fs-1 mb-3"></i>
+                        <h5 class="card-title">Export Ready</h5>
+                        <p class="card-text">Download your polished content as TXT or PDF files for immediate use.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                <i class="fas fa-heart text-danger me-1"></i>
+                Powered by AI • ScribbleSynth © 2024
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let lastGeneratedContent = '';
+        let lastInputData = {};
+
+        // Character counter
+        document.getElementById('scribbleInput').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('charCount').textContent = count;
+            
+            if (count > 4500) {
+                document.getElementById('charCount').style.color = 'var(--bs-warning)';
+            } else if (count > 4800) {
+                document.getElementById('charCount').style.color = 'var(--bs-danger)';
+            } else {
+                document.getElementById('charCount').style.color = 'var(--bs-text-muted)';
+            }
+        });
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (html.getAttribute('data-bs-theme') === 'dark') {
+                html.setAttribute('data-bs-theme', 'light');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-bs-theme', 'dark');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            html.setAttribute('data-bs-theme', savedTheme);
+            themeIcon.className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Show message function
+        function showMessage(message, type = 'error') {
+            const container = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${type}-message`;
+            messageDiv.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close float-end" onclick="this.parentElement.remove()"></button>
+            `;
+            container.appendChild(messageDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (messageDiv.parentElement) {
+                    messageDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Synthesize content
+        async function synthesizeContent() {
+            const scribble = document.getElementById('scribbleInput').value.trim();
+            const outputType = document.getElementById('outputType').value;
+            const tone = document.getElementById('toneSelect').value;
+            
+            if (!scribble) {
+                showMessage('Please enter some text to transform.');
+                return;
+            }
+            
+            const btn = document.getElementById('synthesizeBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/synthesize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        scribble: scribble,
+                        output_type: outputType,
+                        tone: tone
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    lastGeneratedContent = data.result;
+                    lastInputData = { scribble, output_type: outputType, tone };
+                    
+                    document.getElementById('resultOutput').textContent = data.result;
+                    document.getElementById('resultsSection').style.display = 'block';
+                    document.getElementById('exportSection').style.display = 'block';
+                    
+                    // Scroll to results
+                    document.getElementById('resultsSection').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+                    
+                    showMessage('Content generated successfully!', 'success');
+                } else {
+                    showMessage(data.error || 'Failed to generate content.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Network error. Please check your connection and try again.');
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // Regenerate content
+        async function regenerateContent() {
+            if (!lastInputData.scribble) {
+                showMessage('No previous input to regenerate.');
+                return;
+            }
+            
+            const btn = document.getElementById('regenerateBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Regenerating...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/synthesize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(lastInputData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    lastGeneratedContent = data.result;
+                    document.getElementById('resultOutput').textContent = data.result;
+                    showMessage('Content regenerated successfully!', 'success');
+                } else {
+                    showMessage(data.error || 'Failed to regenerate content.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Network error. Please try again.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        // Copy to clipboard
+        async function copyToClipboard() {
+            if (!lastGeneratedContent) {
+                showMessage('No content to copy.');
+                return;
+            }
+            
+            try {
+                await navigator.clipboard.writeText(lastGeneratedContent);
+                showMessage('Content copied to clipboard!', 'success');
+            } catch (error) {
+                console.error('Copy failed:', error);
+                
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = lastGeneratedContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                showMessage('Content copied to clipboard!', 'success');
+            }
+        }
+
+        // Export content
+        async function exportContent(format) {
+            if (!lastGeneratedContent) {
+                showMessage('No content to export.');
+                return;
+            }
+            
+            const title = document.getElementById('exportTitle').value.trim() || 'ScribbleSynth Export';
+            
+            try {
+                const response = await fetch('/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: lastGeneratedContent,
+                        format: format,
+                        title: title
+                    })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${title.replace(/\s+/g, '_')}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showMessage(`Content exported as ${format.toUpperCase()} successfully!`, 'success');
+                } else {
+                    const errorData = await response.json();
+                    showMessage(errorData.error || 'Export failed.');
+                }
+            } catch (error) {
+                console.error('Export error:', error);
+                showMessage('Export failed. Please try again.');
+            }
+        }
+
+        // Enter key to synthesize
+        document.getElementById('scribbleInput').addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                synthesizeContent();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('scribbleInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(150, this.scrollHeight) + 'px';
+        });
+    </script>
+</body>
+</html>

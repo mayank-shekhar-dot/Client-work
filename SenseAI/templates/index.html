@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenseAI - Futuristic AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0a0a0a, #1a1a2e, #16213e);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-logo {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite, glow 2s ease-in-out infinite;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 30px rgba(0, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 50px rgba(0, 255, 255, 0.8), 0 0 70px rgba(255, 0, 255, 0.4); }
+        }
+
+        .intro-tagline {
+            font-size: 1.2rem;
+            color: #cccccc;
+            margin-bottom: 3rem;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .continue-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.3);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 2s forwards;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+            background: linear-gradient(45deg, #0080ff, #00ffff);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+        }
+
+        .login-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .login-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-form h2 {
+            margin-bottom: 2rem;
+            color: #00ffff;
+            font-size: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+        }
+
+        /* Main App Container */
+        .app-container {
+            min-height: 100vh;
+            padding: 2rem;
+            display: none;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .secret-trigger {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .secret-trigger:hover {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn:hover, .mode-btn.active {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border-color: #00ffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .input-area {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .main-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .main-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .main-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .voice-btn {
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
+
+        .voice-btn.recording {
+            background: rgba(255, 0, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .process-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .process-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .process-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Response Section */
+        .response-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 2rem;
+            min-height: 200px;
+        }
+
+        .response-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .emotion-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #00ffff;
+        }
+
+        .emotion-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .emotion-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-section h3 {
+            margin-bottom: 1rem;
+            color: #00ffff;
+            font-size: 1.2rem;
+        }
+
+        .memory-item, .task-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            border-left: 3px solid #00ffff;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #00ffff;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.completed {
+            background: #00ffff;
+            position: relative;
+        }
+
+        .task-checkbox.completed::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            left: 2px;
+            color: #000;
+            font-size: 12px;
+        }
+
+        /* Secret Vault */
+        .secret-vault {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .secret-vault.active {
+            display: flex;
+        }
+
+        .vault-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .vault-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .vault-title {
+            color: #ff00ff;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .close-vault {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-vault:hover {
+            color: #ff0000;
+        }
+
+        .vault-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 1rem;
+            resize: vertical;
+        }
+
+        .vault-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .save-note-btn {
+            background: linear-gradient(45deg, #ff00ff, #ff0080);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-note-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 0, 255, 0.3);
+        }
+
+        .vault-notes {
+            margin-top: 2rem;
+        }
+
+        .vault-note {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #ff00ff;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00ffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error States */
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ffcccc;
+        }
+
+        /* Success States */
+        .success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid rgba(0, 255, 0, 0.5);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ccffcc;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .header {
+                padding: 0.8rem;
+                margin-bottom: 1rem;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .input-section, .sidebar-section {
+                padding: 1rem;
+            }
+            
+            .intro-logo {
+                font-size: 2.5rem;
+            }
+            
+            .vault-content {
+                padding: 2rem;
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-logo">SenseAI</div>
+        <div class="intro-tagline">Your Futuristic AI Assistant</div>
+        <button class="continue-btn" onclick="showLogin()">Enter the Future</button>
+    </div>
+
+    <!-- Login Screen -->
+    <div class="login-screen hidden" id="loginScreen">
+        <div class="login-form">
+            <h2>Access Portal</h2>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Username" />
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Password" />
+            </div>
+            <button class="login-btn" onclick="login()">Authenticate</button>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">SenseAI</div>
+            <div class="user-info">
+                <span id="userDisplay">Guest User</span>
+                <button class="secret-trigger" onclick="secretClick()">0</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="explain">🧠 Explain</button>
+                    <button class="mode-btn" data-mode="summarize">📝 Summarize</button>
+                    <button class="mode-btn" data-mode="expand">📖 Expand</button>
+                    <button class="mode-btn" data-mode="rewrite">✏️ Rewrite</button>
+                    <button class="mode-btn" data-mode="fix">🔧 Fix</button>
+                    <button class="mode-btn" data-mode="plan">🗓️ Plan</button>
+                </div>
+
+                <div class="input-area">
+                    <textarea class="main-input" id="mainInput" placeholder="Enter your text here..."></textarea>
+                </div>
+
+                <div class="input-controls">
+                    <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceInput()">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="process-btn" id="processBtn" onclick="processInput()">
+                        Process with AI
+                    </button>
+                </div>
+
+                <!-- Response Section -->
+                <div class="response-section" id="responseSection" style="display: none;">
+                    <div class="emotion-display" id="emotionDisplay" style="display: none;"></div>
+                    <div class="response-content" id="responseContent"></div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Smart Tasks -->
+                <div class="sidebar-section">
+                    <h3>📋 Smart Tasks</h3>
+                    <div id="tasksList">
+                        <div class="task-item">
+                            <div class="task-checkbox"></div>
+                            <span>No tasks yet. Use Plan mode to generate tasks!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Memory -->
+                <div class="sidebar-section">
+                    <h3>🧠 AI Memory</h3>
+                    <div id="memoryList">
+                        <div class="memory-item">Start a conversation to see memories here.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secret Vault -->
+    <div class="secret-vault" id="secretVault">
+        <div class="vault-content">
+            <div class="vault-header">
+                <div class="vault-title">🕵️ Secret Vault</div>
+                <button class="close-vault" onclick="closeVault()">&times;</button>
+            </div>
+            
+            <textarea class="vault-input" id="vaultInput" placeholder="Enter your secret note..."></textarea>
+            <button class="save-note-btn" onclick="saveNote()">Save Secret Note</button>
+            
+            <div class="vault-notes" id="vaultNotes">
+                <div class="vault-note">
+                    <div class="note-date">Welcome to your secret vault</div>
+                    <div>Your private notes are encrypted and stored securely.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = 'guest';
+        let currentMode = 'explain';
+        let secretClickCount = 0;
+        let isRecording = false;
+        let recognition = null;
+        let tasks = [];
+        let memories = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initializeVoiceRecognition();
+            loadFromStorage();
+        });
+
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Show login screen
+        function showLogin() {
+            document.getElementById('introScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // Login function
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username) {
+                showMessage('Please enter a username', 'error');
+                return;
+            }
+
+            currentUser = username;
+            document.getElementById('userDisplay').textContent = username;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.add('active');
+            
+            loadUserData();
+            showMessage('Welcome to SenseAI!', 'success');
+        }
+
+        // Mode selection
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('mode-btn')) {
+                document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                currentMode = e.target.dataset.mode;
+            }
+        });
+
+        // Secret vault trigger
+        function secretClick() {
+            secretClickCount++;
+            
+            if (secretClickCount >= 10) {
+                document.getElementById('secretVault').classList.add('active');
+                secretClickCount = 0;
+                loadVaultNotes();
+            }
+            
+            // Reset counter after 2 seconds if not completed
+            setTimeout(() => {
+                if (secretClickCount < 10) {
+                    secretClickCount = 0;
+                }
+            }, 2000);
+        }
+
+        // Close vault
+        function closeVault() {
+            document.getElementById('secretVault').classList.remove('active');
+        }
+
+        // Voice input
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('mainInput').value = transcript;
+                    stopVoiceInput();
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    stopVoiceInput();
+                    showMessage('Voice recognition failed. Please try again.', 'error');
+                };
+
+                recognition.onend = function() {
+                    stopVoiceInput();
+                };
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                showMessage('Voice recognition not supported in this browser', 'error');
+                return;
+            }
+
+            if (isRecording) {
+                stopVoiceInput();
+            } else {
+                startVoiceInput();
+            }
+        }
+
+        function startVoiceInput() {
+            isRecording = true;
+            document.getElementById('voiceBtn').classList.add('recording');
+            recognition.start();
+            showMessage('Listening... Speak now', 'info');
+        }
+
+        function stopVoiceInput() {
+            isRecording = false;
+            document.getElementById('voiceBtn').classList.remove('recording');
+            if (recognition) {
+                recognition.stop();
+            }
+        }
+
+        // Main AI processing function
+        async function processInput() {
+            const input = document.getElementById('mainInput').value.trim();
+            
+            if (!input) {
+                showMessage('Please enter some text to process', 'error');
+                return;
+            }
+
+            const processBtn = document.getElementById('processBtn');
+            const originalText = processBtn.textContent;
+            
+            // Show loading state
+            processBtn.disabled = true;
+            processBtn.innerHTML = '<span class="loading"></span> Processing...';
+            
+            // Show response section
+            document.getElementById('responseSection').style.display = 'block';
+            document.getElementById('responseContent').textContent = 'Processing your request...';
+
+            try {
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        input: input,
+                        mode: currentMode,
+                        user_id: currentUser,
+                        store_memory: true
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Display response
+                    document.getElementById('responseContent').textContent = data.response;
+                    
+                    // Display emotion analysis
+                    if (data.emotion) {
+                        displayEmotion(data.emotion);
+                    }
+                    
+                    // Handle tasks for plan mode
+                    if (data.tasks && data.tasks.length > 0) {
+                        addTasks(data.tasks);
+                    }
+                    
+                    // Add to memory
+                    addToMemory(input, data.response, currentMode);
+                    
+                    showMessage('Response generated successfully!', 'success');
+                } else {
+                    throw new Error(data.error || 'Unknown error occurred');
+                }
+                
+            } catch (error) {
+                console.error('Processing error:', error);
+                
+                if (error.message.includes('Network')) {
+                    document.getElementById('responseContent').textContent = 
+                        'Network error: Working in offline mode. AI features are limited.';
+                    showMessage('Working offline - limited functionality', 'error');
+                } else {
+                    document.getElementById('responseContent').textContent = 
+                        'Error: ' + error.message;
+                    showMessage('Processing failed: ' + error.message, 'error');
+                }
+            } finally {
+                // Reset button
+                processBtn.disabled = false;
+                processBtn.textContent = originalText;
+            }
+        }
+
+        // Display emotion analysis
+        function displayEmotion(emotion) {
+            const emotionDisplay = document.getElementById('emotionDisplay');
+            const icons = {
+                positive: '😊',
+                negative: '😔',
+                stressed: '😰',
+                neutral: '😐'
+            };
+            
+            emotionDisplay.innerHTML = `
+                <div class="emotion-indicator">
+                    <span class="emotion-icon">${icons[emotion.emotion] || '🤔'}</span>
+                    <strong>Emotion: ${emotion.emotion.charAt(0).toUpperCase() + emotion.emotion.slice(1)}</strong>
+                </div>
+                <div>${emotion.analysis}</div>
+            `;
+            emotionDisplay.style.display = 'block';
+        }
+
+        // Task management
+        function addTasks(newTasks) {
+            tasks = [...tasks, ...newTasks];
+            updateTasksDisplay();
+            saveToStorage();
+        }
+
+        function updateTasksDisplay() {
+            const tasksList = document.getElementById('tasksList');
+            
+            if (tasks.length === 0) {
+                tasksList.innerHTML = `
+                    <div class="task-item">
+                        <div class="task-checkbox"></div>
+                        <span>No tasks yet. Use Plan mode to generate tasks!</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            tasksList.innerHTML = tasks.map(task => `
+                <div class="task-item">
+                    <div class="task-checkbox ${task.completed ? 'completed' : ''}" 
+                         onclick="toggleTask(${task.id})"></div>
+                    <span style="${task.completed ? 'text-decoration: line-through; opacity: 0.7;' : ''}">${task.text}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                updateTasksDisplay();
+                saveToStorage();
+            }
+        }
+
+        // Memory management
+        function addToMemory(input, response, mode) {
+            const memory = {
+                input: input.substring(0, 100) + (input.length > 100 ? '...' : ''),
+                response: response.substring(0, 100) + (response.length > 100 ? '...' : ''),
+                mode: mode,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            memories.unshift(memory);
+            if (memories.length > 10) {
+                memories = memories.slice(0, 10);
+            }
+            
+            updateMemoryDisplay();
+            saveToStorage();
+        }
+
+        function updateMemoryDisplay() {
+            const memoryList = document.getElementById('memoryList');
+            
+            if (memories.length === 0) {
+                memoryList.innerHTML = '<div class="memory-item">Start a conversation to see memories here.</div>';
+                return;
+            }
+            
+            memoryList.innerHTML = memories.map(memory => `
+                <div class="memory-item">
+                    <strong>${memory.mode.toUpperCase()}:</strong> ${memory.input}
+                    <br><small style="opacity: 0.7;">${memory.timestamp}</small>
+                </div>
+            `).join('');
+        }
+
+        // Vault functions
+        async function saveNote() {
+            const content = document.getElementById('vaultInput').value.trim();
+            
+            if (!content) {
+                showMessage('Please enter a note to save', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/notes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser,
+                        content: content
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('vaultInput').value = '';
+                    loadVaultNotes();
+                    showMessage('Note saved to vault!', 'success');
+                } else {
+                    throw new Error(data.error || 'Failed to save note');
+                }
+            } catch (error) {
+                console.error('Save note error:', error);
+                showMessage('Failed to save note: ' + error.message, 'error');
+            }
+        }
+
+        async function loadVaultNotes() {
+            try {
+                const response = await fetch(`/api/notes/${currentUser}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const vaultNotes = document.getElementById('vaultNotes');
+                    
+                    if (data.notes.length === 0) {
+                        vaultNotes.innerHTML = `
+                            <div class="vault-note">
+                                <div class="note-date">Welcome to your secret vault</div>
+                                <div>Your private notes are encrypted and stored securely.</div>
+                            </div>
+                        `;
+                    } else {
+                        vaultNotes.innerHTML = data.notes.map(note => `
+                            <div class="vault-note">
+                                <div class="note-date">${new Date(note.created_at).toLocaleString()}</div>
+                                <div>${note.content}</div>
+                            </div>
+                        `).reverse().join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Load notes error:', error);
+            }
+        }
+
+        // Utility functions
+        function showMessage(message, type) {
+            // Create message element
+            const messageEl = document.createElement('div');
+            messageEl.className = type;
+            messageEl.textContent = message;
+            messageEl.style.position = 'fixed';
+            messageEl.style.top = '20px';
+            messageEl.style.right = '20px';
+            messageEl.style.zIndex = '10000';
+            messageEl.style.minWidth = '300px';
+            messageEl.style.animation = 'fadeInUp 0.3s ease-out';
+            
+            document.body.appendChild(messageEl);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                messageEl.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (messageEl.parentNode) {
+                        messageEl.parentNode.removeChild(messageEl);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('senseai_tasks', JSON.stringify(tasks));
+                localStorage.setItem('senseai_memories', JSON.stringify(memories));
+                localStorage.setItem('senseai_user', currentUser);
+            } catch (error) {
+                console.error('Save to storage error:', error);
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const savedTasks = localStorage.getItem('senseai_tasks');
+                const savedMemories = localStorage.getItem('senseai_memories');
+                const savedUser = localStorage.getItem('senseai_user');
+                
+                if (savedTasks) {
+                    tasks = JSON.parse(savedTasks);
+                    updateTasksDisplay();
+                }
+                
+                if (savedMemories) {
+                    memories = JSON.parse(savedMemories);
+                    updateMemoryDisplay();
+                }
+                
+                if (savedUser) {
+                    currentUser = savedUser;
+                }
+            } catch (error) {
+                console.error('Load from storage error:', error);
+            }
+        }
+
+        function loadUserData() {
+            // Load user-specific data
+            loadFromStorage();
+            
+            // Load vault notes
+            loadVaultNotes();
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: translateY(0); }
+                to { opacity: 0; transform: translateY(-10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Health check on load
+        fetch('/health')
+            .then(response => response.json())
+            .then(data => {
+                console.log('SenseAI Health:', data);
+            })
+            .catch(error => {
+                console.error('Health check failed:', error);
+            });
+    </script>
+</body>
+</html>

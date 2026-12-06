@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickGenAI</title>
+
+<style>
+
+:root{
+  --bg:#f5f7fb;
+  --text:#222;
+  --card:#fff;
+  --primary:#4e73df;
+}
+
+.dark{
+  --bg:#0f172a;
+  --text:#e5e7eb;
+  --card:#1e293b;
+}
+
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* TOP SHORTCUT */
+.topbar{
+  background:var(--card);
+  padding:12px;
+  text-align:center;
+  font-size:16px;
+  font-weight:600;
+}
+
+.topbar a{
+  margin:0 12px;
+  text-decoration:none;
+  color:var(--text);
+}
+
+/* NAVBAR */
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 25px;
+  background:var(--card);
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+}
+
+.toggle{
+  cursor:pointer;
+  font-size:20px;
+}
+
+/* LAYOUT */
+.container{
+  width:90%;
+  max-width:1200px;
+  margin:30px auto;
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:25px;
+}
+
+/* BLOG CARD */
+.blog-card{
+  background:var(--card);
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+.blog-card img{
+  width:100%;
+  border-radius:10px;
+}
+
+.read-btn{
+  display:inline-block;
+  margin-top:10px;
+  background:var(--primary);
+  color:#fff;
+  padding:10px 18px;
+  border-radius:20px;
+  text-decoration:none;
+}
+
+/* SIDEBAR */
+.sidebar{
+  background:var(--card);
+  padding:20px;
+  border-radius:12px;
+}
+
+.trend{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+  align-items:center;
+}
+
+.trend img{
+  width:70px;
+  height:70px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.trend a{
+  text-decoration:none;
+  color:var(--text);
+  font-size:14px;
+  font-weight:600;
+}
+
+/* FOOTER */
+footer{
+  background:var(--card);
+  padding:40px 20px;
+  margin-top:40px;
+}
+
+.footer-container{
+  max-width:1200px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:30px;
+}
+
+
+.footer-container h3{
+  margin-bottom:12px;
+}
+
+.footer-container a{
+  display:block;
+  text-decoration:none;
+  color:var(--text);
+  margin:6px 0;
+  font-size:14px;
+}
+
+.copyright{
+  text-align:center;
+  margin-top:25px;
+  font-size:14px;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .container{grid-template-columns:1fr;}
+  .footer-container{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOP SHORTCUT -->
+<div class="topbar">
+  <a href="#">Home</a>
+  <a href="#">About</a>
+  <a href="#">Contact</a>
+  <a href="#">Privacy Policy</a>
+  <a href="#">Terms & Conditions</a>
+  <a href="#">Disclaimer</a>
+  <a href="javascript:history.back()">⬅ Back</a>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">QuickGenAI</div>
+  <div class="toggle" onclick="toggleTheme()">🌙</div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+  <div>
+    <h1>Blogging</h1>
+
+    <div class="news-grid">
+
+    <div class="news-item">
+        <a href="inside the blog.html">
+            <img src="1.png" alt="Blog Image 1">
+        </a>
+        <h2>AI Memory Personalization: How Future AIs Might Remember You Like a Friend (Without Breaking Privacy)</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="A.html">
+            <img src="B.png" alt="Blog Image 2">
+        </a>
+        <h2>What Happens to AI Models When They ‘Forget’? — The Science of Machine Unlearning</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog3.html">
+            <img src="sleep.png" alt="Blog Image 3">
+        </a>
+        <h2>AI Micro-Agents: Tiny AIs Handling Tiny Tasks in the Background of Your Phone</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog4.html">
+            <img src="microagents.png" alt="Blog Image 4">
+        </a>
+        <h2>AI for Dreams: Could Future Smartphones Interpret Your Sleeping Patterns into Stories?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog5.html">
+            <img src="blog5.png" alt="Blog Image 5">
+        </a>
+        <h2>AI Shadow Mode: How Systems Learn From You Without Interfering</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog6.html">
+            <img src="blog6.png" alt="Blog Image 6">
+        </a>
+        <h2>Emotional Latency in AI — How Fast Should AI Respond to Human Feelings?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog7.html">
+            <img src="blog7.png" alt="Blog Image 7">
+        </a>
+        <h2>The Rise of Invisible UIs: Apps That Run Without Screens Using AI Signals</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog8.html">
+            <img src="blog8.png" alt="Blog Image 8">
+        </a>
+        <h2>AI as a Digital Twin Assistant: A Virtual You That Makes Decisions While You’re Offline</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog9.html">
+            <img src="blog9.png" alt="Blog Image 9">
+        </a>
+        <h2>Predictive AI Smells: Can AI Predict Odors the Way It Predicts Text?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog10.html">
+            <img src="blog10.png" alt="Blog Image 10">
+        </a>
+        <h2>AI for Saving Dying Languages by Simulating Their Future Evolution</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog11.html">
+            <img src="blog11.png" alt="Blog Image 11">
+        </a>
+        <h2>Zero-Input Interfaces: Using AI to Let You Control Devices Without Touch or Speech</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog12.html">
+            <img src="blog12.png" alt="Blog Image 12">
+        </a>
+        <h2>Hyper-Personal Web: Websites That Fully Reshape Themselves per User Using AI</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog13.html">
+            <img src="blog13.png" alt="Blog Image 13">
+        </a>
+        <h2>AI-Powered Mood Architecture: Buildings That Change Lighting & Ambient Sound Based on Emotions</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog14.html">
+            <img src="blog14.png" alt="Blog Image 14">
+        </a>
+        <h2>AI Time Capsules — Storing Your Digital Personality for the Future</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog15.html">
+            <img src="blog15.png" alt="Blog Image 15">
+        </a>
+        <h2>AI-Driven Micro Learning: 10-Second Personalized Lessons That Adapt Every Hour</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog16.html">
+            <img src="blog16.png" alt="Blog Image 16">
+        </a>
+        <h2>Ethical AI Pets: Should Digital Companions Have Rights?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog17.html">
+            <img src="blog17.png" alt="Blog Image 17">
+        </a>
+        <h2>AI-Generated Alternate Timelines: What Your City Would Look Like in Different Futures</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog18.html">
+            <img src="blog18.png" alt="Blog Image 18">
+        </a>
+        <h2>AI Fingerprint of a Person — How Your Chat Style Becomes Your Digital Identity</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog19.html">
+            <img src="blog19.png" alt="Blog Image 19">
+        </a>
+        <h2>Digital Decay: What Happens to AI-Generated Content Over Time on the Internet?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog20.html">
+            <img src="blog20.png" alt="Blog Image 20">
+        </a>
+        <h2>AI Weather Personas: Future Forecasts Delivered in Different Character Styles for Better Understanding</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog21.html">
+            <img src="blog23.png" alt="Blog Image 21">
+        </a>
+        <h2>AI ethics for teenagers (complete guide)</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog22.html">
+            <img src="blog22.png" alt="Blog Image 22">
+        </a>
+        <h2>Why small businesses in India need AI tools in 2026</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog23.html">
+            <img src="b.png" alt="Blog Image 23">
+        </a>
+        <h2>AI UX</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog24.html">
+            <img src="blog24.png" alt="Blog Image 24">
+        </a>
+        <h2>AI mistakes beginners make & how to avoid them</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog25.html">
+            <img src="blog25.png" alt="Blog Image 25">
+        </a>
+        <h2>How to build workflow automation using AI</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="blog26.html">
+            <img src="blog26.png" alt="Blog Image 26">
+        </a>
+        <h2>Real problems solved using AI in 2026</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="1.html">
+            <img src="11.png" alt="Image 1">
+        </a>
+        <h2>How AI is Changing the Future of Content Creation</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="2.html">
+            <img src="2.png" alt="Image 2">
+        </a>
+        <h2>QuickGen AI vs Traditional Writing – Which is Faster?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="3.html">
+            <img src="3.png" alt="Image 3">
+        </a>
+        <h2>Top 10 Benefits of Using AI for Everyday Productivity</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="4.html">
+            <img src="4.png" alt="Image 4">
+        </a>
+        <h2>The Role of AI in Education: Helping Students Learn Smarter</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="5.html">
+            <img src="5.png" alt="Image 5">
+        </a>
+        <h2>AI and Creativity – Can Machines Think Like Humans?</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="6.html">
+            <img src="6.png" alt="Image 6">
+        </a>
+        <h2>How QuickGen AI Can Help Beginners Learn HTML, CSS, and JavaScript</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="7.html">
+            <img src="7.png" alt="Image 7">
+        </a>
+        <h2>Top 5 Python Projects You Can Build with AI Assistance</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="8.html">
+            <img src="8.png" alt="Image 8">
+        </a>
+        <h2>AI-Powered Website Design: The Future of Web Development</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="9.html">
+            <img src="9.png" alt="Image 9">
+        </a>
+        <h2>Why Developers Should Use AI Tools for Faster Coding</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="10.html">
+            <img src="10.png" alt="Image 10">
+        </a>
+        <h2>Building Your First Website Using QuickGen AI</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="11.html">
+            <img src="111.png" alt="Image 11">
+        </a>
+        <h2>How AI Can Save Hours of Work for Bloggers and Writers</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="12.html">
+            <img src="12.png" alt="Image 12">
+        </a>
+        <h2>Smart Email Writing with QuickGen AI – Boosting Business Communication</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="13.html">
+            <img src="13.png" alt="Image 13">
+        </a>
+        <h2>The Future of Digital Marketing with AI-Powered Tools</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="14.html">
+            <img src="14.png" alt="Image 14">
+        </a>
+        <h2>Why Small Businesses Should Start Using AI Today</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="15.html">
+            <img src="15.png" alt="Image 15">
+        </a>
+        <h2>How to Use QuickGen AI to Brainstorm Startup Ideas</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="16.html">
+            <img src="16.png" alt="Image 16">
+        </a>
+        <h2>Step-by-Step Guide: Writing a Blog with QuickGen AI</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="17.html">
+            <img src="17.png" alt="Image 17">
+        </a>
+        <h2>How to Generate Multi-Language Content in Seconds</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="18.html">
+            <img src="18.png" alt="Image 18">
+        </a>
+        <h2>The Beginner’s Guide to AI Summarizers & Translators</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="19.html">
+            <img src="19.png" alt="Image 19">
+        </a>
+        <h2>5 Ways AI Chatbots Improve Customer Support</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="20.html">
+            <img src="20.png" alt="Image 20">
+        </a>
+        <h2>How to Stay Safe and Responsible While Using AI</h2>
+    </div>
+
+    <div class="news-item">
+        <a href="21.html">
+            <img src="blog21.png" alt="Image 20">
+        </a>
+        <h2>How Indian students can use AI safely for study</h2>
+    </div>
+
+
+    <div class="news-item">
+        <a href="try.html">
+            <img src="21.png" alt="Image 21">
+        </a>
+        <h2>QuickGen AI – The Future of Smart Content Creation</h2>
+    </div>
+
+  </div>
+
+  <!-- TRENDING -->
+  <div class="sidebar">
+    <h3>Trending Blogs</h3>
+
+    <div class="trend">
+      <img src="https://via.placeholder.com/100">
+      <a href="#">How To Make Bottleneck Calculator Tool</a>
+    </div>
+
+    <div class="trend">
+      <img src="https://via.placeholder.com/100">
+      <a href="#">Create Love Calculator Tool in 5 Minutes</a>
+    </div>
+
+    <div class="trend">
+      <img src="https://via.placeholder.com/100">
+      <a href="#">Cheap Auto Insurance in 2025</a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+
+  <div class="footer-container">
+
+    <!-- ABOUT -->
+    <div>
+      <h3>QuickGenAI</h3>
+      <p>
+        Independent research and analysis on artificial intelligence systems,
+        ethics, and human-centered design.
+      </p>
+    </div>
+
+    <!-- EXPLORE -->
+    <div>
+      <h3>Explore</h3>
+      <a href="#">Home</a>
+      <a href="#">Blog</a>
+      <a href="#">AI Tools</a>
+    </div>
+
+    <!-- COMPANY -->
+    <div>
+      <h3>Company</h3>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms & Conditions</a>
+      <a href="#">Disclaimer</a>
+    </div>
+
+    <!-- RESEARCH -->
+    <div>
+      <h3>Research</h3>
+      <a href="#">AI Research</a>
+      <a href="#">AI Ethics</a>
+      <a href="#">Future AI</a>
+      <a href="#">AI UX</a>
+    </div>
+
+  </div>
+
+  <div class="copyright">
+    © 2026 QuickGenAI · All Rights Reserved
+  </div>
+
+</footer>
+
+<script>
+function toggleTheme(){
+  document.body.classList.toggle("dark")
+}
+</script>
+
+</body>
+</html>

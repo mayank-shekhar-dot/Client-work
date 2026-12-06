@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot</title>
+</head>
+<body>
+
+<h2>Chatbot</h2>
+
+<input id="msg" placeholder="Type message">
+<button onclick="send()">Send</button>
+
+<p id="reply"></p>
+
+<script>
+async function send() {
+    let msg = document.getElementById("msg").value;
+
+    let res = await fetch("/chat", {   // ✅ IMPORTANT (no full URL needed now)
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg})
+    });
+
+    let data = await res.json();
+    document.getElementById("reply").innerText = data.reply;
+}
+</script>
+
+</body>
+</html>

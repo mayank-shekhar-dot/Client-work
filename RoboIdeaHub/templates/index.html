@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboIdeaHub - AI-Powered Idea Generation</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .idea-card {
+            transition: all 0.3s ease;
+            cursor: grab;
+        }
+        .idea-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .idea-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+        .board-column {
+            min-height: 400px;
+            background-color: var(--bs-gray-800);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .board-column.drag-over {
+            background-color: var(--bs-primary);
+            opacity: 0.8;
+        }
+        .tag-badge {
+            font-size: 0.75rem;
+            margin: 0.2rem;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .daily-inspiration {
+            background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .export-buttons {
+            display: none;
+        }
+        .idea-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .refinement-result {
+            background-color: var(--bs-gray-700);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="btn btn-outline-secondary" onclick="toggleTheme()">
+            <i class="bi bi-moon-stars" id="theme-icon"></i>
+        </button>
+    </div>
+
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h1 class="display-4"><i class="bi bi-lightbulb"></i> RoboIdeaHub</h1>
+            <p class="lead">AI-Powered Idea Generation and Management Platform</p>
+        </div>
+
+        <!-- Daily Inspiration -->
+        <div class="daily-inspiration" id="dailyInspiration">
+            <h5><i class="bi bi-sunrise"></i> Daily Inspiration</h5>
+            <p class="mb-0">Loading inspiration for today...</p>
+        </div>
+
+        <!-- Idea Generation Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-magic"></i> Generate New Ideas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="categorySelect">
+                                <option value="startup">Startup Ideas</option>
+                                <option value="app">App Concepts</option>
+                                <option value="blog">Blog Topics</option>
+                                <option value="innovation">Innovation</option>
+                                <option value="general">General</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Custom Prompt (Optional)</label>
+                            <textarea class="form-control" id="customPrompt" rows="3" placeholder="Enter your custom prompt here..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="generateIdea()">
+                            <span class="loading-spinner spinner-border spinner-border-sm me-2"></span>
+                            Generate Idea
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-gear"></i> Refine Ideas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Select an idea to refine</label>
+                            <select class="form-select" id="refineSelect">
+                                <option value="">Select an idea...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Refinement Mode</label>
+                            <select class="form-select" id="refineMode">
+                                <option value="expand">Expand</option>
+                                <option value="summarize">Summarize</option>
+                                <option value="improve">Improve</option>
+                                <option value="use_cases">Add Use Cases</option>
+                                <option value="monetization">Add Monetization</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" onclick="refineIdea()">
+                            <span class="loading-spinner spinner-border spinner-border-sm me-2"></span>
+                            Refine Idea
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generated Idea Display -->
+        <div class="card mb-4" id="generatedIdeaCard" style="display: none;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-stars"></i> Generated Idea</h5>
+                <button class="btn btn-success btn-sm" onclick="saveIdea()">
+                    <i class="bi bi-save"></i> Save Idea
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="generatedIdeaContent"></div>
+                <div class="refinement-result" id="refinementResult"></div>
+            </div>
+        </div>
+
+        <!-- Idea Management Board -->
+        <div class="row">
+            <div class="col-12">
+                <h3><i class="bi bi-kanban"></i> Idea Management Board</h3>
+                <div class="export-buttons mb-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportIdeas('txt')">
+                        <i class="bi bi-file-text"></i> Export as TXT
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportIdeas('pdf')">
+                        <i class="bi bi-file-pdf"></i> Export as PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="board-column" id="rawIdeas">
+                    <h5 class="text-center mb-3">
+                        <i class="bi bi-inbox"></i> Raw Ideas
+                        <span class="badge bg-secondary ms-2" id="rawCount">0</span>
+                    </h5>
+                    <div class="sortable-list" id="rawList"></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="board-column" id="inProgress">
+                    <h5 class="text-center mb-3">
+                        <i class="bi bi-arrow-repeat"></i> In Progress
+                        <span class="badge bg-warning ms-2" id="progressCount">0</span>
+                    </h5>
+                    <div class="sortable-list" id="progressList"></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="board-column" id="validated">
+                    <h5 class="text-center mb-3">
+                        <i class="bi bi-check-circle"></i> Validated
+                        <span class="badge bg-success ms-2" id="validatedCount">0</span>
+                    </h5>
+                    <div class="sortable-list" id="validatedList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Edit Idea Modal -->
+    <div class="modal fade" id="editIdeaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Idea</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Idea Content</label>
+                        <textarea class="form-control" id="editIdeaContent" rows="6"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tags</label>
+                        <div id="editIdeaTags"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEditedIdea()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pitch Modal -->
+    <div class="modal fade" id="pitchModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Generated Pitch</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="pitchContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentIdea = null;
+        let currentEditingId = null;
+        let ideas = JSON.parse(localStorage.getItem('roboIdeas')) || {
+            raw: [],
+            progress: [],
+            validated: []
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDailyInspiration();
+            initializeTheme();
+            initializeSortable();
+            loadIdeas();
+            updateRefineSelect();
+        });
+
+        // Theme management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('theme-icon');
+            icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+        }
+
+        // API calls
+        async function apiCall(endpoint, data = null) {
+            try {
+                const options = {
+                    method: data ? 'POST' : 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                const response = await fetch(`/api/${endpoint}`, options);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'API call failed');
+                }
+                
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Daily inspiration
+        async function loadDailyInspiration() {
+            try {
+                const result = await apiCall('daily-inspiration');
+                document.getElementById('dailyInspiration').innerHTML = `
+                    <h5><i class="bi bi-sunrise"></i> Daily Inspiration</h5>
+                    <div>${result.inspiration.replace(/\n/g, '<br>')}</div>
+                `;
+            } catch (error) {
+                document.getElementById('dailyInspiration').innerHTML = `
+                    <h5><i class="bi bi-sunrise"></i> Daily Inspiration</h5>
+                    <p>Stay curious, stay creative! Every great idea starts with a single thought.</p>
+                `;
+            }
+        }
+
+        // Idea generation
+        async function generateIdea() {
+            const button = event.target;
+            const spinner = button.querySelector('.loading-spinner');
+            
+            try {
+                button.disabled = true;
+                spinner.style.display = 'inline-block';
+                
+                const category = document.getElementById('categorySelect').value;
+                const customPrompt = document.getElementById('customPrompt').value;
+                
+                const result = await apiCall('generate-idea', {
+                    category: category,
+                    custom_prompt: customPrompt
+                });
+                
+                currentIdea = {
+                    id: Date.now(),
+                    content: result.idea,
+                    category: result.category,
+                    createdAt: new Date().toISOString(),
+                    tags: []
+                };
+                
+                // Generate tags for the idea
+                try {
+                    const tagResult = await apiCall('generate-tags', {
+                        idea: result.idea
+                    });
+                    currentIdea.tags = tagResult.tags;
+                } catch (tagError) {
+                    console.error('Tag generation failed:', tagError);
+                }
+                
+                displayGeneratedIdea();
+                
+            } catch (error) {
+                alert('Error generating idea: ' + error.message);
+            } finally {
+                button.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Idea refinement
+        async function refineIdea() {
+            const button = event.target;
+            const spinner = button.querySelector('.loading-spinner');
+            const selectedId = document.getElementById('refineSelect').value;
+            
+            if (!selectedId) {
+                alert('Please select an idea to refine');
+                return;
+            }
+            
+            try {
+                button.disabled = true;
+                spinner.style.display = 'inline-block';
+                
+                const idea = findIdeaById(selectedId);
+                const mode = document.getElementById('refineMode').value;
+                
+                const result = await apiCall('refine-idea', {
+                    idea: idea.content,
+                    mode: mode
+                });
+                
+                // Display refinement result
+                const refinementDiv = document.getElementById('refinementResult');
+                refinementDiv.innerHTML = `
+                    <h6><i class="bi bi-gear"></i> Refinement Result (${mode})</h6>
+                    <div>${result.refined_idea.replace(/\n/g, '<br>')}</div>
+                `;
+                refinementDiv.style.display = 'block';
+                
+                // Show the generated idea card
+                document.getElementById('generatedIdeaCard').style.display = 'block';
+                
+            } catch (error) {
+                alert('Error refining idea: ' + error.message);
+            } finally {
+                button.disabled = false;
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Display generated idea
+        function displayGeneratedIdea() {
+            const content = document.getElementById('generatedIdeaContent');
+            const card = document.getElementById('generatedIdeaCard');
+            
+            const tagsHtml = currentIdea.tags.map(tag => 
+                `<span class="badge bg-info tag-badge">#${tag}</span>`
+            ).join('');
+            
+            content.innerHTML = `
+                <div class="idea-content">
+                    <p>${currentIdea.content.replace(/\n/g, '<br>')}</p>
+                    <div class="tags mb-2">${tagsHtml}</div>
+                    <small class="text-muted">Category: ${currentIdea.category} | Generated: ${new Date(currentIdea.createdAt).toLocaleString()}</small>
+                </div>
+            `;
+            
+            card.style.display = 'block';
+            
+            // Clear refinement result
+            document.getElementById('refinementResult').style.display = 'none';
+        }
+
+        // Save idea to board
+        function saveIdea() {
+            if (!currentIdea) return;
+            
+            ideas.raw.push(currentIdea);
+            saveIdeasToStorage();
+            loadIdeas();
+            updateRefineSelect();
+            
+            // Clear current idea
+            currentIdea = null;
+            document.getElementById('generatedIdeaCard').style.display = 'none';
+            document.getElementById('customPrompt').value = '';
+        }
+
+        // Initialize sortable lists
+        function initializeSortable() {
+            const lists = ['rawList', 'progressList', 'validatedList'];
+            
+            lists.forEach(listId => {
+                new Sortable(document.getElementById(listId), {
+                    group: 'ideas',
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onStart: function(evt) {
+                        evt.item.classList.add('dragging');
+                    },
+                    onEnd: function(evt) {
+                        evt.item.classList.remove('dragging');
+                        updateIdeasFromDOM();
+                    }
+                });
+            });
+        }
+
+        // Load ideas into board
+        function loadIdeas() {
+            const rawList = document.getElementById('rawList');
+            const progressList = document.getElementById('progressList');
+            const validatedList = document.getElementById('validatedList');
+            
+            // Clear lists
+            rawList.innerHTML = '';
+            progressList.innerHTML = '';
+            validatedList.innerHTML = '';
+            
+            // Load raw ideas
+            ideas.raw.forEach(idea => {
+                rawList.appendChild(createIdeaCard(idea));
+            });
+            
+            // Load progress ideas
+            ideas.progress.forEach(idea => {
+                progressList.appendChild(createIdeaCard(idea));
+            });
+            
+            // Load validated ideas
+            ideas.validated.forEach(idea => {
+                validatedList.appendChild(createIdeaCard(idea));
+            });
+            
+            // Update counts
+            document.getElementById('rawCount').textContent = ideas.raw.length;
+            document.getElementById('progressCount').textContent = ideas.progress.length;
+            document.getElementById('validatedCount').textContent = ideas.validated.length;
+            
+            // Show export buttons if there are ideas
+            const totalIdeas = ideas.raw.length + ideas.progress.length + ideas.validated.length;
+            document.querySelector('.export-buttons').style.display = totalIdeas > 0 ? 'block' : 'none';
+        }
+
+        // Create idea card
+        function createIdeaCard(idea) {
+            const card = document.createElement('div');
+            card.className = 'card idea-card mb-3';
+            card.setAttribute('data-id', idea.id);
+            
+            const tagsHtml = idea.tags.map(tag => 
+                `<span class="badge bg-info tag-badge">#${tag}</span>`
+            ).join('');
+            
+            const previewText = idea.content.length > 100 ? 
+                idea.content.substring(0, 100) + '...' : 
+                idea.content;
+            
+            card.innerHTML = `
+                <div class="card-body">
+                    <p class="card-text">${previewText.replace(/\n/g, '<br>')}</p>
+                    <div class="tags mb-2">${tagsHtml}</div>
+                    <small class="text-muted">${new Date(idea.createdAt).toLocaleDateString()}</small>
+                    <div class="idea-actions">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editIdea('${idea.id}')">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" onclick="generatePitch('${idea.id}')">
+                            <i class="bi bi-megaphone"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteIdea('${idea.id}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Update ideas from DOM after drag and drop
+        function updateIdeasFromDOM() {
+            const newIdeas = { raw: [], progress: [], validated: [] };
+            
+            // Get ideas from each list
+            document.querySelectorAll('#rawList .idea-card').forEach(card => {
+                const id = card.getAttribute('data-id');
+                const idea = findIdeaById(id);
+                if (idea) newIdeas.raw.push(idea);
+            });
+            
+            document.querySelectorAll('#progressList .idea-card').forEach(card => {
+                const id = card.getAttribute('data-id');
+                const idea = findIdeaById(id);
+                if (idea) newIdeas.progress.push(idea);
+            });
+            
+            document.querySelectorAll('#validatedList .idea-card').forEach(card => {
+                const id = card.getAttribute('data-id');
+                const idea = findIdeaById(id);
+                if (idea) newIdeas.validated.push(idea);
+            });
+            
+            ideas = newIdeas;
+            saveIdeasToStorage();
+            loadIdeas();
+            updateRefineSelect();
+        }
+
+        // Find idea by ID
+        function findIdeaById(id) {
+            const allIdeas = [...ideas.raw, ...ideas.progress, ...ideas.validated];
+            return allIdeas.find(idea => idea.id == id);
+        }
+
+        // Edit idea
+        function editIdea(id) {
+            const idea = findIdeaById(id);
+            if (!idea) return;
+            
+            currentEditingId = id;
+            document.getElementById('editIdeaContent').value = idea.content;
+            
+            // Display tags
+            const tagsDiv = document.getElementById('editIdeaTags');
+            tagsDiv.innerHTML = idea.tags.map(tag => 
+                `<span class="badge bg-info tag-badge me-2">#${tag}</span>`
+            ).join('');
+            
+            new bootstrap.Modal(document.getElementById('editIdeaModal')).show();
+        }
+
+        // Save edited idea
+        function saveEditedIdea() {
+            if (!currentEditingId) return;
+            
+            const idea = findIdeaById(currentEditingId);
+            if (!idea) return;
+            
+            idea.content = document.getElementById('editIdeaContent').value;
+            idea.updatedAt = new Date().toISOString();
+            
+            saveIdeasToStorage();
+            loadIdeas();
+            updateRefineSelect();
+            
+            bootstrap.Modal.getInstance(document.getElementById('editIdeaModal')).hide();
+            currentEditingId = null;
+        }
+
+        // Generate pitch
+        async function generatePitch(id) {
+            const idea = findIdeaById(id);
+            if (!idea) return;
+            
+            try {
+                const result = await apiCall('generate-pitch', {
+                    idea: idea.content
+                });
+                
+                document.getElementById('pitchContent').innerHTML = `
+                    <div class="pitch-content">
+                        <p>${result.pitch.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+                
+                new bootstrap.Modal(document.getElementById('pitchModal')).show();
+                
+            } catch (error) {
+                alert('Error generating pitch: ' + error.message);
+            }
+        }
+
+        // Delete idea
+        function deleteIdea(id) {
+            if (!confirm('Are you sure you want to delete this idea?')) return;
+            
+            // Remove from all lists
+            ideas.raw = ideas.raw.filter(idea => idea.id != id);
+            ideas.progress = ideas.progress.filter(idea => idea.id != id);
+            ideas.validated = ideas.validated.filter(idea => idea.id != id);
+            
+            saveIdeasToStorage();
+            loadIdeas();
+            updateRefineSelect();
+        }
+
+        // Update refine select dropdown
+        function updateRefineSelect() {
+            const select = document.getElementById('refineSelect');
+            const allIdeas = [...ideas.raw, ...ideas.progress, ...ideas.validated];
+            
+            select.innerHTML = '<option value="">Select an idea...</option>';
+            
+            allIdeas.forEach(idea => {
+                const option = document.createElement('option');
+                option.value = idea.id;
+                option.textContent = idea.content.substring(0, 50) + '...';
+                select.appendChild(option);
+            });
+        }
+
+        // Storage functions
+        function saveIdeasToStorage() {
+            localStorage.setItem('roboIdeas', JSON.stringify(ideas));
+        }
+
+        // Export functions
+        function exportIdeas(format) {
+            const allIdeas = [...ideas.raw, ...ideas.progress, ...ideas.validated];
+            
+            if (format === 'txt') {
+                exportAsTXT(allIdeas);
+            } else if (format === 'pdf') {
+                exportAsPDF(allIdeas);
+            }
+        }
+
+        function exportAsTXT(allIdeas) {
+            let content = 'RoboIdeaHub - Exported Ideas\n';
+            content += '=' .repeat(50) + '\n\n';
+            
+            ['raw', 'progress', 'validated'].forEach(status => {
+                const statusIdeas = ideas[status];
+                if (statusIdeas.length > 0) {
+                    content += `${status.toUpperCase()} IDEAS:\n`;
+                    content += '-'.repeat(20) + '\n';
+                    
+                    statusIdeas.forEach((idea, index) => {
+                        content += `${index + 1}. ${idea.content}\n`;
+                        content += `   Tags: ${idea.tags.join(', ')}\n`;
+                        content += `   Created: ${new Date(idea.createdAt).toLocaleDateString()}\n\n`;
+                    });
+                }
+            });
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `roboideahub-ideas-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportAsPDF(allIdeas) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            let yPosition = 20;
+            
+            // Title
+            doc.setFontSize(20);
+            doc.text('RoboIdeaHub - Exported Ideas', 20, yPosition);
+            yPosition += 20;
+            
+            ['raw', 'progress', 'validated'].forEach(status => {
+                const statusIdeas = ideas[status];
+                if (statusIdeas.length > 0) {
+                    // Section header
+                    doc.setFontSize(16);
+                    doc.text(`${status.toUpperCase()} IDEAS:`, 20, yPosition);
+                    yPosition += 15;
+                    
+                    statusIdeas.forEach((idea, index) => {
+                        if (yPosition > 270) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        
+                        doc.setFontSize(12);
+                        doc.text(`${index + 1}. `, 20, yPosition);
+                        
+                        // Split long text
+                        const lines = doc.splitTextToSize(idea.content, 160);
+                        doc.text(lines, 30, yPosition);
+                        yPosition += lines.length * 7;
+                        
+                        // Tags
+                        if (idea.tags.length > 0) {
+                            doc.setFontSize(10);
+                            doc.text(`Tags: ${idea.tags.join(', ')}`, 30, yPosition);
+                            yPosition += 7;
+                        }
+                        
+                        // Date
+                        doc.text(`Created: ${new Date(idea.createdAt).toLocaleDateString()}`, 30, yPosition);
+                        yPosition += 15;
+                    });
+                    
+                    yPosition += 10;
+                }
+            });
+            
+            doc.save(`roboideahub-ideas-${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+    </script>
+</body>
+</html>

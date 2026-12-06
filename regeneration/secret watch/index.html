@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Vault Watch</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .clock, .timer, .alarm {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .vault {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .hidden {
+            display: none;
+        }
+        input[type="text"], input[type="file"], textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<h1> Vault Watch</h1>
+
+<div class="clock" id="clock"></div>
+<div class="timer">
+    <input type="text" id="timerInput" placeholder="Set Timer (seconds)">
+    <button onclick="startTimer()">Start Timer</button>
+    <div id="timerDisplay"></div>
+</div>
+<div class="alarm">
+    <input type="time" id="alarmTime">
+    <button onclick="setAlarm()">Set Alarm</button>
+    <div id="alarmMessage"></div>
+</div>
+
+<div class="vault" id="vault">
+    <h2>Vault</h2>
+    <input type="file" id="fileInput" multiple>
+    <textarea id="noteInput" placeholder="Write a private note..."></textarea>
+    <button onclick="uploadContent()">Upload</button>
+    <div id="vaultContent"></div>
+</div>
+
+<button id="revealButton" onclick="revealVault()">REVEAL</button>
+<button id="hideButton" class="hidden" onclick="hideVault()">HIDE</button>
+
+<script>
+    let vaultUnlocked = false;
+    let secretPin = localStorage.getItem('secretPin');
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString();
+    }
+
+    function startTimer() {
+        const seconds = document.getElementById('timerInput').value;
+        let timeLeft = seconds;
+        const timerDisplay = document.getElementById('timerDisplay');
+        timerDisplay.innerText = timeLeft;
+
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            timerDisplay.innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("Time's up!");
+            }
+        }, 1000);
+    }
+
+    function setAlarm() {
+        const alarmTime = document.getElementById('alarmTime').value;
+        const alarmMessage = document.getElementById('alarmMessage');
+        const alarmDate = new Date();
+        const [hours, minutes] = alarmTime.split(':');
+        alarmDate.setHours(hours, minutes, 0, 0);
+
+        const timeToAlarm = alarmDate - new Date();
+        if (timeToAlarm >= 0) {
+            setTimeout(() => {
+                alert("Alarm ringing!");
+            }, timeToAlarm);
+            alarmMessage.innerText = "Alarm set for " + alarmTime;
+        } else {
+            alarmMessage.innerText = "Please set a future time.";
+        }
+    }
+
+    function revealVault() {
+        if (!secretPin) {
+            secretPin = prompt("Set a new 4-digit PIN:");
+            if (secretPin && secretPin.length === 4) {
+                localStorage.setItem('secretPin', secretPin);
+                vaultUnlocked = true;
+                showVault();
+            } else {
+                alert("Invalid PIN. Please enter a 4-digit PIN.");
+            }
+        } else {
+            const enteredPin = prompt("Enter your 4-digit PIN:");
+            if (enteredPin === secretPin) {
+                vaultUnlocked = true;
+                showVault();
+            } else {
+                alert("Incorrect PIN.");
+            }
+        }
+    }
+
+    function hideVault() {
+        vaultUnlocked = false;
+        document.getElementById('vault').style.display = 'none';
+        document.getElementById('revealButton').style.display = 'inline';
+        document.getElementById('hideButton').style.display = 'none';
+    }
+
+    function showVault() {
+        document.getElementById('vault').style.display = 'block';
+        document.getElementById('revealButton').style.display = 'none';
+        document.getElementById('hideButton').style.display = 'inline';
+        loadVaultContent();
+    }
+
+    function uploadContent() {
+        const fileInput = document.getElementById('fileInput');
+        const noteInput = document.getElementById('noteInput');
+        const vaultImages = JSON.parse(localStorage.getItem('vault-images')) || [];
+        const vaultVideos = JSON.parse(localStorage.getItem('vault-videos')) || [];
+        const vaultNotes = JSON.parse(localStorage.getItem('vault-notes')) || [];
+
+        for (const file of fileInput.files) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                if (file.type.startsWith('image/')) {
+                    vaultImages.push(event.target.result);
+                    localStorage.setItem('vault-images', JSON.stringify(vaultImages));
+                } else if (file.type.startsWith('video/')) {
+                    vaultVideos.push(event.target.result);
+                    localStorage.setItem('vault-videos', JSON.stringify(vaultVideos));
+                }
+                loadVaultContent();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        if (noteInput.value) {
+            vaultNotes.push(noteInput.value);
+            localStorage.setItem('vault-notes', JSON.stringify(vaultNotes));
+            loadVaultContent();
+        }
+
+        noteInput.value = '';
+        fileInput.value = '';
+    }
+
+    function loadVaultContent() {
+        const vaultImages = JSON.parse(localStorage.getItem('vault-images')) || [];
+        const vaultVideos = JSON.parse(localStorage.getItem('vault-videos')) || [];
+        const vaultNotes = JSON.parse(localStorage.getItem('vault-notes')) || [];
+        const vaultContent = document.getElementById('vaultContent');
+        vaultContent.innerHTML = '';
+
+        vaultImages.forEach(image => {
+            vaultContent.innerHTML += `<img src="${image}" style="max-width: 100%; margin: 10px 0;">`;
+        });
+
+        vaultVideos.forEach(video => {
+            vaultContent.innerHTML += `<video controls style="max-width: 100%; margin: 10px 0;"><source src="${video}"></video>`;
+        });
+
+        vaultNotes.forEach(note => {
+            vaultContent.innerHTML += `<p>${note}</p>`;
+        });
+    }
+
+    setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>

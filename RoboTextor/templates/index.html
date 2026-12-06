@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoboTextor - AI-Powered Text Processing</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-light: #ffffff;
+            --bg-dark: #0f0f23;
+            --card-light: #ffffff;
+            --card-dark: #1a1a2e;
+            --text-light: #1f2937;
+            --text-dark: #e5e7eb;
+            --border-light: #e5e7eb;
+            --border-dark: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        body.dark-theme {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            backdrop-filter: blur(10px);
+            border: none;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 0 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-container {
+            padding: 2rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .operation-tabs {
+            background: var(--card-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-light);
+        }
+
+        body.dark-theme .operation-tabs {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .nav-tabs {
+            border: none;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            background: transparent;
+            color: var(--text-light);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-right: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        body.dark-theme .nav-tabs .nav-link {
+            color: var(--text-dark);
+        }
+
+        .nav-tabs .nav-link:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid var(--border-light);
+            padding: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        body.dark-theme .form-control,
+        body.dark-theme .form-select {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .result-area {
+            background: var(--card-light);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-light);
+            min-height: 200px;
+        }
+
+        body.dark-theme .result-area {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .typing-animation {
+            overflow: hidden;
+            border-right: 2px solid var(--primary-color);
+            white-space: nowrap;
+            animation: typing 2s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--primary-color); }
+        }
+
+        .history-panel {
+            background: var(--card-light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-light);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        body.dark-theme .history-panel {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .history-item {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-left: 4px solid var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateX(5px);
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .template-card {
+            background: var(--card-light);
+            border: 2px solid var(--border-light);
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .template-card {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .template-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .keyboard-shortcuts {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-light);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            font-size: 0.8rem;
+            opacity: 0.8;
+            z-index: 1000;
+        }
+
+        body.dark-theme .keyboard-shortcuts {
+            background: var(--card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .keyboard-shortcuts {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>RoboTextor
+            </a>
+            <button class="btn theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <i class="fas fa-magic me-3"></i>RoboTextor
+                </h1>
+                <p class="hero-subtitle">
+                    AI-powered text processing for generating, rewriting, correcting, summarizing, and automating all your text needs
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Operation Tabs -->
+                <div class="operation-tabs">
+                    <ul class="nav nav-tabs" id="operationTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="generate-tab" data-bs-toggle="tab" data-bs-target="#generate" type="button" role="tab">
+                                <i class="fas fa-pencil-alt me-2"></i>Generate
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="rewrite-tab" data-bs-toggle="tab" data-bs-target="#rewrite" type="button" role="tab">
+                                <i class="fas fa-edit me-2"></i>Rewrite
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="summarize-tab" data-bs-toggle="tab" data-bs-target="#summarize" type="button" role="tab">
+                                <i class="fas fa-compress-alt me-2"></i>Summarize
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="format-tab" data-bs-toggle="tab" data-bs-target="#format" type="button" role="tab">
+                                <i class="fas fa-align-left me-2"></i>Format
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="batch-tab" data-bs-toggle="tab" data-bs-target="#batch" type="button" role="tab">
+                                <i class="fas fa-layer-group me-2"></i>Batch
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="operationTabsContent">
+                        <!-- Generate Tab -->
+                        <div class="tab-pane fade show active" id="generate" role="tabpanel">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">AI Persona</label>
+                                    <select class="form-select" id="persona-select">
+                                        <option value="professional">Professional</option>
+                                        <option value="friendly">Friendly</option>
+                                        <option value="humorous">Humorous</option>
+                                        <option value="academic">Academic</option>
+                                        <option value="concise">Concise</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Template</label>
+                                    <select class="form-select" id="template-select">
+                                        <option value="">No Template</option>
+                                        <option value="email_professional">Professional Email</option>
+                                        <option value="email_follow_up">Follow-up Email</option>
+                                        <option value="article_intro">Article Introduction</option>
+                                        <option value="instagram_caption">Instagram Caption</option>
+                                        <option value="linkedin_bio">LinkedIn Bio</option>
+                                        <option value="product_description">Product Description</option>
+                                        <option value="blog_outline">Blog Outline</option>
+                                        <option value="cover_letter">Cover Letter</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Enter your text or topic</label>
+                                <textarea class="form-control" id="input-text" rows="5" placeholder="Enter your text or describe what you want to generate..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="processText('generate')">
+                                <i class="fas fa-magic me-2"></i>Generate Text
+                            </button>
+                        </div>
+
+                        <!-- Rewrite Tab -->
+                        <div class="tab-pane fade" id="rewrite" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">AI Persona</label>
+                                <select class="form-select" id="rewrite-persona">
+                                    <option value="professional">Professional</option>
+                                    <option value="friendly">Friendly</option>
+                                    <option value="humorous">Humorous</option>
+                                    <option value="academic">Academic</option>
+                                    <option value="concise">Concise</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Text to rewrite</label>
+                                <textarea class="form-control" id="rewrite-text" rows="5" placeholder="Paste the text you want to rewrite..."></textarea>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" onclick="processText('rewrite')">
+                                    <i class="fas fa-edit me-2"></i>Rewrite
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="processText('paraphrase')">
+                                    <i class="fas fa-random me-2"></i>Paraphrase
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="processText('expand')">
+                                    <i class="fas fa-expand me-2"></i>Expand
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="processText('fix_grammar')">
+                                    <i class="fas fa-check me-2"></i>Fix Grammar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Summarize Tab -->
+                        <div class="tab-pane fade" id="summarize" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Text to summarize</label>
+                                <textarea class="form-control" id="summarize-text" rows="8" placeholder="Paste the long text you want to summarize..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="processText('summarize')">
+                                <i class="fas fa-compress-alt me-2"></i>Summarize Text
+                            </button>
+                        </div>
+
+                        <!-- Format Tab -->
+                        <div class="tab-pane fade" id="format" role="tabpanel">
+                            <div class="mb-3">
+                                <label class="form-label">Text to format</label>
+                                <textarea class="form-control" id="format-text" rows="5" placeholder="Enter text to format..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Format Type</label>
+                                <select class="form-select" id="format-type">
+                                    <option value="title_case">Title Case</option>
+                                    <option value="upper_case">UPPER CASE</option>
+                                    <option value="lower_case">lower case</option>
+                                    <option value="sentence_case">Sentence case</option>
+                                    <option value="bullet_points">Bullet Points</option>
+                                    <option value="numbered_list">Numbered List</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="formatText()">
+                                <i class="fas fa-align-left me-2"></i>Format Text
+                            </button>
+                        </div>
+
+                        <!-- Batch Tab -->
+                        <div class="tab-pane fade" id="batch" role="tabpanel">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Operation</label>
+                                    <select class="form-select" id="batch-operation">
+                                        <option value="rewrite">Rewrite</option>
+                                        <option value="summarize">Summarize</option>
+                                        <option value="fix_grammar">Fix Grammar</option>
+                                        <option value="expand">Expand</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">AI Persona</label>
+                                    <select class="form-select" id="batch-persona">
+                                        <option value="professional">Professional</option>
+                                        <option value="friendly">Friendly</option>
+                                        <option value="humorous">Humorous</option>
+                                        <option value="academic">Academic</option>
+                                        <option value="concise">Concise</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Multiple texts (one per line)</label>
+                                <textarea class="form-control" id="batch-text" rows="8" placeholder="Enter multiple texts, one per line..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="processBatch()">
+                                <i class="fas fa-layer-group me-2"></i>Process Batch
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div class="result-area">
+                    <div class="loading-spinner">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Processing your text...</p>
+                    </div>
+                    <div id="result-content" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5><i class="fas fa-magic me-2"></i>Result</h5>
+                            <div>
+                                <button class="btn btn-outline-primary btn-sm" onclick="copyResult()">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm" onclick="saveToFavorites()">
+                                    <i class="fas fa-star me-1"></i>Save
+                                </button>
+                            </div>
+                        </div>
+                        <div id="result-text" class="fade-in"></div>
+                    </div>
+                    <div id="empty-state" class="text-center text-muted">
+                        <i class="fas fa-magic fa-3x mb-3 opacity-50"></i>
+                        <h5>Ready to process your text</h5>
+                        <p>Enter some text and choose an operation to get started</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Panel -->
+            <div class="col-lg-4">
+                <div class="history-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5><i class="fas fa-history me-2"></i>History</h5>
+                        <button class="btn btn-outline-danger btn-sm" onclick="clearHistory()">
+                            <i class="fas fa-trash me-1"></i>Clear
+                        </button>
+                    </div>
+                    <div id="history-content">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-clock fa-2x mb-2 opacity-50"></i>
+                            <p>No history yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Panel -->
+    <div class="keyboard-shortcuts">
+        <strong>Shortcuts:</strong><br>
+        <kbd>Ctrl + Enter</kbd> Process<br>
+        <kbd>Tab</kbd> Next operation<br>
+        <kbd>Esc</kbd> Clear input
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let currentOperation = 'generate';
+        let isProcessing = false;
+
+        // Theme management
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.toggle('dark-theme');
+            
+            if (body.classList.contains('dark-theme')) {
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Initialize theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        }
+
+        // Process text with AI
+        async function processText(operation) {
+            if (isProcessing) return;
+            
+            let text, persona, template;
+            
+            if (operation === 'generate') {
+                text = document.getElementById('input-text').value.trim();
+                persona = document.getElementById('persona-select').value;
+                template = document.getElementById('template-select').value;
+            } else if (operation === 'rewrite' || operation === 'paraphrase' || operation === 'expand' || operation === 'fix_grammar') {
+                text = document.getElementById('rewrite-text').value.trim();
+                persona = document.getElementById('rewrite-persona').value;
+            } else if (operation === 'summarize') {
+                text = document.getElementById('summarize-text').value.trim();
+                persona = 'professional';
+            }
+            
+            if (!text) {
+                alert('Please enter some text to process.');
+                return;
+            }
+            
+            showLoading();
+            isProcessing = true;
+            
+            try {
+                const response = await fetch('/process_text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        operation: operation,
+                        persona: persona,
+                        template: template
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data.result);
+                    loadHistory();
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+                isProcessing = false;
+            }
+        }
+
+        // Format text without AI
+        async function formatText() {
+            const text = document.getElementById('format-text').value.trim();
+            const formatType = document.getElementById('format-type').value;
+            
+            if (!text) {
+                alert('Please enter some text to format.');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/format_text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        format_type: formatType
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data.result);
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Process batch texts
+        async function processBatch() {
+            const texts = document.getElementById('batch-text').value.trim().split('\n').filter(t => t.trim());
+            const operation = document.getElementById('batch-operation').value;
+            const persona = document.getElementById('batch-persona').value;
+            
+            if (texts.length === 0) {
+                alert('Please enter some texts to process.');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/batch_process', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        texts: texts,
+                        operation: operation,
+                        persona: persona
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showBatchResults(data.results);
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.getElementById('result-content').classList.add('d-none');
+            document.getElementById('empty-state').style.display = 'none';
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            document.querySelector('.loading-spinner').style.display = 'none';
+        }
+
+        // Show result
+        function showResult(result) {
+            document.getElementById('result-text').innerHTML = result.replace(/\n/g, '<br>');
+            document.getElementById('result-content').classList.remove('d-none');
+            document.getElementById('empty-state').style.display = 'none';
+        }
+
+        // Show batch results
+        function showBatchResults(results) {
+            let html = '<h5><i class="fas fa-layer-group me-2"></i>Batch Results</h5>';
+            results.forEach((result, index) => {
+                html += `
+                    <div class="mb-3 p-3 border rounded">
+                        <h6>Input ${index + 1}:</h6>
+                        <p class="text-muted">${result.input}</p>
+                        <h6>Output:</h6>
+                        <p>${result.output.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('result-text').innerHTML = html;
+            document.getElementById('result-content').classList.remove('d-none');
+            document.getElementById('empty-state').style.display = 'none';
+        }
+
+        // Show error
+        function showError(error) {
+            document.getElementById('result-text').innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>${error}</div>`;
+            document.getElementById('result-content').classList.remove('d-none');
+            document.getElementById('empty-state').style.display = 'none';
+        }
+
+        // Copy result to clipboard
+        function copyResult() {
+            const resultText = document.getElementById('result-text').innerText;
+            navigator.clipboard.writeText(resultText).then(() => {
+                // Show temporary success message
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Save to favorites (local storage)
+        function saveToFavorites() {
+            const resultText = document.getElementById('result-text').innerText;
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            favorites.unshift({
+                text: resultText,
+                timestamp: new Date().toLocaleString()
+            });
+            favorites = favorites.slice(0, 20); // Keep only last 20
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            
+            // Show success message
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check me-1"></i>Saved!';
+            setTimeout(() => {
+                button.innerHTML = originalText;
+            }, 2000);
+        }
+
+        // Load and display history
+        async function loadHistory() {
+            try {
+                const response = await fetch('/get_history');
+                const data = await response.json();
+                
+                const historyContent = document.getElementById('history-content');
+                
+                if (data.history && data.history.length > 0) {
+                    let html = '';
+                    data.history.slice(-10).reverse().forEach((item, index) => {
+                        html += `
+                            <div class="history-item" onclick="useHistoryItem('${item.output.replace(/'/g, "\\'")}')">
+                                <small class="text-muted">${item.operation} • ${item.persona}</small>
+                                <p class="mb-1 fw-bold">${item.input.substring(0, 50)}${item.input.length > 50 ? '...' : ''}</p>
+                                <small class="text-muted">${item.output.substring(0, 80)}${item.output.length > 80 ? '...' : ''}</small>
+                            </div>
+                        `;
+                    });
+                    historyContent.innerHTML = html;
+                } else {
+                    historyContent.innerHTML = `
+                        <div class="text-center text-muted">
+                            <i class="fas fa-clock fa-2x mb-2 opacity-50"></i>
+                            <p>No history yet</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load history:', error);
+            }
+        }
+
+        // Use history item
+        function useHistoryItem(text) {
+            showResult(text);
+        }
+
+        // Clear history
+        async function clearHistory() {
+            if (confirm('Are you sure you want to clear your history?')) {
+                try {
+                    await fetch('/clear_history', { method: 'POST' });
+                    loadHistory();
+                } catch (error) {
+                    console.error('Failed to clear history:', error);
+                }
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                const activeTab = document.querySelector('.nav-link.active').id;
+                if (activeTab === 'generate-tab') processText('generate');
+                else if (activeTab === 'rewrite-tab') processText('rewrite');
+                else if (activeTab === 'summarize-tab') processText('summarize');
+                else if (activeTab === 'format-tab') formatText();
+                else if (activeTab === 'batch-tab') processBatch();
+            } else if (e.key === 'Tab' && !e.shiftKey) {
+                // Switch between tabs
+                const tabs = document.querySelectorAll('.nav-link');
+                const activeIndex = Array.from(tabs).findIndex(tab => tab.classList.contains('active'));
+                if (activeIndex < tabs.length - 1) {
+                    e.preventDefault();
+                    tabs[activeIndex + 1].click();
+                }
+            } else if (e.key === 'Escape') {
+                // Clear current input
+                const activeTab = document.querySelector('.nav-link.active').id;
+                if (activeTab === 'generate-tab') document.getElementById('input-text').value = '';
+                else if (activeTab === 'rewrite-tab') document.getElementById('rewrite-text').value = '';
+                else if (activeTab === 'summarize-tab') document.getElementById('summarize-text').value = '';
+                else if (activeTab === 'format-tab') document.getElementById('format-text').value = '';
+                else if (activeTab === 'batch-tab') document.getElementById('batch-text').value = '';
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            loadHistory();
+            
+            // Add some intro animation
+            document.querySelector('.hero-title').classList.add('pulse');
+            setTimeout(() => {
+                document.querySelector('.hero-title').classList.remove('pulse');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
