@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Tools Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: none;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .nav-item i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .nav-item h3 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .nav-item p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .page {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .result-area {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        #logoCanvas {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .color-picker {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .chat-message {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .chat-message.sent {
+            background: #667eea;
+            color: white;
+            text-align: right;
+        }
+
+        .chat-message .timestamp {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .hashtag-item {
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+
+        .bio-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bio-option:hover {
+            border-color: #667eea;
+            background: #f0f7ff;
+        }
+
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .file-upload {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f0f7ff;
+        }
+
+        .file-upload.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .thumbnail-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .voice-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .home-page {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Professional Tools Suite</h1>
+            <p>Your all-in-one solution for content creation and productivity</p>
+        </div>
+
+        <!-- Home Page -->
+        <div id="home" class="home-page">
+            <div class="nav-menu">
+                <div class="nav-item" onclick="showPage('resume')">
+                    <i>📄</i>
+                    <h3>Resume Builder</h3>
+                    <p>Create professional resumes with PDF export</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('transcript')">
+                    <i>🎥</i>
+                    <h3>Video Transcription</h3>
+                    <p>Convert video/audio to text transcripts</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('logo')">
+                    <i>🎨</i>
+                    <h3>Logo Maker</h3>
+                    <p>Design custom logos with text and graphics</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('reel-download')">
+                    <i>📱</i>
+                    <h3>Reel Downloader</h3>
+                    <p>Download Instagram reels and videos</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('thumbnail')">
+                    <i>🖼️</i>
+                    <h3>Thumbnail Generator</h3>
+                    <p>Create YouTube thumbnails from video URLs</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('hashtags')">
+                    <i>#️⃣</i>
+                    <h3>Hashtag Generator</h3>
+                    <p>Generate trending Instagram hashtags</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('chat')">
+                    <i>💬</i>
+                    <h3>Fake Chat Generator</h3>
+                    <p>Create fake chat conversations for fun</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('bio')">
+                    <i>✨</i>
+                    <h3>Bio Generator</h3>
+                    <p>Generate creative Instagram bio ideas</p>
+                </div>
+                
+                <div class="nav-item" onclick="showPage('tts')">
+                    <i>🔊</i>
+                    <h3>Text-to-Speech</h3>
+                    <p>Convert text to natural speech audio</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Builder Page -->
+        <div id="resume" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Resume Builder</h2>
+            </div>
+            
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName" placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" placeholder="your.email@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="phone" placeholder="Your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="address" placeholder="Your address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Professional Summary</label>
+                        <textarea id="summary" rows="4" placeholder="Brief summary of your professional experience"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Work Experience</label>
+                        <textarea id="experience" rows="6" placeholder="List your work experience, one per line"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Education</label>
+                        <textarea id="education" rows="4" placeholder="List your education background"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Skills</label>
+                        <textarea id="skills" rows="3" placeholder="List your skills, separated by commas"></textarea>
+                    </div>
+                    
+                    <button class="btn" onclick="generateResume()">Generate Resume</button>
+                    <button class="btn btn-success" onclick="downloadResumePDF()">Download PDF</button>
+                </div>
+                
+                <div>
+                    <h3>Preview</h3>
+                    <div id="resumePreview" class="result-area">
+                        <p>Fill in the form to see your resume preview</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Transcription Page -->
+        <div id="transcript" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Video to Text Transcription</h2>
+            </div>
+            
+            <div class="file-upload" id="videoUpload" onclick="document.getElementById('videoFile').click()">
+                <input type="file" id="videoFile" accept="video/*,audio/*" style="display: none;" onchange="handleVideoUpload(event)">
+                <h3>Click to upload video or audio file</h3>
+                <p>Supports MP4, MP3, WAV, and other common formats</p>
+            </div>
+            
+            <div id="videoPlayer" style="display: none; margin: 20px 0;">
+                <video id="videoElement" controls style="width: 100%; max-width: 500px;"></video>
+            </div>
+            
+            <button class="btn" id="startTranscription" onclick="startTranscription()" style="display: none;">Start Transcription</button>
+            
+            <div id="transcriptionResult" class="result-area" style="display: none;">
+                <h3>Transcription Result</h3>
+                <div id="transcriptionText"></div>
+                <button class="btn btn-secondary" onclick="copyTranscription()">Copy Text</button>
+            </div>
+        </div>
+
+        <!-- Logo Maker Page -->
+        <div id="logo" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Logo Maker</h2>
+            </div>
+            
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Logo Text</label>
+                        <input type="text" id="logoText" placeholder="Enter your logo text" oninput="updateLogo()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Font Size</label>
+                        <input type="range" id="fontSize" min="20" max="100" value="40" oninput="updateLogo()">
+                        <span id="fontSizeValue">40px</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Text Color</label>
+                        <input type="color" id="textColor" value="#333333" class="color-picker" onchange="updateLogo()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Background Color</label>
+                        <input type="color" id="bgColor" value="#ffffff" class="color-picker" onchange="updateLogo()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Font Family</label>
+                        <select id="fontFamily" onchange="updateLogo()">
+                            <option value="Arial">Arial</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Courier New">Courier New</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Impact">Impact</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" onclick="addShape('circle')">Add Circle</button>
+                    <button class="btn" onclick="addShape('rectangle')">Add Rectangle</button>
+                    <button class="btn btn-secondary" onclick="clearLogo()">Clear</button>
+                    <button class="btn btn-success" onclick="downloadLogo()">Download PNG</button>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="logoCanvas" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instagram Reel Downloader Page -->
+        <div id="reel-download" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Instagram Reel Downloader</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>Instagram Reel URL</label>
+                <input type="url" id="reelUrl" placeholder="https://www.instagram.com/reel/...">
+            </div>
+            
+            <button class="btn" onclick="analyzeReel()">Analyze Reel</button>
+            
+            <div id="reelResult" class="result-area" style="display: none;">
+                <h3>Reel Information</h3>
+                <div id="reelInfo"></div>
+                <div id="downloadOptions"></div>
+            </div>
+        </div>
+
+        <!-- YouTube Thumbnail Generator Page -->
+        <div id="thumbnail" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">YouTube Thumbnail Generator</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>YouTube Video URL</label>
+                <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+            
+            <button class="btn" onclick="generateThumbnail()">Generate Thumbnail</button>
+            
+            <div id="thumbnailResult" class="result-area" style="display: none;">
+                <h3>Generated Thumbnails</h3>
+                <div id="thumbnailOptions"></div>
+            </div>
+        </div>
+
+        <!-- Instagram Hashtag Generator Page -->
+        <div id="hashtags" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Instagram Hashtag Generator</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>Keywords/Topic</label>
+                <input type="text" id="hashtagKeywords" placeholder="Enter keywords related to your post">
+            </div>
+            
+            <div class="form-group">
+                <label>Category</label>
+                <select id="hashtagCategory">
+                    <option value="general">General</option>
+                    <option value="fashion">Fashion</option>
+                    <option value="food">Food</option>
+                    <option value="travel">Travel</option>
+                    <option value="fitness">Fitness</option>
+                    <option value="business">Business</option>
+                    <option value="lifestyle">Lifestyle</option>
+                    <option value="photography">Photography</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="generateHashtags()">Generate Hashtags</button>
+            
+            <div id="hashtagResult" class="result-area" style="display: none;">
+                <h3>Generated Hashtags</h3>
+                <div id="hashtagList"></div>
+                <button class="btn btn-secondary" onclick="copyHashtags()">Copy All Hashtags</button>
+            </div>
+        </div>
+
+        <!-- Fake Chat Generator Page -->
+        <div id="chat" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Fake Chat Generator</h2>
+            </div>
+            
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Sender Name</label>
+                        <input type="text" id="senderName" placeholder="Enter sender name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Receiver Name</label>
+                        <input type="text" id="receiverName" placeholder="Enter receiver name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Message</label>
+                        <input type="text" id="chatMessage" placeholder="Enter message">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Message Type</label>
+                        <select id="messageType">
+                            <option value="received">Received</option>
+                            <option value="sent">Sent</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" onclick="addChatMessage()">Add Message</button>
+                    <button class="btn btn-secondary" onclick="clearChat()">Clear Chat</button>
+                    <button class="btn btn-success" onclick="saveChatImage()">Save as Image</button>
+                </div>
+                
+                <div>
+                    <h3>Chat Preview</h3>
+                    <div id="chatPreview" class="result-area" style="background: #e3f2fd; min-height: 400px;">
+                        <p style="text-align: center; color: #666;">Add messages to see chat preview</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instagram Bio Generator Page -->
+        <div id="bio" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Instagram Bio Generator</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>Your Interests/Profession</label>
+                <input type="text" id="bioInterests" placeholder="e.g., photographer, traveler, foodie">
+            </div>
+            
+            <div class="form-group">
+                <label>Bio Style</label>
+                <select id="bioStyle">
+                    <option value="professional">Professional</option>
+                    <option value="creative">Creative</option>
+                    <option value="funny">Funny</option>
+                    <option value="inspirational">Inspirational</option>
+                    <option value="minimal">Minimal</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="generateBio()">Generate Bio Ideas</button>
+            
+            <div id="bioResult" class="result-area" style="display: none;">
+                <h3>Bio Suggestions</h3>
+                <div id="bioOptions"></div>
+            </div>
+        </div>
+
+        <!-- Text-to-Speech Page -->
+        <div id="tts" class="page">
+            <div class="page-header">
+                <button class="back-btn" onclick="showHome()">← Back</button>
+                <h2 class="page-title">Text-to-Speech</h2>
+            </div>
+            
+            <div class="form-group">
+                <label>Text to Convert</label>
+                <textarea id="ttsText" rows="6" placeholder="Enter the text you want to convert to speech"></textarea>
+            </div>
+            
+            <div class="voice-controls">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Voice</label>
+                    <select id="voiceSelect"></select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Speed</label>
+                    <input type="range" id="speechRate" min="0.5" max="2" step="0.1" value="1">
+                    <span id="rateValue">1x</span>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Pitch</label>
+                    <input type="range" id="speechPitch" min="0" max="2" step="0.1" value="1">
+                    <span id="pitchValue">1x</span>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="speakText()">Speak</button>
+            <button class="btn btn-secondary" onclick="pauseSpeech()">Pause</button>
+            <button class="btn btn-danger" onclick="stopSpeech()">Stop</button>
+            
+            <div id="speechStatus" style="margin-top: 20px; display: none;">
+                <div class="loading"></div>
+                <span>Speaking...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentPage = 'home';
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let chatMessages = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Initialize text-to-speech voices
+            loadVoices();
+            
+            // Initialize logo canvas
+            initializeLogo();
+            
+            // Set up file upload drag and drop
+            setupFileUpload();
+        }
+
+        // Navigation Functions
+        function showPage(pageId) {
+            // Hide home page
+            document.getElementById('home').style.display = 'none';
+            
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            currentPage = pageId;
+        }
+
+        function showHome() {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show home page
+            document.getElementById('home').style.display = 'block';
+            currentPage = 'home';
+        }
+
+        // Resume Builder Functions
+        function generateResume() {
+            const resumeData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                summary: document.getElementById('summary').value,
+                experience: document.getElementById('experience').value,
+                education: document.getElementById('education').value,
+                skills: document.getElementById('skills').value
+            };
+
+            if (!resumeData.fullName) {
+                showError('Please enter your full name');
+                return;
+            }
+
+            const resumeHTML = `
+                <div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; line-height: 1.6;">
+                    <div style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px;">
+                        <h1 style="margin: 0; font-size: 2.5em; color: #333;">${resumeData.fullName}</h1>
+                        <div style="margin-top: 10px; color: #666;">
+                            <span>${resumeData.email}</span> | 
+                            <span>${resumeData.phone}</span> | 
+                            <span>${resumeData.address}</span>
+                        </div>
+                    </div>
+                    
+                    ${resumeData.summary ? `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Professional Summary</h2>
+                        <p style="margin-top: 15px;">${resumeData.summary}</p>
+                    </div>
+                    ` : ''}
+                    
+                    ${resumeData.experience ? `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Work Experience</h2>
+                        <div style="margin-top: 15px; white-space: pre-line;">${resumeData.experience}</div>
+                    </div>
+                    ` : ''}
+                    
+                    ${resumeData.education ? `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Education</h2>
+                        <div style="margin-top: 15px; white-space: pre-line;">${resumeData.education}</div>
+                    </div>
+                    ` : ''}
+                    
+                    ${resumeData.skills ? `
+                    <div style="margin-bottom: 30px;">
+                        <h2 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Skills</h2>
+                        <div style="margin-top: 15px;">${resumeData.skills}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+
+            document.getElementById('resumePreview').innerHTML = resumeHTML;
+            showMessage('Resume generated successfully!', 'success');
+        }
+
+        function downloadResumePDF() {
+            const resumeContent = document.getElementById('resumePreview');
+            if (!resumeContent.innerHTML.includes('<h1>')) {
+                showError('Please generate a resume first');
+                return;
+            }
+
+            // Create a new window for printing
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Resume</title>
+                    <style>
+                        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+                        @media print { body { margin: 0; } }
+                    </style>
+                </head>
+                <body>
+                    ${resumeContent.innerHTML}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Video Transcription Functions
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('videoUpload');
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleVideoFile(files[0]);
+                }
+            });
+        }
+
+        function handleVideoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleVideoFile(file);
+            }
+        }
+
+        function handleVideoFile(file) {
+            const videoPlayer = document.getElementById('videoPlayer');
+            const videoElement = document.getElementById('videoElement');
+            const startBtn = document.getElementById('startTranscription');
+            
+            const url = URL.createObjectURL(file);
+            videoElement.src = url;
+            videoPlayer.style.display = 'block';
+            startBtn.style.display = 'inline-block';
+            
+            showMessage('Video uploaded successfully! Click "Start Transcription" to begin.', 'success');
+        }
+
+        function startTranscription() {
+            const resultDiv = document.getElementById('transcriptionResult');
+            const textDiv = document.getElementById('transcriptionText');
+            
+            resultDiv.style.display = 'block';
+            textDiv.innerHTML = '<div class="loading"></div> Transcribing audio...';
+            
+            // Simulate transcription process
+            setTimeout(() => {
+                textDiv.innerHTML = `
+                    <div class="error-message">
+                        <strong>Browser Limitation:</strong> Real-time video transcription requires server-side processing or specialized APIs. 
+                        This demo shows the interface structure. In a production environment, this would connect to services like:
+                        <ul>
+                            <li>Google Speech-to-Text API</li>
+                            <li>AWS Transcribe</li>
+                            <li>Azure Speech Services</li>
+                            <li>OpenAI Whisper API</li>
+                        </ul>
+                        <p>The transcription would appear here once processed.</p>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function copyTranscription() {
+            const text = document.getElementById('transcriptionText').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showMessage('Transcription copied to clipboard!', 'success');
+            });
+        }
+
+        // Logo Maker Functions
+        function initializeLogo() {
+            const canvas = document.getElementById('logoCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set initial canvas background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            updateLogo();
+        }
+
+        function updateLogo() {
+            const canvas = document.getElementById('logoCanvas');
+            const ctx = canvas.getContext('2d');
+            const text = document.getElementById('logoText').value || 'Your Logo';
+            const fontSize = document.getElementById('fontSize').value;
+            const textColor = document.getElementById('textColor').value;
+            const bgColor = document.getElementById('bgColor').value;
+            const fontFamily = document.getElementById('fontFamily').value;
+            
+            // Update font size display
+            document.getElementById('fontSizeValue').textContent = fontSize + 'px';
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Set background
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Set text properties
+            ctx.fillStyle = textColor;
+            ctx.font = `${fontSize}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Draw text
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+        }
+
+        function addShape(shape) {
+            const canvas = document.getElementById('logoCanvas');
+            const ctx = canvas.getContext('2d');
+            const textColor = document.getElementById('textColor').value;
+            
+            ctx.fillStyle = textColor;
+            
+            if (shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(100, 50, 30, 0, 2 * Math.PI);
+                ctx.fill();
+            } else if (shape === 'rectangle') {
+                ctx.fillRect(300, 20, 60, 40);
+            }
+        }
+
+        function clearLogo() {
+            const canvas = document.getElementById('logoCanvas');
+            const ctx = canvas.getContext('2d');
+            const bgColor = document.getElementById('bgColor').value;
+            
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            updateLogo();
+        }
+
+        function downloadLogo() {
+            const canvas = document.getElementById('logoCanvas');
+            const link = document.createElement('a');
+            link.download = 'logo.png';
+            link.href = canvas.toDataURL();
+            link.click();
+            
+            showMessage('Logo downloaded successfully!', 'success');
+        }
+
+        // Instagram Reel Downloader Functions
+        function analyzeReel() {
+            const url = document.getElementById('reelUrl').value;
+            const resultDiv = document.getElementById('reelResult');
+            const infoDiv = document.getElementById('reelInfo');
+            const optionsDiv = document.getElementById('downloadOptions');
+            
+            if (!url) {
+                showError('Please enter a valid Instagram reel URL');
+                return;
+            }
+            
+            if (!url.includes('instagram.com')) {
+                showError('Please enter a valid Instagram URL');
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            infoDiv.innerHTML = '<div class="loading"></div> Analyzing reel...';
+            
+            setTimeout(() => {
+                infoDiv.innerHTML = `
+                    <div class="error-message">
+                        <strong>Service Limitation:</strong> Instagram reel downloading requires specialized APIs and may violate Instagram's terms of service. 
+                        This interface demonstrates the expected workflow. In a production environment, this would require:
+                        <ul>
+                            <li>Instagram Basic Display API (for authorized content)</li>
+                            <li>Third-party services (with proper licensing)</li>
+                            <li>Server-side processing</li>
+                        </ul>
+                        <p><strong>Note:</strong> Always respect copyright and platform terms when downloading content.</p>
+                    </div>
+                `;
+                optionsDiv.innerHTML = '';
+            }, 1500);
+        }
+
+        // YouTube Thumbnail Generator Functions
+        function generateThumbnail() {
+            const url = document.getElementById('youtubeUrl').value;
+            const resultDiv = document.getElementById('thumbnailResult');
+            const optionsDiv = document.getElementById('thumbnailOptions');
+            
+            if (!url) {
+                showError('Please enter a YouTube video URL');
+                return;
+            }
+            
+            if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+                showError('Please enter a valid YouTube URL');
+                return;
+            }
+            
+            // Extract video ID from URL
+            let videoId = '';
+            if (url.includes('youtube.com/watch?v=')) {
+                videoId = url.split('v=')[1].split('&')[0];
+            } else if (url.includes('youtu.be/')) {
+                videoId = url.split('youtu.be/')[1].split('?')[0];
+            }
+            
+            if (!videoId) {
+                showError('Could not extract video ID from URL');
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            
+            const thumbnailUrls = [
+                `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+                `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+                `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+                `https://img.youtube.com/vi/${videoId}/sddefault.jpg`
+            ];
+            
+            const qualities = ['Maximum Quality (1280x720)', 'High Quality (480x360)', 'Medium Quality (320x180)', 'Standard Quality (640x480)'];
+            
+            let thumbnailHTML = '';
+            thumbnailUrls.forEach((url, index) => {
+                thumbnailHTML += `
+                    <div style="margin-bottom: 20px; text-align: center;">
+                        <h4>${qualities[index]}</h4>
+                        <img src="${url}" alt="Thumbnail ${index + 1}" style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;" 
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div style="display: none; color: #666; font-style: italic;">Thumbnail not available</div>
+                        <br>
+                        <a href="${url}" download="thumbnail-${index + 1}.jpg" class="btn">Download</a>
+                    </div>
+                `;
+            });
+            
+            optionsDiv.innerHTML = thumbnailHTML;
+            showMessage('Thumbnails generated successfully!', 'success');
+        }
+
+        // Instagram Hashtag Generator Functions
+        function generateHashtags() {
+            const keywords = document.getElementById('hashtagKeywords').value;
+            const category = document.getElementById('hashtagCategory').value;
+            const resultDiv = document.getElementById('hashtagResult');
+            const listDiv = document.getElementById('hashtagList');
+            
+            if (!keywords) {
+                showError('Please enter some keywords');
+                return;
+            }
+            
+            const hashtagDatabase = {
+                general: ['trending', 'viral', 'popular', 'daily', 'mood', 'vibes', 'aesthetic', 'motivation', 'inspiration', 'goals'],
+                fashion: ['ootd', 'style', 'fashion', 'outfit', 'trendy', 'stylish', 'fashionista', 'streetstyle', 'fashionblogger', 'styleinspo'],
+                food: ['foodie', 'delicious', 'yummy', 'foodporn', 'tasty', 'foodblogger', 'cooking', 'recipe', 'hungry', 'foodlover'],
+                travel: ['travel', 'wanderlust', 'adventure', 'explore', 'vacation', 'trip', 'travelblogger', 'traveling', 'instatravel', 'travelgram'],
+                fitness: ['fitness', 'workout', 'gym', 'health', 'fit', 'exercise', 'motivation', 'strong', 'bodybuilding', 'healthy'],
+                business: ['entrepreneur', 'business', 'success', 'motivation', 'hustle', 'startup', 'leadership', 'networking', 'goals', 'mindset'],
+                lifestyle: ['lifestyle', 'life', 'happy', 'blessed', 'grateful', 'positivity', 'selfcare', 'mindfulness', 'wellness', 'balance'],
+                photography: ['photography', 'photo', 'photographer', 'photooftheday', 'picoftheday', 'instaphoto', 'portrait', 'nature', 'art', 'creative']
+            };
+            
+            let hashtags = [...hashtagDatabase[category]];
+            
+            // Add keyword-based hashtags
+            const keywordArray = keywords.toLowerCase().split(/[\s,]+/);
+            keywordArray.forEach(keyword => {
+                if (keyword.length > 2) {
+                    hashtags.push(keyword);
+                    hashtags.push(keyword + 'life');
+                    hashtags.push(keyword + 'love');
+                    hashtags.push('love' + keyword);
+                }
+            });
+            
+            // Remove duplicates and limit to 30
+            hashtags = [...new Set(hashtags)].slice(0, 30);
+            
+            let hashtagHTML = '';
+            hashtags.forEach(tag => {
+                hashtagHTML += `<span class="hashtag-item">#${tag}</span>`;
+            });
+            
+            listDiv.innerHTML = hashtagHTML;
+            resultDiv.style.display = 'block';
+            
+            showMessage(`Generated ${hashtags.length} hashtags!`, 'success');
+        }
+
+        function copyHashtags() {
+            const hashtags = document.querySelectorAll('.hashtag-item');
+            let hashtagText = '';
+            hashtags.forEach(tag => {
+                hashtagText += tag.textContent + ' ';
+            });
+            
+            navigator.clipboard.writeText(hashtagText.trim()).then(() => {
+                showMessage('Hashtags copied to clipboard!', 'success');
+            });
+        }
+
+        // Fake Chat Generator Functions
+        function addChatMessage() {
+            const senderName = document.getElementById('senderName').value;
+            const receiverName = document.getElementById('receiverName').value;
+            const message = document.getElementById('chatMessage').value;
+            const messageType = document.getElementById('messageType').value;
+            
+            if (!message) {
+                showError('Please enter a message');
+                return;
+            }
+            
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const chatMessage = {
+                sender: messageType === 'sent' ? senderName || 'You' : receiverName || 'Contact',
+                message: message,
+                type: messageType,
+                timestamp: timestamp
+            };
+            
+            chatMessages.push(chatMessage);
+            updateChatPreview();
+            
+            // Clear message input
+            document.getElementById('chatMessage').value = '';
+        }
+
+        function updateChatPreview() {
+            const preview = document.getElementById('chatPreview');
+            
+            if (chatMessages.length === 0) {
+                preview.innerHTML = '<p style="text-align: center; color: #666;">Add messages to see chat preview</p>';
+                return;
+            }
+            
+            let chatHTML = '';
+            chatMessages.forEach(msg => {
+                chatHTML += `
+                    <div class="chat-message ${msg.type}">
+                        <strong>${msg.sender}:</strong> ${msg.message}
+                        <div class="timestamp">${msg.timestamp}</div>
+                    </div>
+                `;
+            });
+            
+            preview.innerHTML = chatHTML;
+        }
+
+        function clearChat() {
+            chatMessages = [];
+            updateChatPreview();
+            showMessage('Chat cleared!', 'success');
+        }
+
+        function saveChatImage() {
+            if (chatMessages.length === 0) {
+                showError('Add some messages first');
+                return;
+            }
+            
+            // Create a canvas to render the chat
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 400;
+            canvas.height = Math.max(300, chatMessages.length * 80 + 100);
+            
+            // Set background
+            ctx.fillStyle = '#e3f2fd';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Set font
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'left';
+            
+            let y = 30;
+            chatMessages.forEach(msg => {
+                // Message background
+                ctx.fillStyle = msg.type === 'sent' ? '#667eea' : '#f0f0f0';
+                const messageWidth = Math.min(300, ctx.measureText(msg.message).width + 20);
+                const x = msg.type === 'sent' ? canvas.width - messageWidth - 20 : 20;
+                
+                ctx.fillRect(x, y - 20, messageWidth, 40);
+                
+                // Message text
+                ctx.fillStyle = msg.type === 'sent' ? 'white' : 'black';
+                ctx.fillText(msg.message, x + 10, y);
+                
+                // Timestamp
+                ctx.font = '10px Arial';
+                ctx.fillStyle = msg.type === 'sent' ? '#ccc' : '#666';
+                ctx.fillText(msg.timestamp, x + 10, y + 15);
+                
+                ctx.font = '14px Arial';
+                y += 60;
+            });
+            
+            // Download the image
+            const link = document.createElement('a');
+            link.download = 'fake-chat.png';
+            link.href = canvas.toDataURL();
+            link.click();
+            
+            showMessage('Chat image saved!', 'success');
+        }
+
+        // Instagram Bio Generator Functions
+        function generateBio() {
+            const interests = document.getElementById('bioInterests').value;
+            const style = document.getElementById('bioStyle').value;
+            const resultDiv = document.getElementById('bioResult');
+            const optionsDiv = document.getElementById('bioOptions');
+            
+            if (!interests) {
+                showError('Please enter your interests or profession');
+                return;
+            }
+            
+            const bioTemplates = {
+                professional: [
+                    `${interests} | Creating value every day 💼`,
+                    `Professional ${interests} | Turning dreams into reality ✨`,
+                    `${interests} with a passion for excellence | DM for collaborations`,
+                    `Experienced ${interests} | Building the future, one project at a time`,
+                    `${interests} | Innovation meets execution 🚀`
+                ],
+                creative: [
+                    `✨ ${interests} living in a world of colors ✨`,
+                    `🎨 ${interests} | Where creativity meets passion 🎨`,
+                    `Dreamer • ${interests} • Storyteller`,
+                    `${interests} painting life with imagination 🌈`,
+                    `Creative soul | ${interests} | Art is life 🎭`
+                ],
+                funny: [
+                    `${interests} by day, Netflix by night 📺`,
+                    `Professional ${interests} | Amateur human being 🤷‍♀️`,
+                    `${interests} who runs on coffee and good vibes ☕`,
+                    `99% ${interests}, 1% coffee ☕`,
+                    `${interests} | Sarcasm level: Expert 😏`
+                ],
+                inspirational: [
+                    `${interests} | Believe in your dreams ✨`,
+                    `${interests} spreading positivity one post at a time 🌟`,
+                    `Life is beautiful | ${interests} | Choose happiness 😊`,
+                    `${interests} | Your only limit is your mind 💭`,
+                    `Grateful ${interests} | Every day is a new beginning 🌅`
+                ],
+                minimal: [
+                    `${interests} 📸`,
+                    `${interests} • Simple • Clean`,
+                    `${interests}`,
+                    `Less is more | ${interests}`,
+                    `${interests} | ✨`
+                ]
+            };
+            
+            const bios = bioTemplates[style];
+            let bioHTML = '';
+            
+            bios.forEach(bio => {
+                bioHTML += `
+                    <div class="bio-option" onclick="copyBio(this)">
+                        ${bio}
+                    </div>
+                `;
+            });
+            
+            optionsDiv.innerHTML = bioHTML;
+            resultDiv.style.display = 'block';
+            
+            showMessage('Bio ideas generated! Click on any bio to copy it.', 'success');
+        }
+
+        function copyBio(element) {
+            const bioText = element.textContent.trim();
+            navigator.clipboard.writeText(bioText).then(() => {
+                showMessage('Bio copied to clipboard!', 'success');
+                element.style.background = '#d4edda';
+                setTimeout(() => {
+                    element.style.background = '#f8f9fa';
+                }, 1000);
+            });
+        }
+
+        // Text-to-Speech Functions
+        function loadVoices() {
+            const voiceSelect = document.getElementById('voiceSelect');
+            
+            function populateVoices() {
+                const voices = speechSynthesis.getVoices();
+                voiceSelect.innerHTML = '';
+                
+                voices.forEach((voice, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    voiceSelect.appendChild(option);
+                });
+            }
+            
+            populateVoices();
+            speechSynthesis.onvoiceschanged = populateVoices;
+            
+            // Update rate and pitch displays
+            document.getElementById('speechRate').oninput = function() {
+                document.getElementById('rateValue').textContent = this.value + 'x';
+            };
+            
+            document.getElementById('speechPitch').oninput = function() {
+                document.getElementById('pitchValue').textContent = this.value + 'x';
+            };
+        }
+
+        function speakText() {
+            const text = document.getElementById('ttsText').value;
+            const voiceIndex = document.getElementById('voiceSelect').value;
+            const rate = document.getElementById('speechRate').value;
+            const pitch = document.getElementById('speechPitch').value;
+            const statusDiv = document.getElementById('speechStatus');
+            
+            if (!text) {
+                showError('Please enter some text to convert to speech');
+                return;
+            }
+            
+            // Stop any current speech
+            speechSynthesis.cancel();
+            
+            // Create new utterance
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // Set voice if available
+            const voices = speechSynthesis.getVoices();
+            if (voices[voiceIndex]) {
+                currentUtterance.voice = voices[voiceIndex];
+            }
+            
+            // Set properties
+            currentUtterance.rate = parseFloat(rate);
+            currentUtterance.pitch = parseFloat(pitch);
+            
+            // Event handlers
+            currentUtterance.onstart = function() {
+                statusDiv.style.display = 'block';
+            };
+            
+            currentUtterance.onend = function() {
+                statusDiv.style.display = 'none';
+            };
+            
+            currentUtterance.onerror = function() {
+                statusDiv.style.display = 'none';
+                showError('Speech synthesis error occurred');
+            };
+            
+            // Start speaking
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function pauseSpeech() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.pause();
+                showMessage('Speech paused', 'success');
+            }
+        }
+
+        function stopSpeech() {
+            speechSynthesis.cancel();
+            document.getElementById('speechStatus').style.display = 'none';
+            showMessage('Speech stopped', 'success');
+        }
+
+        // Utility Functions
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+            messageDiv.textContent = message;
+            messageDiv.style.position = 'fixed';
+            messageDiv.style.top = '20px';
+            messageDiv.style.right = '20px';
+            messageDiv.style.zIndex = '9999';
+            messageDiv.style.maxWidth = '300px';
+            messageDiv.style.borderRadius = '8px';
+            messageDiv.style.padding = '12px';
+            messageDiv.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        function showError(message) {
+            showMessage(message, 'error');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && currentPage !== 'home') {
+                showHome();
+            }
+        });
+
+        // Save form data to localStorage
+        function saveFormData() {
+            const formData = {};
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                if (input.id) {
+                    formData[input.id] = input.value;
+                }
+            });
+            localStorage.setItem('toolsSuiteData', JSON.stringify(formData));
+        }
+
+        function loadFormData() {
+            const savedData = localStorage.getItem('toolsSuiteData');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                Object.keys(formData).forEach(id => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.value = formData[id];
+                    }
+                });
+            }
+        }
+
+        // Auto-save form data
+        document.addEventListener('input', saveFormData);
+        
+        // Load saved data on page load
+        window.addEventListener('load', loadFormData);
+    </script>
+</body>
+</html>

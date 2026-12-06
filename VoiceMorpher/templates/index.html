@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceMorpher - AI-Powered Voice Transformation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --success-color: #00b894;
+            --danger-color: #e17055;
+            --warning-color: #fdcb6e;
+            --dark-bg: #2d3436;
+            --dark-card: #636e72;
+            --light-bg: #f8f9fa;
+            --light-card: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bs-body-bg: var(--dark-bg);
+            --bs-body-color: #ffffff;
+            --bs-card-bg: var(--dark-card);
+        }
+
+        [data-theme="light"] {
+            --bs-body-bg: var(--light-bg);
+            --bs-body-color: #333333;
+            --bs-card-bg: var(--light-card);
+        }
+
+        body {
+            background: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .card {
+            background: var(--bs-card-bg);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+            border-radius: 0 0 50px 50px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--secondary-color);
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success-color);
+            background: rgba(0, 184, 148, 0.1);
+        }
+
+        .waveform-container {
+            height: 80px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waveform {
+            display: flex;
+            align-items: flex-end;
+            height: 60px;
+            gap: 2px;
+        }
+
+        .waveform-bar {
+            width: 3px;
+            background: var(--primary-color);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .spinner-border {
+            color: var(--primary-color);
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .mode-card {
+            background: var(--bs-card-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-card:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .mode-card.active {
+            border-color: var(--success-color);
+            background: rgba(0, 184, 148, 0.1);
+        }
+
+        .text-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .text-box {
+            background: var(--bs-card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 200px;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .record-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: var(--danger-color);
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .record-button:hover {
+            transform: scale(1.1);
+        }
+
+        .record-button.recording {
+            background: var(--warning-color);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(108, 92, 231, 0.2);
+        }
+
+        .progress-bar {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .text-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-section {
+                padding: 2rem 0;
+            }
+            
+            .upload-area {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="btn btn-outline-secondary" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-microphone-alt me-3"></i>VoiceMorpher
+                    </h1>
+                    <p class="lead mb-4">
+                        Transform your voice with AI-powered technology. Upload audio, select a transformation style, and experience the magic of voice morphing.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <span class="badge bg-light text-dark fs-6 px-3 py-2">Speech-to-Text</span>
+                        <span class="badge bg-light text-dark fs-6 px-3 py-2">AI Transformation</span>
+                        <span class="badge bg-light text-dark fs-6 px-3 py-2">Text-to-Speech</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Upload Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-upload me-2"></i>Upload or Record Audio
+                        </h3>
+                        
+                        <!-- Upload Area -->
+                        <div class="upload-area" id="uploadArea" onclick="document.getElementById('audioFile').click()">
+                            <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                            <h5>Drop your audio file here or click to browse</h5>
+                            <p class="text-muted">Supports WAV, MP3 files</p>
+                            <input type="file" id="audioFile" accept="audio/*" style="display: none;">
+                        </div>
+
+                        <!-- Recording Controls -->
+                        <div class="audio-controls mt-4">
+                            <button class="record-button" id="recordButton" onclick="toggleRecording()">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <div class="ms-3">
+                                <p class="mb-0">Or record directly</p>
+                                <small class="text-muted">Click microphone to start/stop recording</small>
+                            </div>
+                        </div>
+
+                        <!-- Waveform Display -->
+                        <div class="waveform-container" id="waveformContainer" style="display: none;">
+                            <canvas id="waveformCanvas" width="800" height="80"></canvas>
+                        </div>
+
+                        <!-- Progress -->
+                        <div class="progress mt-3" id="uploadProgress" style="display: none;">
+                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transformation Section -->
+        <div class="row mb-5" id="transformSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-magic me-2"></i>Voice Transformation
+                        </h3>
+
+                        <!-- Mode Selection -->
+                        <div class="mode-selector">
+                            <div class="mode-card" data-mode="professional" onclick="selectMode('professional')">
+                                <i class="fas fa-briefcase fa-2x mb-2 text-primary"></i>
+                                <h6>Professional</h6>
+                                <small>Formal & Business</small>
+                            </div>
+                            <div class="mode-card" data-mode="friendly" onclick="selectMode('friendly')">
+                                <i class="fas fa-smile fa-2x mb-2 text-success"></i>
+                                <h6>Friendly</h6>
+                                <small>Warm & Casual</small>
+                            </div>
+                            <div class="mode-card" data-mode="dramatic" onclick="selectMode('dramatic')">
+                                <i class="fas fa-theater-masks fa-2x mb-2 text-warning"></i>
+                                <h6>Dramatic</h6>
+                                <small>Theatrical & Intense</small>
+                            </div>
+                            <div class="mode-card" data-mode="robotic" onclick="selectMode('robotic')">
+                                <i class="fas fa-robot fa-2x mb-2 text-info"></i>
+                                <h6>Robotic</h6>
+                                <small>Mechanical & Precise</small>
+                            </div>
+                            <div class="mode-card" data-mode="whisper" onclick="selectMode('whisper')">
+                                <i class="fas fa-user-secret fa-2x mb-2 text-secondary"></i>
+                                <h6>Whisper</h6>
+                                <small>Secret & Intimate</small>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button class="btn btn-primary btn-lg" id="transformButton" onclick="transformText()" disabled>
+                                <i class="fas fa-cogs me-2"></i>Transform Voice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mb-5" id="resultsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title text-center mb-4">
+                            <i class="fas fa-volume-up me-2"></i>Transformation Results
+                        </h3>
+
+                        <div class="text-comparison">
+                            <div class="text-box">
+                                <h5><i class="fas fa-microphone me-2"></i>Original Text</h5>
+                                <p id="originalText" class="lead"></p>
+                                <audio controls id="originalAudio" style="width: 100%; display: none;"></audio>
+                            </div>
+                            <div class="text-box">
+                                <h5><i class="fas fa-magic me-2"></i>Transformed Text</h5>
+                                <p id="transformedText" class="lead"></p>
+                                <audio controls id="transformedAudio" style="width: 100%; display: none;"></audio>
+                                <button class="btn btn-success mt-2" id="generateSpeechButton" onclick="generateSpeech()" style="display: none;">
+                                    <i class="fas fa-play me-2"></i>Generate Speech
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Processing your audio...</p>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let selectedMode = null;
+        let originalTextContent = '';
+        let transformedTextContent = '';
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('theme-icon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // File upload handling
+        document.getElementById('audioFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                uploadAudio(file);
+            }
+        });
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('audio/')) {
+                uploadAudio(file);
+            } else {
+                showAlert('Please drop a valid audio file', 'danger');
+            }
+        });
+
+        // Recording functionality
+        async function toggleRecording() {
+            const recordButton = document.getElementById('recordButton');
+            const recordIcon = recordButton.querySelector('i');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = function(event) {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = function() {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        processRecordedAudio(audioBlob);
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordButton.classList.add('recording');
+                    recordIcon.className = 'fas fa-stop';
+                    showAlert('Recording started...', 'info');
+                } catch (error) {
+                    showAlert('Error accessing microphone: ' + error.message, 'danger');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordButton.classList.remove('recording');
+                recordIcon.className = 'fas fa-microphone';
+                showAlert('Recording stopped', 'success');
+            }
+        }
+
+        // Process recorded audio
+        function processRecordedAudio(audioBlob) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                const audioData = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+                
+                showLoading(true);
+                fetch('/api/record-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ audio_data: audioData })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.success) {
+                        originalTextContent = data.text;
+                        document.getElementById('originalText').textContent = data.text;
+                        showTransformSection();
+                        showAlert('Audio transcribed successfully!', 'success');
+                    } else {
+                        showAlert('Transcription failed: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showAlert('Error processing recording: ' + error.message, 'danger');
+                });
+            };
+            reader.readAsArrayBuffer(audioBlob);
+        }
+
+        // Upload audio file
+        function uploadAudio(file) {
+            const formData = new FormData();
+            formData.append('audio', file);
+
+            showLoading(true);
+            showUploadProgress(true);
+
+            fetch('/api/transcribe', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                showUploadProgress(false);
+                
+                if (data.success) {
+                    originalTextContent = data.text;
+                    document.getElementById('originalText').textContent = data.text;
+                    showTransformSection();
+                    showAlert('Audio uploaded and transcribed successfully!', 'success');
+                } else {
+                    showAlert('Upload failed: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showUploadProgress(false);
+                showAlert('Error uploading file: ' + error.message, 'danger');
+            });
+        }
+
+        // Mode selection
+        function selectMode(mode) {
+            selectedMode = mode;
+            
+            // Remove active class from all mode cards
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Add active class to selected mode
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            // Enable transform button
+            document.getElementById('transformButton').disabled = false;
+        }
+
+        // Transform text
+        function transformText() {
+            if (!selectedMode || !originalTextContent) {
+                showAlert('Please select a mode and ensure audio is transcribed', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            
+            fetch('/api/transform', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    text: originalTextContent,
+                    mode: selectedMode
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                
+                if (data.success) {
+                    transformedTextContent = data.text;
+                    document.getElementById('transformedText').textContent = data.text;
+                    document.getElementById('generateSpeechButton').style.display = 'inline-block';
+                    showResultsSection();
+                    showAlert('Text transformed successfully!', 'success');
+                } else {
+                    showAlert('Transformation failed: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Error transforming text: ' + error.message, 'danger');
+            });
+        }
+
+        // Generate speech from transformed text
+        function generateSpeech() {
+            if (!transformedTextContent) {
+                showAlert('No transformed text available', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            
+            fetch('/api/generate-speech', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: transformedTextContent })
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                
+                if (data.success) {
+                    const audioElement = document.getElementById('transformedAudio');
+                    audioElement.src = 'data:audio/wav;base64,' + data.audio_base64;
+                    audioElement.style.display = 'block';
+                    showAlert('Speech generated successfully!', 'success');
+                } else {
+                    showAlert('Speech generation failed: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showAlert('Error generating speech: ' + error.message, 'danger');
+            });
+        }
+
+        // UI Helper Functions
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            if (show) {
+                spinner.classList.add('active');
+            } else {
+                spinner.classList.remove('active');
+            }
+        }
+
+        function showUploadProgress(show) {
+            const progress = document.getElementById('uploadProgress');
+            if (show) {
+                progress.style.display = 'block';
+                animateProgress();
+            } else {
+                progress.style.display = 'none';
+            }
+        }
+
+        function animateProgress() {
+            const progressBar = document.querySelector('.progress-bar');
+            let width = 0;
+            const interval = setInterval(function() {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 10;
+                    progressBar.style.width = width + '%';
+                }
+            }, 200);
+        }
+
+        function showTransformSection() {
+            document.getElementById('transformSection').style.display = 'block';
+        }
+
+        function showResultsSection() {
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${getAlertIcon(type)} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            alertContainer.innerHTML = alertHtml;
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function getAlertIcon(type) {
+            const icons = {
+                'success': 'check-circle',
+                'danger': 'exclamation-triangle',
+                'warning': 'exclamation-circle',
+                'info': 'info-circle'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        // Initialize waveform visualization
+        function initializeWaveform() {
+            const canvas = document.getElementById('waveformCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Draw static waveform
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#6c5ce7';
+            
+            for (let i = 0; i < 100; i++) {
+                const height = Math.random() * 40 + 10;
+                const x = (i * canvas.width) / 100;
+                ctx.fillRect(x, (canvas.height - height) / 2, 3, height);
+            }
+        }
+    </script>
+</body>
+</html>

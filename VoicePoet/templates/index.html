@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoicePoet - Voice-to-Text Poetry Generator</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .poem-display {
+            background: var(--bs-dark);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--bs-info);
+        }
+        .poem-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--bs-info);
+        }
+        .poem-text {
+            font-family: 'Georgia', serif;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            font-size: 1.1rem;
+        }
+        .voice-btn {
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .voice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .listening {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .loading {
+            display: none;
+        }
+        .loading.show {
+            display: block;
+        }
+        .error-message {
+            background: var(--bs-danger);
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+        .success-message {
+            background: var(--bs-success);
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body data-bs-theme="dark">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 mb-3">
+                        <i class="fas fa-microphone me-3"></i>VoicePoet
+                    </h1>
+                    <p class="lead">Transform your voice into beautiful poetry</p>
+                </div>
+
+                <!-- Voice Input Section -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-microphone me-2"></i>Voice Input
+                        </h5>
+                        
+                        <div class="text-center mb-3">
+                            <button id="voiceBtn" class="btn btn-primary voice-btn">
+                                <i class="fas fa-microphone me-2"></i>Start Speaking
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="topicInput" class="form-label">Topic/Prompt:</label>
+                            <textarea id="topicInput" class="form-control" rows="3" 
+                                placeholder="Click the microphone button above or type your topic here..."></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="styleSelect" class="form-label">Style:</label>
+                                <select id="styleSelect" class="form-select">
+                                    <option value="Free Verse">Free Verse</option>
+                                    <option value="Haiku">Haiku</option>
+                                    <option value="Limerick">Limerick</option>
+                                    <option value="Sonnet">Sonnet</option>
+                                    <option value="Ballad">Ballad</option>
+                                    <option value="Acrostic">Acrostic</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="toneSelect" class="form-label">Tone:</label>
+                                <select id="toneSelect" class="form-select">
+                                    <option value="Hopeful">Hopeful</option>
+                                    <option value="Romantic">Romantic</option>
+                                    <option value="Sad">Sad</option>
+                                    <option value="Funny">Funny</option>
+                                    <option value="Mysterious">Mysterious</option>
+                                    <option value="Peaceful">Peaceful</option>
+                                    <option value="Energetic">Energetic</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="languageSelect" class="form-label">Language:</label>
+                                <select id="languageSelect" class="form-select">
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Urdu">Urdu</option>
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="French">French</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button id="generateBtn" class="btn btn-success me-2">
+                                <i class="fas fa-magic me-2"></i>Generate Poem
+                            </button>
+                            <button id="rewriteBtn" class="btn btn-warning" disabled>
+                                <i class="fas fa-redo me-2"></i>Rewrite in Different Tone
+                            </button>
+                        </div>
+
+                        <div id="loading" class="loading text-center mt-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Generating your poem...</p>
+                        </div>
+
+                        <div id="errorMessage" class="error-message" style="display: none;"></div>
+                        <div id="successMessage" class="success-message" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Poem Display Section -->
+                <div id="poemSection" class="card" style="display: none;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-scroll me-2"></i>Your Poem
+                            </h5>
+                            <button id="downloadBtn" class="btn btn-outline-secondary">
+                                <i class="fas fa-download me-2"></i>Download TXT
+                            </button>
+                        </div>
+                        
+                        <div id="poemDisplay" class="poem-display">
+                            <h3 id="poemTitle" class="poem-title"></h3>
+                            <div id="poemText" class="poem-text"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class VoicePoet {
+            constructor() {
+                this.recognition = null;
+                this.isListening = false;
+                this.currentPoem = null;
+                this.currentPoemText = null;
+                this.initializeSpeechRecognition();
+                this.bindEvents();
+            }
+
+            initializeSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window) {
+                    this.recognition = new webkitSpeechRecognition();
+                } else if ('SpeechRecognition' in window) {
+                    this.recognition = new SpeechRecognition();
+                } else {
+                    this.showError('Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.');
+                    return;
+                }
+
+                this.recognition.continuous = false;
+                this.recognition.interimResults = false;
+                this.recognition.lang = 'en-US';
+
+                this.recognition.onstart = () => {
+                    this.isListening = true;
+                    this.updateVoiceButton();
+                };
+
+                this.recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('topicInput').value = transcript;
+                    this.showSuccess('Voice input captured successfully!');
+                };
+
+                this.recognition.onerror = (event) => {
+                    this.showError('Speech recognition error: ' + event.error);
+                    this.isListening = false;
+                    this.updateVoiceButton();
+                };
+
+                this.recognition.onend = () => {
+                    this.isListening = false;
+                    this.updateVoiceButton();
+                };
+            }
+
+            bindEvents() {
+                document.getElementById('voiceBtn').addEventListener('click', () => {
+                    this.toggleVoiceRecognition();
+                });
+
+                document.getElementById('generateBtn').addEventListener('click', () => {
+                    this.generatePoem();
+                });
+
+                document.getElementById('rewriteBtn').addEventListener('click', () => {
+                    this.rewritePoem();
+                });
+
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    this.downloadPoem();
+                });
+
+                // Update language for speech recognition
+                document.getElementById('languageSelect').addEventListener('change', (e) => {
+                    const languageMap = {
+                        'English': 'en-US',
+                        'Hindi': 'hi-IN',
+                        'Urdu': 'ur-PK',
+                        'Spanish': 'es-ES',
+                        'French': 'fr-FR'
+                    };
+                    if (this.recognition) {
+                        this.recognition.lang = languageMap[e.target.value] || 'en-US';
+                    }
+                });
+            }
+
+            toggleVoiceRecognition() {
+                if (!this.recognition) {
+                    this.showError('Speech recognition is not available.');
+                    return;
+                }
+
+                if (this.isListening) {
+                    this.recognition.stop();
+                } else {
+                    this.recognition.start();
+                }
+            }
+
+            updateVoiceButton() {
+                const btn = document.getElementById('voiceBtn');
+                const icon = btn.querySelector('i');
+                
+                if (this.isListening) {
+                    btn.textContent = 'Stop Listening';
+                    btn.insertAdjacentHTML('afterbegin', '<i class="fas fa-stop me-2"></i>');
+                    btn.classList.add('listening', 'btn-danger');
+                    btn.classList.remove('btn-primary');
+                } else {
+                    btn.textContent = 'Start Speaking';
+                    btn.insertAdjacentHTML('afterbegin', '<i class="fas fa-microphone me-2"></i>');
+                    btn.classList.remove('listening', 'btn-danger');
+                    btn.classList.add('btn-primary');
+                }
+            }
+
+            async generatePoem() {
+                const topic = document.getElementById('topicInput').value.trim();
+                const style = document.getElementById('styleSelect').value;
+                const tone = document.getElementById('toneSelect').value;
+                const language = document.getElementById('languageSelect').value;
+
+                if (!topic) {
+                    this.showError('Please provide a topic or prompt for the poem.');
+                    return;
+                }
+
+                this.showLoading(true);
+                this.hideMessages();
+
+                try {
+                    const response = await fetch('/generate-poem', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            topic: topic,
+                            style: style,
+                            tone: tone,
+                            language: language
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.displayPoem(data.title, data.poem);
+                        this.currentPoem = data;
+                        this.currentPoemText = data.poem;
+                        document.getElementById('rewriteBtn').disabled = false;
+                        this.showSuccess('Poem generated successfully!');
+                    } else {
+                        this.showError(data.error || 'Failed to generate poem');
+                    }
+                } catch (error) {
+                    this.showError('Network error: ' + error.message);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async rewritePoem() {
+                if (!this.currentPoemText) {
+                    this.showError('No poem to rewrite. Please generate a poem first.');
+                    return;
+                }
+
+                const style = document.getElementById('styleSelect').value;
+                const tone = document.getElementById('toneSelect').value;
+                const language = document.getElementById('languageSelect').value;
+
+                this.showLoading(true);
+                this.hideMessages();
+
+                try {
+                    const response = await fetch('/rewrite-poem', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            poem: this.currentPoemText,
+                            style: style,
+                            tone: tone,
+                            language: language
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        this.displayPoem(data.title, data.poem);
+                        this.currentPoem = data;
+                        this.currentPoemText = data.poem;
+                        this.showSuccess('Poem rewritten successfully!');
+                    } else {
+                        this.showError(data.error || 'Failed to rewrite poem');
+                    }
+                } catch (error) {
+                    this.showError('Network error: ' + error.message);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            displayPoem(title, poem) {
+                document.getElementById('poemTitle').textContent = title;
+                document.getElementById('poemText').textContent = poem;
+                document.getElementById('poemSection').style.display = 'block';
+                
+                // Scroll to poem
+                document.getElementById('poemSection').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }
+
+            downloadPoem() {
+                if (!this.currentPoem) {
+                    this.showError('No poem to download');
+                    return;
+                }
+
+                const content = `${this.currentPoem.title}\n\n${this.currentPoem.poem}`;
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${this.currentPoem.title.replace(/[^a-zA-Z0-9]/g, '_')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showSuccess('Poem downloaded successfully!');
+            }
+
+            showLoading(show) {
+                const loading = document.getElementById('loading');
+                if (show) {
+                    loading.classList.add('show');
+                } else {
+                    loading.classList.remove('show');
+                }
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+
+            showSuccess(message) {
+                const successDiv = document.getElementById('successMessage');
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            }
+
+            hideMessages() {
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new VoicePoet();
+        });
+    </script>
+</body>
+</html>

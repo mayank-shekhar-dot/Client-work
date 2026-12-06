@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionGrid - AI Visual Creativity</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-purple: #8a2be2;
+            --neon-pink: #ff1493;
+            --neon-green: #39ff14;
+            --dark-bg: #0a0a0f;
+            --dark-surface: #1a1a2e;
+            --dark-accent: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8b8;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .theme-ultra-neon {
+            --neon-cyan: #00ffff;
+            --neon-purple: #ff00ff;
+            --neon-pink: #ff1493;
+            --neon-green: #39ff14;
+            background: radial-gradient(circle at 50% 50%, #0a0a0f 0%, #000000 100%);
+        }
+
+        /* Loading Animation */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--dark-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            text-align: center;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .loading-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .loading-subtitle {
+            font-size: 1.2rem;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan); }
+            to { text-shadow: 0 0 30px var(--neon-cyan), 0 0 60px var(--neon-cyan), 0 0 80px var(--neon-cyan); }
+        }
+
+        /* Header */
+        .header {
+            padding: 1rem 2rem;
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--neon-cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .neon-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-btn:hover {
+            box-shadow: 0 0 20px var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .neon-btn.secret {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .neon-btn.secret:hover {
+            box-shadow: 0 0 20px var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--neon-purple);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3);
+        }
+
+        .control-panel h2 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-purple);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .neon-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .neon-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            border-color: var(--neon-cyan);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .filter-tag {
+            padding: 0.3rem 0.8rem;
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .filter-tag:hover, .filter-tag.active {
+            background: var(--neon-green);
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+            border: none;
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            box-shadow: 0 0 30px var(--neon-purple);
+            transform: translateY(-2px);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--neon-cyan);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .upload-area:hover {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+        }
+
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+        }
+
+        /* Image Grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .image-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-info {
+            padding: 1rem;
+        }
+
+        .image-prompt {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.3rem 0.6rem;
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--neon-green);
+            color: var(--dark-bg);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--neon-pink);
+            border-radius: 15px;
+            padding: 1.5rem;
+            height: fit-content;
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.3);
+        }
+
+        .sidebar h3 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-pink);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .prompt-history {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid var(--neon-cyan);
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .history-item:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Secret Vault */
+        .secret-vault {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 20, 147, 0.2), rgba(138, 43, 226, 0.2));
+            border: 2px solid var(--neon-pink);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px rgba(255, 20, 147, 0.5);
+        }
+
+        .secret-vault.unlocked {
+            display: block;
+            animation: vaultUnlock 0.8s ease-out;
+        }
+
+        @keyframes vaultUnlock {
+            from {
+                opacity: 0;
+                transform: scale(0.8) rotateX(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotateX(0deg);
+            }
+        }
+
+        .vault-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .vault-title {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-pink);
+            text-shadow: 0 0 15px var(--neon-pink);
+            font-size: 1.5rem;
+        }
+
+        .vault-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .vault-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--neon-pink);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .vault-item:hover {
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.4);
+        }
+
+        .vault-item i {
+            font-size: 2rem;
+            color: var(--neon-pink);
+            margin-bottom: 0.5rem;
+        }
+
+        .vault-item h4 {
+            color: var(--neon-pink);
+            margin-bottom: 0.5rem;
+        }
+
+        .vault-item p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .loading-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .image-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+            
+            .filter-tags {
+                justify-content: center;
+            }
+            
+            .header-controls {
+                gap: 0.5rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-purple);
+        }
+
+        /* Status Message */
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .status-message.show {
+            transform: translateX(0);
+        }
+
+        .status-message.success {
+            background: rgba(57, 255, 20, 0.2);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .status-message.error {
+            background: rgba(255, 20, 147, 0.2);
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-title">VISIONGRID</div>
+            <div class="loading-subtitle">Initializing AI Visual Creativity Engine...</div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">VISIONGRID</div>
+        <div class="header-controls">
+            <button class="neon-btn" onclick="toggleTheme()">
+                <i class="fas fa-palette"></i> Theme
+            </button>
+            <button class="neon-btn secret" onclick="secretClick()" id="secretBtn">0</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="content-area">
+            <!-- Control Panel -->
+            <section class="control-panel">
+                <h2><i class="fas fa-brain"></i> AI Generation Studio</h2>
+                
+                <div class="input-group">
+                    <label for="promptInput">
+                        <i class="fas fa-magic"></i> Enter Your Vision
+                    </label>
+                    <textarea 
+                        id="promptInput" 
+                        class="neon-input" 
+                        placeholder="Describe the image you want to create..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-tags"></i> Style Filters</label>
+                    <div class="filter-tags" id="filterTags">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <button class="generate-btn" onclick="generateImage()" id="generateBtn">
+                    <i class="fas fa-bolt"></i> Generate Vision
+                </button>
+
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Upload Your Creations</h3>
+                    <p>Click to select images or drag & drop</p>
+                    <input type="file" id="fileInput" accept="image/*" multiple style="display: none;" onchange="handleFileUpload(event)">
+                </div>
+            </section>
+
+            <!-- Image Grid -->
+            <section class="image-grid" id="imageGrid">
+                <!-- Dynamically populated -->
+            </section>
+
+            <!-- Secret Vault -->
+            <section class="secret-vault" id="secretVault">
+                <div class="vault-header">
+                    <h2 class="vault-title">
+                        <i class="fas fa-lock-open"></i> SECRET VAULT UNLOCKED
+                    </h2>
+                    <button class="neon-btn" onclick="toggleVault()">
+                        <i class="fas fa-eye-slash"></i> Hide
+                    </button>
+                </div>
+                <div class="vault-content">
+                    <div class="vault-item">
+                        <i class="fas fa-video"></i>
+                        <h4>Private Videos</h4>
+                        <p>Your personal video collection</p>
+                    </div>
+                    <div class="vault-item">
+                        <i class="fas fa-sticky-note"></i>
+                        <h4>Secret Notes</h4>
+                        <p>Encrypted personal notes</p>
+                    </div>
+                    <div class="vault-item">
+                        <i class="fas fa-images"></i>
+                        <h4>Hidden Images</h4>
+                        <p>Private image gallery</p>
+                    </div>
+                    <div class="vault-item">
+                        <i class="fas fa-folder-open"></i>
+                        <h4>Secure Files</h4>
+                        <p>Confidential documents</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3><i class="fas fa-history"></i> Prompt History</h3>
+            <div class="prompt-history" id="promptHistory">
+                <!-- Dynamically populated -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- Status Messages -->
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+        // Global Variables
+        let secretClickCount = 0;
+        let currentTheme = 'dark';
+        let promptHistory = [];
+        let images = [];
+        let selectedFilter = 'enhance';
+        let isGenerating = false;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 3000);
+            
+            loadFilters();
+            loadStoredData();
+            initializeEventListeners();
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'ultra-neon' : 'dark';
+            document.body.className = currentTheme === 'ultra-neon' ? 'theme-ultra-neon' : '';
+            showStatus('Theme changed to ' + currentTheme.replace('-', ' '), 'success');
+        }
+
+        // Secret Vault Logic
+        function secretClick() {
+            secretClickCount++;
+            const btn = document.getElementById('secretBtn');
+            
+            if (secretClickCount === 10) {
+                unlockVault();
+                secretClickCount = 0;
+            } else {
+                btn.style.transform = 'scale(1.2)';
+                btn.style.borderColor = 'var(--neon-pink)';
+                setTimeout(() => {
+                    btn.style.transform = 'scale(1)';
+                    btn.style.borderColor = 'var(--neon-pink)';
+                }, 200);
+            }
+        }
+
+        function unlockVault() {
+            const vault = document.getElementById('secretVault');
+            vault.classList.add('unlocked');
+            showStatus('🔓 Secret Vault Unlocked!', 'success');
+            
+            // Reset secret button
+            const btn = document.getElementById('secretBtn');
+            btn.style.borderColor = 'var(--neon-green)';
+            btn.style.color = 'var(--neon-green)';
+            btn.innerHTML = '<i class="fas fa-unlock"></i>';
+        }
+
+        function toggleVault() {
+            const vault = document.getElementById('secretVault');
+            vault.classList.remove('unlocked');
+            vault.style.display = 'none';
+            
+            // Reset secret button
+            const btn = document.getElementById('secretBtn');
+            btn.style.borderColor = 'var(--neon-pink)';
+            btn.style.color = 'var(--neon-pink)';
+            btn.innerHTML = '0';
+            secretClickCount = 0;
+        }
+
+        // Load Style Filters
+        async function loadFilters() {
+            try {
+                const response = await fetch('http://localhost:5000/api/filters');
+                const data = await response.json();
+                const filterContainer = document.getElementById('filterTags');
+                
+                data.filters.forEach(filter => {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.textContent = filter.name;
+                    tag.dataset.id = filter.id;
+                    tag.onclick = () => selectFilter(filter.id, tag);
+                    filterContainer.appendChild(tag);
+                });
+                
+                // Select first filter by default
+                if (data.filters.length > 0) {
+                    const firstTag = filterContainer.querySelector('.filter-tag');
+                    selectFilter(data.filters[0].id, firstTag);
+                }
+            } catch (error) {
+                console.error('Failed to load filters:', error);
+                // Add default filters
+                const defaultFilters = [
+                    { id: 'enhance', name: 'Enhanced' },
+                    { id: 'anime', name: 'Anime' },
+                    { id: 'photographic', name: 'Photographic' },
+                    { id: 'digital-art', name: 'Digital Art' },
+                    { id: 'neon-punk', name: 'Cyberpunk' }
+                ];
+                
+                const filterContainer = document.getElementById('filterTags');
+                defaultFilters.forEach(filter => {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.textContent = filter.name;
+                    tag.dataset.id = filter.id;
+                    tag.onclick = () => selectFilter(filter.id, tag);
+                    filterContainer.appendChild(tag);
+                });
+                
+                selectFilter('enhance', filterContainer.querySelector('.filter-tag'));
+            }
+        }
+
+        function selectFilter(filterId, element) {
+            // Remove active class from all filters
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.classList.remove('active');
+            });
+            
+            // Add active class to selected filter
+            element.classList.add('active');
+            selectedFilter = filterId;
+        }
+
+        // AI Image Generation
+        async function generateImage() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) {
+                showStatus('Please enter a prompt for image generation', 'error');
+                return;
+            }
+
+            if (isGenerating) {
+                showStatus('Generation in progress, please wait...', 'error');
+                return;
+            }
+
+            isGenerating = true;
+            const generateBtn = document.getElementById('generateBtn');
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+            try {
+                const response = await fetch('http://localhost:5000/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        style_preset: selectedFilter
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const newImage = {
+                        id: Date.now(),
+                        src: data.image,
+                        prompt: prompt,
+                        style: selectedFilter,
+                        timestamp: new Date().toISOString(),
+                        type: 'generated'
+                    };
+
+                    images.unshift(newImage);
+                    addToPromptHistory(prompt);
+                    renderImages();
+                    saveToStorage();
+                    
+                    showStatus('Image generated successfully!', 'success');
+                    document.getElementById('promptInput').value = '';
+                } else {
+                    showStatus('Generation failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Generation error:', error);
+                showStatus('Network error during generation', 'error');
+            } finally {
+                isGenerating = false;
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-bolt"></i> Generate Vision';
+            }
+        }
+
+        // File Upload Handling
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const newImage = {
+                            id: Date.now() + Math.random(),
+                            src: e.target.result,
+                            prompt: 'Uploaded by user',
+                            style: 'uploaded',
+                            timestamp: new Date().toISOString(),
+                            type: 'uploaded',
+                            filename: file.name
+                        };
+                        
+                        images.unshift(newImage);
+                        renderImages();
+                        saveToStorage();
+                        showStatus(`Uploaded: ${file.name}`, 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Render Images in Grid
+        function renderImages() {
+            const grid = document.getElementById('imageGrid');
+            grid.innerHTML = '';
+
+            if (images.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-secondary);">
+                        <i class="fas fa-images" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <h3>No images yet</h3>
+                        <p>Generate your first AI image or upload your own creations!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            images.forEach(image => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.innerHTML = `
+                    <img src="${image.src}" alt="${image.prompt}" loading="lazy">
+                    <div class="image-info">
+                        <div class="image-prompt">${image.prompt}</div>
+                        <div class="image-actions">
+                            <button class="action-btn" onclick="downloadImage('${image.src}', '${image.prompt}')">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                            <button class="action-btn" onclick="deleteImage(${image.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                            ${image.type === 'generated' ? `<button class="action-btn" onclick="rePrompt('${image.prompt}')"><i class="fas fa-redo"></i> Regenerate</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Prompt History Management
+        function addToPromptHistory(prompt) {
+            if (!promptHistory.includes(prompt)) {
+                promptHistory.unshift(prompt);
+                if (promptHistory.length > 20) {
+                    promptHistory = promptHistory.slice(0, 20);
+                }
+                renderPromptHistory();
+            }
+        }
+
+        function renderPromptHistory() {
+            const historyContainer = document.getElementById('promptHistory');
+            historyContainer.innerHTML = '';
+
+            if (promptHistory.length === 0) {
+                historyContainer.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 1rem;">No prompts yet</p>';
+                return;
+            }
+
+            promptHistory.forEach(prompt => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.textContent = prompt;
+                item.title = prompt;
+                item.onclick = () => {
+                    document.getElementById('promptInput').value = prompt;
+                    showStatus('Prompt loaded from history', 'success');
+                };
+                historyContainer.appendChild(item);
+            });
+        }
+
+        // Utility Functions
+        function downloadImage(src, filename) {
+            const link = document.createElement('a');
+            link.href = src;
+            link.download = `visiongrid-${filename.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showStatus('Download started', 'success');
+        }
+
+        function deleteImage(id) {
+            images = images.filter(img => img.id !== id);
+            renderImages();
+            saveToStorage();
+            showStatus('Image deleted', 'success');
+        }
+
+        function rePrompt(prompt) {
+            document.getElementById('promptInput').value = prompt;
+            showStatus('Prompt loaded for regeneration', 'success');
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message ${type} show`;
+            
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Storage Management
+        function saveToStorage() {
+            try {
+                localStorage.setItem('visiongrid-images', JSON.stringify(images));
+                localStorage.setItem('visiongrid-prompts', JSON.stringify(promptHistory));
+                localStorage.setItem('visiongrid-theme', currentTheme);
+            } catch (error) {
+                console.error('Failed to save to storage:', error);
+            }
+        }
+
+        function loadStoredData() {
+            try {
+                const storedImages = localStorage.getItem('visiongrid-images');
+                const storedPrompts = localStorage.getItem('visiongrid-prompts');
+                const storedTheme = localStorage.getItem('visiongrid-theme');
+
+                if (storedImages) {
+                    images = JSON.parse(storedImages);
+                    renderImages();
+                }
+
+                if (storedPrompts) {
+                    promptHistory = JSON.parse(storedPrompts);
+                    renderPromptHistory();
+                }
+
+                if (storedTheme) {
+                    currentTheme = storedTheme;
+                    if (currentTheme === 'ultra-neon') {
+                        document.body.classList.add('theme-ultra-neon');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load from storage:', error);
+            }
+        }
+
+        // Event Listeners
+        function initializeEventListeners() {
+            // Enter key for prompt input
+            document.getElementById('promptInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    generateImage();
+                }
+            });
+
+            // Drag and drop for image upload
+            const uploadArea = document.querySelector('.upload-area');
+            
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--neon-purple)';
+                this.style.backgroundColor = 'rgba(138, 43, 226, 0.1)';
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--neon-cyan)';
+                this.style.backgroundColor = 'transparent';
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'var(--neon-cyan)';
+                this.style.backgroundColor = 'transparent';
+                
+                const files = e.dataTransfer.files;
+                handleFileUpload({ target: { files } });
+            });
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter for generate
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                generateImage();
+            }
+            
+            // Ctrl/Cmd + T for theme toggle
+            if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                e.preventDefault();
+                toggleTheme();
+            }
+        });
+    </script>
+</body>
+</html>

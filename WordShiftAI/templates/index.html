@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordShiftAI - AI-Powered Text Rewriting</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #f8fafc;
+            --accent-color: #22d3ee;
+            --text-color: #1f2937;
+            --bg-color: #ffffff;
+            --card-bg: #f8fafc;
+            --border-color: #e5e7eb;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #8b5cf6;
+            --secondary-color: #1f2937;
+            --accent-color: #22d3ee;
+            --text-color: #f9fafb;
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --border-color: #374151;
+        }
+
+        [data-theme="futuristic"] {
+            --primary-color: #00ff88;
+            --secondary-color: #0a0a0a;
+            --accent-color: #ff0080;
+            --text-color: #00ff88;
+            --bg-color: #000000;
+            --card-bg: #111111;
+            --border-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.05); opacity: 0.2; }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: all 0.5s ease;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+            animation: logoGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes logoGlow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 30px rgba(255,255,255,0.8); }
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main App */
+        .main-app {
+            min-height: 100vh;
+            padding: 2rem 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.5s ease;
+        }
+
+        .main-app.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-select, .form-range {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-range:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        /* Text Areas */
+        .text-area {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 200px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .text-area:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Loading States */
+        .loading-text {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+        .loading-text.show {
+            display: flex;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Variants Grid */
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .variant-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .variant-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .variant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .variant-number {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Highlights */
+        .highlight-added {
+            background: rgba(34, 211, 238, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: var(--text-color);
+        }
+
+        .highlight-removed {
+            background: rgba(239, 68, 68, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+            text-decoration: line-through;
+            color: var(--text-color);
+        }
+
+        .highlight-changed {
+            background: rgba(251, 191, 36, 0.3);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: var(--text-color);
+        }
+
+        /* Analysis */
+        .analysis-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .analysis-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .variants-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-up {
+            transform: translateY(100px);
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="logo">WordShiftAI</div>
+        <div class="loading-spinner"></div>
+        <p class="mt-3 text-light">AI-Powered Text Rewriting</p>
+    </div>
+    
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="theme-btn" id="lightTheme" title="Light Theme">
+            <i class="fas fa-sun"></i>
+        </button>
+        <button class="theme-btn" id="darkTheme" title="Dark Theme">
+            <i class="fas fa-moon"></i>
+        </button>
+        <button class="theme-btn" id="futuristicTheme" title="Futuristic Theme">
+            <i class="fas fa-rocket"></i>
+        </button>
+    </div>
+    
+    <!-- Main App -->
+    <div class="main-app container-fluid" id="mainApp">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-magic"></i> WordShiftAI</h1>
+            <p>Transform your text with AI-powered rewriting</p>
+        </div>
+        
+        <!-- Controls -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <h5 class="mb-3"><i class="fas fa-cog"></i> Rewriting Settings</h5>
+                    <div class="controls-grid">
+                        <div>
+                            <label class="form-label">Writing Style</label>
+                            <select class="form-select" id="styleSelect">
+                                <option value="formal">Formal</option>
+                                <option value="casual">Casual</option>
+                                <option value="persuasive">Persuasive</option>
+                                <option value="technical">Technical</option>
+                                <option value="professional" selected>Professional</option>
+                                <option value="poetic">Poetic</option>
+                                <option value="witty">Witty</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Tone</label>
+                            <select class="form-select" id="toneSelect">
+                                <option value="motivational">Motivational</option>
+                                <option value="friendly">Friendly</option>
+                                <option value="corporate">Corporate</option>
+                                <option value="neutral" selected>Neutral</option>
+                                <option value="empathetic">Empathetic</option>
+                                <option value="sarcastic">Sarcastic</option>
+                                <option value="romantic">Romantic</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Writing Mode</label>
+                            <select class="form-select" id="modeSelect">
+                                <option value="Blog Enhancer" selected>Blog Enhancer</option>
+                                <option value="Email Rewriter">Email Rewriter</option>
+                                <option value="LinkedIn Post Optimizer">LinkedIn Post Optimizer</option>
+                                <option value="Academic Formalizer">Academic Formalizer</option>
+                                <option value="Creative Copywriter">Creative Copywriter</option>
+                                <option value="Social Caption Rewriter">Social Caption Rewriter</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">Rewrite Depth: <span id="depthLabel">Medium</span></label>
+                            <input type="range" class="form-range" id="depthRange" min="1" max="3" value="2">
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="preserveKeywords">
+                                <label class="form-check-label" for="preserveKeywords">
+                                    Preserve Keywords
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <h5 class="mb-3"><i class="fas fa-edit"></i> Input Text</h5>
+                    <textarea class="form-control text-area" id="inputText" placeholder="Enter your text here to rewrite..."></textarea>
+                    
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        <button class="btn btn-primary" id="rewriteBtn">
+                            <i class="fas fa-magic"></i> Rewrite Text
+                        </button>
+
+                    
+                    <div class="loading-text" id="loadingText">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span id="loadingMessage">Processing your text</span>
+                        <span class="typing-indicator">...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="row" id="resultsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <h5 class="mb-3"><i class="fas fa-check-circle"></i> Rewritten Text</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Original:</h6>
+                            <div class="text-area" id="originalText" style="background: rgba(239, 68, 68, 0.1);"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Rewritten:</h6>
+                            <div class="text-area" id="rewrittenText" style="background: rgba(34, 211, 238, 0.1);"></div>
+                            <button class="btn btn-sm btn-secondary mt-2" id="copyRewrittenBtn">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Variants Section -->
+        <div class="row" id="variantsSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <h5 class="mb-3"><i class="fas fa-layer-group"></i> Text Variants</h5>
+                    <div class="variants-grid" id="variantsGrid"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analysis Section -->
+        <div class="row" id="analysisSection" style="display: none;">
+            <div class="col-12">
+                <div class="card">
+                    <h5 class="mb-3"><i class="fas fa-chart-line"></i> Grammar & Clarity Analysis</h5>
+                    <div class="analysis-section">
+                        <div class="analysis-content" id="analysisContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Theme Management
+        const themeToggle = {
+            light: document.getElementById('lightTheme'),
+            dark: document.getElementById('darkTheme'),
+            futuristic: document.getElementById('futuristicTheme')
+        };
+        
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+        
+        // Theme toggle event listeners
+        themeToggle.light.addEventListener('click', () => setTheme('light'));
+        themeToggle.dark.addEventListener('click', () => setTheme('dark'));
+        themeToggle.futuristic.addEventListener('click', () => setTheme('futuristic'));
+        
+        // Intro Screen
+        const introScreen = document.getElementById('introScreen');
+        const mainApp = document.getElementById('mainApp');
+        
+        setTimeout(() => {
+            introScreen.classList.add('hidden');
+            setTimeout(() => {
+                mainApp.classList.add('show');
+            }, 500);
+        }, 2000);
+        
+        // Depth Range
+        const depthRange = document.getElementById('depthRange');
+        const depthLabel = document.getElementById('depthLabel');
+        
+        const depthLabels = ['Light', 'Medium', 'Deep'];
+        const depthValues = ['light', 'medium', 'deep'];
+        
+        depthRange.addEventListener('input', (e) => {
+            const value = parseInt(e.target.value) - 1;
+            depthLabel.textContent = depthLabels[value];
+        });
+        
+        // API Functions
+        async function makeRequest(endpoint, data) {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Request failed');
+            }
+            
+            return await response.json();
+        }
+        
+        function showLoading(message) {
+            const loadingText = document.getElementById('loadingText');
+            const loadingMessage = document.getElementById('loadingMessage');
+            loadingMessage.textContent = message;
+            loadingText.classList.add('show');
+        }
+        
+        function hideLoading() {
+            const loadingText = document.getElementById('loadingText');
+            loadingText.classList.remove('show');
+        }
+        
+        function getFormData() {
+            const style = document.getElementById('styleSelect').value;
+            const tone = document.getElementById('toneSelect').value;
+            const mode = document.getElementById('modeSelect').value;
+            const depth = depthValues[parseInt(document.getElementById('depthRange').value) - 1];
+            const preserveKeywords = document.getElementById('preserveKeywords').checked;
+            const text = document.getElementById('inputText').value.trim();
+            
+            return { style, tone, mode, depth, preserveKeywords, text };
+        }
+        
+        function highlightText(text, changes) {
+            let highlighted = text;
+            
+            // Sort changes by position (reverse order to avoid index shifting)
+            changes.sort((a, b) => b.position - a.position);
+            
+            changes.forEach(change => {
+                if (change.type === 'added') {
+                    highlighted = highlighted.replace(change.text, `<span class="highlight-added">${change.text}</span>`);
+                } else if (change.type === 'removed') {
+                    highlighted = highlighted.replace(change.text, `<span class="highlight-removed">${change.text}</span>`);
+                } else if (change.type === 'changed') {
+                    highlighted = highlighted.replace(change.old_text, `<span class="highlight-changed">${change.new_text}</span>`);
+                }
+            });
+            
+            return highlighted;
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Show success feedback
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Rewrite Function
+        async function rewriteText() {
+            const data = getFormData();
+            
+            if (!data.text) {
+                alert('Please enter some text to rewrite.');
+                return;
+            }
+            
+            try {
+                showLoading('Rewriting your text');
+                
+                const result = await makeRequest('/rewrite', data);
+                
+                document.getElementById('originalText').innerHTML = highlightText(result.original, result.changes);
+                document.getElementById('rewrittenText').innerHTML = result.rewritten;
+                
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('variantsSection').style.display = 'none';
+                document.getElementById('analysisSection').style.display = 'none';
+                
+                // Store rewritten text for copy function
+                document.getElementById('copyRewrittenBtn').onclick = () => copyToClipboard(result.rewritten);
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate Variants Function
+        async function generateVariants() {
+            const data = getFormData();
+            
+            if (!data.text) {
+                alert('Please enter some text to generate variants.');
+                return;
+            }
+            
+            try {
+                showLoading('Generating text variants');
+                
+                const result = await makeRequest('/variants', { ...data, count: 3 });
+                
+                const variantsGrid = document.getElementById('variantsGrid');
+                variantsGrid.innerHTML = '';
+                
+                result.variants.forEach(variant => {
+                    const variantCard = document.createElement('div');
+                    variantCard.className = 'variant-card fade-in';
+                    variantCard.innerHTML = `
+                        <div class="variant-header">
+                            <span class="variant-number">Variant ${variant.id}</span>
+                            <button class="copy-btn" onclick="copyToClipboard('${variant.text.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        <div class="variant-text">${variant.text}</div>
+                    `;
+                    variantsGrid.appendChild(variantCard);
+                });
+                
+                document.getElementById('variantsSection').style.display = 'block';
+                document.getElementById('resultsSection').style.display = 'none';
+                document.getElementById('analysisSection').style.display = 'none';
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Analyze Text Function
+        async function analyzeText() {
+            const data = getFormData();
+            
+            if (!data.text) {
+                alert('Please enter some text to analyze.');
+                return;
+            }
+            
+            try {
+                showLoading('Analyzing your text');
+                
+                const result = await makeRequest('/analyze', { text: data.text });
+                
+                document.getElementById('analysisContent').textContent = result.analysis;
+                document.getElementById('analysisSection').style.display = 'block';
+                document.getElementById('resultsSection').style.display = 'none';
+                document.getElementById('variantsSection').style.display = 'none';
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Event Listeners
+        document.getElementById('rewriteBtn').addEventListener('click', rewriteText);
+        document.getElementById('variantsBtn').addEventListener('click', generateVariants);
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeText);
+        
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                rewriteText();
+            }
+        });
+        
+        // Auto-resize textarea
+        const inputText = document.getElementById('inputText');
+        inputText.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(200, this.scrollHeight) + 'px';
+        });
+        
+        // Sample text for demonstration
+        const sampleTexts = [
+            "I think this product is really good and you should probably buy it if you want something that works well.",
+            "Our company provides solutions for businesses that want to improve their processes and increase efficiency.",
+            "The weather today is nice and I'm going to the park to enjoy the sunshine with my friends.",
+            "This report shows that we need to make some changes to our marketing strategy to reach our target audience better."
+        ];
+        
+        // Add sample text button
+        function addSampleText() {
+            const randomText = sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+            document.getElementById('inputText').value = randomText;
+            document.getElementById('inputText').dispatchEvent(new Event('input'));
+        }
+        
+        // Add sample text button to the UI
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputCard = document.querySelector('#inputText').closest('.card');
+            const buttonContainer = inputCard.querySelector('.mt-3');
+            
+            const sampleBtn = document.createElement('button');
+            sampleBtn.className = 'btn btn-secondary';
+            sampleBtn.innerHTML = '<i class="fas fa-lightbulb"></i> Try Sample Text';
+            sampleBtn.onclick = addSampleText;
+            
+            buttonContainer.appendChild(sampleBtn);
+        });
+        
+        // Smooth scrolling for results
+        function scrollToResults() {
+            setTimeout(() => {
+                document.getElementById('resultsSection').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+        
+        // Add scroll behavior to all result functions
+        const originalRewrite = rewriteText;
+        const originalVariants = generateVariants;
+        const originalAnalyze = analyzeText;
+        
+        rewriteText = async function() {
+            await originalRewrite();
+            scrollToResults();
+        };
+        
+        generateVariants = async function() {
+            await originalVariants();
+            scrollToResults();
+        };
+        
+        analyzeText = async function() {
+            await originalAnalyze();
+            scrollToResults();
+        };
+    </script>
+</body>
+</html>

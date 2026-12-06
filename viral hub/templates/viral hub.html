@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralHub - The Ultimate Challenge Platform</title>
+    <meta name="description" content="Join the viral revolution! Discover trending challenges, showcase your creativity, and compete with millions worldwide.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #334155;
+            background: #f8fafc;
+        }
+
+        /* CSS Variables */
+        :root {
+            --primary: #e91e63;
+            --primary-dark: #c2185b;
+            --secondary: #26c6da;
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --neutral: #374151;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --border-radius: 0.5rem;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Header Styles */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow);
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .search-box {
+                display: block;
+            }
+        }
+
+        .search-input {
+            width: 256px;
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 48rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .hero-stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0;
+        }
+
+        .section {
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neutral);
+        }
+
+        /* Category Filters */
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-filter {
+            padding: 0.25rem 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            background: white;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .category-filter.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .category-filter:hover {
+            background: var(--gray-50);
+        }
+
+        .category-filter.active:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-cols-6 {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        @media (min-width: 768px) {
+            .md\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .md\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .md\:grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .lg\:grid-cols-6 {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--neutral);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        /* Challenge Card */
+        .challenge-card {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .challenge-image-container {
+            position: relative;
+        }
+
+        .challenge-badges {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .challenge-duration {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+        }
+
+        .challenge-difficulty {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 0.75rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: white;
+        }
+
+        .badge-trending {
+            background: var(--primary);
+        }
+
+        .badge-hot {
+            background: var(--success);
+        }
+
+        .badge-new {
+            background: var(--secondary);
+        }
+
+        .badge-easy {
+            background: var(--success);
+        }
+
+        .badge-medium {
+            background: var(--warning);
+        }
+
+        .badge-hard {
+            background: var(--danger);
+        }
+
+        .badge-dark {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .challenge-info {
+            padding: 1rem;
+        }
+
+        .challenge-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: var(--neutral);
+            margin-bottom: 0.5rem;
+        }
+
+        .challenge-description {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .challenge-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-bottom: 0.75rem;
+        }
+
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .participant-avatars {
+            display: flex;
+            margin-left: -0.5rem;
+        }
+
+        .participant-avatar {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            border: 2px solid white;
+            object-fit: cover;
+            margin-left: -0.5rem;
+        }
+
+        /* Leaderboard */
+        .leaderboard-entry {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
+            background: white;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .leaderboard-entry:hover {
+            background: var(--gray-50);
+        }
+
+        .leaderboard-entry.rank-1 {
+            background: linear-gradient(to right, #fef7cd, #fef3c7);
+            border-color: #f59e0b;
+        }
+
+        .leaderboard-entry.rank-2 {
+            background: linear-gradient(to right, #f9fafb, #f3f4f6);
+            border-color: var(--gray-300);
+        }
+
+        .leaderboard-entry.rank-3 {
+            background: linear-gradient(to right, #fed7aa, #fdba74);
+            border-color: #ea580c;
+        }
+
+        .leaderboard-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .leaderboard-rank {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rank-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .rank-1 .rank-number {
+            color: #f59e0b;
+        }
+
+        .rank-2 .rank-number {
+            color: var(--gray-600);
+        }
+
+        .rank-3 .rank-number {
+            color: #ea580c;
+        }
+
+        .leaderboard-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .leaderboard-info h4 {
+            font-weight: bold;
+            color: var(--neutral);
+        }
+
+        .leaderboard-info p {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .leaderboard-points {
+            text-align: right;
+        }
+
+        .leaderboard-points .points {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .leaderboard-points .label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* Submission Grid */
+        .submission-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .submission-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submission-image {
+            width: 100%;
+            height: 8rem;
+            object-fit: cover;
+        }
+
+        .submission-info {
+            padding: 0.75rem;
+        }
+
+        .submission-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .submission-user-avatar {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .submission-username {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--neutral);
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .submission-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            max-width: 4xl;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neutral);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+        }
+
+        .modal-close:hover {
+            background: var(--gray-100);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            max-height: calc(90vh - 200px);
+            overflow-y: auto;
+        }
+
+        .modal-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .modal-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--neutral);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--gray-300);
+            border-radius: var(--border-radius);
+            padding: 3rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+        }
+
+        .file-upload.success {
+            border-color: var(--success);
+            background: #f0fdf4;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .checkbox {
+            margin-top: 0.25rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--neutral);
+            color: white;
+            padding: 3rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .footer-section h3 {
+            font-size: 1.125rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section h4 {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .social-links a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--gray-700);
+            padding-top: 2rem;
+            text-align: center;
+            color: #d1d5db;
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-title {
+            height: 1.5rem;
+            border-radius: 0.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+        }
+
+        .skeleton-image {
+            width: 100%;
+            height: 12rem;
+            border-radius: var(--border-radius);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mt-6 {
+            margin-top: 1.5rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        .mobile-menu {
+            display: none;
+        }
+
+        @media (max-width: 767px) {
+            .nav {
+                display: none;
+            }
+            
+            .mobile-menu {
+                display: block;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            
+            .hero-stats {
+                gap: 1.5rem;
+            }
+            
+            .category-filters {
+                gap: 0.25rem;
+            }
+            
+            .category-filter {
+                font-size: 0.75rem;
+                padding: 0.25rem 0.5rem;
+            }
+        }
+
+        /* Page-specific styles */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="flex items-center gap-4">
+                <a href="#" class="logo" onclick="showPage('home')">ViralHub</a>
+                <nav class="nav">
+                    <a href="#" class="nav-link" onclick="showPage('home')" data-page="home">Trending</a>
+                    <a href="#" class="nav-link" onclick="scrollToSection('categories')">Categories</a>
+                    <a href="#" class="nav-link" onclick="showPage('leaderboard')" data-page="leaderboard">Leaderboard</a>
+                    <a href="#" class="nav-link" onclick="showPage('profile')" data-page="profile">My Challenges</a>
+                </nav>
+            </div>
+            
+            <div class="header-actions">
+                <div class="search-box">
+                    <input type="text" class="search-input" placeholder="Search challenges..." id="searchInput">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button class="btn btn-primary" onclick="showCreateChallengeModal()">
+                    ➕ Create Challenge
+                </button>
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" 
+                     alt="User Avatar" 
+                     style="width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; cursor: pointer;"
+                     onclick="showPage('profile')">
+                <button class="mobile-menu" onclick="toggleMobileMenu()">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="homePage" class="page active">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero-title">Join the Viral Revolution</h1>
+                <p class="hero-subtitle">
+                    Discover trending challenges, showcase your creativity, and compete with millions of users worldwide
+                </p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-number" id="totalChallenges">Loading...</div>
+                        <div class="hero-stat-label">Active Challenges</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number" id="totalUsers">Loading...</div>
+                        <div class="hero-stat-label">Users</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-number" id="totalSubmissions">Loading...</div>
+                        <div class="hero-stat-label">Submissions</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <!-- Trending Challenges Section -->
+                <section class="section" id="categories">
+                    <div class="section-header">
+                        <h2 class="section-title">🔥 Trending Challenges</h2>
+                        <div class="category-filters" id="categoryFilters">
+                            <button class="category-filter active" data-category="all">All</button>
+                            <button class="category-filter" data-category="dance">Dance</button>
+                            <button class="category-filter" data-category="comedy">Comedy</button>
+                            <button class="category-filter" data-category="fitness">Fitness</button>
+                            <button class="category-filter" data-category="art">Art</button>
+                            <button class="category-filter" data-category="cooking">Cooking</button>
+                            <button class="category-filter" data-category="music">Music</button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3" id="challengesGrid">
+                        <!-- Challenges will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Leaderboard Section -->
+                <section class="section">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="flex items-center justify-between">
+                                <h2 class="section-title">🏆 Top Challengers</h2>
+                                <div class="flex gap-2">
+                                    <button class="btn btn-primary btn-sm">This Week</button>
+                                    <button class="btn btn-outline btn-sm">All Time</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="grid gap-4" id="leaderboardPreview">
+                                <!-- Top 3 users will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Submissions Section -->
+                <section class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">🎬 Recent Submissions</h2>
+                        <button class="btn btn-outline">View All</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6" id="recentSubmissions">
+                        <!-- Recent submissions will be loaded here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaderboard Page -->
+    <div id="leaderboardPage" class="page">
+        <main class="main">
+            <div class="container">
+                <div class="text-center mb-6">
+                    <h1 class="hero-title" style="color: var(--neutral);">🏆 Leaderboard</h1>
+                    <p class="hero-subtitle" style="color: var(--gray-600);">
+                        See who's dominating the viral challenge scene and climbing the ranks!
+                    </p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 mb-6">
+                    <div class="card">
+                        <div class="card-content text-center">
+                            <div style="font-size: 2rem; margin-bottom: 0.75rem;">🏆</div>
+                            <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.25rem;">Top Scorer</h3>
+                            <p style="color: var(--gray-600);" id="topScorerName">Loading...</p>
+                            <p style="font-size: 0.875rem; color: var(--warning); font-weight: 600;" id="topScorerPoints">0 points</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-content text-center">
+                            <div style="font-size: 2rem; margin-bottom: 0.75rem;">📈</div>
+                            <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.25rem;">Most Active</h3>
+                            <p style="color: var(--gray-600);" id="mostActiveName">Loading...</p>
+                            <p style="font-size: 0.875rem; color: var(--success); font-weight: 600;" id="mostActiveChallenges">0 challenges</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-content text-center">
+                            <div style="font-size: 2rem; margin-bottom: 0.75rem;">📅</div>
+                            <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.25rem;">Total Players</h3>
+                            <p style="color: var(--gray-600);">Active challengers</p>
+                            <p style="font-size: 0.875rem; color: var(--accent); font-weight: 600;" id="totalPlayersCount">0 users</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full Leaderboard -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="flex items-center justify-between">
+                            <h2 class="section-title">Rankings</h2>
+                            <div class="flex gap-2">
+                                <button class="btn btn-primary btn-sm">This Week</button>
+                                <button class="btn btn-outline btn-sm">All Time</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="grid gap-4" id="fullLeaderboard">
+                            <!-- Full leaderboard will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profilePage" class="page">
+        <main class="main">
+            <div class="container">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Profile Info -->
+                    <div>
+                        <div class="card">
+                            <div class="card-content text-center">
+                                <img id="profileAvatar" 
+                                     src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
+                                     alt="Profile Avatar"
+                                     style="width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem;">
+                                <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;" id="profileUsername">alex_thompson</h1>
+                                <p style="color: var(--gray-600); margin-bottom: 1rem;" id="profileEmail">alex@example.com</p>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-6">
+                                    <div class="text-center">
+                                        <div class="flex items-center justify-center mb-1">
+                                            <span style="margin-right: 0.25rem;">🏆</span>
+                                            <span style="font-size: 1.5rem; font-weight: bold; color: var(--warning);" id="profilePoints">2847</span>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: var(--gray-600);">Points</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="flex items-center justify-center mb-1">
+                                            <span style="margin-right: 0.25rem;">⭐</span>
+                                            <span style="font-size: 1.5rem; font-weight: bold; color: var(--accent);" id="profileChallenges">47</span>
+                                        </div>
+                                        <p style="font-size: 0.875rem; color: var(--gray-600);">Completed</p>
+                                    </div>
+                                </div>
+
+                                <div class="text-center">
+                                    <div style="display: flex; align-items: center; justify-content: center; font-size: 0.875rem; color: var(--gray-500);">
+                                        <span style="margin-right: 0.25rem;">📅</span>
+                                        <span id="profileJoinDate">Joined January 2024</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="card mt-6">
+                            <div class="card-header">
+                                <h3 class="card-title">🏆 Achievements</h3>
+                            </div>
+                            <div class="card-content">
+                                <div style="display: flex; flex-direction: column; gap: 0.75rem;" id="achievements">
+                                    <!-- Achievements will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Submissions -->
+                    <div style="grid-column: span 2;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">🎬 My Submissions</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="userSubmissions">
+                                    <!-- User submissions will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Challenge Detail Modal -->
+    <div id="challengeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Challenge Details</h2>
+                <button class="modal-close" onclick="closeChallengeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <!-- Challenge Details -->
+                    <div id="challengeDetails">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                    
+                    <!-- Submission Form -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📤 Submit Your Entry</h3>
+                            </div>
+                            <div class="card-content">
+                                <form id="submissionForm">
+                                    <div class="form-group">
+                                        <label class="form-label">Upload your submission</label>
+                                        <div class="file-upload" id="fileUpload" onclick="handleFileUpload()">
+                                            <div class="upload-icon">☁️</div>
+                                            <p id="uploadText">Drag & drop your file here or click to browse</p>
+                                            <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">Max file size: 50MB</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Challenge Title</label>
+                                        <input type="text" class="form-input" id="submissionTitle" placeholder="Give your submission a catchy title..." required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Description (Optional)</label>
+                                        <textarea class="form-textarea" id="submissionDescription" placeholder="Tell us about your submission..."></textarea>
+                                    </div>
+
+                                    <div class="checkbox-group">
+                                        <input type="checkbox" class="checkbox" id="termsAccepted" required>
+                                        <label for="termsAccepted" class="form-label" style="margin-bottom: 0;">
+                                            I agree to the challenge rules and terms
+                                        </label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">
+                                        🚀 Submit Challenge
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>ViralHub</h3>
+                    <p style="color: #d1d5db;">
+                        The ultimate platform for viral challenges and creative content.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Platform</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" onclick="showPage('home')">Trending</a></li>
+                        <li><a href="#" onclick="scrollToSection('categories')">Categories</a></li>
+                        <li><a href="#" onclick="showPage('leaderboard')">Leaderboard</a></li>
+                        <li><a href="#" onclick="showCreateChallengeModal()">Create Challenge</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Guidelines</a></li>
+                        <li><a href="#">Support</a></li>
+                        <li><a href="#">Feedback</a></li>
+                        <li><a href="#">Discord</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="social-links">
+                        <a href="#">🐦</a>
+                        <a href="#">📷</a>
+                        <a href="#">🎵</a>
+                        <a href="#">📹</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 ViralHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global state
+        let challenges = [];
+        let users = [];
+        let submissions = [];
+        let currentChallenge = null;
+        let selectedCategory = 'all';
+        let isFileUploaded = false;
+
+        // API Base URL
+        const API_BASE = '';
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+            setupEventListeners();
+        });
+
+        // Load initial data
+        async function loadInitialData() {
+            try {
+                await Promise.all([
+                    loadChallenges(),
+                    loadUsers(),
+                    loadSubmissions(),
+                    loadStats()
+                ]);
+                
+                renderChallenges();
+                renderLeaderboardPreview();
+                renderRecentSubmissions();
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+            }
+        }
+
+        // API Functions
+        async function loadChallenges() {
+            try {
+                const response = await fetch(`${API_BASE}/api/challenges`);
+                challenges = await response.json();
+            } catch (error) {
+                console.error('Error loading challenges:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users`);
+                users = await response.json();
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        async function loadSubmissions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/submissions`);
+                submissions = await response.json();
+            } catch (error) {
+                console.error('Error loading submissions:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/stats`);
+                const stats = await response.json();
+                
+                document.getElementById('totalChallenges').textContent = stats.total_challenges.toLocaleString();
+                document.getElementById('totalUsers').textContent = `${(stats.total_users / 1000).toFixed(1)}K`;
+                document.getElementById('totalSubmissions').textContent = `${(stats.total_submissions / 1000).toFixed(1)}K`;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                document.getElementById('totalChallenges').textContent = '2,847';
+                document.getElementById('totalUsers').textContent = '1.2M';
+                document.getElementById('totalSubmissions').textContent = '8.7M';
+            }
+        }
+
+        async function loadChallengeDetails(challengeId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/challenges/${challengeId}`);
+                currentChallenge = await response.json();
+                return currentChallenge;
+            } catch (error) {
+                console.error('Error loading challenge details:', error);
+                return null;
+            }
+        }
+
+        async function submitChallenge(challengeId, submissionData) {
+            try {
+                const response = await fetch(`${API_BASE}/api/submissions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        challenge_id: challengeId,
+                        user_id: 1, // Mock current user
+                        ...submissionData
+                    })
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    throw new Error('Failed to submit challenge');
+                }
+            } catch (error) {
+                console.error('Error submitting challenge:', error);
+                throw error;
+            }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Category filters
+            document.getElementById('categoryFilters').addEventListener('click', function(e) {
+                if (e.target.classList.contains('category-filter')) {
+                    const category = e.target.dataset.category;
+                    selectCategory(category);
+                }
+            });
+
+            // Search functionality
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                filterChallenges(query);
+            });
+
+            // Submission form
+            document.getElementById('submissionForm').addEventListener('submit', handleSubmissionSubmit);
+
+            // Modal close on background click
+            document.getElementById('challengeModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeChallengeModal();
+                }
+            });
+        }
+
+        // Navigation Functions
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId + 'Page').classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // Load page-specific data
+            if (pageId === 'leaderboard') {
+                renderFullLeaderboard();
+            } else if (pageId === 'profile') {
+                renderProfile();
+            }
+        }
+
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Category filtering
+        function selectCategory(category) {
+            selectedCategory = category;
+            
+            // Update filter buttons
+            document.querySelectorAll('.category-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            
+            renderChallenges();
+        }
+
+        function filterChallenges(query) {
+            const filteredChallenges = challenges.filter(challenge => {
+                const matchesCategory = selectedCategory === 'all' || challenge.category.toLowerCase() === selectedCategory;
+                const matchesQuery = !query || 
+                    challenge.title.toLowerCase().includes(query) ||
+                    challenge.description.toLowerCase().includes(query) ||
+                    challenge.category.toLowerCase().includes(query);
+                
+                return matchesCategory && matchesQuery;
+            });
+            
+            renderChallengesGrid(filteredChallenges);
+        }
+
+        // Rendering Functions
+        function renderChallenges() {
+            const filteredChallenges = challenges.filter(challenge => {
+                return selectedCategory === 'all' || challenge.category.toLowerCase() === selectedCategory;
+            });
+            
+            renderChallengesGrid(filteredChallenges);
+        }
+
+        function renderChallengesGrid(challengesToRender) {
+            const grid = document.getElementById('challengesGrid');
+            
+            if (challengesToRender.length === 0) {
+                grid.innerHTML = '<div class="text-center" style="grid-column: 1 / -1; padding: 3rem;"><p>No challenges found for this category.</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = challengesToRender.map(challenge => `
+                <div class="challenge-card card" onclick="openChallengeModal(${challenge.id})">
+                    <div class="challenge-image-container">
+                        <img src="${challenge.image_url}" alt="${challenge.title}" class="card-image">
+                        <div class="challenge-badges">
+                            <span class="badge badge-${challenge.status}">${challenge.status.toUpperCase()}</span>
+                        </div>
+                        <div class="challenge-duration">
+                            <span class="badge badge-dark">⏱️ ${challenge.duration}</span>
+                        </div>
+                        <div class="challenge-difficulty">
+                            <span class="badge badge-${challenge.difficulty}">⭐ ${challenge.difficulty.charAt(0).toUpperCase() + challenge.difficulty.slice(1)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="challenge-info">
+                        <h3 class="challenge-title">${challenge.title}</h3>
+                        <p class="challenge-description">${challenge.description}</p>
+                        
+                        <div class="challenge-meta">
+                            <span>👥 ${challenge.participants.toLocaleString()} participants</span>
+                            <span>👁️ ${formatViews(challenge.views)} views</span>
+                        </div>
+                        
+                        <div class="challenge-footer">
+                            <div class="participant-avatars">
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face" class="participant-avatar" alt="Participant">
+                                <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&h=150&fit=crop&crop=face" class="participant-avatar" alt="Participant">
+                                <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=150&h=150&fit=crop&crop=face" class="participant-avatar" alt="Participant">
+                            </div>
+                            <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openChallengeModal(${challenge.id})">
+                                ⏱️ Join Challenge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLeaderboardPreview() {
+            const grid = document.getElementById('leaderboardPreview');
+            const topUsers = users.slice(0, 3);
+            
+            grid.innerHTML = topUsers.map((user, index) => {
+                const rank = index + 1;
+                const rankClass = `rank-${rank}`;
+                
+                return `
+                    <a href="#" class="leaderboard-entry ${rankClass}" onclick="showPage('profile')">
+                        <div class="leaderboard-left">
+                            <div class="leaderboard-rank ${rankClass}">
+                                ${getRankIcon(rank)}
+                                <span class="rank-number">${rank}</span>
+                            </div>
+                            <img src="${user.avatar}" alt="${user.username}" class="leaderboard-avatar">
+                            <div class="leaderboard-info">
+                                <h4>${user.username}</h4>
+                                <p>${user.completed_challenges} challenges completed</p>
+                            </div>
+                        </div>
+                        <div class="leaderboard-points ${rankClass}">
+                            <p class="points">${user.points.toLocaleString()}</p>
+                            <p class="label">points</p>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderFullLeaderboard() {
+            const grid = document.getElementById('fullLeaderboard');
+            
+            // Update stats
+            if (users.length > 0) {
+                const topUser = users[0];
+                const mostActive = users.reduce((max, user) => 
+                    user.completed_challenges > max.completed_challenges ? user : max
+                );
+                
+                document.getElementById('topScorerName').textContent = topUser.username;
+                document.getElementById('topScorerPoints').textContent = `${topUser.points.toLocaleString()} points`;
+                document.getElementById('mostActiveName').textContent = mostActive.username;
+                document.getElementById('mostActiveChallenges').textContent = `${mostActive.completed_challenges} challenges`;
+                document.getElementById('totalPlayersCount').textContent = `${users.length.toLocaleString()} users`;
+            }
+            
+            grid.innerHTML = users.map((user, index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                
+                return `
+                    <a href="#" class="leaderboard-entry ${rankClass}" onclick="showPage('profile')">
+                        <div class="leaderboard-left">
+                            <div class="leaderboard-rank ${rankClass}">
+                                ${getRankIcon(rank)}
+                                <span class="rank-number">${rank}</span>
+                            </div>
+                            <img src="${user.avatar}" alt="${user.username}" class="leaderboard-avatar">
+                            <div class="leaderboard-info">
+                                <h4>${user.username}</h4>
+                                <p>${user.completed_challenges} challenges completed</p>
+                            </div>
+                        </div>
+                        <div class="leaderboard-points ${rankClass}">
+                            <p class="points">${user.points.toLocaleString()}</p>
+                            <p class="label">points</p>
+                        </div>
+                        ${rank <= 3 ? `<div style="margin-left: 1rem;"><span class="badge badge-outline">Top ${rank}</span></div>` : ''}
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderRecentSubmissions() {
+            const grid = document.getElementById('recentSubmissions');
+            
+            grid.innerHTML = submissions.map(submission => `
+                <div class="submission-card">
+                    <img src="${submission.file_url}" alt="${submission.title}" class="submission-image">
+                    <div class="submission-info">
+                        <div class="submission-user">
+                            <img src="${submission.user.avatar}" alt="${submission.user.username}" class="submission-user-avatar">
+                            <span class="submission-username">${submission.user.username}</span>
+                        </div>
+                        <div class="submission-stats">
+                            <span>❤️ ${submission.likes}</span>
+                            <span>👁️ ${submission.views}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderProfile() {
+            // Mock current user (first user)
+            const currentUser = users[0];
+            if (!currentUser) return;
+            
+            document.getElementById('profileAvatar').src = currentUser.avatar;
+            document.getElementById('profileUsername').textContent = currentUser.username;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profilePoints').textContent = currentUser.points.toLocaleString();
+            document.getElementById('profileChallenges').textContent = currentUser.completed_challenges;
+            
+            // Mock join date
+            const joinDate = new Date(currentUser.created_at).toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long' 
+            });
+            document.getElementById('profileJoinDate').textContent = `Joined ${joinDate}`;
+            
+            // Render achievements
+            const achievementsHtml = [];
+            if (currentUser.completed_challenges >= 10) {
+                achievementsHtml.push('<div class="badge badge-success" style="width: 100%; justify-content: flex-start;">🏆 Challenge Master</div>');
+            }
+            if (currentUser.points >= 1000) {
+                achievementsHtml.push('<div class="badge badge-medium" style="width: 100%; justify-content: flex-start;">⭐ Point Collector</div>');
+            }
+            if (currentUser.completed_challenges >= 50) {
+                achievementsHtml.push('<div class="badge badge-trending" style="width: 100%; justify-content: flex-start;">⭐ Viral Legend</div>');
+            }
+            
+            document.getElementById('achievements').innerHTML = achievementsHtml.join('');
+            
+            // Render user submissions (mock data)
+            const userSubmissionsHtml = submissions.filter(s => s.user.username === currentUser.username).map(submission => `
+                <div class="card">
+                    <img src="${submission.file_url}" alt="${submission.title}" style="width: 100%; height: 8rem; object-fit: cover;">
+                    <div class="card-content">
+                        <h4 style="font-weight: 600; margin-bottom: 0.5rem;">${submission.title}</h4>
+                        <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.75rem;">${submission.challenge.title}</p>
+                        <div class="flex items-center justify-between text-sm" style="color: var(--gray-500);">
+                            <span>❤️ ${submission.likes}</span>
+                            <span>👁️ ${submission.views}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('userSubmissions').innerHTML = userSubmissionsHtml || 
+                '<div class="text-center" style="grid-column: 1 / -1; padding: 2rem;"><p>No submissions yet</p><p style="font-size: 0.875rem; color: var(--gray-500);">Start participating in challenges to see your submissions here!</p></div>';
+        }
+
+        // Modal Functions
+        async function openChallengeModal(challengeId) {
+            const challenge = await loadChallengeDetails(challengeId);
+            if (!challenge) return;
+            
+            currentChallenge = challenge;
+            
+            // Update modal title
+            document.getElementById('modalTitle').textContent = challenge.title;
+            
+            // Render challenge details
+            const detailsHtml = `
+                <div style="position: relative; margin-bottom: 1.5rem;">
+                    <img src="${challenge.image_url}" alt="${challenge.title}" style="width: 100%; height: 12rem; object-fit: cover; border-radius: var(--border-radius);">
+                    <div style="position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.5rem;">
+                        <span class="badge badge-${challenge.status}">${challenge.status.toUpperCase()}</span>
+                        <span class="badge badge-${challenge.difficulty}">⭐ ${challenge.difficulty.charAt(0).toUpperCase() + challenge.difficulty.slice(1)}</span>
+                    </div>
+                    <div style="position: absolute; top: 0.75rem; right: 0.75rem;">
+                        <span class="badge badge-dark">⏱️ ${challenge.duration}</span>
+                    </div>
+                </div>
+
+                <p style="color: var(--gray-600); margin-bottom: 1rem;">${challenge.description}</p>
+
+                <div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--gray-500); margin-bottom: 1.5rem;">
+                    <span>👥 ${challenge.participants.toLocaleString()} participants</span>
+                    <span>👁️ ${challenge.views.toLocaleString()} views</span>
+                </div>
+
+                <div class="card" style="margin-bottom: 1.5rem; background: var(--gray-50);">
+                    <div class="card-header">
+                        <h4 style="display: flex; align-items: center;">📋 Challenge Instructions</h4>
+                    </div>
+                    <div class="card-content">
+                        <p style="color: var(--gray-700); white-space: pre-line;">${challenge.instructions}</p>
+                    </div>
+                </div>
+
+                <div class="card" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2);">
+                    <div class="card-header">
+                        <h4 style="display: flex; align-items: center; color: var(--accent);">🎯 Tips for Success</h4>
+                    </div>
+                    <div class="card-content">
+                        <ul style="list-style: disc; list-style-position: inside; color: var(--gray-700); font-size: 0.875rem;">
+                            <li>Be creative and authentic</li>
+                            <li>Follow the time/size limitations</li>
+                            <li>Use good lighting and clear audio</li>
+                            <li>Add relevant hashtags when sharing</li>
+                            <li>Engage with other participants</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('challengeDetails').innerHTML = detailsHtml;
+            
+            // Reset form
+            document.getElementById('submissionForm').reset();
+            resetFileUpload();
+            
+            // Show modal
+            document.getElementById('challengeModal').classList.remove('hidden');
+        }
+
+        function closeChallengeModal() {
+            document.getElementById('challengeModal').classList.add('hidden');
+            currentChallenge = null;
+        }
+
+        function showCreateChallengeModal() {
+            alert('Create Challenge feature coming soon! 🚀');
+        }
+
+        // File Upload Functions
+        function handleFileUpload() {
+            const uploadElement = document.getElementById('fileUpload');
+            const uploadText = document.getElementById('uploadText');
+            
+            // Simulate file upload
+            uploadElement.style.borderColor = 'var(--primary)';
+            uploadText.innerHTML = '<div class="spinner"></div> Uploading...';
+            
+            setTimeout(() => {
+                uploadElement.classList.add('success');
+                uploadElement.style.borderColor = 'var(--success)';
+                uploadText.innerHTML = '✅ File uploaded successfully!';
+                isFileUploaded = true;
+            }, 2000);
+        }
+
+        function resetFileUpload() {
+            const uploadElement = document.getElementById('fileUpload');
+            const uploadText = document.getElementById('uploadText');
+            
+            uploadElement.classList.remove('success');
+            uploadElement.style.borderColor = 'var(--gray-300)';
+            uploadText.textContent = 'Drag & drop your file here or click to browse';
+            isFileUploaded = false;
+        }
+
+        // Form Submission
+        async function handleSubmissionSubmit(e) {
+            e.preventDefault();
+            
+            if (!isFileUploaded) {
+                alert('Please upload a file before submitting.');
+                return;
+            }
+            
+            if (!currentChallenge) {
+                alert('No challenge selected.');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const title = document.getElementById('submissionTitle').value;
+            const description = document.getElementById('submissionDescription').value;
+            const termsAccepted = document.getElementById('termsAccepted').checked;
+            
+            if (!termsAccepted) {
+                alert('Please accept the terms and conditions.');
+                return;
+            }
+            
+            // Show loading state
+            submitBtn.innerHTML = '<div class="spinner"></div> Submitting...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Mock file URL based on media type
+                const mockFileUrls = {
+                    video: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&h=300&fit=crop",
+                    photo: "https://images.unsplash.com/photo-1540479859555-17af45c78602?w=400&h=300&fit=crop",
+                    audio: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=300&fit=crop"
+                };
+                
+                const submissionData = {
+                    title: title,
+                    description: description,
+                    file_url: mockFileUrls[currentChallenge.media_type] || mockFileUrls.photo,
+                    media_type: currentChallenge.media_type
+                };
+                
+                await submitChallenge(currentChallenge.id, submissionData);
+                
+                // Success
+                alert('🎉 Challenge submitted successfully! Your entry is now live and ready to go viral!');
+                closeChallengeModal();
+                
+                // Reload data
+                await loadSubmissions();
+                renderRecentSubmissions();
+                
+            } catch (error) {
+                alert('Submission failed. Please try again.');
+                console.error('Submission error:', error);
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = '🚀 Submit Challenge';
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Utility Functions
+        function formatViews(views) {
+            if (views > 1000000) {
+                return `${(views / 1000000).toFixed(1)}M`;
+            } else if (views > 1000) {
+                return `${(views / 1000).toFixed(0)}K`;
+            } else {
+                return views.toString();
+            }
+        }
+
+        function getRankIcon(rank) {
+            switch (rank) {
+                case 1: return '👑';
+                case 2: return '🥈';
+                case 3: return '🏆';
+                default: return '';
+            }
+        }
+
+        function toggleMobileMenu() {
+            alert('Mobile menu functionality would be implemented here');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Escape key closes modal
+            if (e.key === 'Escape') {
+                closeChallengeModal();
+            }
+        });
+    </script>
+</body>
+</html>

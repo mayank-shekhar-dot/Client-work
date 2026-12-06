@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Learning Infographics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --text-color: #1f2937;
+            --bg-color: #f9fafb;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --hover-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(16, 185, 129, 0.9));
+            padding: 4rem 0;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .search-input {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+
+        .infographic-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .infographic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .infographic-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .card-subject {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .card-description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .card-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stars {
+            color: #fbbf24;
+        }
+
+        .download-count {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .upload-form {
+            display: none;
+        }
+
+        .upload-form.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .quiz-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-option {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            background: #f0f7ff;
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--secondary-color);
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #ef4444;
+            background: #ef4444;
+            color: white;
+        }
+
+        .comments-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .comment {
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .comment-user {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .comment-text {
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .comment-date {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .rating-input {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .star-rating {
+            font-size: 1.5rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .star-rating:hover,
+        .star-rating.active {
+            color: #fbbf24;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .language-selector {
+            margin: 1rem 0;
+        }
+
+        .language-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+        }
+
+        .language-btn:hover,
+        .language-btn.active {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .infographic-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                max-width: calc(100vw - 2rem);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .search-container {
+                padding: 1rem;
+            }
+
+            .card-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>
+                Visual Learning
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#home">Home</a>
+                <a class="nav-link" href="#library">Library</a>
+                <a class="nav-link" href="#upload">Upload</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <h1 class="hero-title">Visual Learning Hub</h1>
+            <p class="hero-subtitle">Explore, Learn, and Share Educational Infographics</p>
+            <a href="#library" class="btn btn-light btn-lg">
+                <i class="fas fa-rocket me-2"></i>
+                Start Learning
+            </a>
+        </div>
+    </section>
+
+    <!-- Search and Filter Section -->
+    <section id="library" class="container">
+        <div class="search-container">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" class="form-control search-input" id="searchInput" 
+                           placeholder="Search infographics by title, description, or topic...">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-control" id="subjectFilter">
+                        <option value="">All Subjects</option>
+                        <option value="Science">Science</option>
+                        <option value="Math">Math</option>
+                        <option value="History">History</option>
+                        <option value="Education">Education</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="language-selector">
+                <button class="language-btn active" data-language="English">English</button>
+                <button class="language-btn" data-language="Hindi">हिंदी</button>
+            </div>
+            
+            <div class="filter-buttons" id="filterButtons">
+                <button class="filter-btn active" data-subject="">All</button>
+                <button class="filter-btn" data-subject="Science">Science</button>
+                <button class="filter-btn" data-subject="Math">Math</button>
+                <button class="filter-btn" data-subject="History">History</button>
+                <button class="filter-btn" data-subject="Education">Education</button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <p>Loading infographics...</p>
+        </div>
+
+        <!-- Infographics Grid -->
+        <div class="infographic-grid" id="infographicsGrid">
+            <!-- Infographics will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="container">
+        <div class="upload-section">
+            <h2 class="mb-4">
+                <i class="fas fa-upload me-2"></i>
+                Share Your Infographic
+            </h2>
+            <p class="mb-4">Upload your educational infographic to help others learn. All submissions are reviewed before publication.</p>
+            
+            <button class="btn btn-primary" id="toggleUploadForm">
+                <i class="fas fa-plus me-2"></i>
+                Upload Infographic
+            </button>
+            
+            <form class="upload-form" id="uploadForm" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Title *</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Subject *</label>
+                            <select class="form-control" name="subject" required>
+                                <option value="">Select Subject</option>
+                                <option value="Science">Science</option>
+                                <option value="Math">Math</option>
+                                <option value="History">History</option>
+                                <option value="Education">Education</option>
+                                <option value="Geography">Geography</option>
+                                <option value="Literature">Literature</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Topic</label>
+                            <input type="text" class="form-control" name="topic" placeholder="e.g., Photosynthesis, Algebra">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Language</label>
+                            <select class="form-control" name="language">
+                                <option value="English">English</option>
+                                <option value="Hindi">Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea class="form-control" name="description" rows="3" 
+                              placeholder="Describe what this infographic teaches..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Infographic Image *</label>
+                    <input type="file" class="form-control" name="file" accept="image/*" required>
+                    <small class="text-muted">Supported formats: PNG, JPG, JPEG, GIF, WEBP. Max size: 10MB</small>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Infographic
+                    </button>
+                    <button type="button" class="btn btn-secondary ms-2" id="cancelUpload">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Modal for Full Screen View -->
+    <div class="modal" id="infographicModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Infographic Title</h3>
+                <button class="close-btn" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImage" class="modal-image" src="" alt="Infographic">
+                
+                <div class="action-buttons">
+                    <button class="btn-action btn-primary" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download
+                    </button>
+                    <button class="btn-action btn-secondary" id="quizBtn">
+                        <i class="fas fa-question-circle"></i>
+                        Take Quiz
+                    </button>
+                    <button class="btn-action btn-warning" id="shareBtn">
+                        <i class="fas fa-share"></i>
+                        Share
+                    </button>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Subject: <span id="modalSubject"></span></h4>
+                        <h5>Topic: <span id="modalTopic"></span></h5>
+                        <p id="modalDescription"></p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="rating-input">
+                            <span>Rate this infographic:</span>
+                            <div class="stars-input">
+                                <i class="fas fa-star star-rating" data-rating="1"></i>
+                                <i class="fas fa-star star-rating" data-rating="2"></i>
+                                <i class="fas fa-star star-rating" data-rating="3"></i>
+                                <i class="fas fa-star star-rating" data-rating="4"></i>
+                                <i class="fas fa-star star-rating" data-rating="5"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quiz Section -->
+                <div class="quiz-section" id="quizSection" style="display: none;">
+                    <h4><i class="fas fa-brain me-2"></i>Test Your Knowledge</h4>
+                    <div id="quizContent">
+                        <!-- Quiz questions will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Comments Section -->
+                <div class="comments-section">
+                    <h4><i class="fas fa-comments me-2"></i>Comments</h4>
+                    <div class="form-group">
+                        <textarea class="form-control" id="commentInput" 
+                                  placeholder="Share your thoughts about this infographic..." rows="3"></textarea>
+                        <button class="btn btn-primary mt-2" id="submitComment">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Add Comment
+                        </button>
+                    </div>
+                    <div id="commentsList">
+                        <!-- Comments will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentInfographics = [];
+        let currentInfographicId = null;
+        let currentLanguage = 'English';
+        let currentQuiz = null;
+        let currentQuizIndex = 0;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInfographics();
+            setupEventListeners();
+        });
+
+        // Setup all event listeners
+        function setupEventListeners() {
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const subjectFilter = document.getElementById('subjectFilter');
+            
+            searchInput.addEventListener('input', debounce(filterInfographics, 300));
+            subjectFilter.addEventListener('change', filterInfographics);
+
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterInfographics();
+                });
+            });
+
+            // Language selector
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentLanguage = this.dataset.language;
+                    filterInfographics();
+                });
+            });
+
+            // Upload form
+            document.getElementById('toggleUploadForm').addEventListener('click', function() {
+                const form = document.getElementById('uploadForm');
+                form.classList.toggle('show');
+            });
+
+            document.getElementById('cancelUpload').addEventListener('click', function() {
+                document.getElementById('uploadForm').classList.remove('show');
+            });
+
+            document.getElementById('uploadForm').addEventListener('submit', handleUpload);
+
+            // Modal functionality
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('infographicModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // Modal action buttons
+            document.getElementById('downloadBtn').addEventListener('click', downloadInfographic);
+            document.getElementById('quizBtn').addEventListener('click', loadQuiz);
+            document.getElementById('shareBtn').addEventListener('click', shareInfographic);
+
+            // Rating system
+            document.querySelectorAll('.star-rating').forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    submitRating(rating);
+                });
+
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    highlightStars(rating);
+                });
+            });
+
+            document.querySelector('.stars-input').addEventListener('mouseleave', function() {
+                highlightStars(0);
+            });
+
+            // Comment system
+            document.getElementById('submitComment').addEventListener('click', submitComment);
+
+            // Smooth scrolling for navigation
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Load infographics from API
+        async function loadInfographics() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/infographics');
+                const infographics = await response.json();
+                currentInfographics = infographics;
+                displayInfographics(infographics);
+                showLoading(false);
+            } catch (error) {
+                console.error('Error loading infographics:', error);
+                showError('Failed to load infographics. Please try again.');
+                showLoading(false);
+            }
+        }
+
+        // Filter infographics based on search and filters
+        function filterInfographics() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const activeFilterBtn = document.querySelector('.filter-btn.active');
+            const subjectFromBtn = activeFilterBtn ? activeFilterBtn.dataset.subject : '';
+
+            let filtered = currentInfographics.filter(infographic => {
+                const matchesSearch = !searchTerm || 
+                    infographic.title.toLowerCase().includes(searchTerm) ||
+                    infographic.description.toLowerCase().includes(searchTerm) ||
+                    infographic.topic.toLowerCase().includes(searchTerm);
+
+                const matchesSubject = !subjectFilter || infographic.subject === subjectFilter;
+                const matchesFilterBtn = !subjectFromBtn || infographic.subject === subjectFromBtn;
+                const matchesLanguage = infographic.language === currentLanguage;
+
+                return matchesSearch && matchesSubject && matchesFilterBtn && matchesLanguage;
+            });
+
+            displayInfographics(filtered);
+        }
+
+        // Display infographics in the grid
+        function displayInfographics(infographics) {
+            const grid = document.getElementById('infographicsGrid');
+            
+            if (infographics.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            No infographics found matching your criteria.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = infographics.map(infographic => `
+                <div class="infographic-card" onclick="openModal(${infographic.id})">
+                    <img src="${infographic.image_url || `data:image/jpeg;base64,${infographic.image_data}`}" 
+                         alt="${infographic.title}" class="card-image">
+                    <div class="card-content">
+                        <h3 class="card-title">${infographic.title}</h3>
+                        <div class="card-subject">${infographic.subject}</div>
+                        <p class="card-description">${infographic.description}</p>
+                        <div class="card-stats">
+                            <div class="rating">
+                                <span class="stars">${generateStars(infographic.rating)}</span>
+                                <span>${infographic.rating.toFixed(1)}</span>
+                            </div>
+                            <div class="download-count">
+                                <i class="fas fa-download me-1"></i>
+                                ${infographic.downloads}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Generate stars for rating display
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            let stars = '';
+
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+
+            return stars;
+        }
+
+        // Open modal with infographic details
+        function openModal(infographicId) {
+            const infographic = currentInfographics.find(item => item.id === infographicId);
+            if (!infographic) return;
+
+            currentInfographicId = infographicId;
+
+            // Populate modal content
+            document.getElementById('modalTitle').textContent = infographic.title;
+            document.getElementById('modalImage').src = infographic.image_url || `data:image/jpeg;base64,${infographic.image_data}`;
+            document.getElementById('modalSubject').textContent = infographic.subject;
+            document.getElementById('modalTopic').textContent = infographic.topic || 'General';
+            document.getElementById('modalDescription').textContent = infographic.description;
+
+            // Show modal
+            document.getElementById('infographicModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+
+            // Load comments
+            loadComments(infographicId);
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('infographicModal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            document.getElementById('quizSection').style.display = 'none';
+            currentInfographicId = null;
+        }
+
+        // Handle file upload
+        async function handleUpload(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showSuccess(result.message);
+                    e.target.reset();
+                    document.getElementById('uploadForm').classList.remove('show');
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showError('Failed to upload infographic. Please try again.');
+            }
+        }
+
+        // Download infographic
+        async function downloadInfographic() {
+            if (!currentInfographicId) return;
+
+            try {
+                const response = await fetch(`/api/download/${currentInfographicId}`);
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `infographic-${currentInfographicId}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                } else {
+                    showError('Failed to download infographic.');
+                }
+            } catch (error) {
+                console.error('Download error:', error);
+                showError('Failed to download infographic.');
+            }
+        }
+
+        // Load quiz for current infographic
+        async function loadQuiz() {
+            if (!currentInfographicId) return;
+
+            try {
+                const response = await fetch(`/api/quiz/${currentInfographicId}`);
+                const quizData = await response.json();
+                
+                if (response.ok) {
+                    currentQuiz = quizData.questions;
+                    currentQuizIndex = 0;
+                    displayQuiz();
+                    document.getElementById('quizSection').style.display = 'block';
+                } else {
+                    showError('Failed to load quiz questions.');
+                }
+            } catch (error) {
+                console.error('Quiz error:', error);
+                showError('Failed to load quiz questions.');
+            }
+        }
+
+        // Display quiz questions
+        function displayQuiz() {
+            if (!currentQuiz || currentQuizIndex >= currentQuiz.length) {
+                document.getElementById('quizContent').innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-trophy me-2"></i>
+                        Quiz completed! Great job learning with visual content.
+                    </div>
+                `;
+                return;
+            }
+
+            const question = currentQuiz[currentQuizIndex];
+            const quizContent = document.getElementById('quizContent');
+            
+            quizContent.innerHTML = `
+                <div class="quiz-question">
+                    Question ${currentQuizIndex + 1} of ${currentQuiz.length}: ${question.question}
+                </div>
+                <div class="quiz-options">
+                    ${question.options.map((option, index) => `
+                        <div class="quiz-option" onclick="selectQuizOption(${index})">
+                            ${option}
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="btn btn-primary mt-3" onclick="submitQuizAnswer()" disabled id="submitQuizBtn">
+                    Submit Answer
+                </button>
+            `;
+        }
+
+        // Select quiz option
+        function selectQuizOption(optionIndex) {
+            document.querySelectorAll('.quiz-option').forEach((option, index) => {
+                option.classList.remove('selected');
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            document.getElementById('submitQuizBtn').disabled = false;
+            document.getElementById('submitQuizBtn').dataset.selected = optionIndex;
+        }
+
+        // Submit quiz answer
+        function submitQuizAnswer() {
+            const selectedOption = parseInt(document.getElementById('submitQuizBtn').dataset.selected);
+            const question = currentQuiz[currentQuizIndex];
+            const correct = selectedOption === question.correct;
+
+            // Show correct/incorrect feedback
+            document.querySelectorAll('.quiz-option').forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedOption && !correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            // Show next question after delay
+            setTimeout(() => {
+                currentQuizIndex++;
+                displayQuiz();
+            }, 2000);
+        }
+
+        // Share infographic
+        function shareInfographic() {
+            if (navigator.share) {
+                navigator.share({
+                    title: document.getElementById('modalTitle').textContent,
+                    text: document.getElementById('modalDescription').textContent,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback - copy to clipboard
+                const shareText = `Check out this infographic: ${document.getElementById('modalTitle').textContent} - ${window.location.href}`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showSuccess('Share link copied to clipboard!');
+                });
+            }
+        }
+
+        // Submit rating
+        async function submitRating(rating) {
+            if (!currentInfographicId) return;
+
+            try {
+                const response = await fetch(`/api/rate/${currentInfographicId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ rating })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Rating submitted successfully!');
+                    // Update the infographic rating in current data
+                    const infographic = currentInfographics.find(item => item.id === currentInfographicId);
+                    if (infographic) {
+                        infographic.rating = result.new_rating;
+                    }
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                console.error('Rating error:', error);
+                showError('Failed to submit rating.');
+            }
+        }
+
+        // Highlight stars for rating
+        function highlightStars(rating) {
+            document.querySelectorAll('.star-rating').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Load comments for infographic
+        async function loadComments(infographicId) {
+            try {
+                const response = await fetch(`/api/comments/${infographicId}`);
+                const comments = await response.json();
+                
+                const commentsList = document.getElementById('commentsList');
+                
+                if (comments.length === 0) {
+                    commentsList.innerHTML = '<p class="text-muted">No comments yet. Be the first to share your thoughts!</p>';
+                    return;
+                }
+
+                commentsList.innerHTML = comments.map(comment => `
+                    <div class="comment">
+                        <div class="comment-user">${comment.user_id}</div>
+                        <div class="comment-text">${comment.comment}</div>
+                        <div class="comment-date">${new Date(comment.created_at).toLocaleDateString()}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading comments:', error);
+            }
+        }
+
+        // Submit comment
+        async function submitComment() {
+            const commentText = document.getElementById('commentInput').value.trim();
+            
+            if (!commentText) {
+                showError('Please enter a comment.');
+                return;
+            }
+
+            if (!currentInfographicId) return;
+
+            try {
+                const response = await fetch(`/api/comment/${currentInfographicId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ comment: commentText })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showSuccess('Comment added successfully!');
+                    document.getElementById('commentInput').value = '';
+                    loadComments(currentInfographicId);
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                console.error('Comment error:', error);
+                showError('Failed to add comment.');
+            }
+        }
+
+        // Utility functions
+        function showLoading(show) {
+            const loading = document.getElementById('loadingIndicator');
+            loading.classList.toggle('show', show);
+        }
+
+        function showSuccess(message) {
+            // Create and show success notification
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-success position-fixed';
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+            notification.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showError(message) {
+            // Create and show error notification
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-danger position-fixed';
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+            notification.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Escape key to close modal
+            if (e.key === 'Escape' && document.getElementById('infographicModal').classList.contains('show')) {
+                closeModal();
+            }
+            
+            // Ctrl+F to focus search
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+
+        // Auto-refresh infographics every 5 minutes
+        setInterval(loadInfographics, 300000);
+    </script>
+</body>
+</html>

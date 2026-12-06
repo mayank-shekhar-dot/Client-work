@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionMorph - AI-Powered Creative Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .tool-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .tool-card:hover::before {
+            opacity: 1;
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            border-color: #00ffff;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .tool-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #00ffff;
+        }
+
+        .tool-card p {
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .tool-interface {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tool-interface.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 255, 255, 0.3);
+            border-top: 4px solid #00ffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: #00ffff;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .result.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .result-info {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .result-info h4 {
+            color: #00ffff;
+            margin-bottom: 10px;
+        }
+
+        .result-info p {
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #ff6b6b;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+
+        /* Glowing effects */
+        .glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(0, 255, 255, 0.5); }
+            to { text-shadow: 0 0 30px rgba(0, 255, 255, 0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="glow">VisionMorph</h1>
+            <p>AI-Powered Creative Studio</p>
+        </div>
+
+        <div id="menu" class="menu-section">
+            <div class="menu-grid">
+                <div class="tool-card" onclick="showTool('text-to-image')">
+                    <h3>🎨 Text-to-Image Studio</h3>
+                    <p>Generate beautiful AI images from text prompts. Perfect for wallpapers, posters, and covers.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('tarot-cards')">
+                    <h3>🎴 AI Tarot Art Cards</h3>
+                    <p>Generate mystical tarot-inspired art for inspiration and creative guidance.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('coloring-book')">
+                    <h3>🖌️ AI Coloring Book Creator</h3>
+                    <p>Create printable black & white line art for kids or adults to color.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('moodboard')">
+                    <h3>📓 AI Moodboard Generator</h3>
+                    <p>Generate visuals for stories, games, or products based on themes and moods.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('character-portrait')">
+                    <h3>🧙 Fantasy Character Portrait</h3>
+                    <p>Create RPG-style character art by selecting race, class, and artistic style.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('story-visualizer')">
+                    <h3>🧾 Story-to-Image Visualizer</h3>
+                    <p>Transform written stories into visual scene interpretations.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('product-mockup')">
+                    <h3>📦 Product Mockup Generator</h3>
+                    <p>Create realistic product mockups for t-shirts, bottles, books, and more.</p>
+                </div>
+                
+                <div class="tool-card" onclick="showTool('world-builder')">
+                    <h3>🌍 AI World Builder</h3>
+                    <p>Generate fictional worlds with landscapes, buildings, and environments.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text-to-Image Studio -->
+        <div id="text-to-image" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🎨 Text-to-Image Studio</h2>
+            <div class="form-group">
+                <label>Enter your creative prompt:</label>
+                <textarea id="tti-prompt" placeholder="Describe the image you want to create..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Art Style:</label>
+                <select id="tti-style">
+                    <option value="photographic">Photographic</option>
+                    <option value="digital-art">Digital Art</option>
+                    <option value="comic-book">Comic Book</option>
+                    <option value="fantasy-art">Fantasy Art</option>
+                    <option value="line-art">Line Art</option>
+                    <option value="analog-film">Analog Film</option>
+                    <option value="neon-punk">Neon Punk</option>
+                    <option value="isometric">Isometric</option>
+                    <option value="low-poly">Low Poly</option>
+                    <option value="origami">Origami</option>
+                </select>
+            </div>
+            <button class="generate-btn" onclick="generateImage('text-to-image')">Generate Image</button>
+        </div>
+
+        <!-- Tarot Cards -->
+        <div id="tarot-cards" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🎴 AI Tarot Art Cards</h2>
+            <p>Click generate to receive a mystical tarot-inspired art card for inspiration!</p>
+            <button class="generate-btn" onclick="generateImage('tarot-cards')">Generate Tarot Card</button>
+        </div>
+
+        <!-- Coloring Book -->
+        <div id="coloring-book" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🖌️ AI Coloring Book Creator</h2>
+            <div class="form-group">
+                <label>What would you like to create line art of?</label>
+                <input type="text" id="cb-prompt" placeholder="e.g., flowers, animals, mandalas, landscapes...">
+            </div>
+            <button class="generate-btn" onclick="generateImage('coloring-book')">Create Coloring Page</button>
+        </div>
+
+        <!-- Moodboard -->
+        <div id="moodboard" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>📓 AI Moodboard Generator</h2>
+            <div class="form-group">
+                <label>Theme:</label>
+                <input type="text" id="mb-theme" placeholder="e.g., nature, urban, vintage, futuristic...">
+            </div>
+            <div class="form-group">
+                <label>Mood:</label>
+                <select id="mb-mood">
+                    <option value="peaceful">Peaceful</option>
+                    <option value="energetic">Energetic</option>
+                    <option value="mysterious">Mysterious</option>
+                    <option value="romantic">Romantic</option>
+                    <option value="dramatic">Dramatic</option>
+                    <option value="minimalist">Minimalist</option>
+                    <option value="vibrant">Vibrant</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+            <button class="generate-btn" onclick="generateImage('moodboard')">Generate Moodboard</button>
+        </div>
+
+        <!-- Character Portrait -->
+        <div id="character-portrait" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🧙 Fantasy Character Portrait</h2>
+            <div class="form-group">
+                <label>Race:</label>
+                <select id="cp-race">
+                    <option value="human">Human</option>
+                    <option value="elf">Elf</option>
+                    <option value="dwarf">Dwarf</option>
+                    <option value="orc">Orc</option>
+                    <option value="halfling">Halfling</option>
+                    <option value="dragonborn">Dragonborn</option>
+                    <option value="tiefling">Tiefling</option>
+                    <option value="gnome">Gnome</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Class:</label>
+                <select id="cp-class">
+                    <option value="warrior">Warrior</option>
+                    <option value="mage">Mage</option>
+                    <option value="rogue">Rogue</option>
+                    <option value="archer">Archer</option>
+                    <option value="cleric">Cleric</option>
+                    <option value="paladin">Paladin</option>
+                    <option value="barbarian">Barbarian</option>
+                    <option value="bard">Bard</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Art Style:</label>
+                <select id="cp-style">
+                    <option value="realistic">Realistic</option>
+                    <option value="anime">Anime</option>
+                    <option value="comic book">Comic Book</option>
+                    <option value="oil painting">Oil Painting</option>
+                    <option value="watercolor">Watercolor</option>
+                </select>
+            </div>
+            <button class="generate-btn" onclick="generateImage('character-portrait')">Generate Character</button>
+        </div>
+
+        <!-- Story Visualizer -->
+        <div id="story-visualizer" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🧾 Story-to-Image Visualizer</h2>
+            <div class="form-group">
+                <label>Enter your story or scene description:</label>
+                <textarea id="sv-story" placeholder="Describe a scene, moment, or short story you'd like to visualize..."></textarea>
+            </div>
+            <button class="generate-btn" onclick="generateImage('story-visualizer')">Visualize Story</button>
+        </div>
+
+        <!-- Product Mockup -->
+        <div id="product-mockup" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>📦 Product Mockup Generator</h2>
+            <div class="form-group">
+                <label>Product Type:</label>
+                <select id="pm-product">
+                    <option value="t-shirt">T-Shirt</option>
+                    <option value="book cover">Book Cover</option>
+                    <option value="perfume bottle">Perfume Bottle</option>
+                    <option value="coffee mug">Coffee Mug</option>
+                    <option value="poster">Poster</option>
+                    <option value="phone case">Phone Case</option>
+                    <option value="tote bag">Tote Bag</option>
+                    <option value="business card">Business Card</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Product Description:</label>
+                <textarea id="pm-description" placeholder="Describe the design, colors, style, or branding..."></textarea>
+            </div>
+            <button class="generate-btn" onclick="generateImage('product-mockup')">Generate Mockup</button>
+        </div>
+
+        <!-- World Builder -->
+        <div id="world-builder" class="tool-interface">
+            <button class="back-btn" onclick="showMenu()">← Back to Menu</button>
+            <h2>🌍 AI World Builder</h2>
+            <div class="form-group">
+                <label>World Type:</label>
+                <select id="wb-type">
+                    <option value="fantasy">Fantasy</option>
+                    <option value="sci-fi">Sci-Fi</option>
+                    <option value="steampunk">Steampunk</option>
+                    <option value="cyberpunk">Cyberpunk</option>
+                    <option value="medieval">Medieval</option>
+                    <option value="post-apocalyptic">Post-Apocalyptic</option>
+                    <option value="underwater">Underwater</option>
+                    <option value="floating islands">Floating Islands</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Key Element:</label>
+                <select id="wb-element">
+                    <option value="castle">Castle</option>
+                    <option value="city">City</option>
+                    <option value="forest">Forest</option>
+                    <option value="mountain">Mountain</option>
+                    <option value="desert">Desert</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="cave system">Cave System</option>
+                    <option value="temple">Temple</option>
+                </select>
+            </div>
+            <button class="generate-btn" onclick="generateImage('world-builder')">Build World</button>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Creating your AI masterpiece...</div>
+        </div>
+
+        <!-- Error Display -->
+        <div id="error" class="error">
+            <h4>Error</h4>
+            <p id="error-message"></p>
+        </div>
+
+        <!-- Result Display -->
+        <div id="result" class="result">
+            <img id="result-image" alt="Generated Image">
+            <div class="result-info">
+                <h4>Generated Image</h4>
+                <p id="result-prompt"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTool = null;
+
+        function showMenu() {
+            document.getElementById('menu').style.display = 'block';
+            hideAllTools();
+            hideResult();
+            hideError();
+        }
+
+        function showTool(toolName) {
+            document.getElementById('menu').style.display = 'none';
+            hideAllTools();
+            hideResult();
+            hideError();
+            
+            const toolInterface = document.getElementById(toolName);
+            if (toolInterface) {
+                toolInterface.classList.add('active');
+                currentTool = toolName;
+            }
+        }
+
+        function hideAllTools() {
+            const tools = document.querySelectorAll('.tool-interface');
+            tools.forEach(tool => {
+                tool.classList.remove('active');
+            });
+        }
+
+        function hideResult() {
+            document.getElementById('result').classList.remove('active');
+        }
+
+        function hideError() {
+            document.getElementById('error').classList.remove('active');
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error').classList.add('active');
+        }
+
+        function showResult(imageData, prompt) {
+            document.getElementById('result-image').src = 'data:image/png;base64,' + imageData;
+            document.getElementById('result-prompt').textContent = 'Prompt: ' + prompt;
+            document.getElementById('result').classList.add('active');
+        }
+
+        function generateImage(toolType) {
+            let input = {};
+            
+            // Collect input based on tool type
+            switch(toolType) {
+                case 'text-to-image':
+                    input = {
+                        prompt: document.getElementById('tti-prompt').value,
+                        style: document.getElementById('tti-style').value
+                    };
+                    break;
+                case 'tarot-cards':
+                    input = {}; // No input needed for random generation
+                    break;
+                case 'coloring-book':
+                    input = {
+                        prompt: document.getElementById('cb-prompt').value
+                    };
+                    break;
+                case 'moodboard':
+                    input = {
+                        theme: document.getElementById('mb-theme').value,
+                        mood: document.getElementById('mb-mood').value
+                    };
+                    break;
+                case 'character-portrait':
+                    input = {
+                        race: document.getElementById('cp-race').value,
+                        class: document.getElementById('cp-class').value,
+                        style: document.getElementById('cp-style').value
+                    };
+                    break;
+                case 'story-visualizer':
+                    input = {
+                        story: document.getElementById('sv-story').value
+                    };
+                    break;
+                case 'product-mockup':
+                    input = {
+                        product: document.getElementById('pm-product').value,
+                        description: document.getElementById('pm-description').value
+                    };
+                    break;
+                case 'world-builder':
+                    input = {
+                        world_type: document.getElementById('wb-type').value,
+                        element: document.getElementById('wb-element').value
+                    };
+                    break;
+            }
+
+            // Validate required inputs
+            if ((toolType === 'text-to-image' || toolType === 'coloring-book' || toolType === 'story-visualizer') && !input.prompt && !input.story) {
+                showError('Please enter a prompt or description.');
+                return;
+            }
+
+            if (toolType === 'moodboard' && !input.theme) {
+                showError('Please enter a theme.');
+                return;
+            }
+
+            hideError();
+            hideResult();
+            showLoading();
+
+            // Disable generate button
+            const generateBtn = document.querySelector('.tool-interface.active .generate-btn');
+            if (generateBtn) {
+                generateBtn.disabled = true;
+            }
+
+            // Make API call
+            fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    tool_type: toolType,
+                    input: input
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    showResult(data.image, data.prompt);
+                } else {
+                    showError(data.error || 'Failed to generate image');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showError('Network error: ' + error.message);
+            })
+            .finally(() => {
+                // Re-enable generate button
+                if (generateBtn) {
+                    generateBtn.disabled = false;
+                }
+            });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            showMenu();
+        });
+    </script>
+</body>
+</html>

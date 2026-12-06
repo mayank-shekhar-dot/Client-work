@@ -1,0 +1,855 @@
+<DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordBotX - AI Writing Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-purple: #bf00ff;
+            --neon-green: #39ff14;
+            --neon-pink: #ff007f;
+            --neon-orange: #ff7f00;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a0033 50%, var(--darker-bg) 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #1a0033 50%, var(--dark-bg) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out;
+        }
+
+        .loading-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+            margin-bottom: 2rem;
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-top: 3px solid var(--neon-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+            animation: fade-in-out 1.5s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan); }
+            100% { text-shadow: 0 0 30px var(--neon-cyan), 0 0 60px var(--neon-cyan), 0 0 80px var(--neon-cyan); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fade-in-out {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            opacity: 0;
+            animation: fade-in 1s ease-out 0.5s forwards;
+        }
+
+        @keyframes fade-in {
+            to { opacity: 1; }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple), var(--neon-green));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px var(--neon-cyan);
+            margin-bottom: 1rem;
+            animation: logo-glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes logo-glow {
+            0% { filter: brightness(1) drop-shadow(0 0 20px var(--neon-cyan)); }
+            100% { filter: brightness(1.2) drop-shadow(0 0 40px var(--neon-purple)); }
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px var(--neon-purple);
+            margin-bottom: 2rem;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .nav-btn {
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn i {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .nav-btn-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: none;
+            animation: slide-in 0.5s ease-out;
+        }
+
+        @keyframes slide-in {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-section, .output-section {
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: var(--neon-cyan);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active, .mode-btn:hover {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .text-input, .text-output {
+            width: 100%;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .text-output {
+            resize: none;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-purple));
+            border: none;
+            border-radius: 25px;
+            padding: 1rem 2rem;
+            color: #ffffff;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Loading Animation */
+        .loading-animation {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loading-dots div {
+            position: absolute;
+            top: 33px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            animation: loading-dots-anim 1.2s linear infinite;
+        }
+
+        .loading-dots div:nth-child(1) { left: 8px; animation-delay: 0s; }
+        .loading-dots div:nth-child(2) { left: 8px; animation-delay: -0.4s; }
+        .loading-dots div:nth-child(3) { left: 32px; animation-delay: -0.8s; }
+        .loading-dots div:nth-child(4) { left: 56px; animation-delay: -1.2s; }
+
+        @keyframes loading-dots-anim {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* Cache Panel */
+        .cache-panel {
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .cache-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cache-item:hover {
+            border-color: var(--neon-purple);
+            transform: translateX(5px);
+        }
+
+        .cache-item-meta {
+            font-size: 0.8rem;
+            color: var(--neon-purple);
+            margin-bottom: 0.5rem;
+        }
+
+        .cache-item-text {
+            font-size: 0.9rem;
+            color: #cccccc;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Secret Vault */
+        .secret-vault {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--glass-bg);
+            border: 2px solid var(--neon-green);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px var(--neon-green);
+            z-index: 1000;
+            animation: vault-appear 0.5s ease-out;
+        }
+
+        @keyframes vault-appear {
+            from { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .secret-vault h2 {
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .vault-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--neon-green);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        /* Hidden elements */
+        .hidden {
+            display: none !important;
+        }
+
+      
+
+        /* Success messages */
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #44ff44;
+            border-radius: 8px;
+            padding: 1rem;
+            color: #44ff44;
+            margin-top: 1rem;
+        }
+
+        /* Templates */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .template-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-3px);
+        }
+
+        .template-name {
+            color: var(--neon-cyan);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .template-preview {
+            color: #cccccc;
+            font-size: 0.9rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-logo">WordBotX</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing AI Systems...</div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="logo">WordBotX</h1>
+            <p class="tagline">Your Futuristic AI Writing Companion</p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons" id="nav-buttons">
+            <div class="nav-btn" onclick="showWritingAssistant()">
+                <i class="fas fa-pen-fancy"></i>
+                <div class="nav-btn-text">Start Writing</div>
+            </div>
+            <div class="nav-btn" onclick="showMode('paraphrase')">
+                <i class="fas fa-exchange-alt"></i>
+                <div class="nav-btn-text">Paraphrase</div>
+            </div>
+            <div class="nav-btn" onclick="showMode('summarize')">
+                <i class="fas fa-compress-alt"></i>
+                <div class="nav-btn-text">Summarize</div>
+            </div>
+            <div class="nav-btn" onclick="showTemplates()">
+                <i class="fas fa-file-alt"></i>
+                <div class="nav-btn-text">Templates</div>
+            </div>
+            <div class="nav-btn" onclick="clickCounter()">
+                <i class="fas fa-circle"></i>
+                <div class="nav-btn-text">0</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <div class="content-grid">
+                <!-- Input Section -->
+                <div class="input-section">
+                    <h2 class="section-title">Input</h2>
+                    <div class="mode-selector" id="mode-selector">
+                        <div class="mode-btn active" data-mode="rewrite">Rewrite</div>
+                        <div class="mode-btn" data-mode="expand">Expand</div>
+                        <div class="mode-btn" data-mode="summarize">Summarize</div>
+                        <div class="mode-btn" data-mode="paraphrase">Paraphrase</div>
+                        <div class="mode-btn" data-mode="creative">Creative</div>
+                        <div class="mode-btn" data-mode="professional">Professional</div>
+                        <div class="mode-btn" data-mode="casual">Casual</div>
+                    </div>
+                    <textarea class="text-input" id="text-input" placeholder="Enter your text here..."></textarea>
+                    <button class="generate-btn" onclick="generateText()">
+                        <i class="fas fa-magic"></i> Generate
+                    </button>
+                </div>
+
+                <!-- Output Section -->
+                <div class="output-section">
+                    <h2 class="section-title">Output</h2>
+                    <div class="loading-animation" id="loading-animation">
+                        <div class="loading-dots">
+                            <div></div>
+                            <div></div>
+                            <div></div>
+                            <div></div>
+                        </div>
+                        <p>AI is processing your request...</p>
+                    </div>
+                    <textarea class="text-output" id="text-output" readonly placeholder="Generated text will appear here..."></textarea>
+                    <div id="error-container"></div>
+                </div>
+            </div>
+
+            <!-- Cache Panel -->
+            <div class="cache-panel">
+                <h2 class="section-title">Recent Outputs</h2>
+                <div id="cache-container">
+                    <p style="color: #666;">No cached outputs yet. Generate some text to see your history here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Section -->
+        <div class="main-content" id="templates-content">
+            <h2 class="section-title">Writing Templates</h2>
+            <div class="templates-grid" id="templates-grid">
+                <!-- Templates will be loaded here -->
+            </div>
+            <button class="generate-btn" onclick="showWritingAssistant()" style="margin-top: 2rem;">
+                <i class="fas fa-arrow-left"></i> Back to Writing Assistant
+            </button>
+        </div>
+    </div>
+
+    <!-- Secret Vault -->
+    <div class="secret-vault" id="secret-vault">
+        <button class="vault-close" onclick="closeSecretVault()">&times;</button>
+        <h2><i class="fas fa-vault"></i> Secret Vault</h2>
+        <p style="color: var(--neon-green); text-align: center;">
+            🎉 Congratulations! You discovered the Secret Vault! 🎉<br><br>
+            You have unlocked the hidden features of WordBotX.<br>
+            Advanced AI modes and premium templates are now available!
+        </p>
+        <div style="margin-top: 1rem; text-align: center;">
+            <button class="generate-btn" onclick="closeSecretVault()" style="background: linear-gradient(45deg, var(--neon-green), var(--neon-cyan));">
+                Awesome!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentMode = 'rewrite';
+        let clickCount = 0;
+        let cache = JSON.parse(localStorage.getItem('wordbot-cache') || '[]');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 1000);
+            }, 3000);
+
+            // Initialize mode selector
+            initializeModeSelector();
+            
+            // Load cached outputs
+            displayCachedOutputs();
+            
+            // Load templates
+            loadTemplates();
+        });
+
+        // Mode selector functionality
+        function initializeModeSelector() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentMode = btn.dataset.mode;
+                });
+            });
+        }
+
+        // Navigation functions
+        function showWritingAssistant() {
+            document.getElementById('nav-buttons').style.display = 'grid';
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('templates-content').style.display = 'none';
+        }
+
+        function showMode(mode) {
+            showWritingAssistant();
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function showTemplates() {
+            document.getElementById('nav-buttons').style.display = 'none';
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('templates-content').style.display = 'block';
+        }
+
+        // Secret vault functionality
+        function clickCounter() {
+            clickCount++;
+            if (clickCount >= 10) {
+                document.getElementById('secret-vault').style.display = 'block';
+                clickCount = 0;
+            }
+        }
+
+        function closeSecretVault() {
+            document.getElementById('secret-vault').style.display = 'none';
+        }
+
+        // Text generation functionality
+        async function generateText() {
+            const inputText = document.getElementById('text-input').value.trim();
+            
+            if (!inputText) {
+                showError('Please enter some text to process.');
+                return;
+            }
+
+            // Show loading animation
+            document.getElementById('loading-animation').style.display = 'block';
+            document.getElementById('text-output').style.display = 'none';
+            document.querySelector('.generate-btn').disabled = true;
+            
+            // Clear previous errors
+            clearMessages();
+
+            try {
+                const response = await fetch("http://localhost:5000/api/generate", {
+
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: inputText,
+                        mode: currentMode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('text-output').value = data.generated_text;
+                    
+                    // Save to cache
+                    saveToCache({
+                        input: inputText,
+                        output: data.generated_text,
+                        mode: currentMode,
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    showSuccess('Text generated successfully!');
+                } else {
+                    showError(data.error || 'An error occurred while generating text.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error. Please check your connection and try again.');
+            } finally {
+                // Hide loading animation
+                document.getElementById('loading-animation').style.display = 'none';
+                document.getElementById('text-output').style.display = 'block';
+                document.querySelector('.generate-btn').disabled = false;
+            }
+        }
+
+        // Cache management
+        function saveToCache(item) {
+            cache.unshift(item);
+            if (cache.length > 10) {
+                cache = cache.slice(0, 10);
+            }
+            localStorage.setItem('wordbot-cache', JSON.stringify(cache));
+            displayCachedOutputs();
+        }
+
+        function displayCachedOutputs() {
+            const container = document.getElementById('cache-container');
+            
+            if (cache.length === 0) {
+                container.innerHTML = '<p style="color: #666;">No cached outputs yet. Generate some text to see your history here.</p>';
+                return;
+            }
+
+            container.innerHTML = cache.map((item, index) => `
+                <div class="cache-item" onclick="loadCachedItem(${index})">
+                    <div class="cache-item-meta">
+                        ${new Date(item.timestamp).toLocaleString()} • Mode: ${item.mode}
+                    </div>
+                    <div class="cache-item-text">
+                        ${item.input.substring(0, 100)}${item.input.length > 100 ? '...' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadCachedItem(index) {
+            const item = cache[index];
+            document.getElementById('text-input').value = item.input;
+            document.getElementById('text-output').value = item.output;
+            
+            // Set the mode
+            currentMode = item.mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === item.mode) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Templates functionality
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/templates');
+                const data = await response.json();
+                
+                const templatesGrid = document.getElementById('templates-grid');
+                templatesGrid.innerHTML = Object.entries(data.templates).map(([key, template]) => `
+                    <div class="template-card" onclick="useTemplate('${key}')">
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-preview">${template.template.substring(0, 100)}...</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading templates:', error);
+            }
+        }
+
+        async function useTemplate(templateKey) {
+            try {
+                const response = await fetch('/api/templates');
+                const data = await response.json();
+                const template = data.templates[templateKey];
+                
+                if (template) {
+                    document.getElementById('text-input').value = template.template;
+                    showWritingAssistant();
+                    showSuccess(`Template "${template.name}" loaded successfully!`);
+                }
+            } catch (error) {
+                console.error('Error using template:', error);
+                showError('Error loading template.');
+            }
+        }
+
+        // Utility functions
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="error-message"><i class="fas fa-exclamation-triangle"></i> ${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="success-message"><i class="fas fa-check-circle"></i> ${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        function clearMessages() {
+            document.getElementById('error-container').innerHTML = '';
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                generateText();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('text-input').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 400) + 'px';
+        });
+    </script>
+    
+</body>
+</html>

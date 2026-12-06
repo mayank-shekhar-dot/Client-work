@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionNestAI - Nesting Your Vision with Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism styles */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Splash screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: all 1s ease-in-out;
+        }
+
+        .splash-content {
+            text-align: center;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .splash-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00f5ff, #0080ff, #8000ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .splash-subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            animation: fadeIn 2s ease-out;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 2rem 0;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00f5ff, #0080ff, #8000ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+
+        /* Main content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Tool selection */
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tool-card {
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 245, 255, 0.3);
+        }
+
+        .tool-card.active {
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #00f5ff;
+        }
+
+        .tool-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .tool-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* AI Roles Panel */
+        .roles-panel {
+            margin-bottom: 2rem;
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .role-card {
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: scale(1.05);
+        }
+
+        .role-card.active {
+            border-color: #8000ff;
+            box-shadow: 0 0 15px rgba(128, 0, 255, 0.5);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-title {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Input section */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-radius: 15px;
+            padding: 1rem;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #00f5ff;
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Floating action buttons */
+        .fab-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 1000;
+        }
+
+        .fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #00f5ff, #0080ff);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 245, 255, 0.3);
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 245, 255, 0.5);
+        }
+
+        /* Response section */
+        .response-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .response-content {
+            padding: 2rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .response-content h1,
+        .response-content h2,
+        .response-content h3 {
+            color: #00f5ff;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .response-content strong {
+            color: #8000ff;
+        }
+
+        /* Typing animation */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            color: #00f5ff;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00f5ff;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            30% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .splash-title {
+                font-size: 2rem;
+            }
+            
+            .tool-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .roles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .fab-container {
+                bottom: 1rem;
+                right: 1rem;
+            }
+            
+            .fab {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Additional format options */
+        .format-options {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .format-btn {
+            background: rgba(128, 0, 255, 0.2);
+            border: 1px solid rgba(128, 0, 255, 0.5);
+            color: #8000ff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin: 0.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .format-btn:hover,
+        .format-btn.active {
+            background: rgba(128, 0, 255, 0.5);
+            color: white;
+        }
+
+        /* Compare visions section */
+        .compare-section {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .vision-input {
+            margin-bottom: 1rem;
+        }
+
+        .add-vision-btn {
+            background: rgba(0, 245, 255, 0.2);
+            border: 1px solid rgba(0, 245, 255, 0.5);
+            color: #00f5ff;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-vision-btn:hover {
+            background: rgba(0, 245, 255, 0.5);
+            color: white;
+        }
+
+        /* Modular builder section */
+        .modular-section {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .module-btn {
+            background: rgba(0, 128, 255, 0.2);
+            border: 1px solid rgba(0, 128, 255, 0.5);
+            color: #0080ff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin: 0.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .module-btn:hover,
+        .module-btn.active {
+            background: rgba(0, 128, 255, 0.5);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-title">VisionNestAI</div>
+            <div class="splash-subtitle">🌐 Nesting Your Vision with Intelligence...</div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>VisionNestAI</h1>
+        <p>Transform your ideas into comprehensive visions with AI-powered intelligence</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Tool Selection -->
+        <div class="tool-grid">
+            <div class="tool-card glass" data-tool="vision-generator">
+                <div class="tool-icon">🪄</div>
+                <div class="tool-title">Vision Generator</div>
+                <div class="tool-description">Transform your goals into comprehensive vision documents</div>
+            </div>
+            <div class="tool-card glass" data-tool="idea-expansion">
+                <div class="tool-icon">🧩</div>
+                <div class="tool-title">Idea Expansion</div>
+                <div class="tool-description">Turn short ideas into detailed breakdowns</div>
+            </div>
+            <div class="tool-card glass" data-tool="startup-vision">
+                <div class="tool-icon">💼</div>
+                <div class="tool-title">Startup Vision</div>
+                <div class="tool-description">Generate business plans and MVP strategies</div>
+            </div>
+            <div class="tool-card glass" data-tool="modular-builder">
+                <div class="tool-icon">🧱</div>
+                <div class="tool-title">Modular Builder</div>
+                <div class="tool-description">Build your vision step-by-step</div>
+            </div>
+            <div class="tool-card glass" data-tool="vision-analyzer">
+                <div class="tool-icon">🔍</div>
+                <div class="tool-title">Vision Analyzer</div>
+                <div class="tool-description">Analyze clarity, innovation, and feasibility</div>
+            </div>
+            <div class="tool-card glass" data-tool="prompt-enhancer">
+                <div class="tool-icon">✨</div>
+                <div class="tool-title">Prompt Enhancer</div>
+                <div class="tool-description">Improve your prompts for better results</div>
+            </div>
+            <div class="tool-card glass" data-tool="compare-visions">
+                <div class="tool-icon">🔁</div>
+                <div class="tool-title">Compare Visions</div>
+                <div class="tool-description">Compare multiple vision versions</div>
+            </div>
+            <div class="tool-card glass" data-tool="vision-rewriter">
+                <div class="tool-icon">🌀</div>
+                <div class="tool-title">Vision Rewriter</div>
+                <div class="tool-description">Rewrite in different formats</div>
+            </div>
+        </div>
+
+        <!-- AI Roles Panel -->
+        <div class="roles-panel">
+            <h3 class="text-center mb-3">Select AI Expert Role</h3>
+            <div class="roles-grid">
+                <div class="role-card glass active" data-role="general">
+                    <div class="role-icon">🧠</div>
+                    <div class="role-title">General AI</div>
+                </div>
+                <div class="role-card glass" data-role="business_strategist">
+                    <div class="role-icon">💼</div>
+                    <div class="role-title">Business Strategist</div>
+                </div>
+                <div class="role-card glass" data-role="innovation_mentor">
+                    <div class="role-icon">🧠</div>
+                    <div class="role-title">Innovation Mentor</div>
+                </div>
+                <div class="role-card glass" data-role="product_engineer">
+                    <div class="role-icon">🧑‍💻</div>
+                    <div class="role-title">Product Engineer</div>
+                </div>
+                <div class="role-card glass" data-role="creative_director">
+                    <div class="role-icon">🎨</div>
+                    <div class="role-title">Creative Director</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="glass-dark p-4">
+                <div class="input-group">
+                    <textarea 
+                        class="form-control" 
+                        id="userInput" 
+                        placeholder="Enter your idea, goal, or vision to transform it with AI..."
+                        rows="5"
+                    ></textarea>
+                </div>
+                
+                <!-- Format Options (for Vision Rewriter) -->
+                <div class="format-options" id="formatOptions">
+                    <h5>Select Format:</h5>
+                    <button class="format-btn active" data-format="tweet">Tweet</button>
+                    <button class="format-btn" data-format="blog">Blog Post</button>
+                    <button class="format-btn" data-format="pitch">Pitch Deck</button>
+                    <button class="format-btn" data-format="mission">Mission Doc</button>
+                </div>
+
+                <!-- Modular Builder Options -->
+                <div class="modular-section" id="modularSection">
+                    <h5>Select Module:</h5>
+                    <button class="module-btn active" data-module="vision">🎯 Vision</button>
+                    <button class="module-btn" data-module="mission">🧩 Mission</button>
+                    <button class="module-btn" data-module="execution">🔧 Execution</button>
+                    <button class="module-btn" data-module="launch">🚀 Launch</button>
+                    <button class="module-btn" data-module="impact">📊 Impact</button>
+                </div>
+
+                <!-- Compare Visions Section -->
+                <div class="compare-section" id="compareSection">
+                    <h5>Enter visions to compare:</h5>
+                    <div id="visionInputs">
+                        <div class="vision-input">
+                            <textarea class="form-control vision-text" placeholder="Vision 1..." rows="3"></textarea>
+                        </div>
+                        <div class="vision-input">
+                            <textarea class="form-control vision-text" placeholder="Vision 2..." rows="3"></textarea>
+                        </div>
+                    </div>
+                    <button class="add-vision-btn" onclick="addVisionInput()">+ Add Another Vision</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Section -->
+        <div class="response-section" id="responseSection">
+            <div class="glass-dark">
+                <div class="typing-indicator" id="typingIndicator">
+                    <i class="fas fa-robot"></i>
+                    <span>AI is processing your request...</span>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+                <div class="response-content" id="responseContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+        <button class="fab" onclick="generateResponse()" title="Generate" id="generateBtn">
+            <i class="fas fa-magic"></i>
+        </button>
+        <button class="fab" onclick="clearAll()" title="Clear">
+            <i class="fas fa-trash"></i>
+        </button>
+        <button class="fab" onclick="exportResponse()" title="Export" id="exportBtn" style="display: none;">
+            <i class="fas fa-download"></i>
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentTool = 'vision-generator';
+        let currentRole = 'general';
+        let currentFormat = 'tweet';
+        let currentModule = 'vision';
+        let visionCount = 2;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide splash screen after 3 seconds
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splashScreen').style.display = 'none';
+                }, 1000);
+            }, 3000);
+
+            // Initialize tool selection
+            initializeToolSelection();
+            initializeRoleSelection();
+            initializeFormatSelection();
+            initializeModularSelection();
+        });
+
+        // Tool selection
+        function initializeToolSelection() {
+            const toolCards = document.querySelectorAll('.tool-card');
+            toolCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    toolCards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTool = this.getAttribute('data-tool');
+                    updateUIForTool();
+                });
+            });
+            
+            // Set first tool as active
+            toolCards[0].classList.add('active');
+        }
+
+        // Role selection
+        function initializeRoleSelection() {
+            const roleCards = document.querySelectorAll('.role-card');
+            roleCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    roleCards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    currentRole = this.getAttribute('data-role');
+                });
+            });
+        }
+
+        // Format selection
+        function initializeFormatSelection() {
+            const formatBtns = document.querySelectorAll('.format-btn');
+            formatBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    formatBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFormat = this.getAttribute('data-format');
+                });
+            });
+        }
+
+        // Modular selection
+        function initializeModularSelection() {
+            const moduleBtns = document.querySelectorAll('.module-btn');
+            moduleBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    moduleBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentModule = this.getAttribute('data-module');
+                });
+            });
+        }
+
+        // Update UI based on selected tool
+        function updateUIForTool() {
+            const formatOptions = document.getElementById('formatOptions');
+            const compareSection = document.getElementById('compareSection');
+            const modularSection = document.getElementById('modularSection');
+            const userInput = document.getElementById('userInput');
+
+            // Hide all special sections
+            formatOptions.style.display = 'none';
+            compareSection.style.display = 'none';
+            modularSection.style.display = 'none';
+
+            // Update placeholder text
+            const placeholders = {
+                'vision-generator': 'Enter your goal, project idea, or dream to transform into a comprehensive vision...',
+                'idea-expansion': 'Enter a short idea to expand into detailed breakdown...',
+                'startup-vision': 'Enter your startup idea to generate business plan and vision...',
+                'modular-builder': 'Enter your project idea to build step-by-step...',
+                'vision-analyzer': 'Enter your vision to analyze clarity, innovation, feasibility, and creativity...',
+                'prompt-enhancer': 'Enter your prompt to enhance for better AI responses...',
+                'compare-visions': 'Use the sections below to enter multiple visions for comparison...',
+                'vision-rewriter': 'Enter your vision to rewrite in different formats...'
+            };
+
+            userInput.placeholder = placeholders[currentTool];
+
+            // Show special sections for specific tools
+            if (currentTool === 'vision-rewriter') {
+                formatOptions.style.display = 'block';
+            } else if (currentTool === 'compare-visions') {
+                compareSection.style.display = 'block';
+                userInput.style.display = 'none';
+            } else if (currentTool === 'modular-builder') {
+                modularSection.style.display = 'block';
+            } else {
+                userInput.style.display = 'block';
+            }
+        }
+
+        // Add vision input for comparison
+        function addVisionInput() {
+            visionCount++;
+            const visionInputs = document.getElementById('visionInputs');
+            const newInput = document.createElement('div');
+            newInput.className = 'vision-input';
+            newInput.innerHTML = `
+                <textarea class="form-control vision-text" placeholder="Vision ${visionCount}..." rows="3"></textarea>
+            `;
+            visionInputs.appendChild(newInput);
+        }
+
+        // Generate AI response
+        async function generateResponse() {
+            const userInput = document.getElementById('userInput').value.trim();
+            const responseSection = document.getElementById('responseSection');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const responseContent = document.getElementById('responseContent');
+            const exportBtn = document.getElementById('exportBtn');
+
+            // Validate input based on tool
+            if (currentTool === 'compare-visions') {
+                const visionTexts = document.querySelectorAll('.vision-text');
+                const visions = Array.from(visionTexts).map(textarea => textarea.value.trim()).filter(v => v);
+                if (visions.length < 2) {
+                    alert('Please enter at least 2 visions for comparison');
+                    return;
+                }
+            } else if (!userInput) {
+                alert('Please enter your idea or vision');
+                return;
+            }
+
+            // Show response section and typing indicator
+            responseSection.style.display = 'block';
+            typingIndicator.style.display = 'flex';
+            responseContent.style.display = 'none';
+            responseContent.innerHTML = '';
+
+            try {
+                let endpoint, data;
+
+                // Prepare request based on tool
+                switch (currentTool) {
+                    case 'vision-generator':
+                        endpoint = '/generate_vision';
+                        data = { input: userInput, role: currentRole };
+                        break;
+                    case 'idea-expansion':
+                        endpoint = '/expand_idea';
+                        data = { input: userInput, role: currentRole };
+                        break;
+                    case 'startup-vision':
+                        endpoint = '/startup_vision';
+                        data = { input: userInput, role: currentRole };
+                        break;
+                    case 'modular-builder':
+                        endpoint = '/modular_builder';
+                        data = { input: userInput, module: currentModule, role: currentRole };
+                        break;
+                    case 'vision-analyzer':
+                        endpoint = '/analyze_vision';
+                        data = { input: userInput };
+                        break;
+                    case 'prompt-enhancer':
+                        endpoint = '/enhance_prompt';
+                        data = { input: userInput };
+                        break;
+                    case 'compare-visions':
+                        endpoint = '/compare_visions';
+                        const visionTexts = document.querySelectorAll('.vision-text');
+                        const visions = Array.from(visionTexts).map(textarea => textarea.value.trim()).filter(v => v);
+                        data = { visions: visions };
+                        break;
+                    case 'vision-rewriter':
+                        endpoint = '/rewrite_vision';
+                        data = { input: userInput, format: currentFormat };
+                        break;
+                    default:
+                        throw new Error('Unknown tool selected');
+                }
+
+                // Make API request
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+
+                if (result.success) {
+                    // Show response with typing animation
+                    responseContent.style.display = 'block';
+                    typeText(result.response, responseContent);
+                    exportBtn.style.display = 'block';
+                } else {
+                    responseContent.innerHTML = `
+                        <div style="color: #ff6b6b; padding: 1rem; text-align: center;">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Error: ${result.error}
+                        </div>
+                    `;
+                    responseContent.style.display = 'block';
+                }
+
+            } catch (error) {
+                typingIndicator.style.display = 'none';
+                responseContent.innerHTML = `
+                    <div style="color: #ff6b6b; padding: 1rem; text-align: center;">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Network Error: ${error.message}
+                    </div>
+                `;
+                responseContent.style.display = 'block';
+            }
+        }
+
+        // Type text with animation
+        function typeText(text, element) {
+            element.innerHTML = '';
+            let i = 0;
+            const speed = 20;
+
+            function typeCharacter() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeCharacter, speed);
+                }
+            }
+
+            typeCharacter();
+        }
+
+        // Clear all content
+        function clearAll() {
+            document.getElementById('userInput').value = '';
+            document.querySelectorAll('.vision-text').forEach(textarea => textarea.value = '');
+            document.getElementById('responseSection').style.display = 'none';
+            document.getElementById('exportBtn').style.display = 'none';
+        }
+
+        // Export response
+        function exportResponse() {
+            const responseContent = document.getElementById('responseContent').innerText;
+            if (!responseContent) return;
+
+            const blob = new Blob([responseContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `vision-${currentTool}-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
