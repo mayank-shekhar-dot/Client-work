@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --dark-color: #34495e;
+            --light-color: #ecf0f1;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            border-radius: 15px 15px 0 0;
+            font-weight: 600;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(45deg, var(--secondary-color), var(--success-color));
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .user-message {
+            background: linear-gradient(45deg, var(--secondary-color), #5dade2);
+            color: white;
+            margin-left: 20%;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: white;
+            border: 2px solid #e9ecef;
+            margin-right: 20%;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-meta {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .input-group {
+            background: white;
+            border-radius: 25px;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-control {
+            border: none;
+            border-radius: 20px;
+            padding: 15px 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--secondary-color), var(--success-color));
+            border: none;
+            border-radius: 20px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin: 20px 0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner-border {
+            color: var(--secondary-color);
+        }
+
+        .template-btn {
+            margin: 5px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .template-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .booster-btn {
+            margin: 3px;
+            font-size: 0.9em;
+            border-radius: 15px;
+        }
+
+        .style-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .style-btn {
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .style-btn.active {
+            border-color: var(--secondary-color);
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            background: linear-gradient(45deg, var(--danger-color), #e67e22);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .export-btn {
+            background: linear-gradient(45deg, var(--warning-color), #e67e22);
+            border: none;
+            color: white;
+            border-radius: 15px;
+            padding: 8px 20px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="text-center py-4">
+                <h1 class="mb-0"><i class="fas fa-robot me-2"></i>Thrive</h1>
+                <p class="text-muted">Chat, Code, and Create with AI</p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="chat-tab" data-bs-toggle="tab" data-bs-target="#chat" type="button" role="tab">
+                        <i class="fas fa-comments me-2"></i>Chat
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                 
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content p-4" id="mainTabContent">
+                <!-- Chat Tab -->
+                <div class="tab-pane fade show active" id="chat" role="tabpanel">
+                    <!-- Chat Controls -->
+                    <div class="control-panel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Model:</label>
+                                <select class="form-select" id="modelSelect">
+                                    <option value="chat">Chat (Mixtral-8x7B)</option>
+                                    <option value="code">Code (Llama-3.1-8B)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Template:</label>
+                                <div>
+                                    <button class="btn btn-outline-primary template-btn" data-template="chat">Chat</button>
+                                    <button class="btn btn-outline-primary template-btn" data-template="code">Code</button>
+                                    <button class="btn btn-outline-primary template-btn" data-template="explain">Explain</button>
+                                    <button class="btn btn-outline-primary template-btn" data-template="summarize">Summarize</button>
+                                    <button class="btn btn-outline-primary template-btn" data-template="translate">Translate</button>
+                                    <button class="btn btn-outline-primary template-btn" data-template="debug">Debug</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <label class="form-label fw-bold">Prompt Boosters:</label>
+                            <div>
+                                <button class="btn btn-outline-secondary booster-btn" data-booster="steps">Add Steps</button>
+                                <button class="btn btn-outline-secondary booster-btn" data-booster="simplify">Simplify</button>
+                                <button class="btn btn-outline-secondary booster-btn" data-booster="examples">Give Examples</button>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn export-btn" onclick="exportChat()">
+                                <i class="fas fa-download me-2"></i>Export Chat
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="clearChat()">
+                                <i class="fas fa-trash me-2"></i>Clear Chat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Container -->
+                    <div class="chat-container" id="chatContainer">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-comments fa-3x mb-3"></i>
+                            <p>Start a conversation with the AI assistant!</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+
+                    <!-- Loading indicator for chat -->
+                    <div class="loading" id="chatLoading">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">AI is thinking...</p>
+                    </div>
+                </div>
+
+               
+                    
+
+                        <div class="mb-3">
+                            <button class="btn export-btn" onclick="exportImage()" id="exportImageBtn" style="display: none;">
+                                <i class="fas fa-download me-2"></i>Export Image
+                            </button>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Loading indicator for image -->
+                    <div class="loading" id="imageLoading">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Generating image...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let chatMessages = [];
+        let selectedTemplate = 'chat';
+        let selectedBooster = null;
+        let selectedStyle = 'realistic';
+        let currentImage = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+
+        function initializeEventListeners() {
+            // Template selection
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedTemplate = this.dataset.template;
+                });
+            });
+
+            // Booster selection
+            document.querySelectorAll('.booster-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        selectedBooster = null;
+                    } else {
+                        document.querySelectorAll('.booster-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        selectedBooster = this.dataset.booster;
+                    }
+                });
+            });
+
+            // Style selection
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedStyle = this.dataset.style;
+                });
+            });
+
+            // Set default template as active
+            document.querySelector('.template-btn[data-template="chat"]').classList.add('active');
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function handleImageKeyPress(event) {
+            if (event.key === 'Enter') {
+                generateImage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addMessageToChat('user', message);
+            input.value = '';
+
+            // Show loading
+            document.getElementById('chatLoading').style.display = 'block';
+
+            // Prepare request data
+            const requestData = {
+                prompt: message,
+                model: document.getElementById('modelSelect').value,
+                template: selectedTemplate,
+                booster: selectedBooster
+            };
+
+            // Send to backend
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('chatLoading').style.display = 'none';
+                
+                if (data.error) {
+                    addErrorMessage(data.error);
+                } else {
+                    addMessageToChat('ai', data.response, {
+                        model: data.model,
+                        template: data.template,
+                        timestamp: data.timestamp
+                    });
+                }
+            })
+            .catch(error => {
+                document.getElementById('chatLoading').style.display = 'none';
+                addErrorMessage('Failed to connect to AI service');
+                console.error('Error:', error);
+            });
+        }
+
+        function addMessageToChat(type, content, metadata = {}) {
+            const chatContainer = document.getElementById('chatContainer');
+            
+            // Remove welcome message if it exists
+            const welcomeMsg = chatContainer.querySelector('.text-center.text-muted');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            let metaInfo = '';
+            if (metadata.model) {
+                metaInfo += `<div class="message-meta">Model: ${metadata.model.split('/').pop()}</div>`;
+            }
+            if (metadata.template) {
+                metaInfo += `<div class="message-meta">Template: ${metadata.template}</div>`;
+            }
+            if (metadata.timestamp) {
+                metaInfo += `<div class="message-meta">Time: ${new Date(metadata.timestamp).toLocaleTimeString()}</div>`;
+            }
+
+            messageDiv.innerHTML = `
+                <div>${content}</div>
+                ${metaInfo}
+            `;
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Store message for export
+            chatMessages.push({
+                type: type,
+                content: content,
+                timestamp: new Date().toISOString(),
+                ...metadata
+            });
+        }
+
+        function addErrorMessage(error) {
+            const chatContainer = document.getElementById('chatContainer');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${error}`;
+            chatContainer.appendChild(errorDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function generateImage() {
+            const input = document.getElementById('imageInput');
+            const prompt = input.value.trim();
+            
+            if (!prompt) return;
+
+            // Show loading
+            document.getElementById('imageLoading').style.display = 'block';
+
+            // Prepare request data
+            const requestData = {
+                prompt: prompt,
+                style: selectedStyle
+            };
+
+            // Send to backend
+            fetch('/api/generate-image', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('imageLoading').style.display = 'none';
+                
+                if (data.error) {
+                    showImageError(data.error);
+                } else {
+                    displayGeneratedImage(data.image, data.prompt, data.style);
+                    currentImage = data.image;
+                    document.getElementById('exportImageBtn').style.display = 'inline-block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('imageLoading').style.display = 'none';
+                showImageError('Failed to generate image');
+                console.error('Error:', error);
+            });
+        }
+
+        function displayGeneratedImage(imageData, prompt, style) {
+            const previewContainer = document.getElementById('imagePreview');
+            previewContainer.innerHTML = `
+                <img src="${imageData}" alt="Generated Image" class="image-preview">
+                <div class="mt-3">
+                    <h5>Generated Image</h5>
+                    <p class="text-muted">Prompt: ${prompt}</p>
+                    <p class="text-muted">Style: ${style}</p>
+                </div>
+            `;
+        }
+
+        function showImageError(error) {
+            const previewContainer = document.getElementById('imagePreview');
+            previewContainer.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle me-2"></i>${error}
+                </div>
+            `;
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the chat?')) {
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.innerHTML = `
+                    <div class="text-center text-muted">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <p>Start a conversation with the AI assistant!</p>
+                    </div>
+                `;
+                chatMessages = [];
+            }
+        }
+
+        function exportChat() {
+            if (chatMessages.length === 0) {
+                alert('No chat messages to export');
+                return;
+            }
+
+            fetch('/api/export-chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ messages: chatMessages })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Export failed: ' + data.error);
+                } else {
+                    downloadTextFile(data.export_data, data.filename);
+                }
+            })
+            .catch(error => {
+                alert('Export failed');
+                console.error('Error:', error);
+            });
+        }
+
+        function exportImage() {
+            if (!currentImage) {
+                alert('No image to export');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.href = currentImage;
+            link.download = `ai_generated_image_${new Date().getTime()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadTextFile(content, filename) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

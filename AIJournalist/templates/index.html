@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Article Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #09026b 0%, #4875f0c4 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #3498db;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .output-section {
+            padding: 30px;
+            display: none;
+        }
+
+        .article-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .article-headline {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .article-subheading {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        .article-category {
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+
+        .article-content {
+            line-height: 1.6;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+
+        .article-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .article-summary h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .article-summary ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .article-summary li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .article-summary li:last-child {
+            border-bottom: none;
+        }
+
+        .article-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .keyword-tag {
+            background: #ecf0f1;
+            color: #2c3e50;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #219a52;
+        }
+
+        .download-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .download-btn:hover {
+            background: #c0392b;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .success-message {
+            background: #27ae60;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .input-section,
+            .output-section {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI News Article Generator</h1>
+            <p>Generate professional news articles with AI-powered journalism</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="topic">Enter a topic or headline:</label>
+                <input type="text" id="topic" placeholder="e.g., Latest developments in artificial intelligence">
+            </div>
+            <button class="generate-btn" onclick="generateArticle()">Generate Article</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Generating your article...</p>
+        </div>
+
+        <div class="error-message" id="error-message"></div>
+        <div class="success-message" id="success-message"></div>
+
+        <div class="output-section" id="output-section">
+            <div class="article-card">
+                <div class="article-header">
+                    <h2 class="article-headline" id="headline"></h2>
+                    <p class="article-subheading" id="subheading"></p>
+                </div>
+                
+                <div class="article-meta">
+                    <span class="article-category" id="category"></span>
+                    <span id="word-count"></span>
+                </div>
+
+                <div class="article-content" id="article-content"></div>
+
+                <div class="article-summary">
+                    <h3>Key Points Summary</h3>
+                    <ul id="summary-list"></ul>
+                </div>
+
+                <div class="article-keywords" id="keywords"></div>
+
+                <div class="action-buttons">
+                    <button class="action-btn copy-btn" onclick="copyToClipboard()">
+                        📋 Copy Article
+                    </button>
+                    <button class="action-btn download-btn" onclick="downloadArticle()">
+                        📥 Download as TXT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentArticle = null;
+
+        function showMessage(message, type = 'error') {
+            const messageElement = document.getElementById(type === 'error' ? 'error-message' : 'success-message');
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.querySelector('.generate-btn').disabled = show;
+        }
+
+        function showOutput(show) {
+            document.getElementById('output-section').style.display = show ? 'block' : 'none';
+        }
+
+        async function generateArticle() {
+            const topic = document.getElementById('topic').value.trim();
+            
+            if (!topic) {
+                showMessage('Please enter a topic or headline');
+                return;
+            }
+
+            showLoading(true);
+            showOutput(false);
+
+            try {
+                const response = await fetch('/generate-article', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ topic: topic })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to generate article');
+                }
+
+                const articleData = await response.json();
+                currentArticle = articleData;
+                displayArticle(articleData);
+                showOutput(true);
+                
+            } catch (error) {
+                console.error('Error generating article:', error);
+                showMessage(error.message || 'An error occurred while generating the article');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayArticle(data) {
+            document.getElementById('headline').textContent = data.headline;
+            document.getElementById('subheading').textContent = data.subheading;
+            document.getElementById('category').textContent = data.category;
+            document.getElementById('article-content').textContent = data.article;
+            
+            // Display word count
+            const wordCount = data.article.split(/\s+/).length;
+            document.getElementById('word-count').textContent = `${wordCount} words`;
+
+            // Display summary
+            const summaryList = document.getElementById('summary-list');
+            summaryList.innerHTML = '';
+            data.summary.forEach(point => {
+                const li = document.createElement('li');
+                li.textContent = point;
+                summaryList.appendChild(li);
+            });
+
+            // Display keywords
+            const keywordsContainer = document.getElementById('keywords');
+            keywordsContainer.innerHTML = '';
+            data.keywords.forEach(keyword => {
+                const span = document.createElement('span');
+                span.className = 'keyword-tag';
+                span.textContent = keyword;
+                keywordsContainer.appendChild(span);
+            });
+        }
+
+        function copyToClipboard() {
+            if (!currentArticle) return;
+
+            const articleText = formatArticleForExport(currentArticle);
+            
+            navigator.clipboard.writeText(articleText).then(() => {
+                showMessage('Article copied to clipboard!', 'success');
+            }).catch(err => {
+                console.error('Failed to copy to clipboard:', err);
+                showMessage('Failed to copy to clipboard');
+            });
+        }
+
+        function downloadArticle() {
+            if (!currentArticle) return;
+
+            const articleText = formatArticleForExport(currentArticle);
+            const blob = new Blob([articleText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentArticle.headline.replace(/[^a-zA-Z0-9]/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function formatArticleForExport(data) {
+            return `${data.headline}
+
+${data.subheading}
+
+Category: ${data.category}
+Keywords: ${data.keywords.join(', ')}
+
+${data.article}
+
+KEY POINTS SUMMARY:
+${data.summary.map(point => `• ${point}`).join('\n')}
+
+Generated by AI News Article Generator`;
+        }
+
+        // Allow Enter key to generate article
+        document.getElementById('topic').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateArticle();
+            }
+        });
+    </script>
+</body>
+</html>

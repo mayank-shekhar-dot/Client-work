@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AICompanion - Personal AI Assistant</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --animation-duration: 0.3s;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            border: none;
+            transition: all var(--animation-duration) ease;
+        }
+        
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 1rem;
+            background-color: var(--bs-body-bg);
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            animation: fadeIn var(--animation-duration) ease-in;
+        }
+        
+        .message.user {
+            background-color: var(--bs-primary);
+            color: white;
+            margin-left: 2rem;
+        }
+        
+        .message.ai {
+            background-color: var(--bs-secondary);
+            color: white;
+            margin-right: 2rem;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--bs-info);
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--bs-secondary);
+            border-radius: 50%;
+            border-top-color: var(--bs-info);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feature-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .feature-btn {
+            font-size: 0.875rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        .history-item {
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all var(--animation-duration) ease;
+        }
+        
+        .history-item:hover {
+            background-color: var(--bs-secondary);
+        }
+        
+        .notes-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .note-item {
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        .note-delete {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            color: var(--bs-danger);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <button class="theme-toggle btn btn-outline-secondary" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center mb-4">
+                    <h1 class="display-4">
+                        <i class="fas fa-robot text-primary"></i>
+                        AICompanion
+                    </h1>
+                    <p class="lead">Your Personal AI Assistant</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Task Type Selection -->
+                <div class="mb-3">
+                    <label for="taskType" class="form-label">Task Type:</label>
+                    <select class="form-select" id="taskType">
+                        <option value="chat">Chat</option>
+                        <option value="text">Text Processing</option>
+                        <option value="code">Code Generation</option>
+                    </select>
+                </div>
+                
+                <!-- Feature Buttons -->
+                <div class="feature-buttons">
+                    <button class="btn btn-outline-primary feature-btn" data-feature="chat">
+                        <i class="fas fa-comments"></i> Chat
+                    </button>
+                    <button class="btn btn-outline-success feature-btn" data-feature="notes">
+                        <i class="fas fa-sticky-note"></i> Notes
+                    </button>
+                    <button class="btn btn-outline-info feature-btn" data-feature="planner">
+                        <i class="fas fa-calendar"></i> Planner
+                    </button>
+                    <button class="btn btn-outline-warning feature-btn" data-feature="todo">
+                        <i class="fas fa-tasks"></i> To-Do
+                    </button>
+                    <button class="btn btn-outline-secondary feature-btn" data-feature="rewrite">
+                        <i class="fas fa-edit"></i> Rewrite
+                    </button>
+                    <button class="btn btn-outline-danger feature-btn" data-feature="summarize">
+                        <i class="fas fa-compress"></i> Summarize
+                    </button>
+                </div>
+                
+                <!-- Input Area -->
+                <div class="mb-3">
+                    <textarea class="form-control" id="promptInput" rows="4" 
+                              placeholder="Enter your prompt here..."></textarea>
+                </div>
+                
+                <div class="text-center mb-4">
+                    <button class="btn btn-primary" id="generateBtn">
+                        <i class="fas fa-magic"></i> SEND.....
+                    </button>
+                </div>
+                
+                <!-- Loading Animation -->
+                <div class="loading" id="loadingDiv">
+                    <div class="spinner"></div>
+                    <p class="mt-2">AI is thinking...</p>
+                </div>
+                
+                <!-- Chat Container -->
+                <div class="chat-container" id="chatContainer">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-robot fa-3x mb-2"></i>
+                        <p>Start a conversation with your AI assistant!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    
+           
+    <script>
+        class AICompanion {
+            constructor() {
+                this.currentFeature = 'chat';
+                this.history = JSON.parse(localStorage.getItem('aicompanion_history') || '[]');
+                this.notes = JSON.parse(localStorage.getItem('aicompanion_notes') || '[]');
+                this.theme = localStorage.getItem('aicompanion_theme') || 'dark';
+                
+                this.initializeEventListeners();
+                this.loadTheme();
+                this.renderNotes();
+                this.renderHistory();
+            }
+            
+            initializeEventListeners() {
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+                
+                // Feature buttons
+                document.querySelectorAll('.feature-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.selectFeature(e.target.closest('.feature-btn').dataset.feature);
+                    });
+                });
+                
+                // Generate button
+                document.getElementById('generateBtn').addEventListener('click', () => {
+                    this.generateResponse();
+                });
+                
+                // Enter key in textarea
+                document.getElementById('promptInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        this.generateResponse();
+                    }
+                });
+            }
+            
+            toggleTheme() {
+                this.theme = this.theme === 'dark' ? 'light' : 'dark';
+                this.loadTheme();
+                localStorage.setItem('aicompanion_theme', this.theme);
+            }
+            
+            loadTheme() {
+                const body = document.body;
+                const icon = document.querySelector('#themeToggle i');
+                
+                if (this.theme === 'light') {
+                    body.setAttribute('data-bs-theme', 'light');
+                    icon.className = 'fas fa-sun';
+                } else {
+                    body.setAttribute('data-bs-theme', 'dark');
+                    icon.className = 'fas fa-moon';
+                }
+            }
+            
+            selectFeature(feature) {
+                this.currentFeature = feature;
+                
+                // Update button states
+                document.querySelectorAll('.feature-btn').forEach(btn => {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-outline-primary');
+                });
+                
+                document.querySelector(`[data-feature="${feature}"]`).classList.remove('btn-outline-primary');
+                document.querySelector(`[data-feature="${feature}"]`).classList.add('btn-primary');
+                
+                // Update placeholder text
+                const placeholders = {
+                    chat: 'Ask me anything...',
+                    notes: 'Enter your note or thoughts...',
+                    planner: 'What would you like to plan for today?',
+                    todo: 'What tasks do you need to organize?',
+                    rewrite: 'Enter text to rewrite or improve...',
+                    summarize: 'Enter text to summarize...'
+                };
+                
+                document.getElementById('promptInput').placeholder = placeholders[feature];
+            }
+            
+            async generateResponse() {
+                const promptInput = document.getElementById('promptInput');
+                const prompt = promptInput.value.trim();
+                
+                if (!prompt) {
+                    alert('Please enter a prompt');
+                    return;
+                }
+                
+                const generateBtn = document.getElementById('generateBtn');
+                const loadingDiv = document.getElementById('loadingDiv');
+                const chatContainer = document.getElementById('chatContainer');
+                
+                // Show loading
+                generateBtn.disabled = true;
+                loadingDiv.classList.add('active');
+                
+                // Add user message
+                this.addMessage('user', prompt);
+                
+                try {
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            prompt: prompt,
+                            task_type: document.getElementById('taskType').value,
+                            feature: this.currentFeature
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    
+                    // Add AI response
+                    this.addMessage('ai', data.response);
+                    
+                    // Save to history
+                    this.addToHistory(prompt, data.response, this.currentFeature);
+                    
+                    // Auto-save as note if notes feature is selected
+                    if (this.currentFeature === 'notes') {
+                        this.saveNote(data.response);
+                    }
+                    
+                    // Clear input
+                    promptInput.value = '';
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    this.addMessage('ai', `Error: ${error.message}`);
+                } finally {
+                    // Hide loading
+                    generateBtn.disabled = false;
+                    loadingDiv.classList.remove('active');
+                }
+            }
+            
+            addMessage(sender, content) {
+                const chatContainer = document.getElementById('chatContainer');
+                
+                // Remove welcome message if present
+                const welcomeMsg = chatContainer.querySelector('.text-center.text-muted');
+                if (welcomeMsg) {
+                    welcomeMsg.remove();
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                messageDiv.innerHTML = `
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-${sender === 'user' ? 'user' : 'robot'} me-2"></i>
+                        <div class="flex-grow-1">
+                            <small class="text-muted">${sender === 'user' ? 'You' : 'AI'}</small>
+                            <div class="mt-1">${this.formatContent(content)}</div>
+                        </div>
+                        ${sender === 'ai' ? `<button class="btn btn-sm btn-outline-light ms-2" onclick="app.saveNote('${content.replace(/'/g, "\\'")}')">
+                            <i class="fas fa-save"></i>
+                        </button>` : ''}
+                    </div>
+                `;
+                
+                chatContainer.appendChild(messageDiv);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+            
+            formatContent(content) {
+                // Basic formatting for better readability
+                return content
+                    .replace(/\n/g, '<br>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+            }
+            
+            saveNote(content) {
+                const note = {
+                    id: Date.now(),
+                    content: content,
+                    timestamp: new Date().toISOString(),
+                    feature: this.currentFeature
+                };
+                
+                this.notes.unshift(note);
+                localStorage.setItem('aicompanion_notes', JSON.stringify(this.notes));
+                this.renderNotes();
+            }
+            
+            deleteNote(id) {
+                this.notes = this.notes.filter(note => note.id !== id);
+                localStorage.setItem('aicompanion_notes', JSON.stringify(this.notes));
+                this.renderNotes();
+            }
+            
+            addToHistory(prompt, response, feature) {
+                const historyItem = {
+                    id: Date.now(),
+                    prompt: prompt,
+                    response: response,
+                    feature: feature,
+                    timestamp: new Date().toISOString()
+                };
+                
+                this.history.unshift(historyItem);
+                
+                // Keep only last 50 items
+                if (this.history.length > 1) {
+                    this.history = this.history.slice(0, 1);
+                }
+                
+                localStorage.setItem('aicompanion_history', JSON.stringify(this.history));
+                this.renderHistory();
+            }
+            
+            renderNotes() {
+                const notesList = document.getElementById('notesList');
+                
+                if (this.notes.length === 0) {
+                    notesList.innerHTML = '<p class="text-muted text-center">No notes saved yet.</p>';
+                    return;
+                }
+                
+                notesList.innerHTML = this.notes.map(note => `
+                    <div class="note-item">
+                        <div class="note-delete" onclick="app.deleteNote(${note.id})">
+                            <i class="fas fa-trash"></i>
+                        </div>
+                        <small class="text-muted">${new Date(note.timestamp).toLocaleDateString()}</small>
+                        <div class="mt-1">${this.formatContent(note.content.substring(0, 100))}${note.content.length > 100 ? '...' : ''}</div>
+                    </div>
+                `).join('');
+            }
+            
+            renderHistory() {
+                const historyList = document.getElementById('historyList');
+                
+                if (this.history.length === 0) {
+                    historyList.innerHTML = '<p class="text-muted text-center">No history yet.</p>';
+                    return;
+                }
+                
+                historyList.innerHTML = this.history.map(item => `
+                    <div class="history-item" onclick="app.loadFromHistory('${item.prompt.replace(/'/g, "\\'")}', '${item.feature}')">
+                        <small class="text-muted">${new Date(item.timestamp).toLocaleDateString()} - ${item.feature}</small>
+                        <div class="mt-1"><strong>Q:</strong> ${item.prompt.substring(0, 50)}${item.prompt.length > 50 ? '...' : ''}</div>
+                    </div>
+                `).join('');
+            }
+            
+            loadFromHistory(prompt, feature) {
+                document.getElementById('promptInput').value = prompt;
+                this.selectFeature(feature);
+            }
+        }
+        
+        // Initialize the app
+        const app = new AICompanion();
+    </script>
+</body>
+</html>

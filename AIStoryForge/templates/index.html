@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIStoryForge - Multi-Language AI Storytelling</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .screen.exit-left {
+            transform: translateX(-100%);
+        }
+        
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #007bff, #6610f2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--bs-secondary);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--bs-secondary);
+            border-top: 5px solid var(--bs-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .prompt-container {
+            max-width: 800px;
+            width: 100%;
+            padding: 2rem;
+        }
+        
+        .story-container {
+            max-width: 1000px;
+            width: 100%;
+            padding: 2rem;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .story-text {
+            background: var(--bs-dark);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .error-message {
+            background: var(--bs-danger);
+            color: white;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .language-select {
+            margin-bottom: 1rem;
+        }
+        
+        .btn-action {
+            margin: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .prompt-container,
+            .story-container {
+                padding: 1rem;
+            }
+            
+            .story-text {
+                padding: 1rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="btn btn-outline-secondary btn-sm" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+    </div>
+
+    <!-- Intro Screen -->
+    <div class="screen active" id="intro-screen">
+        <div class="text-center">
+            <div class="logo">
+                <i class="fas fa-book-open"></i> AIStoryForge
+            </div>
+            <div class="subtitle">
+                Multi-Language AI Storytelling Platform
+            </div>
+            <div class="loading-spinner"></div>
+            <p class="text-muted">Initializing AI Story Generator...</p>
+        </div>
+    </div>
+
+    <!-- Prompt Input Screen -->
+    <div class="screen" id="prompt-screen">
+        <div class="container">
+            <div class="prompt-container">
+                <div class="text-center mb-4">
+                    <h2 class="text-primary">
+                        <i class="fas fa-magic"></i> Create Your Story
+                    </h2>
+                    <p class="text-muted">Enter your story idea and select your preferred language</p>
+                </div>
+                
+                <div class="error-message" id="error-message"></div>
+                
+                <div class="language-select">
+                    <label for="language" class="form-label">Choose Language:</label>
+                    <select class="form-select" id="language">
+                        <option value="English">English</option>
+                        <option value="Hindi">Hindi (हिंदी)</option>
+                        <option value="Spanish">Spanish (Español)</option>
+                        <option value="French">French (Français)</option>
+                        <option value="German">German (Deutsch)</option>
+                        <option value="Italian">Italian (Italiano)</option>
+                        <option value="Portuguese">Portuguese (Português)</option>
+                        <option value="Japanese">Japanese (日本語)</option>
+                        <option value="Chinese">Chinese (中文)</option>
+                        <option value="Korean">Korean (한국어)</option>
+                        <option value="Arabic">Arabic (العربية)</option>
+                        <option value="Russian">Russian (Русский)</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="prompt" class="form-label">Story Idea:</label>
+                    <textarea class="form-control" id="prompt" rows="5" 
+                              placeholder="Enter your story idea here... (e.g., A magical forest where animals can talk, A detective solving a mysterious case in the future, etc.)"></textarea>
+                </div>
+                
+                <div class="text-center">
+                    <button class="btn btn-primary btn-lg" onclick="generateStory()">
+                        <i class="fas fa-sparkles"></i> Generate Story
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Output Screen -->
+    <div class="screen" id="story-screen">
+        <div class="container">
+            <div class="story-container">
+                <div class="text-center mb-4">
+                    <h2 class="text-success">
+                        <i class="fas fa-book"></i> Your AI-Generated Story
+                    </h2>
+                </div>
+                
+                <div class="story-text" id="story-text"></div>
+                
+                <div class="text-center">
+                    <button class="btn btn-outline-primary btn-action" onclick="copyToClipboard()">
+                        <i class="fas fa-copy"></i> Copy Story
+                    </button>
+                    <button class="btn btn-outline-success btn-action" onclick="downloadStory()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-outline-warning btn-action" onclick="regenerateStory()">
+                        <i class="fas fa-refresh"></i> Regenerate
+                    </button>
+                    <button class="btn btn-secondary btn-action" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i> New Story
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="screen" id="loading-screen">
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <h3 class="text-primary">Generating Your Story...</h3>
+            <p class="text-muted">Our AI is crafting your unique story. Please wait...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStoryPrompt = '';
+        let currentLanguage = '';
+        let generatedStory = '';
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                showScreen('prompt-screen');
+            }, 2000);
+        });
+        
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active', 'exit-left');
+            });
+            
+            setTimeout(() => {
+                document.getElementById(screenId).classList.add('active');
+            }, 100);
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        async function generateStory() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const language = document.getElementById('language').value;
+            
+            if (!prompt) {
+                showError('Please enter a story idea.');
+                return;
+            }
+            
+            currentStoryPrompt = prompt;
+            currentLanguage = language;
+            
+            showScreen('loading-screen');
+            
+            try {
+                const response = await fetch('/generate_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        language: language
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    generatedStory = data.story;
+                    document.getElementById('story-text').textContent = generatedStory;
+                    showScreen('story-screen');
+                } else {
+                    showScreen('prompt-screen');
+                    showError(data.error || 'Failed to generate story. Please try again.');
+                }
+            } catch (error) {
+                showScreen('prompt-screen');
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            }
+        }
+        
+        async function regenerateStory() {
+            if (!currentStoryPrompt) return;
+            
+            showScreen('loading-screen');
+            
+            try {
+                const response = await fetch('/generate_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: currentStoryPrompt,
+                        language: currentLanguage
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    generatedStory = data.story;
+                    document.getElementById('story-text').textContent = generatedStory;
+                    showScreen('story-screen');
+                } else {
+                    showScreen('story-screen');
+                    showError(data.error || 'Failed to regenerate story. Please try again.');
+                }
+            } catch (error) {
+                showScreen('story-screen');
+                showError('Network error. Please check your connection and try again.');
+                console.error('Error:', error);
+            }
+        }
+        
+        function copyToClipboard() {
+            navigator.clipboard.writeText(generatedStory).then(() => {
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                button.classList.add('btn-success');
+                button.classList.remove('btn-outline-primary');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-outline-primary');
+                }, 2000);
+            }).catch(err => {
+                showError('Failed to copy to clipboard');
+            });
+        }
+        
+        function downloadStory() {
+            const blob = new Blob([generatedStory], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AIStoryForge_Story_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check"></i> Downloaded!';
+            button.classList.add('btn-success');
+            button.classList.remove('btn-outline-success');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('btn-success');
+                button.classList.add('btn-outline-success');
+            }, 2000);
+        }
+        
+        function goBack() {
+            document.getElementById('prompt').value = '';
+            document.getElementById('language').value = 'English';
+            showScreen('prompt-screen');
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            const icon = document.getElementById('theme-icon');
+            
+            html.setAttribute('data-bs-theme', newTheme);
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                const currentScreen = document.querySelector('.screen.active');
+                if (currentScreen.id === 'prompt-screen') {
+                    generateStory();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

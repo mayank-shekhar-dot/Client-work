@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Builder Zone - Create, Test & Deploy AI Tools</title>
+    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, var(--bs-primary) 0%, var(--bs-info) 100%);
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            background: var(--bs-dark);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .tool-section {
+            display: none;
+        }
+        .tool-section.active {
+            display: block;
+        }
+        .parameter-slider {
+            margin-bottom: 1rem;
+        }
+        .loading {
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+        .result-area {
+            background: var(--bs-dark);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .model-comparison {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .bot-config {
+            background: var(--bs-dark);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 0.375rem;
+            padding: 1rem;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .navigation-pills {
+            position: sticky;
+            top: 0;
+            background: var(--bs-body-bg);
+            z-index: 100;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--bs-border-color);
+        }
+        .icon-large {
+            width: 3rem;
+            height: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section text-center text-white">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">
+                <i data-feather="cpu" class="icon-large me-3"></i>
+                AI Builder Zone
+            </h1>
+            <p class="lead mb-4">Create, test, and deploy AI-powered tools and chatbots with Together AI</p>
+            <p class="mb-0">Build intelligent solutions without coding expertise</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation-pills">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-center" id="mainNav">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#prompt-builder" data-section="prompt-builder">
+                        <i data-feather="edit-3" class="me-2"></i>Prompt Builder
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#bot-creator" data-section="bot-creator">
+                        <i data-feather="message-circle" class="me-2"></i>Bot Creator
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#tool-templates" data-section="tool-templates">
+                        <i data-feather="tool" class="me-2"></i>Templates
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#model-tester" data-section="model-tester">
+                        <i data-feather="zap" class="me-2"></i>Model Tester
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Prompt Builder Section -->
+        <div id="prompt-builder" class="tool-section active">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title mb-0">
+                                <i data-feather="edit-3" class="me-2"></i>Prompt Builder
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="promptForm">
+                                <div class="mb-3">
+                                    <label for="promptText" class="form-label">Your Prompt</label>
+                                    <textarea class="form-control" id="promptText" rows="6" 
+                                              placeholder="Enter your AI prompt here..."></textarea>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="modelSelect" class="form-label">AI Model</label>
+                                        <select class="form-select" id="modelSelect">
+                                            <option value="">Loading models...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="maxTokens" class="form-label">Max Tokens</label>
+                                        <input type="number" class="form-control" id="maxTokens" 
+                                               value="1024" min="1" max="4096">
+                                    </div>
+                                </div>
+                                <div class="parameter-slider">
+                                    <label for="temperature" class="form-label">Temperature: <span id="tempValue">0.7</span></label>
+                                    <input type="range" class="form-range" id="temperature" 
+                                           min="0" max="1" step="0.1" value="0.7">
+                                </div>
+                                <div class="parameter-slider">
+                                    <label for="topP" class="form-label">Top P: <span id="topPValue">0.9</span></label>
+                                    <input type="range" class="form-range" id="topP" 
+                                           min="0" max="1" step="0.1" value="0.9">
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-feather="play" class="me-2"></i>Generate
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Tips</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i data-feather="check-circle" class="me-2 text-success"></i>Be specific in your instructions</li>
+                                <li class="mb-2"><i data-feather="check-circle" class="me-2 text-success"></i>Use examples when possible</li>
+                                <li class="mb-2"><i data-feather="check-circle" class="me-2 text-success"></i>Higher temperature = more creative</li>
+                                <li class="mb-2"><i data-feather="check-circle" class="me-2 text-success"></i>Lower temperature = more focused</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading text-center py-4" id="promptLoading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Generating...</span>
+                </div>
+                <p class="mt-2">Generating response...</p>
+            </div>
+            
+            <div class="result-area" id="promptResult" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Generated Response</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="copyToClipboard('promptResult')">
+                            <i data-feather="copy" class="me-1"></i>Copy
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="exportContent('promptResult', 'prompt')">
+                            <i data-feather="download" class="me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <pre id="promptOutput" class="mb-0"></pre>
+            </div>
+        </div>
+
+        <!-- Bot Creator Section -->
+        <div id="bot-creator" class="tool-section">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i data-feather="message-circle" class="me-2"></i>Bot Creator
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form id="botForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="botName" class="form-label">Bot Name</label>
+                                    <input type="text" class="form-control" id="botName" 
+                                           placeholder="My Assistant Bot">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="botPersona" class="form-label">Persona</label>
+                                    <select class="form-select" id="botPersona">
+                                        <option value="">Loading personas...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="botPurpose" class="form-label">Bot Purpose</label>
+                            <textarea class="form-control" id="botPurpose" rows="3" 
+                                      placeholder="Describe what your bot should do..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="botModel" class="form-label">AI Model</label>
+                            <select class="form-select" id="botModel">
+                                <option value="">Loading models...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="cpu" class="me-2"></i>Create Bot
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="loading text-center py-4" id="botLoading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Creating bot...</span>
+                </div>
+                <p class="mt-2">Creating your bot...</p>
+            </div>
+            
+            <div class="result-area" id="botResult" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Bot Configuration</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="copyToClipboard('botConfig')">
+                            <i data-feather="copy" class="me-1"></i>Copy
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="exportContent('botConfig', 'bot')">
+                            <i data-feather="download" class="me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <div class="bot-config" id="botConfig"></div>
+            </div>
+        </div>
+
+        <!-- Tool Templates Section -->
+        <div id="tool-templates" class="tool-section">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i data-feather="tool" class="me-2"></i>Tool Templates
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="templateGrid">
+                        <!-- Templates will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Template Usage Modal -->
+            <div class="modal fade" id="templateModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="templateModalTitle">Use Template</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="templateForm">
+                                <div id="templateFields">
+                                    <!-- Dynamic fields will be populated here -->
+                                </div>
+                                <div class="mb-3">
+                                    <label for="templateModel" class="form-label">AI Model</label>
+                                    <select class="form-select" id="templateModel">
+                                        <option value="">Loading models...</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="useTemplate()">
+                                <i data-feather="play" class="me-2"></i>Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="loading text-center py-4" id="templateLoading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Generating...</span>
+                </div>
+                <p class="mt-2">Generating content...</p>
+            </div>
+            
+            <div class="result-area" id="templateResult" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Generated Content</h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary me-2" onclick="copyToClipboard('templateOutput')">
+                            <i data-feather="copy" class="me-1"></i>Copy
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="exportContent('templateOutput', 'template')">
+                            <i data-feather="download" class="me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <pre id="templateOutput" class="mb-0"></pre>
+            </div>
+        </div>
+
+        <!-- Model Tester Section -->
+        <div id="model-tester" class="tool-section">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i data-feather="zap" class="me-2"></i>Model Tester
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form id="testerForm">
+                        <div class="mb-3">
+                            <label for="testPrompt" class="form-label">Test Prompt</label>
+                            <textarea class="form-control" id="testPrompt" rows="4" 
+                                      placeholder="Enter a prompt to test across multiple models..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Select Models to Test</label>
+                            <div id="modelCheckboxes" class="row">
+                                <!-- Model checkboxes will be populated here -->
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="parameter-slider">
+                                    <label for="testTemp" class="form-label">Temperature: <span id="testTempValue">0.7</span></label>
+                                    <input type="range" class="form-range" id="testTemp" 
+                                           min="0" max="1" step="0.1" value="0.7">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="testTokens" class="form-label">Max Tokens</label>
+                                <input type="number" class="form-control" id="testTokens" 
+                                       value="512" min="1" max="2048">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="zap" class="me-2"></i>Test Models
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="loading text-center py-4" id="testerLoading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Testing models...</span>
+                </div>
+                <p class="mt-2">Testing across selected models...</p>
+            </div>
+            
+            <div class="result-area" id="testerResult" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Model Comparison Results</h5>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="exportContent('testerResults', 'comparison')">
+                        <i data-feather="download" class="me-1"></i>Export All
+                    </button>
+                </div>
+                <div class="model-comparison" id="testerResults">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let availableModels = [];
+        let availableTemplates = {};
+        let availablePersonas = {};
+        let currentTemplateId = null;
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            feather.replace();
+            initializeNavigation();
+            loadModels();
+            loadTemplates();
+            loadPersonas();
+            initializeSliders();
+            initializeForms();
+        });
+        
+        // Navigation handling
+        function initializeNavigation() {
+            const navLinks = document.querySelectorAll('#mainNav .nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetSection = this.getAttribute('data-section');
+                    switchSection(targetSection);
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        function switchSection(sectionId) {
+            const sections = document.querySelectorAll('.tool-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+        
+        // Load available models
+        async function loadModels() {
+            try {
+                const response = await fetch('/api/models');
+                const data = await response.json();
+                availableModels = data.models;
+                
+                const selects = ['modelSelect', 'botModel', 'templateModel'];
+                selects.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    if (select) {
+                        select.innerHTML = '';
+                        availableModels.forEach(model => {
+                            const option = document.createElement('option');
+                            option.value = model;
+                            option.textContent = model;
+                            select.appendChild(option);
+                        });
+                    }
+                });
+                
+                // Populate model checkboxes for tester
+                const checkboxContainer = document.getElementById('modelCheckboxes');
+                if (checkboxContainer) {
+                    checkboxContainer.innerHTML = '';
+                    availableModels.forEach(model => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-6 mb-2';
+                        col.innerHTML = `
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="model-${model}" value="${model}">
+                                <label class="form-check-label" for="model-${model}">
+                                    ${model}
+                                </label>
+                            </div>
+                        `;
+                        checkboxContainer.appendChild(col);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading models:', error);
+            }
+        }
+        
+        // Load available templates
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/templates');
+                const data = await response.json();
+                availableTemplates = data.templates;
+                
+                const templateGrid = document.getElementById('templateGrid');
+                if (templateGrid) {
+                    templateGrid.innerHTML = '';
+                    Object.keys(availableTemplates).forEach(templateId => {
+                        const template = availableTemplates[templateId];
+                        const col = document.createElement('div');
+                        col.className = 'col-md-6 col-lg-4 mb-3';
+                        col.innerHTML = `
+                            <div class="card feature-card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">${template.name}</h5>
+                                    <p class="card-text">${template.description}</p>
+                                    <button class="btn btn-primary btn-sm" onclick="openTemplateModal('${templateId}')">
+                                        <i data-feather="play" class="me-2"></i>Use Template
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        templateGrid.appendChild(col);
+                    });
+                    feather.replace();
+                }
+            } catch (error) {
+                console.error('Error loading templates:', error);
+            }
+        }
+        
+        // Load available personas
+        async function loadPersonas() {
+            try {
+                const response = await fetch('/api/personas');
+                const data = await response.json();
+                availablePersonas = data.personas;
+                
+                const personaSelect = document.getElementById('botPersona');
+                if (personaSelect) {
+                    personaSelect.innerHTML = '';
+                    Object.keys(availablePersonas).forEach(personaId => {
+                        const option = document.createElement('option');
+                        option.value = personaId;
+                        option.textContent = personaId.charAt(0).toUpperCase() + personaId.slice(1);
+                        personaSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading personas:', error);
+            }
+        }
+        
+        // Initialize sliders
+        function initializeSliders() {
+            const temperatureSlider = document.getElementById('temperature');
+            const tempValue = document.getElementById('tempValue');
+            const topPSlider = document.getElementById('topP');
+            const topPValue = document.getElementById('topPValue');
+            const testTempSlider = document.getElementById('testTemp');
+            const testTempValue = document.getElementById('testTempValue');
+            
+            if (temperatureSlider) {
+                temperatureSlider.addEventListener('input', function() {
+                    tempValue.textContent = this.value;
+                });
+            }
+            
+            if (topPSlider) {
+                topPSlider.addEventListener('input', function() {
+                    topPValue.textContent = this.value;
+                });
+            }
+            
+            if (testTempSlider) {
+                testTempSlider.addEventListener('input', function() {
+                    testTempValue.textContent = this.value;
+                });
+            }
+        }
+        
+        // Initialize forms
+        function initializeForms() {
+            const promptForm = document.getElementById('promptForm');
+            const botForm = document.getElementById('botForm');
+            const testerForm = document.getElementById('testerForm');
+            
+            if (promptForm) {
+                promptForm.addEventListener('submit', handlePromptSubmit);
+            }
+            
+            if (botForm) {
+                botForm.addEventListener('submit', handleBotSubmit);
+            }
+            
+            if (testerForm) {
+                testerForm.addEventListener('submit', handleTesterSubmit);
+            }
+        }
+        
+        // Handle prompt form submission
+        async function handlePromptSubmit(e) {
+            e.preventDefault();
+            
+            const prompt = document.getElementById('promptText').value;
+            const model = document.getElementById('modelSelect').value;
+            const maxTokens = document.getElementById('maxTokens').value;
+            const temperature = document.getElementById('temperature').value;
+            const topP = document.getElementById('topP').value;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a prompt');
+                return;
+            }
+            
+            showLoading('promptLoading');
+            hideElement('promptResult');
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        model: model,
+                        max_tokens: parseInt(maxTokens),
+                        temperature: parseFloat(temperature),
+                        top_p: parseFloat(topP)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('promptOutput').textContent = data.generated_text;
+                    showElement('promptResult');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to generate response');
+            } finally {
+                hideLoading('promptLoading');
+            }
+        }
+        
+        // Handle bot form submission
+        async function handleBotSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('botName').value;
+            const purpose = document.getElementById('botPurpose').value;
+            const persona = document.getElementById('botPersona').value;
+            const model = document.getElementById('botModel').value;
+            
+            if (!purpose.trim()) {
+                alert('Please describe the bot purpose');
+                return;
+            }
+            
+            showLoading('botLoading');
+            hideElement('botResult');
+            
+            try {
+                const response = await fetch('/api/create-bot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name || 'My Bot',
+                        purpose: purpose,
+                        persona: persona,
+                        model: model
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('botConfig').textContent = data.bot_config;
+                    showElement('botResult');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to create bot');
+            } finally {
+                hideLoading('botLoading');
+            }
+        }
+        
+        // Handle tester form submission
+        async function handleTesterSubmit(e) {
+            e.preventDefault();
+            
+            const prompt = document.getElementById('testPrompt').value;
+            const temperature = document.getElementById('testTemp').value;
+            const maxTokens = document.getElementById('testTokens').value;
+            
+            const selectedModels = [];
+            const checkboxes = document.querySelectorAll('#modelCheckboxes input[type="checkbox"]:checked');
+            checkboxes.forEach(checkbox => {
+                selectedModels.push(checkbox.value);
+            });
+            
+            if (!prompt.trim()) {
+                alert('Please enter a test prompt');
+                return;
+            }
+            
+            if (selectedModels.length === 0) {
+                alert('Please select at least one model');
+                return;
+            }
+            
+            showLoading('testerLoading');
+            hideElement('testerResult');
+            
+            try {
+                const response = await fetch('/api/test-prompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        models: selectedModels,
+                        temperature: parseFloat(temperature),
+                        max_tokens: parseInt(maxTokens)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayTestResults(data.results);
+                    showElement('testerResult');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to test models');
+            } finally {
+                hideLoading('testerLoading');
+            }
+        }
+        
+        // Display test results
+        function displayTestResults(results) {
+            const resultsContainer = document.getElementById('testerResults');
+            resultsContainer.innerHTML = '';
+            
+            results.forEach(result => {
+                const resultCard = document.createElement('div');
+                resultCard.className = 'card mb-3';
+                
+                if (result.success) {
+                    resultCard.innerHTML = `
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i data-feather="check-circle" class="me-2 text-success"></i>
+                                ${result.model}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <pre class="mb-0">${result.response}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultCard.innerHTML = `
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i data-feather="x-circle" class="me-2 text-danger"></i>
+                                ${result.model}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-danger mb-0">
+                                Error: ${result.error}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                resultsContainer.appendChild(resultCard);
+            });
+            
+            feather.replace();
+        }
+        
+        // Open template modal
+        function openTemplateModal(templateId) {
+            currentTemplateId = templateId;
+            const template = availableTemplates[templateId];
+            
+            document.getElementById('templateModalTitle').textContent = template.name;
+            
+            const fieldsContainer = document.getElementById('templateFields');
+            fieldsContainer.innerHTML = '';
+            
+            template.fields.forEach(field => {
+                const fieldDiv = document.createElement('div');
+                fieldDiv.className = 'mb-3';
+                
+                const label = field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                
+                fieldDiv.innerHTML = `
+                    <label for="field-${field}" class="form-label">${label}</label>
+                    <input type="text" class="form-control" id="field-${field}" 
+                           placeholder="Enter ${label.toLowerCase()}...">
+                `;
+                
+                fieldsContainer.appendChild(fieldDiv);
+            });
+            
+            const modal = new bootstrap.Modal(document.getElementById('templateModal'));
+            modal.show();
+        }
+        
+        // Use template
+        async function useTemplate() {
+            if (!currentTemplateId) return;
+            
+            const template = availableTemplates[currentTemplateId];
+            const fields = {};
+            
+            template.fields.forEach(field => {
+                const input = document.getElementById(`field-${field}`);
+                if (input) {
+                    fields[field] = input.value;
+                }
+            });
+            
+            const model = document.getElementById('templateModel').value;
+            
+            // Hide modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('templateModal'));
+            modal.hide();
+            
+            showLoading('templateLoading');
+            hideElement('templateResult');
+            
+            try {
+                const response = await fetch('/api/use-template', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        template_id: currentTemplateId,
+                        fields: fields,
+                        model: model
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('templateOutput').textContent = data.generated_text;
+                    showElement('templateResult');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to use template');
+            } finally {
+                hideLoading('templateLoading');
+            }
+        }
+        
+        // Utility functions
+        function showLoading(loadingId) {
+            const element = document.getElementById(loadingId);
+            if (element) element.style.display = 'block';
+        }
+        
+        function hideLoading(loadingId) {
+            const element = document.getElementById(loadingId);
+            if (element) element.style.display = 'none';
+        }
+        
+        function showElement(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) element.style.display = 'block';
+        }
+        
+        function hideElement(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) element.style.display = 'none';
+        }
+        
+        // Copy to clipboard
+        async function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const text = element.textContent;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                // Show success feedback
+                const button = event.target.closest('button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i data-feather="check" class="me-1"></i>Copied!';
+                feather.replace();
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    feather.replace();
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                alert('Failed to copy to clipboard');
+            }
+        }
+        
+        // Export content
+        async function exportContent(elementId, type) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            const content = element.textContent;
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const filename = `${type}-export-${timestamp}`;
+            
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        format: 'txt',
+                        filename: filename
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Create download link
+                    const blob = new Blob([data.content], { type: data.mime_type });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = data.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to export content');
+            }
+        }
+    </script>
+</body>
+</html>

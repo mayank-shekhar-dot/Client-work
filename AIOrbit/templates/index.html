@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIOrbit - Launch Your Thinking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #050708 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Intro Screen Styles */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #03e9b0c5 0%, #ec0202ab 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .intro-description {
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 3rem;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .enter-orbit-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .enter-orbit-btn:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Main Dashboard Styles */
+        .main-dashboard {
+            opacity: 0;
+            transition: opacity 0.8s ease-in;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .main-dashboard.visible {
+            opacity: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* Orbit Container */
+        .orbit-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            margin: 0 auto 2rem;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+        }
+
+        /* AI Tool Buttons in Orbit */
+        .ai-tool {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid transparent;
+        }
+
+        .ai-tool:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .ai-tool.active {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .ai-tool .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-tool .label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Position AI tools in orbit */
+        .ai-tool:nth-child(1) { /* WriterBot */
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ai-tool:nth-child(2) { /* ChatBot */
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%);
+        }
+
+        .ai-tool:nth-child(3) { /* AdvisorBot */
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ai-tool:nth-child(4) { /* TutorBot */
+            top: 50%;
+            left: 50px;
+            transform: translateY(-50%);
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 2rem;
+            display: none;
+        }
+
+        .chat-panel.active {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chat-header h2 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .chat-messages {
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border-left: 4px solid #d63031;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .orbit-container {
+                width: 400px;
+                height: 400px;
+            }
+
+            .ai-tool {
+                width: 80px;
+                height: 80px;
+            }
+
+            .ai-tool .icon {
+                font-size: 1.8rem;
+            }
+
+            .ai-tool .label {
+                font-size: 0.7rem;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .intro-description {
+                font-size: 1.2rem;
+                padding: 0 1rem;
+            }
+
+            .chat-panel {
+                margin: 0 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="logo">🌐🛰️ AIOrbit</div>
+        <div class="intro-description">
+            Welcome to AIOrbit – Launch your thinking with our constellation of AI assistants. 
+            Choose your mission and let our specialized bots guide you through any challenge.
+        </div>
+        <button class="enter-orbit-btn" onclick="enterOrbit()">Enter Orbit</button>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="main-dashboard" id="mainDashboard">
+        <div class="header">
+            <h1>🌐🛰️ AIOrbit Dashboard</h1>
+            <p>Select an AI assistant to begin your mission</p>
+        </div>
+
+        <!-- Orbit Container with AI Tools -->
+        <div class="orbit-container" id="orbitContainer">
+            <div class="ai-tool" data-tool="writerbot" onclick="selectTool('writerbot')">
+                <div class="icon">✍️</div>
+                <div class="label">WriterBot</div>
+            </div>
+            <div class="ai-tool" data-tool="chatbot" onclick="selectTool('chatbot')">
+                <div class="icon">💬</div>
+                <div class="label">ChatBot</div>
+            </div>
+            <div class="ai-tool" data-tool="advisorbot" onclick="selectTool('advisorbot')">
+                <div class="icon">💼</div>
+                <div class="label">AdvisorBot</div>
+            </div>
+            <div class="ai-tool" data-tool="tutorbot" onclick="selectTool('tutorbot')">
+                <div class="icon">👨‍🏫</div>
+                <div class="label">TutorBot</div>
+            </div>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="chat-panel" id="chatPanel">
+            <button class="back-btn" onclick="backToOrbit()">← Back to Orbit</button>
+            <div class="chat-header">
+                <h2 id="chatTitle">AI Assistant</h2>
+                <p id="chatDescription">Start a conversation</p>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <strong>AI:</strong> Hello! How can I assist you today?
+                </div>
+            </div>
+            <div class="loading" id="loading">AI is thinking...</div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTool = null;
+
+        const toolConfig = {
+            writerbot: {
+                title: "✍️ WriterBot",
+                description: "Your creative writing companion"
+            },
+            chatbot: {
+                title: "💬 ChatBot", 
+                description: "Your friendly conversation partner"
+            },
+            advisorbot: {
+                title: "💼 AdvisorBot",
+                description: "Your strategic decision-making advisor"
+            },
+            tutorbot: {
+                title: "👨‍🏫 TutorBot",
+                description: "Your educational learning assistant"
+            }
+        };
+
+        function enterOrbit() {
+            const introScreen = document.getElementById('introScreen');
+            const mainDashboard = document.getElementById('mainDashboard');
+            
+            introScreen.classList.add('hidden');
+            setTimeout(() => {
+                mainDashboard.classList.add('visible');
+            }, 400);
+        }
+
+        function selectTool(tool) {
+            currentTool = tool;
+            const config = toolConfig[tool];
+            
+            // Update UI
+            document.getElementById('chatTitle').textContent = config.title;
+            document.getElementById('chatDescription').textContent = config.description;
+            
+            // Clear previous messages
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '<div class="message ai"><strong>AI:</strong> Hello! How can I assist you today?</div>';
+            
+            // Show chat panel and hide orbit
+            document.getElementById('orbitContainer').style.display = 'none';
+            document.getElementById('chatPanel').classList.add('active');
+            
+            // Mark active tool
+            document.querySelectorAll('.ai-tool').forEach(el => el.classList.remove('active'));
+            document.querySelector(`[data-tool="${tool}"]`).classList.add('active');
+            
+            // Focus input
+            document.getElementById('chatInput').focus();
+        }
+
+        function backToOrbit() {
+            document.getElementById('chatPanel').classList.remove('active');
+            document.getElementById('orbitContainer').style.display = 'block';
+            document.querySelectorAll('.ai-tool').forEach(el => el.classList.remove('active'));
+            currentTool = null;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message || !currentTool) return;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            const sendBtn = document.getElementById('sendBtn');
+            const loading = document.getElementById('loading');
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.innerHTML = `<strong>You:</strong> ${message}`;
+            chatMessages.appendChild(userMessage);
+            
+            // Clear input and disable send button
+            input.value = '';
+            sendBtn.disabled = true;
+            loading.style.display = 'block';
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        tool: currentTool,
+                        prompt: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Add AI response
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'message ai';
+                    aiMessage.innerHTML = `<strong>AI:</strong> ${data.response}`;
+                    chatMessages.appendChild(aiMessage);
+                } else {
+                    // Add error message
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'error';
+                    errorMessage.textContent = `Error: ${data.error}`;
+                    chatMessages.appendChild(errorMessage);
+                }
+            } catch (error) {
+                // Add network error message
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'error';
+                errorMessage.textContent = 'Network error. Please check your connection and try again.';
+                chatMessages.appendChild(errorMessage);
+            } finally {
+                // Re-enable send button and hide loading
+                sendBtn.disabled = false;
+                loading.style.display = 'none';
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Focus input
+                input.focus();
+            }
+        }
+    </script>
+</body>
+</html>

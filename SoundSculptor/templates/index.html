@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AItoons - AI Cartoon Generator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-size: 4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Application */
+        .main-app {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .main-app.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 4px 8px rgba(0,0,0,0.3), 0 0 20px rgba(255,255,255,0.2); }
+            to { text-shadow: 0 4px 8px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.4); }
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            color: rgba(255,255,255,0.7);
+            font-size: 1rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.8rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 2rem;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .file-upload-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .file-upload-btn.has-file {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* Style Selection */
+        .style-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .style-option {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .style-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .style-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .style-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .style-description {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            padding: 1.2rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generate-btn .btn-text {
+            transition: opacity 0.3s ease;
+        }
+
+        .generate-btn .btn-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .generate-btn.loading .btn-text {
+            opacity: 0;
+        }
+
+        .generate-btn.loading .btn-loading {
+            opacity: 1;
+        }
+
+        /* Result Section */
+        .result-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .result-section.visible {
+            display: block;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-image-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .result-image:hover {
+            transform: scale(1.02);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .share-btn {
+            background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);
+            color: white;
+        }
+
+        .regenerate-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Error Message */
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #dc3545;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal for QR Code */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .input-section {
+                padding: 1.5rem;
+            }
+
+            .style-selector {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Loading animation for generation */
+        .generating-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+        }
+
+        .generating-content {
+            text-align: center;
+            color: white;
+        }
+
+        .generating-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        .generating-text {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .generating-subtext {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">🎨 AItoons</div>
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Initializing AI Magic...</div>
+    </div>
+
+    <!-- Generation Loading Overlay -->
+    <div class="generating-overlay" id="generatingOverlay">
+        <div class="generating-content">
+            <div class="generating-spinner"></div>
+            <div class="generating-text">Creating your cartoon...</div>
+            <div class="generating-subtext">This may take a few moments</div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">🎨 AItoons</div>
+                <div class="subtitle">AI-Powered Cartoon Generator</div>
+                <div class="tagline">Transform your ideas and photos into amazing cartoons!</div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="error-message" id="errorMessage"></div>
+                
+                <div class="input-group">
+                    <label class="input-label">
+                        <i class="fas fa-pen-fancy"></i> Describe your cartoon idea
+                    </label>
+                    <textarea 
+                        class="text-input" 
+                        id="promptInput" 
+                        placeholder="e.g., A ninja cat jumping over rooftops, A cute robot dancing, Turn my photo into a superhero..."
+                    ></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <i class="fas fa-image"></i> Or upload a photo to cartoonize
+                    </label>
+                    <div class="file-upload">
+                        <input type="file" class="file-input" id="imageInput" accept="image/*">
+                        <label for="imageInput" class="file-upload-btn" id="fileUploadBtn">
+                            <div>
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-text">Click to upload an image or drag & drop</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">
+                        <i class="fas fa-palette"></i> Choose your cartoon style
+                    </label>
+                    <div class="style-selector" id="styleSelector">
+                        <!-- Styles will be populated dynamically -->
+                    </div>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">
+                    <span class="btn-text">
+                        <i class="fas fa-magic"></i> Generate Cartoon
+                    </span>
+                    <span class="btn-loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section" id="resultSection">
+                <div class="result-image-container">
+                    <img class="result-image" id="resultImage" alt="Generated cartoon">
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn download-btn" id="downloadBtn">
+                        <i class="fas fa-download"></i> Download PNG
+                    </button>
+                    <button class="action-btn share-btn" id="shareBtn">
+                        <i class="fas fa-share-alt"></i> Share QR Code
+                    </button>
+                    <button class="action-btn regenerate-btn" id="regenerateBtn">
+                        <i class="fas fa-redo"></i> Generate Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <h2>Share Your Cartoon</h2>
+            <div id="qrCodeContainer"></div>
+            <p>Scan this QR code to share your cartoon!</p>
+        </div>
+    </div>
+
+    <script>
+        class AIToonsApp {
+            constructor() {
+                this.selectedStyle = 'anime';
+                this.currentImageData = null;
+                this.availableStyles = [];
+                
+                this.initializeApp();
+            }
+
+            async initializeApp() {
+                // Show loading screen
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                }, 2000);
+
+                // Load available styles
+                await this.loadStyles();
+                
+                // Initialize event listeners
+                this.initializeEventListeners();
+                
+                // Initialize drag and drop
+                this.initializeDragAndDrop();
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                const mainApp = document.getElementById('mainApp');
+                
+                loadingScreen.classList.add('hidden');
+                
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainApp.classList.add('visible');
+                }, 1000);
+            }
+
+            async loadStyles() {
+                try {
+                    const response = await fetch('/styles');
+                    const data = await response.json();
+                    this.availableStyles = data.styles;
+                    this.renderStyleSelector();
+                } catch (error) {
+                    console.error('Error loading styles:', error);
+                    // Fallback styles
+                    this.availableStyles = [
+                        { key: 'anime', name: 'Anime', description: 'Japanese animation style' },
+                        { key: 'comic', name: 'Comic', description: '2D comic book style' },
+                        { key: 'pixar', name: 'Pixar', description: '3D cartoon style' },
+                        { key: 'disney', name: 'Disney', description: 'Classic Disney animation' },
+                        { key: 'pixel', name: 'Pixel Art', description: '8-bit retro style' },
+                        { key: 'watercolor', name: 'Watercolor', description: 'Artistic watercolor style' }
+                    ];
+                    this.renderStyleSelector();
+                }
+            }
+
+            renderStyleSelector() {
+                const styleSelector = document.getElementById('styleSelector');
+                styleSelector.innerHTML = '';
+
+                this.availableStyles.forEach(style => {
+                    const styleOption = document.createElement('div');
+                    styleOption.className = `style-option ${style.key === this.selectedStyle ? 'selected' : ''}`;
+                    styleOption.dataset.style = style.key;
+                    
+                    styleOption.innerHTML = `
+                        <div class="style-name">${style.name}</div>
+                        <div class="style-description">${style.description.split(',')[0]}</div>
+                    `;
+                    
+                    styleOption.addEventListener('click', () => {
+                        this.selectStyle(style.key);
+                    });
+                    
+                    styleSelector.appendChild(styleOption);
+                });
+            }
+
+            selectStyle(styleKey) {
+                this.selectedStyle = styleKey;
+                
+                // Update visual selection
+                document.querySelectorAll('.style-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+                
+                document.querySelector(`[data-style="${styleKey}"]`).classList.add('selected');
+            }
+
+            initializeEventListeners() {
+                // Generate button
+                document.getElementById('generateBtn').addEventListener('click', () => {
+                    this.generateCartoon();
+                });
+
+                // File input
+                document.getElementById('imageInput').addEventListener('change', (e) => {
+                    this.handleFileSelect(e.target.files[0]);
+                });
+
+                // Download button
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    this.downloadImage();
+                });
+
+                // Share button
+                document.getElementById('shareBtn').addEventListener('click', () => {
+                    this.shareImage();
+                });
+
+                // Regenerate button
+                document.getElementById('regenerateBtn').addEventListener('click', () => {
+                    this.generateCartoon();
+                });
+
+                // Modal close
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    document.getElementById('qrModal').style.display = 'none';
+                });
+
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    const modal = document.getElementById('qrModal');
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+
+            initializeDragAndDrop() {
+                const fileUploadBtn = document.getElementById('fileUploadBtn');
+                
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    fileUploadBtn.addEventListener(eventName, this.preventDefaults, false);
+                });
+
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    fileUploadBtn.addEventListener(eventName, () => {
+                        fileUploadBtn.style.backgroundColor = 'rgba(102, 126, 234, 0.1)';
+                    }, false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    fileUploadBtn.addEventListener(eventName, () => {
+                        fileUploadBtn.style.backgroundColor = '';
+                    }, false);
+                });
+
+                fileUploadBtn.addEventListener('drop', (e) => {
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.handleFileSelect(files[0]);
+                    }
+                }, false);
+            }
+
+            preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            handleFileSelect(file) {
+                if (!file) return;
+
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    this.showError('Please select a valid image file.');
+                    return;
+                }
+
+                // Validate file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showError('Image file size must be less than 10MB.');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.currentImageData = e.target.result.split(',')[1]; // Remove data URL prefix
+                    
+                    // Update upload button appearance
+                    const fileUploadBtn = document.getElementById('fileUploadBtn');
+                    fileUploadBtn.classList.add('has-file');
+                    fileUploadBtn.innerHTML = `
+                        <div>
+                            <div class="upload-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="upload-text">Image uploaded: ${file.name}</div>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            async generateCartoon() {
+                const prompt = document.getElementById('promptInput').value.trim();
+                
+                if (!prompt && !this.currentImageData) {
+                    this.showError('Please enter a prompt or upload an image.');
+                    return;
+                }
+
+                this.hideError();
+                this.showGenerating();
+
+                try {
+                    const requestData = {
+                        prompt: prompt,
+                        style: this.selectedStyle
+                    };
+
+                    if (this.currentImageData) {
+                        requestData.image_data = this.currentImageData;
+                    }
+
+                    const response = await fetch('/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayResult(data.image);
+                    } else {
+                        this.showError(data.error || 'Failed to generate cartoon. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error generating cartoon:', error);
+                    this.showError('Network error. Please check your connection and try again.');
+                } finally {
+                    this.hideGenerating();
+                }
+            }
+
+            showGenerating() {
+                document.getElementById('generatingOverlay').style.display = 'flex';
+                document.getElementById('generateBtn').classList.add('loading');
+                document.getElementById('generateBtn').disabled = true;
+            }
+
+            hideGenerating() {
+                document.getElementById('generatingOverlay').style.display = 'none';
+                document.getElementById('generateBtn').classList.remove('loading');
+                document.getElementById('generateBtn').disabled = false;
+            }
+
+            displayResult(imageData) {
+                const resultImage = document.getElementById('resultImage');
+                const resultSection = document.getElementById('resultSection');
+                
+                resultImage.src = `data:image/png;base64,${imageData}`;
+                resultSection.classList.add('visible');
+                
+                // Scroll to result
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            downloadImage() {
+                const resultImage = document.getElementById('resultImage');
+                
+                if (resultImage.src) {
+                    const link = document.createElement('a');
+                    link.download = `aitoons-cartoon-${Date.now()}.png`;
+                    link.href = resultImage.src;
+                    link.click();
+                }
+            }
+
+            shareImage() {
+                const resultImage = document.getElementById('resultImage');
+                
+                if (resultImage.src) {
+                    // Create QR code with the image data URL
+                    const qrContainer = document.getElementById('qrCodeContainer');
+                    qrContainer.innerHTML = '';
+                    
+                    const qr = new QRious({
+                        element: document.createElement('canvas'),
+                        value: resultImage.src,
+                        size: 200,
+                        level: 'M'
+                    });
+                    
+                    qrContainer.appendChild(qr.canvas);
+                    
+                    // Show modal
+                    document.getElementById('qrModal').style.display = 'block';
+                }
+            }
+
+            showError(message) {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.textContent = message;
+                errorElement.classList.add('visible');
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    this.hideError();
+                }, 5000);
+            }
+
+            hideError() {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.classList.remove('visible');
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AIToonsApp();
+        });
+    </script>
+</body>
+</html>
