@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogicEcho - AI Logic & Reasoning Platform</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-bg: #1a1a1a;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #e4031591 0%, #3b3b3bcc 100%);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a1a1a 100%);
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: -o-linear-gradient(black,silver);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .dark-theme .navbar {
+            background: rgba(42, 42, 42, 0.95) !important;
+            color: #ffffff;
+        }
+
+        .main-container {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .logic-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .logic-card {
+            background: rgba(42, 42, 42, 0.95);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .mode-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-btn {
+            margin: 0.25rem;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--secondary-color);
+            background: transparent;
+            color: var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover, .mode-btn.active {
+            background: var(--secondary-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .question-input {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 1rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .question-input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .response-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .logic-section {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            border-left: 4px solid var(--secondary-color);
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .logic-section h5 {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .premise-section { border-left-color: var(--primary-color); background: rgba(44, 62, 80, 0.1); }
+        .premise-section h5 { color: var(--primary-color); }
+
+        .inference-section { border-left-color: var(--success-color); background: rgba(39, 174, 96, 0.1); }
+        .inference-section h5 { color: var(--success-color); }
+
+        .conclusion-section { border-left-color: var(--accent-color); background: rgba(231, 76, 60, 0.1); }
+        .conclusion-section h5 { color: var(--accent-color); }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .theme-toggle {
+            background: rgba(42, 42, 42, 0.9);
+            color: #ffffff;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--secondary-color);
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-section p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2rem;
+            }
+            
+            .mode-btn {
+                display: block;
+                width: 100%;
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-brain me-2"></i>LogicEcho
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    AI-Powered Logical Reasoning
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1><i class="fas fa-echo me-3"></i>LogicEcho</h1>
+            <p>Your AI-powered logical reasoning companion</p>
+        </div>
+
+        <!-- Features Overview -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-puzzle-piece"></i>
+                </div>
+                <h5>Logic Explanation</h5>
+                <p>Get step-by-step logical breakdowns of complex questions</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h5>Argument Evaluation</h5>
+                <p>Analyze the logical validity of claims and arguments</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h5>Debate Mode</h5>
+                <p>Explore both sides of any topic with balanced reasoning</p>
+            </div>
+        </div>
+
+        <!-- Main Logic Interface -->
+        <div class="logic-card">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Ask Your Question
+                </h3>
+
+                <!-- Mode Selection -->
+                <div class="mode-selector text-center">
+                    <button class="btn mode-btn active" data-mode="ask_anything">
+                        <i class="fas fa-question-circle me-2"></i>Ask Anything
+                    </button>
+                    <button class="btn mode-btn" data-mode="argument_evaluator">
+                        <i class="fas fa-search me-2"></i>Evaluate Argument
+                    </button>
+                    <button class="btn mode-btn" data-mode="debate_mode">
+                        <i class="fas fa-balance-scale me-2"></i>Debate Mode
+                    </button>
+                </div>
+
+                <!-- Question Input -->
+                <div class="mb-4">
+                    <label for="questionInput" class="form-label fw-bold">
+                        Enter your question or statement:
+                    </label>
+                    <textarea 
+                        class="form-control question-input" 
+                        id="questionInput" 
+                        rows="4" 
+                        placeholder="e.g., Should artificial intelligence be regulated by governments?"
+                    ></textarea>
+                </div>
+
+                <!-- Analyze Button -->
+                <div class="text-center">
+                    <button class="btn btn-primary analyze-btn" onclick="analyzeQuestion()">
+                        <i class="fas fa-cogs me-2"></i>
+                        Analyze with Logic
+                    </button>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div class="loading-spinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Analyzing...</span>
+                    </div>
+                    <p class="mt-2">Processing your question with AI logic...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div class="error-message" id="errorMessage" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Response Container -->
+        <div class="response-container">
+            <div class="logic-card position-relative">
+                <button class="copy-btn" onclick="copyResponse()">
+                    <i class="fas fa-copy me-1"></i>Copy
+                </button>
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-brain me-2"></i>
+                        Logical Analysis
+                    </h3>
+                    <div id="responseContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentMode = 'ask_anything';
+        let currentResponse = '';
+
+        // Mode selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+                
+                // Update placeholder text based on mode
+                const input = document.getElementById('questionInput');
+                const placeholders = {
+                    'ask_anything': 'e.g., Should artificial intelligence be regulated by governments?',
+                    'argument_evaluator': 'e.g., Climate change is primarily caused by human activities because scientific consensus shows...',
+                    'debate_mode': 'e.g., Universal Basic Income should be implemented globally'
+                };
+                input.placeholder = placeholders[currentMode];
+            });
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (body.classList.contains('dark-theme')) {
+                body.classList.remove('dark-theme');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('dark-theme');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        }
+
+        // Analyze question
+        async function analyzeQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            
+            if (!question) {
+                showError('Please enter a question or statement to analyze.');
+                return;
+            }
+
+            // Show loading
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.querySelector('.response-container').style.display = 'none';
+            hideError();
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        mode: currentMode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displayResponse(data.response);
+                    currentResponse = data.response;
+                } else {
+                    showError(data.error || 'An error occurred while analyzing your question.');
+                }
+            } catch (error) {
+                showError('Network error: Please check your connection and try again.');
+                console.error('Error:', error);
+            } finally {
+                document.querySelector('.loading-spinner').style.display = 'none';
+            }
+        }
+
+        // Display response
+        function displayResponse(response) {
+            const responseContent = document.getElementById('responseContent');
+            
+            // Convert markdown-like formatting to HTML
+            let formattedResponse = response
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+            
+            // Wrap in paragraph tags
+            formattedResponse = '<p>' + formattedResponse + '</p>';
+            
+            // Add structured formatting for better visual hierarchy
+            formattedResponse = formattedResponse
+                .replace(/<strong>Premise:<\/strong>/g, '<div class="logic-section premise-section"><h5><i class="fas fa-foundation me-2"></i>Premise</h5>')
+                .replace(/<strong>Supporting Points:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-check-circle me-2"></i>Supporting Points</h5>')
+                .replace(/<strong>Counterpoints:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-times-circle me-2"></i>Counterpoints</h5>')
+                .replace(/<strong>Inference:<\/strong>/g, '<div class="logic-section inference-section"><h5><i class="fas fa-arrow-right me-2"></i>Inference</h5>')
+                .replace(/<strong>Conclusion:<\/strong>/g, '<div class="logic-section conclusion-section"><h5><i class="fas fa-flag-checkered me-2"></i>Conclusion</h5>')
+                .replace(/<strong>Premise Analysis:<\/strong>/g, '<div class="logic-section premise-section"><h5><i class="fas fa-microscope me-2"></i>Premise Analysis</h5>')
+                .replace(/<strong>Logical Structure:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-sitemap me-2"></i>Logical Structure</h5>')
+                .replace(/<strong>Potential Fallacies:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-exclamation-triangle me-2"></i>Potential Fallacies</h5>')
+                .replace(/<strong>Counterarguments:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-balance-scale me-2"></i>Counterarguments</h5>')
+                .replace(/<strong>Validity Assessment:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-gavel me-2"></i>Validity Assessment</h5>')
+                .replace(/<strong>Position A \(Pro\):<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-thumbs-up me-2"></i>Position A (Pro)</h5>')
+                .replace(/<strong>Position B \(Con\):<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-thumbs-down me-2"></i>Position B (Con)</h5>')
+                .replace(/<strong>Logical Analysis:<\/strong>/g, '<div class="logic-section"><h5><i class="fas fa-analytics me-2"></i>Logical Analysis</h5>')
+                .replace(/<strong>Synthesis:<\/strong>/g, '<div class="logic-section conclusion-section"><h5><i class="fas fa-puzzle-piece me-2"></i>Synthesis</h5>');
+
+            // Close any open divs
+            const openDivs = (formattedResponse.match(/class="logic-section/g) || []).length;
+            formattedResponse += '</div>'.repeat(openDivs);
+            
+            responseContent.innerHTML = formattedResponse;
+            document.querySelector('.response-container').style.display = 'block';
+            
+            // Smooth scroll to response
+            document.querySelector('.response-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        // Copy response
+        function copyResponse() {
+            if (currentResponse) {
+                navigator.clipboard.writeText(currentResponse).then(function() {
+                    // Show success feedback
+                    const btn = document.querySelector('.copy-btn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    btn.style.background = 'var(--success-color)';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = 'var(--secondary-color)';
+                    }, 2000);
+                });
+            }
+        }
+
+        // Show error
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Hide error
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Enter key support
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                analyzeQuestion();
+            }
+        });
+
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+        });
+    </script>
+</body>
+</html>

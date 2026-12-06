@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Management Platform</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #fff !important;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #f4d03f);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-color), #ec7063);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e8f4f8;
+            padding: 0.75rem 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .dashboard-stat {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .assignment-item {
+            padding: 1rem;
+            border-left: 4px solid var(--secondary-color);
+            background: white;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .assignment-item:hover {
+            border-left-color: var(--success-color);
+            transform: translateX(4px);
+        }
+
+        .assignment-completed {
+            border-left-color: var(--success-color);
+            opacity: 0.7;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary-color);
+            margin: 2rem 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e8f4f8;
+            border-radius: 12px;
+            padding: 1rem;
+            background: white;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .user-message {
+            background: var(--secondary-color);
+            color: white;
+            margin-left: 20%;
+        }
+
+        .ai-message {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            margin-right: 20%;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .note-item {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 2rem;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-graduation-cap me-2"></i>
+                Academic Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('dashboard')">
+                            <i class="fas fa-chart-line me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('grades')">
+                            <i class="fas fa-calculator me-1"></i>Grades
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('assignments')">
+                            <i class="fas fa-tasks me-1"></i>Assignments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('notes')">
+                            <i class="fas fa-sticky-note me-1"></i>Notes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('study')">
+                            <i class="fas fa-clock me-1"></i>Study Timer
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('ai-chat')">
+                            <i class="fas fa-robot me-1"></i>AI Helper
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section">
+            <div class="row">
+                <div class="col-md-3 col-sm-6">
+                    <div class="dashboard-stat bg-primary text-white">
+                        <div class="stat-value" id="gpa-display">0.00</div>
+                        <div class="stat-label">Current GPA</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="dashboard-stat bg-success text-white">
+                        <div class="stat-value" id="completion-rate">0%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="dashboard-stat bg-warning text-white">
+                        <div class="stat-value" id="total-assignments">0</div>
+                        <div class="stat-label">Total Assignments</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="dashboard-stat bg-info text-white">
+                        <div class="stat-value" id="study-time">0h</div>
+                        <div class="stat-label">Study Time</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-line me-2"></i>Grade Trends
+                        </div>
+                        <div class="card-body">
+                            <canvas id="gradeChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-lightbulb me-2"></i>AI Study Suggestions
+                        </div>
+                        <div class="card-body">
+                            <select class="form-select mb-3" id="suggestion-subject">
+                                <option value="">Select Subject</option>
+                            </select>
+                            <button class="btn btn-primary w-100" onclick="getStudySuggestions()">
+                                <i class="fas fa-magic me-2"></i>Get Suggestions
+                            </button>
+                            <div id="study-suggestions" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grades Section -->
+        <div id="grades-section" class="section" style="display: none;">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-plus me-2"></i>Add Subject
+                        </div>
+                        <div class="card-body">
+                            <form id="subject-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Subject Name</label>
+                                    <input type="text" class="form-control" id="subject-name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Course Code</label>
+                                    <input type="text" class="form-control" id="subject-code" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Credits</label>
+                                    <input type="number" class="form-control" id="subject-credits" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Add Subject</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <i class="fas fa-grade me-2"></i>Add Grade
+                        </div>
+                        <div class="card-body">
+                            <form id="grade-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Subject</label>
+                                    <select class="form-select" id="grade-subject" required>
+                                        <option value="">Select Subject</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Assignment Name</label>
+                                    <input type="text" class="form-control" id="assignment-name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Score</label>
+                                    <input type="number" class="form-control" id="score" step="0.1" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Max Score</label>
+                                    <input type="number" class="form-control" id="max-score" step="0.1" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Weight</label>
+                                    <input type="number" class="form-control" id="weight" step="0.1" value="1.0" required>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Add Grade</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-calculator me-2"></i>GPA Calculator
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h3 class="text-center">
+                                        <span class="badge bg-primary fs-4" id="current-gpa">0.00</span>
+                                    </h3>
+                                    <p class="text-center text-muted">Current GPA</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-primary w-100" onclick="calculateGPA()">
+                                        <i class="fas fa-sync me-2"></i>Refresh GPA
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="subject-gpa-breakdown" class="mt-4"></div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <i class="fas fa-list me-2"></i>Grade History
+                        </div>
+                        <div class="card-body">
+                            <div id="grades-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div id="assignments-section" class="section" style="display: none;">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-plus me-2"></i>Add Assignment
+                        </div>
+                        <div class="card-body">
+                            <form id="assignment-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="assignment-title" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Subject</label>
+                                    <select class="form-select" id="assignment-subject" required>
+                                        <option value="">Select Subject</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Due Date</label>
+                                    <input type="date" class="form-control" id="assignment-due-date" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" id="assignment-description" rows="3"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Add Assignment</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-tasks me-2"></i>Assignment Tracker
+                        </div>
+                        <div class="card-body">
+                            <div id="assignments-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notes-section" class="section" style="display: none;">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-plus me-2"></i>Add Note
+                        </div>
+                        <div class="card-body">
+                            <form id="note-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="note-title" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Subject</label>
+                                    <select class="form-select" id="note-subject" required>
+                                        <option value="">Select Subject</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Content</label>
+                                    <textarea class="form-control" id="note-content" rows="5" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Tags (comma-separated)</label>
+                                    <input type="text" class="form-control" id="note-tags" placeholder="math, algebra, equations">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Save Note</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-sticky-note me-2"></i>My Notes
+                        </div>
+                        <div class="card-body">
+                            <div id="notes-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Timer Section -->
+        <div id="study-section" class="section" style="display: none;">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-clock me-2"></i>Pomodoro Timer
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="timer-display" id="timer-display">25:00</div>
+                            <div class="timer-controls">
+                                <button class="btn btn-success me-2" onclick="startTimer()">
+                                    <i class="fas fa-play me-1"></i>Start
+                                </button>
+                                <button class="btn btn-warning me-2" onclick="pauseTimer()">
+                                    <i class="fas fa-pause me-1"></i>Pause
+                                </button>
+                                <button class="btn btn-danger" onclick="resetTimer()">
+                                    <i class="fas fa-stop me-1"></i>Reset
+                                </button>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <label class="form-label">Study Subject</label>
+                                <select class="form-select mb-3" id="timer-subject">
+                                    <option value="">Select Subject</option>
+                                </select>
+                                
+                                <div class="row">
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-primary w-100" onclick="setTimer(25)">
+                                            25 min Study
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-info w-100" onclick="setTimer(5)">
+                                            5 min Break
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar me-2"></i>Study Statistics
+                        </div>
+                        <div class="card-body">
+                            <canvas id="studyChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Section -->
+        <div id="ai-chat-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-robot me-2"></i>AI Academic Assistant
+                    <div class="float-end">
+                        <select class="form-select form-select-sm d-inline-block w-auto" id="chat-mode">
+                            <option value="explain">Explain</option>
+                            <option value="solve">Solve</option>
+                            <option value="guide">Guide</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chat-container" id="chat-container">
+                        <div class="ai-message">
+                            <strong>AI Assistant:</strong> Hello! I'm your academic assistant. Ask me any questions about your studies, homework, or concepts you'd like to understand better. You can switch between different modes:
+                            <ul class="mt-2 mb-0">
+                                <li><strong>Explain:</strong> Get detailed explanations of concepts</li>
+                                <li><strong>Solve:</strong> Step-by-step problem solving</li>
+                                <li><strong>Guide:</strong> Guided learning approach</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="chat-input" 
+                                   placeholder="Ask a question..." 
+                                   onkeypress="if(event.key==='Enter') sendChatMessage()">
+                            <button class="btn btn-primary" onclick="sendChatMessage()">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let currentSection = 'dashboard';
+        let timerInterval = null;
+        let timerMinutes = 25;
+        let timerSeconds = 0;
+        let timerRunning = false;
+        let gradeChart = null;
+        let studyChart = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initializeCharts();
+        });
+
+        // Section management
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            currentSection = sectionName;
+            
+            // Load section-specific data
+            if (sectionName === 'dashboard') {
+                loadDashboard();
+            } else if (sectionName === 'assignments') {
+                loadAssignments();
+            } else if (sectionName === 'notes') {
+                loadNotes();
+            } else if (sectionName === 'grades') {
+                loadGrades();
+            } else if (sectionName === 'study') {
+                loadStudySection();
+            }
+        }
+
+        // Data loading functions
+        async function loadData() {
+            try {
+                await Promise.all([
+                    loadSubjects(),
+                    loadDashboard(),
+                    loadAssignments(),
+                    loadGrades(),
+                    loadNotes()
+                ]);
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        async function loadSubjects() {
+            try {
+                const response = await fetch('/api/subjects');
+                const subjects = await response.json();
+                
+                // Populate subject dropdowns
+                const dropdowns = ['grade-subject', 'assignment-subject', 'note-subject', 
+                                 'suggestion-subject', 'timer-subject'];
+                
+                dropdowns.forEach(dropdownId => {
+                    const dropdown = document.getElementById(dropdownId);
+                    if (dropdown) {
+                        dropdown.innerHTML = '<option value="">Select Subject</option>';
+                        subjects.forEach(subject => {
+                            dropdown.innerHTML += `<option value="${subject.name}">${subject.name}</option>`;
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading subjects:', error);
+            }
+        }
+
+        async function loadDashboard() {
+            try {
+                const [analyticsResponse, gpaResponse] = await Promise.all([
+                    fetch('/api/analytics/progress'),
+                    fetch('/api/gpa')
+                ]);
+                
+                const analytics = await analyticsResponse.json();
+                const gpa = await gpaResponse.json();
+                
+                // Update dashboard stats
+                document.getElementById('gpa-display').textContent = gpa.gpa.toFixed(2);
+                document.getElementById('completion-rate').textContent = analytics.completion_rate + '%';
+                document.getElementById('total-assignments').textContent = analytics.total_assignments;
+                document.getElementById('study-time').textContent = Math.round(analytics.total_study_time / 60) + 'h';
+                
+                // Update grade chart
+                updateGradeChart(analytics.grade_trends);
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        async function loadAssignments() {
+            try {
+                const response = await fetch('/api/assignments');
+                const assignments = await response.json();
+                
+                const assignmentsList = document.getElementById('assignments-list');
+                if (!assignmentsList) return;
+                
+                if (assignments.length === 0) {
+                    assignmentsList.innerHTML = '<p class="text-muted">No assignments added yet.</p>';
+                    return;
+                }
+                
+                assignmentsList.innerHTML = assignments.map(assignment => {
+                    const dueDate = new Date(assignment.due_date);
+                    const isOverdue = dueDate < new Date() && !assignment.completed;
+                    const completedClass = assignment.completed ? 'assignment-completed' : '';
+                    const overdueClass = isOverdue ? 'border-danger' : '';
+                    
+                    return `
+                        <div class="assignment-item ${completedClass} ${overdueClass}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">${assignment.title}</h6>
+                                    <p class="mb-1 text-muted">${assignment.subject}</p>
+                                    <small class="text-muted">Due: ${dueDate.toLocaleDateString()}</small>
+                                    ${assignment.description ? `<p class="mt-2 mb-0">${assignment.description}</p>` : ''}
+                                </div>
+                                <div>
+                                    ${!assignment.completed ? 
+                                        `<button class="btn btn-success btn-sm" onclick="completeAssignment(${assignment.id})">
+                                            <i class="fas fa-check"></i>
+                                        </button>` : 
+                                        '<span class="badge bg-success">Completed</span>'
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error loading assignments:', error);
+            }
+        }
+
+        async function loadGrades() {
+            try {
+                const [gradesResponse, gpaResponse] = await Promise.all([
+                    fetch('/api/grades'),
+                    fetch('/api/gpa')
+                ]);
+                
+                const grades = await gradesResponse.json();
+                const gpa = await gpaResponse.json();
+                
+                // Update GPA display
+                document.getElementById('current-gpa').textContent = gpa.gpa.toFixed(2);
+                
+                // Update subject GPA breakdown
+                const breakdown = document.getElementById('subject-gpa-breakdown');
+                if (breakdown && Object.keys(gpa.subject_gpas).length > 0) {
+                    breakdown.innerHTML = `
+                        <h6>Subject Breakdown:</h6>
+                        ${Object.entries(gpa.subject_gpas).map(([subject, subjectGpa]) => `
+                            <div class="d-flex justify-content-between">
+                                <span>${subject}</span>
+                                <span class="badge bg-primary">${subjectGpa}</span>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+                
+                // Update grades list
+                const gradesList = document.getElementById('grades-list');
+                if (gradesList) {
+                    if (grades.length === 0) {
+                        gradesList.innerHTML = '<p class="text-muted">No grades added yet.</p>';
+                        return;
+                    }
+                    
+                    gradesList.innerHTML = grades.map(grade => {
+                        const percentage = ((grade.score / grade.max_score) * 100).toFixed(1);
+                        const badgeClass = percentage >= 90 ? 'bg-success' : 
+                                         percentage >= 80 ? 'bg-primary' : 
+                                         percentage >= 70 ? 'bg-warning' : 'bg-danger';
+                        
+                        return `
+                            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                                <div>
+                                    <strong>${grade.assignment_name}</strong>
+                                    <br><small class="text-muted">${grade.subject}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge ${badgeClass}">${percentage}%</span>
+                                    <br><small class="text-muted">${grade.score}/${grade.max_score}</small>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+            } catch (error) {
+                console.error('Error loading grades:', error);
+            }
+        }
+
+        async function loadNotes() {
+            try {
+                const response = await fetch('/api/notes');
+                const notes = await response.json();
+                
+                const notesList = document.getElementById('notes-list');
+                if (!notesList) return;
+                
+                if (notes.length === 0) {
+                    notesList.innerHTML = '<p class="text-muted">No notes added yet.</p>';
+                    return;
+                }
+                
+                notesList.innerHTML = notes.map(note => `
+                    <div class="note-item">
+                        <h6>${note.title}</h6>
+                        <p class="text-muted mb-2">${note.subject}</p>
+                        <p>${note.content}</p>
+                        ${note.tags && note.tags.length > 0 ? 
+                            `<div class="mt-2">
+                                ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>` : ''
+                        }
+                        <small class="text-muted">Created: ${new Date(note.created_at).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading notes:', error);
+            }
+        }
+
+        function loadStudySection() {
+            loadStudyChart();
+        }
+
+        // Form handlers
+        document.getElementById('subject-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('subject-name').value,
+                code: document.getElementById('subject-code').value,
+                credits: parseInt(document.getElementById('subject-credits').value)
+            };
+            
+            try {
+                const response = await fetch('/api/subjects', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    this.reset();
+                    await loadSubjects();
+                    showAlert('Subject added successfully!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error adding subject.', 'danger');
+            }
+        });
+
+        document.getElementById('grade-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                subject: document.getElementById('grade-subject').value,
+                assignment_name: document.getElementById('assignment-name').value,
+                score: parseFloat(document.getElementById('score').value),
+                max_score: parseFloat(document.getElementById('max-score').value),
+                weight: parseFloat(document.getElementById('weight').value)
+            };
+            
+            try {
+                const response = await fetch('/api/grades', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    this.reset();
+                    await loadGrades();
+                    calculateGPA();
+                    showAlert('Grade added successfully!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error adding grade.', 'danger');
+            }
+        });
+
+        document.getElementById('assignment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('assignment-title').value,
+                subject: document.getElementById('assignment-subject').value,
+                due_date: document.getElementById('assignment-due-date').value,
+                description: document.getElementById('assignment-description').value
+            };
+            
+            try {
+                const response = await fetch('/api/assignments', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    this.reset();
+                    await loadAssignments();
+                    showAlert('Assignment added successfully!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error adding assignment.', 'danger');
+            }
+        });
+
+        document.getElementById('note-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const tags = document.getElementById('note-tags').value
+                .split(',')
+                .map(tag => tag.trim())
+                .filter(tag => tag.length > 0);
+            
+            const formData = {
+                title: document.getElementById('note-title').value,
+                subject: document.getElementById('note-subject').value,
+                content: document.getElementById('note-content').value,
+                tags: tags
+            };
+            
+            try {
+                const response = await fetch('/api/notes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    this.reset();
+                    await loadNotes();
+                    showAlert('Note saved successfully!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error saving note.', 'danger');
+            }
+        });
+
+        // Chart functions
+        function initializeCharts() {
+            // Grade Chart
+            const gradeCtx = document.getElementById('gradeChart');
+            if (gradeCtx) {
+                gradeChart = new Chart(gradeCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: []
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Study Chart
+            const studyCtx = document.getElementById('studyChart');
+            if (studyCtx) {
+                studyChart = new Chart(studyCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            data: [],
+                            backgroundColor: [
+                                '#3498db', '#e74c3c', '#2ecc71', '#f39c12', 
+                                '#9b59b6', '#34495e', '#16a085'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function updateGradeChart(gradeTrends) {
+            if (!gradeChart || !gradeTrends) return;
+            
+            const subjects = Object.keys(gradeTrends);
+            if (subjects.length === 0) {
+                gradeChart.data.labels = [];
+                gradeChart.data.datasets = [];
+                gradeChart.update();
+                return;
+            }
+            
+            // Get all unique dates
+            const allDates = new Set();
+            subjects.forEach(subject => {
+                gradeTrends[subject].forEach(entry => allDates.add(entry.date));
+            });
+            
+            const sortedDates = Array.from(allDates).sort();
+            
+            // Create datasets for each subject
+            const datasets = subjects.map((subject, index) => {
+                const color = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6'][index % 5];
+                return {
+                    label: subject,
+                    data: sortedDates.map(date => {
+                        const entry = gradeTrends[subject].find(e => e.date === date);
+                        return entry ? entry.percentage : null;
+                    }),
+                    borderColor: color,
+                    backgroundColor: color + '20',
+                    fill: false,
+                    spanGaps: true
+                };
+            });
+            
+            gradeChart.data.labels = sortedDates;
+            gradeChart.data.datasets = datasets;
+            gradeChart.update();
+        }
+
+        async function loadStudyChart() {
+            try {
+                const response = await fetch('/api/study-sessions');
+                const sessions = await response.json();
+                
+                if (!studyChart || sessions.length === 0) return;
+                
+                // Group by subject
+                const subjectTime = {};
+                sessions.forEach(session => {
+                    if (session.type === 'study') {
+                        subjectTime[session.subject] = (subjectTime[session.subject] || 0) + session.duration;
+                    }
+                });
+                
+                const subjects = Object.keys(subjectTime);
+                const times = Object.values(subjectTime);
+                
+                studyChart.data.labels = subjects;
+                studyChart.data.datasets[0].data = times.map(time => Math.round(time / 60)); // Convert to hours
+                studyChart.update();
+                
+            } catch (error) {
+                console.error('Error loading study chart:', error);
+            }
+        }
+
+        // Timer functions
+        function setTimer(minutes) {
+            timerMinutes = minutes;
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function startTimer() {
+            if (timerRunning) return;
+            
+            timerRunning = true;
+            timerInterval = setInterval(() => {
+                if (timerSeconds === 0) {
+                    if (timerMinutes === 0) {
+                        // Timer finished
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        
+                        // Log study session
+                        const subject = document.getElementById('timer-subject').value;
+                        if (subject) {
+                            logStudySession(subject, 25); // Assuming 25 minutes
+                        }
+                        
+                        showAlert('Timer finished! Great work!', 'success');
+                        return;
+                    }
+                    timerMinutes--;
+                    timerSeconds = 59;
+                } else {
+                    timerSeconds--;
+                }
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerMinutes = 25;
+            timerSeconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            if (display) {
+                display.textContent = `${timerMinutes.toString().padStart(2, '0')}:${timerSeconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        async function logStudySession(subject, duration) {
+            try {
+                await fetch('/api/study-sessions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        subject: subject,
+                        duration: duration,
+                        type: 'study'
+                    })
+                });
+                
+                loadStudyChart();
+            } catch (error) {
+                console.error('Error logging study session:', error);
+            }
+        }
+
+        // AI functions
+        async function getStudySuggestions() {
+            const subject = document.getElementById('suggestion-subject').value;
+            if (!subject) {
+                showAlert('Please select a subject first.', 'warning');
+                return;
+            }
+            
+            const suggestionsDiv = document.getElementById('study-suggestions');
+            suggestionsDiv.innerHTML = '<div class="loading-spinner"></div> Getting suggestions...';
+            
+            try {
+                const response = await fetch('/api/ai/study-suggestions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        subject: subject,
+                        current_grade: 75, // This could be calculated from actual grades
+                        weak_areas: []
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    suggestionsDiv.innerHTML = `
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-lightbulb me-2"></i>Study Suggestions for ${subject}</h6>
+                            <div style="white-space: pre-line;">${result.suggestions}</div>
+                        </div>
+                    `;
+                } else {
+                    suggestionsDiv.innerHTML = `<div class="alert alert-warning">${result.error}</div>`;
+                }
+            } catch (error) {
+                suggestionsDiv.innerHTML = '<div class="alert alert-danger">Error getting suggestions.</div>';
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            const mode = document.getElementById('chat-mode').value;
+            const chatContainer = document.getElementById('chat-container');
+            
+            // Add user message
+            chatContainer.innerHTML += `
+                <div class="chat-message user-message">
+                    <strong>You:</strong> ${question}
+                </div>
+            `;
+            
+            // Add loading message
+            chatContainer.innerHTML += `
+                <div class="chat-message ai-message" id="loading-message">
+                    <strong>AI Assistant:</strong> <span class="loading-spinner"></span> Thinking...
+                </div>
+            `;
+            
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            input.value = '';
+            
+            try {
+                const response = await fetch('/api/ai/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        question: question,
+                        mode: mode
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // Remove loading message
+                document.getElementById('loading-message').remove();
+                
+                if (response.ok) {
+                    chatContainer.innerHTML += `
+                        <div class="chat-message ai-message">
+                            <strong>AI Assistant:</strong>
+                            <div style="white-space: pre-line;">${result.answer}</div>
+                        </div>
+                    `;
+                } else {
+                    chatContainer.innerHTML += `
+                        <div class="chat-message ai-message">
+                            <strong>AI Assistant:</strong> <span class="text-danger">${result.error}</span>
+                        </div>
+                    `;
+                }
+                
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+            } catch (error) {
+                document.getElementById('loading-message').remove();
+                chatContainer.innerHTML += `
+                    <div class="chat-message ai-message">
+                        <strong>AI Assistant:</strong> <span class="text-danger">Error getting response.</span>
+                    </div>
+                `;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // Utility functions
+        async function completeAssignment(assignmentId) {
+            try {
+                const response = await fetch(`/api/assignments/${assignmentId}/complete`, {
+                    method: 'PUT'
+                });
+                
+                if (response.ok) {
+                    await loadAssignments();
+                    loadDashboard(); // Refresh dashboard stats
+                    showAlert('Assignment marked as complete!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error completing assignment.', 'danger');
+            }
+        }
+
+        async function calculateGPA() {
+            try {
+                const response = await fetch('/api/gpa');
+                const gpa = await response.json();
+                
+                document.getElementById('current-gpa').textContent = gpa.gpa.toFixed(2);
+                showAlert('GPA updated!', 'info');
+            } catch (error) {
+                showAlert('Error calculating GPA.', 'danger');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 MemorySnap - AI-Powered Memory Enhancement</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <style>
+        /* Particle Background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Neon Theme Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #00ffff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 25px;
+            color: #00ffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+
+        .card h3 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 8px;
+            color: #00ffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            border-color: #00ffff;
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 25px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #666, #999);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4444, #cc0000);
+            color: #fff;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #0080ff);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Item Lists */
+        .item-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .item:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(0, 255, 255, 0.3);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Flashcards */
+        .flashcard {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .flashcard:hover {
+            transform: rotateY(5deg);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+
+        .flashcard.flipped {
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            background: rgba(0, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .quiz-option.selected {
+            background: rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.5s ease;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 255, 255, 0.3);
+            border-left: 4px solid #00ffff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Voice Recording */
+        .voice-record {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .record-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff4444, #ff6666);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .record-btn.recording {
+            animation: pulse 1s infinite;
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #00ffff;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+
+        .file-upload:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #00ffff;
+        }
+
+        .file-upload.dragover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 255, 0.9);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            z-index: 1000;
+            animation: slideInRight 0.5s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Hidden Class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div id="particles-js"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header animate__animated animate__fadeInDown">
+            <h1><i class="fas fa-brain"></i> MemorySnap</h1>
+            <p>AI-Powered Memory Enhancement with Spaced Repetition & Gamification</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showSection('dashboard')">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </div>
+            <div class="nav-tab" onclick="showSection('add-content')">
+                <i class="fas fa-plus"></i> Add Content
+            </div>
+            <div class="nav-tab" onclick="showSection('flashcards')">
+                <i class="fas fa-cards-blank"></i> Flashcards
+            </div>
+            <div class="nav-tab" onclick="showSection('review')">
+                <i class="fas fa-clock"></i> Review
+            </div>
+            <div class="nav-tab" onclick="showSection('export')">
+                <i class="fas fa-download"></i> Export
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="user-level">1</div>
+                    <div class="stat-label">Level</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="user-xp">0</div>
+                    <div class="stat-label">XP Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="user-streak">0</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="memory-strength">0%</div>
+                    <div class="stat-label">Memory Strength</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-trophy"></i> Achievements</h3>
+                <div id="badges-container">
+                    <p>Complete your first task to earn badges!</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-calendar-check"></i> Daily Challenge</h3>
+                <div id="daily-challenge">
+                    <button class="btn" onclick="loadDailyChallenge()">
+                        <i class="fas fa-rocket"></i> Start Daily Challenge
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                <div id="recent-activity">
+                    <p>Your recent quiz scores and activities will appear here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Content Section -->
+        <div id="add-content" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-plus-circle"></i> Add New Content</h3>
+                
+                <div class="form-group">
+                    <label>Content Type:</label>
+                    <select id="content-type" class="form-control">
+                        <option value="text">Text Note</option>
+                        <option value="voice">Voice Memo</option>
+                        <option value="image">Image/OCR</option>
+                        <option value="pdf">PDF Document</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject:</label>
+                    <input type="text" id="content-subject" class="form-control" placeholder="e.g., Math, History, Science">
+                </div>
+
+                <div class="form-group">
+                    <label>Tags (comma-separated):</label>
+                    <input type="text" id="content-tags" class="form-control" placeholder="e.g., formulas, dates, concepts">
+                </div>
+
+                <!-- Text Content -->
+                <div id="text-input" class="content-input">
+                    <div class="form-group">
+                        <label>Content:</label>
+                        <textarea id="text-content" class="form-control" placeholder="Enter your notes, facts, or information..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Voice Recording -->
+                <div id="voice-input" class="content-input hidden">
+                    <div class="voice-record">
+                        <button id="record-btn" class="record-btn" onclick="toggleRecording()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <p>Click to start/stop recording</p>
+                        <div id="recording-status"></div>
+                    </div>
+                    <textarea id="voice-text" class="form-control" placeholder="Transcribed text will appear here..." readonly></textarea>
+                </div>
+
+                <!-- Image Upload -->
+                <div id="image-input" class="content-input hidden">
+                    <div class="file-upload" onclick="document.getElementById('image-file').click()">
+                        <i class="fas fa-image fa-3x"></i>
+                        <p>Click to upload image or drag & drop</p>
+                        <input type="file" id="image-file" accept="image/*" style="display: none;" onchange="handleImageUpload(this)">
+                    </div>
+                    <textarea id="ocr-text" class="form-control" placeholder="Extracted text will appear here..." readonly></textarea>
+                </div>
+
+                <!-- PDF Upload -->
+                <div id="pdf-input" class="content-input hidden">
+                    <div class="file-upload" onclick="document.getElementById('pdf-file').click()">
+                        <i class="fas fa-file-pdf fa-3x"></i>
+                        <p>Click to upload PDF or drag & drop</p>
+                        <input type="file" id="pdf-file" accept=".pdf" style="display: none;" onchange="handlePDFUpload(this)">
+                    </div>
+                    <textarea id="pdf-text" class="form-control" placeholder="PDF text will appear here..." readonly></textarea>
+                </div>
+
+                <button class="btn" onclick="saveContent()">
+                    <i class="fas fa-save"></i> Save Content
+                </button>
+                <button class="btn btn-secondary" onclick="generateFlashcards()">
+                    <i class="fas fa-magic"></i> Generate Flashcards
+                </button>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-list"></i> Your Content</h3>
+                <div id="content-list" class="item-list">
+                    <p>No content added yet. Start by adding your first note!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flashcards Section -->
+        <div id="flashcards" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-cards-blank"></i> Flashcard Review</h3>
+                <div id="flashcard-container">
+                    <p>No flashcards available. Generate them from your content first!</p>
+                </div>
+                <div id="flashcard-controls" class="hidden">
+                    <button class="btn btn-danger" onclick="rateFlashcard(1)">Hard</button>
+                    <button class="btn btn-secondary" onclick="rateFlashcard(3)">Good</button>
+                    <button class="btn" onclick="rateFlashcard(5)">Easy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-question-circle"></i> AI-Generated Quiz</h3>
+                <div id="quiz-container">
+                    <p>Select content to generate a quiz from.</p>
+                    <button class="btn" onclick="loadQuizItems()">
+                        <i class="fas fa-play"></i> Start Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Section -->
+        <div id="review" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-clock"></i> Spaced Repetition Review</h3>
+                <div id="review-container">
+                    <p>Items due for review will appear here based on spaced repetition algorithm.</p>
+                    <button class="btn" onclick="loadReviewItems()">
+                        <i class="fas fa-refresh"></i> Load Review Items
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div id="export" class="content-section">
+            <div class="card">
+                <h3><i class="fas fa-download"></i> Export Your Data</h3>
+                
+                <div class="form-group">
+                    <label>Export Format:</label>
+                    <select id="export-format" class="form-control">
+                        <option value="pdf">PDF Report</option>
+                        <option value="flashcards">Flashcard Deck</option>
+                        <option value="cheatsheet">Cheat Sheet</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="exportData()">
+                    <i class="fas fa-file-export"></i> Export Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize particles background
+        particlesJS('particles-js', {
+            particles: {
+                number: { 
+                    value: 80, 
+                    density: { enable: true, value_area: 800 } 
+                },
+                color: { value: "#00ffff" },
+                shape: {
+                    type: "circle",
+                    stroke: { width: 0, color: "#000000" },
+                    polygon: { nb_sides: 5 }
+                },
+                opacity: {
+                    value: 0.5,
+                    random: false,
+                    anim: { enable: false, speed: 1, opacity_min: 0.1, sync: false }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: { enable: false, speed: 40, size_min: 0.1, sync: false }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#00ffff",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 6,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false,
+                    attract: { enable: false, rotateX: 600, rotateY: 1200 }
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 400, line_linked: { opacity: 1 } },
+                    bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 },
+                    repulse: { distance: 200, duration: 0.4 },
+                    push: { particles_nb: 4 },
+                    remove: { particles_nb: 2 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Global variables
+        let currentFlashcard = null;
+        let currentQuiz = null;
+        let quizAnswers = {};
+        let isRecording = false;
+        let recognition = null;
+
+        // Initialize speech recognition
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Load data for specific sections
+            if (sectionId === 'dashboard') {
+                loadStats();
+            } else if (sectionId === 'add-content') {
+                loadContentList();
+            } else if (sectionId === 'flashcards') {
+                loadFlashcards();
+            }
+        }
+
+        // Content type switching
+        document.getElementById('content-type').addEventListener('change', function() {
+            const contentType = this.value;
+            document.querySelectorAll('.content-input').forEach(input => {
+                input.classList.add('hidden');
+            });
+            document.getElementById(contentType + '-input').classList.remove('hidden');
+        });
+
+        // Voice recording
+        function toggleRecording() {
+            if (!recognition) {
+                showNotification('Speech recognition not supported in this browser', 'error');
+                return;
+            }
+
+            const recordBtn = document.getElementById('record-btn');
+            const status = document.getElementById('recording-status');
+
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                status.innerHTML = 'Recording... Speak now!';
+                
+                recognition.onresult = function(event) {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    document.getElementById('voice-text').value = transcript;
+                };
+            } else {
+                recognition.stop();
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                status.innerHTML = 'Recording stopped.';
+            }
+        }
+
+        // Image upload and OCR
+        function handleImageUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Simulate OCR processing
+                setTimeout(() => {
+                    document.getElementById('ocr-text').value = 'OCR text extraction simulated. In a real implementation, this would extract text from the uploaded image using OCR technology.';
+                    showNotification('Image processed successfully!');
+                }, 1000);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // PDF upload
+        function handlePDFUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Simulate PDF text extraction
+            setTimeout(() => {
+                document.getElementById('pdf-text').value = 'PDF text extraction simulated. In a real implementation, this would extract text from the uploaded PDF file.';
+                showNotification('PDF processed successfully!');
+            }, 1000);
+        }
+
+        // Save content
+        function saveContent() {
+            const contentType = document.getElementById('content-type').value;
+            const subject = document.getElementById('content-subject').value;
+            const tags = document.getElementById('content-tags').value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            
+            let content = '';
+            switch (contentType) {
+                case 'text':
+                    content = document.getElementById('text-content').value;
+                    break;
+                case 'voice':
+                    content = document.getElementById('voice-text').value;
+                    break;
+                case 'image':
+                    content = document.getElementById('ocr-text').value;
+                    break;
+                case 'pdf':
+                    content = document.getElementById('pdf-text').value;
+                    break;
+            }
+
+            if (!content.trim()) {
+                showNotification('Please add some content first!', 'error');
+                return;
+            }
+
+            fetch('/api/add_item', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: content,
+                    type: contentType,
+                    subject: subject || 'General',
+                    tags: tags
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Content saved successfully!');
+                    document.getElementById('user-xp').textContent = data.xp;
+                    document.getElementById('user-level').textContent = data.level;
+                    clearForm();
+                    loadContentList();
+                } else {
+                    showNotification('Error saving content: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Generate flashcards
+        function generateFlashcards() {
+            const contentList = document.getElementById('content-list');
+            const items = contentList.querySelectorAll('.item');
+            
+            if (items.length === 0) {
+                showNotification('No content available to generate flashcards from!', 'error');
+                return;
+            }
+
+            // Use the last added item for flashcard generation
+            const lastItem = items[0];
+            const itemId = lastItem.dataset.itemId;
+
+            if (!itemId) {
+                showNotification('Please save content first!', 'error');
+                return;
+            }
+
+            showNotification('Generating flashcards with AI...', 'info');
+
+            fetch('/api/generate_flashcards', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    item_id: itemId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(`Generated ${data.flashcards.length} flashcards!`);
+                    document.getElementById('user-xp').textContent = data.xp;
+                } else {
+                    showNotification('Error generating flashcards: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Load content list
+        function loadContentList() {
+            fetch('/api/get_items')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const container = document.getElementById('content-list');
+                    if (data.items.length === 0) {
+                        container.innerHTML = '<p>No content added yet. Start by adding your first note!</p>';
+                        return;
+                    }
+
+                    container.innerHTML = data.items.map(item => `
+                        <div class="item" data-item-id="${item.id}">
+                            <div class="item-meta">
+                                <strong>${item.subject}</strong>
+                                <span>Memory: ${item.memory_strength}%</span>
+                            </div>
+                            <div class="item-tags">
+                                ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                            <p>${item.content}</p>
+                            <small>Created: ${new Date(item.created_at).toLocaleDateString()}</small>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading content:', error);
+            });
+        }
+
+        // Load flashcards
+        function loadFlashcards() {
+            fetch('/api/get_flashcards')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.flashcards.length > 0) {
+                    currentFlashcard = data.flashcards[0];
+                    displayFlashcard(currentFlashcard);
+                    document.getElementById('flashcard-controls').classList.remove('hidden');
+                } else {
+                    document.getElementById('flashcard-container').innerHTML = 
+                        '<p>No flashcards available. Generate them from your content first!</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading flashcards:', error);
+            });
+        }
+
+        // Display flashcard
+        function displayFlashcard(flashcard) {
+            const container = document.getElementById('flashcard-container');
+            container.innerHTML = `
+                <div class="flashcard" onclick="flipFlashcard()" data-flipped="false">
+                    <div class="flashcard-content">
+                        <h4>Question</h4>
+                        <p>${flashcard.question}</p>
+                        <small>Click to reveal answer</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Flip flashcard
+        function flipFlashcard() {
+            const flashcard = document.querySelector('.flashcard');
+            const isFlipped = flashcard.dataset.flipped === 'true';
+            
+            if (!isFlipped) {
+                flashcard.innerHTML = `
+                    <div class="flashcard-content">
+                        <h4>Answer</h4>
+                        <p>${currentFlashcard.answer}</p>
+                        <small>Rate your performance below</small>
+                    </div>
+                `;
+                flashcard.classList.add('flipped');
+                flashcard.dataset.flipped = 'true';
+            }
+        }
+
+        // Rate flashcard performance
+        function rateFlashcard(performance) {
+            if (!currentFlashcard) return;
+
+            fetch('/api/review_flashcard', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    card_id: currentFlashcard.id,
+                    performance: performance
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Flashcard reviewed!');
+                    document.getElementById('user-xp').textContent = data.xp;
+                    loadFlashcards(); // Load next flashcard
+                }
+            })
+            .catch(error => {
+                console.error('Error rating flashcard:', error);
+            });
+        }
+
+        // Load quiz items
+        function loadQuizItems() {
+            fetch('/api/get_items')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.items.length > 0) {
+                    const randomItem = data.items[Math.floor(Math.random() * data.items.length)];
+                    generateQuiz(randomItem.id);
+                } else {
+                    showNotification('No content available for quiz generation!', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading quiz items:', error);
+            });
+        }
+
+        // Generate quiz
+        function generateQuiz(itemId) {
+            showNotification('Generating quiz with AI...', 'info');
+            
+            fetch('/api/generate_quiz', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    item_id: itemId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentQuiz = data.quiz;
+                    displayQuiz(currentQuiz);
+                    showNotification('Quiz generated successfully!');
+                } else {
+                    showNotification('Error generating quiz: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Display quiz
+        function displayQuiz(quiz) {
+            const container = document.getElementById('quiz-container');
+            let quizHTML = '<h4>Quiz Time!</h4>';
+            
+            quiz.forEach((question, index) => {
+                quizHTML += `<div class="quiz-question">
+                    <h5>Question ${index + 1}: ${question.question}</h5>`;
+                
+                if (question.type === 'mcq') {
+                    quizHTML += '<div class="quiz-options">';
+                    question.options.forEach((option, optIndex) => {
+                        quizHTML += `
+                            <div class="quiz-option" onclick="selectOption(${index}, ${optIndex})">
+                                ${option}
+                            </div>
+                        `;
+                    });
+                    quizHTML += '</div>';
+                } else {
+                    quizHTML += `
+                        <input type="text" class="form-control" 
+                               placeholder="Enter your answer..." 
+                               onchange="setAnswer(${index}, this.value)">
+                    `;
+                }
+                
+                quizHTML += '</div>';
+            });
+            
+            quizHTML += '<button class="btn" onclick="submitQuiz()"><i class="fas fa-check"></i> Submit Quiz</button>';
+            container.innerHTML = quizHTML;
+        }
+
+        // Select quiz option
+        function selectOption(questionIndex, optionIndex) {
+            // Remove previous selection
+            document.querySelectorAll(`.quiz-question:nth-child(${questionIndex + 2}) .quiz-option`)
+                .forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            event.target.classList.add('selected');
+            quizAnswers[questionIndex] = optionIndex;
+        }
+
+        // Set answer
+        function setAnswer(questionIndex, answer) {
+            quizAnswers[questionIndex] = answer;
+        }
+
+        // Submit quiz
+        function submitQuiz() {
+            if (!currentQuiz) return;
+
+            fetch('/api/submit_quiz', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    quiz: currentQuiz,
+                    answers: quizAnswers
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(`Quiz completed! Score: ${data.score}/${data.total} (${data.percentage.toFixed(1)}%)`);
+                    document.getElementById('user-xp').textContent = data.xp;
+                    document.getElementById('user-streak').textContent = data.streak;
+                    
+                    // Reset quiz
+                    currentQuiz = null;
+                    quizAnswers = {};
+                } else {
+                    showNotification('Error submitting quiz', 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Load review items
+        function loadReviewItems() {
+            fetch('/api/get_flashcards')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const reviewItems = data.flashcards.filter(card => 
+                        new Date(card.next_review) <= new Date()
+                    );
+                    
+                    if (reviewItems.length > 0) {
+                        displayReviewItems(reviewItems);
+                    } else {
+                        document.getElementById('review-container').innerHTML = 
+                            '<p>No items due for review yet. Great job keeping up!</p>';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading review items:', error);
+            });
+        }
+
+        // Display review items
+        function displayReviewItems(items) {
+            const container = document.getElementById('review-container');
+            container.innerHTML = `
+                <h4>Items Due for Review (${items.length})</h4>
+                ${items.map(item => `
+                    <div class="item">
+                        <p><strong>Q:</strong> ${item.question}</p>
+                        <p><strong>A:</strong> ${item.answer}</p>
+                        <small>Reviews: ${item.review_count}</small>
+                    </div>
+                `).join('')}
+                <button class="btn" onclick="showSection('flashcards')">
+                    <i class="fas fa-play"></i> Start Review Session
+                </button>
+            `;
+        }
+
+        // Load daily challenge
+        function loadDailyChallenge() {
+            fetch('/api/daily_challenge')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayDailyChallenge(data.challenge);
+                } else {
+                    showNotification('No content available for daily challenge!', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading daily challenge:', error);
+            });
+        }
+
+        // Display daily challenge
+        function displayDailyChallenge(challenge) {
+            const container = document.getElementById('daily-challenge');
+            container.innerHTML = `
+                <h4>Today's Memory Challenge</h4>
+                <p>Can you remember these items from your past notes?</p>
+                ${challenge.map(item => `
+                    <div class="item">
+                        <p>${item.content}</p>
+                        <small>Added ${item.created_days_ago} days ago</small>
+                    </div>
+                `).join('')}
+                <button class="btn" onclick="showNotification('Challenge completed! +50 XP')">
+                    <i class="fas fa-check"></i> I Remember These!
+                </button>
+            `;
+        }
+
+        // Load stats
+        function loadStats() {
+            fetch('/api/get_stats')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('user-level').textContent = stats.level;
+                    document.getElementById('user-xp').textContent = stats.xp;
+                    document.getElementById('user-streak').textContent = stats.streak;
+                    document.getElementById('memory-strength').textContent = stats.avg_memory_strength + '%';
+                    
+                    // Display badges
+                    const badgesContainer = document.getElementById('badges-container');
+                    if (stats.badges.length > 0) {
+                        badgesContainer.innerHTML = stats.badges.map(badge => 
+                            `<span class="tag">${badge}</span>`
+                        ).join(' ');
+                    }
+                    
+                    // Display recent activity
+                    const activityContainer = document.getElementById('recent-activity');
+                    if (stats.quiz_history.length > 0) {
+                        activityContainer.innerHTML = stats.quiz_history.map(quiz => 
+                            `<div class="item">
+                                <span>Quiz Score: ${quiz.score}/${quiz.total} (${quiz.percentage.toFixed(1)}%)</span>
+                                <small>${new Date(quiz.date).toLocaleDateString()}</small>
+                            </div>`
+                        ).join('');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading stats:', error);
+            });
+        }
+
+        // Export data
+        function exportData() {
+            const format = document.getElementById('export-format').value;
+            
+            fetch('/api/export_data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    type: format
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Create download link
+                    const blob = new Blob([data.content], { type: 'text/plain' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = data.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showNotification('Data exported successfully!');
+                } else {
+                    showNotification('Error exporting data', 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Utility functions
+        function clearForm() {
+            document.getElementById('text-content').value = '';
+            document.getElementById('voice-text').value = '';
+            document.getElementById('ocr-text').value = '';
+            document.getElementById('pdf-text').value = '';
+            document.getElementById('content-subject').value = '';
+            document.getElementById('content-tags').value = '';
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            
+            if (type === 'error') {
+                notification.style.background = 'rgba(255, 68, 68, 0.9)';
+            } else if (type === 'info') {
+                notification.style.background = 'rgba(255, 165, 0, 0.9)';
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+
+        // File drag and drop
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileUploads = document.querySelectorAll('.file-upload');
+            
+            fileUploads.forEach(upload => {
+                upload.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+                
+                upload.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+                
+                upload.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const input = this.querySelector('input[type="file"]');
+                        input.files = files;
+                        input.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+            
+            // Load initial data
+            loadStats();
+            loadContentList();
+        });
+    </script>
+</body>
+</html>

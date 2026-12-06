@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Idea Management Platform</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <style>
+        /* Particles.js background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Main theme colors */
+        :root {
+            --primary-cyan: #00ffff;
+            --secondary-cyan: #40e0d0;
+            --dark-bg: rgba(0, 20, 40, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-light: #ffffff;
+            --text-secondary: #b3d9ff;
+        }
+
+        /* Global styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism containers */
+        .glass-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.2);
+        }
+
+        /* Header styles */
+        .navbar {
+            background: var(--dark-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar-brand {
+            color: var(--primary-cyan) !important;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+
+        /* Buttons */
+        .btn-cyan {
+            background: linear-gradient(45deg, var(--primary-cyan), var(--secondary-cyan));
+            color: #000;
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 15px;
+        }
+
+        .btn-cyan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+            color: #000;
+        }
+
+        .btn-outline-cyan {
+            border: 2px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            background: transparent;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-cyan:hover {
+            background: var(--primary-cyan);
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        /* Form controls */
+        .form-control, .form-select {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-light);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--glass-bg);
+            border-color: var(--primary-cyan);
+            color: var(--text-light);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Idea cards */
+        .idea-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .idea-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.2);
+        }
+
+        .idea-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-cyan), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .idea-card:hover::before {
+            left: 100%;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-new { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+        .status-in-progress { background: linear-gradient(45deg, #feca57, #ff9ff3); }
+        .status-refined { background: linear-gradient(45deg, #48dbfb, #0abde3); }
+        .status-approved { background: linear-gradient(45deg, #1dd1a1, #55a3ff); }
+
+        /* Priority stars */
+        .priority-stars {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        /* Tags */
+        .tag {
+            background: rgba(0, 255, 255, 0.2);
+            color: var(--primary-cyan);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 0.2rem;
+            display: inline-block;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-cyan);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Enhanced text display */
+        .enhanced-text {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-cyan);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .glass-container {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+            
+            .idea-card {
+                border-radius: 15px;
+                padding: 1rem;
+            }
+        }
+
+        /* Filter section */
+        .filter-section {
+            background: var(--dark-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Export buttons */
+        .export-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 0.5rem 1rem;
+            margin: 0.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles.js background -->
+    <div id="particles-js"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-lightbulb me-2"></i>
+                AI Idea Hub
+            </a>
+            <div class="d-flex">
+                <button class="btn export-btn me-2" onclick="exportIdeas('csv')">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+                <button class="btn btn-cyan" onclick="showCreateModal()">
+                    <i class="fas fa-plus me-1"></i>New Idea
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Statistics Dashboard -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="glass-container p-3 text-center">
+                    <i class="fas fa-lightbulb fa-2x text-warning mb-2"></i>
+                    <h4 id="total-ideas">0</h4>
+                    <p class="mb-0">Total Ideas</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="glass-container p-3 text-center">
+                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                    <h4 id="in-progress-ideas">0</h4>
+                    <p class="mb-0">In Progress</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="glass-container p-3 text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h4 id="approved-ideas">0</h4>
+                    <p class="mb-0">Approved</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="glass-container p-3 text-center">
+                    <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                    <h4 id="high-priority-ideas">0</h4>
+                    <p class="mb-0">High Priority</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" id="search-filter" placeholder="Search ideas...">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <select class="form-select" id="category-filter">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <select class="form-select" id="status-filter">
+                        <option value="">All Statuses</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <select class="form-select" id="priority-filter">
+                        <option value="">All Priorities</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ideas Container -->
+        <div id="ideas-container">
+            <!-- Ideas will be loaded here -->
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="text-center">
+            <div class="loading-spinner mx-auto" id="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Idea Modal -->
+    <div class="modal fade" id="ideaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background: var(--dark-bg); border: 1px solid var(--glass-border);">
+                <div class="modal-header border-bottom border-secondary">
+                    <h5 class="modal-title text-cyan" id="modalTitle">Create New Idea</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ideaForm">
+                        <input type="hidden" id="ideaId">
+                        
+                        <div class="mb-3">
+                            <label for="ideaText" class="form-label">Idea Description</label>
+                            <textarea class="form-control" id="ideaText" rows="4" placeholder="Describe your brilliant idea..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="ideaCategory" class="form-label">Category</label>
+                                <select class="form-select" id="ideaCategory" required>
+                                    <!-- Categories will be loaded here -->
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ideaStatus" class="form-label">Status</label>
+                                <select class="form-select" id="ideaStatus" required>
+                                    <!-- Statuses will be loaded here -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="ideaPriority" class="form-label">Priority (1-5 stars)</label>
+                                <select class="form-select" id="ideaPriority" required>
+                                    <option value="1">1 Star</option>
+                                    <option value="2">2 Stars</option>
+                                    <option value="3" selected>3 Stars</option>
+                                    <option value="4">4 Stars</option>
+                                    <option value="5">5 Stars</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ideaTags" class="form-label">Tags (comma-separated)</label>
+                                <input type="text" class="form-control" id="ideaTags" placeholder="tag1, tag2, tag3">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enhanceWithAI">
+                                <label class="form-check-label" for="enhanceWithAI">
+                                    <i class="fas fa-robot me-1"></i>
+                                    Enhance with AI
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-top border-secondary">
+                    <button type="button" class="btn btn-outline-cyan" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-cyan" onclick="saveIdea()">
+                        <i class="fas fa-save me-1"></i>Save Idea
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Initialize particles background
+        particlesJS('particles-js', {
+            particles: {
+                number: { 
+                    value: 80, 
+                    density: { enable: true, value_area: 800 } 
+                },
+                color: { value: "#00ffff" },
+                shape: {
+                    type: "circle",
+                    stroke: { width: 0, color: "#000000" },
+                    polygon: { nb_sides: 5 }
+                },
+                opacity: {
+                    value: 0.5,
+                    random: false,
+                    anim: { enable: false, speed: 1, opacity_min: 0.1, sync: false }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: { enable: false, speed: 40, size_min: 0.1, sync: false }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#00ffff",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 6,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false,
+                    attract: { enable: false, rotateX: 600, rotateY: 1200 }
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 400, line_linked: { opacity: 1 } },
+                    bubble: { distance: 400, size: 40, duration: 2, opacity: 8, speed: 3 },
+                    repulse: { distance: 200, duration: 0.4 },
+                    push: { particles_nb: 4 },
+                    remove: { particles_nb: 2 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Global variables
+        let ideas = [];
+        let categories = [];
+        let statuses = [];
+        let currentEditingId = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+            setupEventListeners();
+        });
+
+        // Load initial data
+        async function loadInitialData() {
+            await Promise.all([
+                loadCategories(),
+                loadStatuses(),
+                loadIdeas()
+            ]);
+            updateDashboard();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search and filter functionality
+            document.getElementById('search-filter').addEventListener('input', filterIdeas);
+            document.getElementById('category-filter').addEventListener('change', filterIdeas);
+            document.getElementById('status-filter').addEventListener('change', filterIdeas);
+            document.getElementById('priority-filter').addEventListener('change', filterIdeas);
+        }
+
+        // Load categories from API
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                categories = await response.json();
+                
+                // Populate category dropdowns
+                const categorySelects = ['ideaCategory', 'category-filter'];
+                categorySelects.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    if (selectId === 'category-filter') {
+                        select.innerHTML = '<option value="">All Categories</option>';
+                    } else {
+                        select.innerHTML = '';
+                    }
+                    categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category;
+                        option.textContent = category;
+                        select.appendChild(option);
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Load statuses from API
+        async function loadStatuses() {
+            try {
+                const response = await fetch('/api/statuses');
+                statuses = await response.json();
+                
+                // Populate status dropdowns
+                const statusSelects = ['ideaStatus', 'status-filter'];
+                statusSelects.forEach(selectId => {
+                    const select = document.getElementById(selectId);
+                    if (selectId === 'status-filter') {
+                        select.innerHTML = '<option value="">All Statuses</option>';
+                    } else {
+                        select.innerHTML = '';
+                    }
+                    statuses.forEach(status => {
+                        const option = document.createElement('option');
+                        option.value = status;
+                        option.textContent = status;
+                        select.appendChild(option);
+                    });
+                });
+            } catch (error) {
+                console.error('Error loading statuses:', error);
+            }
+        }
+
+        // Load ideas from API
+        async function loadIdeas() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/ideas');
+                ideas = await response.json();
+                renderIdeas(ideas);
+            } catch (error) {
+                console.error('Error loading ideas:', error);
+                showNotification('Failed to load ideas', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Render ideas in the UI
+        function renderIdeas(ideasToRender) {
+            const container = document.getElementById('ideas-container');
+            
+            if (ideasToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-container text-center p-5">
+                        <i class="fas fa-lightbulb fa-3x text-muted mb-3"></i>
+                        <h4>No Ideas Yet</h4>
+                        <p class="text-muted">Start by creating your first brilliant idea!</p>
+                        <button class="btn btn-cyan" onclick="showCreateModal()">
+                            <i class="fas fa-plus me-1"></i>Create Your First Idea
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = ideasToRender.map(idea => `
+                <div class="idea-card fade-in" data-idea-id="${idea.id}">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="status-badge status-${idea.status.toLowerCase().replace(' ', '-')}">${idea.status}</span>
+                            <span class="badge bg-info ms-2">${idea.category}</span>
+                        </div>
+                        <div class="priority-stars">
+                            ${generateStars(idea.priority)}
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3">${escapeHtml(idea.text.substring(0, 100))}${idea.text.length > 100 ? '...' : ''}</h5>
+                    
+                    ${idea.enhanced_text ? `
+                        <div class="enhanced-text">
+                            <small class="text-muted d-block mb-2"><i class="fas fa-robot me-1"></i>AI Enhanced:</small>
+                            ${escapeHtml(idea.enhanced_text.substring(0, 300))}${idea.enhanced_text.length > 300 ? '...' : ''}
+                        </div>
+                    ` : ''}
+                    
+                    ${idea.tags && idea.tags.length > 0 ? `
+                        <div class="mt-3">
+                            ${idea.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Created: ${new Date(idea.created_at).toLocaleDateString()}
+                        </small>
+                        <div>
+                            <button class="btn btn-sm btn-outline-cyan me-2" onclick="enhanceIdea('${idea.id}')" 
+                                    title="Enhance with AI">
+                                <i class="fas fa-robot"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-cyan me-2" onclick="editIdea('${idea.id}')" 
+                                    title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteIdea('${idea.id}')" 
+                                    title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Generate star rating HTML
+        function generateStars(priority) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= priority) {
+                    stars += '<i class="fas fa-star"></i>';
+                } else {
+                    stars += '<i class="far fa-star"></i>';
+                }
+            }
+            return stars;
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show/hide loading spinner
+        function showLoading(show) {
+            const spinner = document.getElementById('loading-spinner');
+            spinner.style.display = show ? 'block' : 'none';
+        }
+
+        // Show create modal
+        function showCreateModal() {
+            currentEditingId = null;
+            document.getElementById('modalTitle').textContent = 'Create New Idea';
+            document.getElementById('ideaForm').reset();
+            document.getElementById('ideaId').value = '';
+            new bootstrap.Modal(document.getElementById('ideaModal')).show();
+        }
+
+        // Edit idea
+        function editIdea(ideaId) {
+            const idea = ideas.find(i => i.id === ideaId);
+            if (!idea) return;
+            
+            currentEditingId = ideaId;
+            document.getElementById('modalTitle').textContent = 'Edit Idea';
+            document.getElementById('ideaId').value = idea.id;
+            document.getElementById('ideaText').value = idea.text;
+            document.getElementById('ideaCategory').value = idea.category;
+            document.getElementById('ideaStatus').value = idea.status;
+            document.getElementById('ideaPriority').value = idea.priority;
+            document.getElementById('ideaTags').value = idea.tags ? idea.tags.join(', ') : '';
+            
+            new bootstrap.Modal(document.getElementById('ideaModal')).show();
+        }
+
+        // Save idea (create or update)
+        async function saveIdea() {
+            const formData = {
+                text: document.getElementById('ideaText').value.trim(),
+                category: document.getElementById('ideaCategory').value,
+                status: document.getElementById('ideaStatus').value,
+                priority: parseInt(document.getElementById('ideaPriority').value),
+                tags: document.getElementById('ideaTags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                enhance_with_ai: document.getElementById('enhanceWithAI').checked
+            };
+            
+            if (!formData.text) {
+                showNotification('Please enter an idea description', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                let response;
+                if (currentEditingId) {
+                    response = await fetch(`/api/ideas/${currentEditingId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                } else {
+                    response = await fetch('/api/ideas', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                }
+                
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('ideaModal')).hide();
+                    await loadIdeas();
+                    updateDashboard();
+                    showNotification(currentEditingId ? 'Idea updated successfully!' : 'Idea created successfully!', 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || 'Failed to save idea', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving idea:', error);
+                showNotification('Failed to save idea', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Delete idea
+        async function deleteIdea(ideaId) {
+            if (!confirm('Are you sure you want to delete this idea?')) return;
+            
+            try {
+                showLoading(true);
+                const response = await fetch(`/api/ideas/${ideaId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    await loadIdeas();
+                    updateDashboard();
+                    showNotification('Idea deleted successfully!', 'success');
+                } else {
+                    showNotification('Failed to delete idea', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting idea:', error);
+                showNotification('Failed to delete idea', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Enhance idea with AI
+        async function enhanceIdea(ideaId) {
+            try {
+                showLoading(true);
+                const response = await fetch(`/api/enhance/${ideaId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    await loadIdeas();
+                    showNotification('Idea enhanced with AI!', 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || 'Failed to enhance idea', 'error');
+                }
+            } catch (error) {
+                console.error('Error enhancing idea:', error);
+                showNotification('Failed to enhance idea', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Filter ideas based on search and filters
+        function filterIdeas() {
+            const searchTerm = document.getElementById('search-filter').value.toLowerCase();
+            const categoryFilter = document.getElementById('category-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            const priorityFilter = document.getElementById('priority-filter').value;
+            
+            const filteredIdeas = ideas.filter(idea => {
+                const matchesSearch = idea.text.toLowerCase().includes(searchTerm) ||
+                                    (idea.enhanced_text && idea.enhanced_text.toLowerCase().includes(searchTerm)) ||
+                                    (idea.tags && idea.tags.some(tag => tag.toLowerCase().includes(searchTerm)));
+                
+                const matchesCategory = !categoryFilter || idea.category === categoryFilter;
+                const matchesStatus = !statusFilter || idea.status === statusFilter;
+                const matchesPriority = !priorityFilter || idea.priority.toString() === priorityFilter;
+                
+                return matchesSearch && matchesCategory && matchesStatus && matchesPriority;
+            });
+            
+            renderIdeas(filteredIdeas);
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            const totalIdeas = ideas.length;
+            const inProgressIdeas = ideas.filter(idea => idea.status === 'In Progress').length;
+            const approvedIdeas = ideas.filter(idea => idea.status === 'Approved').length;
+            const highPriorityIdeas = ideas.filter(idea => idea.priority >= 4).length;
+            
+            document.getElementById('total-ideas').textContent = totalIdeas;
+            document.getElementById('in-progress-ideas').textContent = inProgressIdeas;
+            document.getElementById('approved-ideas').textContent = approvedIdeas;
+            document.getElementById('high-priority-ideas').textContent = highPriorityIdeas;
+        }
+
+        // Export ideas
+        async function exportIdeas(format) {
+            try {
+                const response = await fetch(`/api/export/${format}`);
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = `ideas.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    showNotification(`Ideas exported as ${format.toUpperCase()}!`, 'success');
+                } else {
+                    showNotification('Failed to export ideas', 'error');
+                }
+            } catch (error) {
+                console.error('Error exporting ideas:', error);
+                showNotification('Failed to export ideas', 'error');
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} position-fixed`;
+            notification.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close float-end" onclick="this.parentElement.remove()"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

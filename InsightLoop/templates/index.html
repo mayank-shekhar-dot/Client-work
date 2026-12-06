@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightLoop - Evolve your ideas. Refine your thinking.</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background elements */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .floating-gradient {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .gradient-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #00d4ff, #0066cc);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .gradient-2 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #ff0080, #cc0066);
+            top: 60%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+        
+        .gradient-3 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #00ff80, #00cc66);
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 5s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+            25% { transform: translateY(-30px) translateX(20px) scale(1.1); }
+            50% { transform: translateY(-10px) translateX(-20px) scale(0.9); }
+            75% { transform: translateY(-40px) translateX(10px) scale(1.05); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header Section */
+        .header {
+            text-align: center;
+            padding: 40px 0 60px;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #00d4ff, #0099cc, #00ff80);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: neonGlow 3s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes neonGlow {
+            0% { 
+                background-position: 0% 50%;
+                filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.7));
+            }
+            100% { 
+                background-position: 100% 50%;
+                filter: drop-shadow(0 0 30px rgba(0, 255, 128, 0.7));
+            }
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: #b0b0b0;
+            font-weight: 300;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(176, 176, 176, 0.3);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #00d4ff;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        .prompt-textarea {
+            width: 100%;
+            min-height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+        
+        .prompt-textarea:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .prompt-textarea::placeholder {
+            color: #666;
+        }
+        
+        .controls-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+        }
+        
+        .loop-depth-group {
+            flex: 1;
+        }
+        
+        .loop-depth-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #e0e0e0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .loop-depth-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+        
+        .generate-btn {
+            background: linear-gradient(45deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.5);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* History Sidebar */
+        .history-sidebar {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .history-title {
+            color: #00d4ff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+        
+        .history-prompt {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .history-preview {
+            font-size: 0.8rem;
+            color: #888;
+            line-height: 1.4;
+        }
+        
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.7rem;
+            color: #666;
+        }
+        
+        .clear-history-btn {
+            background: rgba(255, 0, 128, 0.2);
+            border: 1px solid rgba(255, 0, 128, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #ff0080;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .clear-history-btn:hover {
+            background: rgba(255, 0, 128, 0.3);
+            border-color: rgba(255, 0, 128, 0.5);
+        }
+        
+        /* Response Section */
+        .response-section {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            min-height: 200px;
+        }
+        
+        .response-title {
+            color: #00d4ff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-top: 2px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .response-content {
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+        
+        .response-content .insight-header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .response-content .insight-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #00d4ff;
+        }
+        
+        .response-content .insight-content {
+            margin: 20px 0;
+            white-space: pre-wrap;
+        }
+        
+        .response-content .insight-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+        
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: #ff6b6b;
+            margin-top: 15px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+        
+        /* Storage warning styles */
+        .storage-warning {
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            color: #ffa500;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .history-sidebar {
+                order: 2;
+                max-height: 300px;
+            }
+            
+            .controls-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .generate-btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .input-section, .history-sidebar, .response-section {
+                padding: 20px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-gradient gradient-1"></div>
+        <div class="floating-gradient gradient-2"></div>
+        <div class="floating-gradient gradient-3"></div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="logo">InsightLoop</h1>
+            <p class="subtitle">Evolve your ideas. Refine your thinking.</p>
+        </header>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <form id="insight-form">
+                    <div class="form-group">
+                        <label for="prompt">Your Topic or Question</label>
+                        <textarea 
+                            id="prompt" 
+                            class="prompt-textarea" 
+                            placeholder="Enter a topic, question, or concept you'd like to explore deeply. InsightLoop will analyze it through multiple layers of reasoning..."
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="controls-row">
+                        <div class="loop-depth-group">
+                            <label for="loop-depth">Refinement Level</label>
+                            <select id="loop-depth" class="loop-depth-input">
+                                <option value="1">Level 1 - Basic Analysis</option>
+                                <option value="2" selected>Level 2 - Multi-Perspective</option>
+                                <option value="3">Level 3 - Comprehensive</option>
+                                <option value="4">Level 4 - Expert Analysis</option>
+                                <option value="5">Level 5 - Master Analysis</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="generate-btn" id="generate-btn">
+                            Generate Insight
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- History Sidebar -->
+            <div class="history-sidebar">
+                <h3 class="history-title">Recent Insights</h3>
+                <div class="storage-warning" id="storage-warning">
+                    Storage limit reached. Old entries will be automatically removed.
+                </div>
+                <div id="history-container">
+                    <div class="empty-state">No insights generated yet</div>
+                </div>
+                <button class="clear-history-btn" onclick="clearHistory()">Clear History</button>
+            </div>
+        </div>
+        
+        <!-- Response Section -->
+        <div class="response-section">
+            <h2 class="response-title" id="response-title">AI-Generated Insights</h2>
+            <div class="response-content" id="response-content">
+                <div class="empty-state">
+                    Enter a topic above and click "Generate Insight" to begin your analytical journey.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Storage management constants
+        const MAX_HISTORY_ITEMS = 3;
+        const STORAGE_KEY = 'insightloop_history';
+        const MAX_STORAGE_SIZE = 2000000; // 2MB limit (conservative)
+        
+        // DOM elements
+        const form = document.getElementById('insight-form');
+        const promptTextarea = document.getElementById('prompt');
+        const loopDepthSelect = document.getElementById('loop-depth');
+        const generateBtn = document.getElementById('generate-btn');
+        const responseTitle = document.getElementById('response-title');
+        const responseContent = document.getElementById('response-content');
+        const historyContainer = document.getElementById('history-container');
+        const storageWarning = document.getElementById('storage-warning');
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+            checkStorageHealth();
+        });
+        
+        // Form submission handler
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const prompt = promptTextarea.value.trim();
+            const loopDepth = parseInt(loopDepthSelect.value);
+            
+            if (!prompt) {
+                showError('Please enter a topic or question.');
+                return;
+            }
+            
+            await generateInsight(prompt, loopDepth);
+        });
+        
+        // Generate insight function
+        async function generateInsight(prompt, loopDepth) {
+            // Update UI to loading state
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            responseTitle.innerHTML = 'AI-Generated Insights <div class="loading-spinner"></div>';
+            responseContent.innerHTML = '<div class="empty-state">Analyzing your input and generating insights...</div>';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        loop_depth: loopDepth
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || `Server error: ${response.status}`);
+                }
+                
+                // Display the insight
+                displayInsight(data);
+                
+                // Save to history with smart storage management
+                saveToHistory({
+                    prompt: prompt,
+                    insight: data.insight,
+                    loop_depth: loopDepth,
+                    timestamp: Date.now()
+                });
+                
+            } catch (error) {
+                console.error('Error generating insight:', error);
+                showError(`Failed to generate insights: ${error.message}`);
+            } finally {
+                // Reset UI
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Insight';
+                responseTitle.innerHTML = 'AI-Generated Insights';
+            }
+        }
+        
+        // Display insight in the response section
+        function displayInsight(data) {
+            responseContent.innerHTML = data.insight;
+        }
+        
+        // Show error message
+        function showError(message) {
+            responseContent.innerHTML = `
+                <div class="error-message">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+        
+        // Smart storage management system
+        function saveToHistory(entry) {
+            try {
+                let history = getHistory();
+                
+                // Add new entry at the beginning
+                history.unshift(entry);
+                
+                // Implement smart storage management
+                history = manageStorageQuota(history);
+                
+                // Save to localStorage with error handling
+                const historyString = JSON.stringify(history);
+                
+                // Check if we're approaching storage limits
+                if (historyString.length > MAX_STORAGE_SIZE * 0.8) {
+                    showStorageWarning();
+                    // Reduce to 2 items if approaching limit
+                    history = history.slice(0, 2);
+                }
+                
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+                loadHistory();
+                
+                // Hide warning if save was successful
+                hideStorageWarning();
+                
+            } catch (error) {
+                console.error('Storage error:', error);
+                handleStorageError();
+            }
+        }
+        
+        // Manage storage quota intelligently
+        function manageStorageQuota(history) {
+            // Keep only the most recent items
+            let managedHistory = history.slice(0, MAX_HISTORY_ITEMS);
+            
+            // Calculate approximate size
+            let totalSize = JSON.stringify(managedHistory).length;
+            
+            // If still too large, reduce further and truncate content
+            while (totalSize > MAX_STORAGE_SIZE * 0.7 && managedHistory.length > 1) {
+                // Remove oldest item
+                managedHistory.pop();
+                
+                // Truncate insight content if needed
+                managedHistory = managedHistory.map(item => ({
+                    ...item,
+                    insight: item.insight.length > 1000 ? 
+                        item.insight.substring(0, 1000) + '... [truncated]' : 
+                        item.insight
+                }));
+                
+                totalSize = JSON.stringify(managedHistory).length;
+            }
+            
+            return managedHistory;
+        }
+        
+        // Handle storage errors
+        function handleStorageError() {
+            showStorageWarning();
+            
+            // Try to clear some space
+            try {
+                const history = getHistory();
+                if (history.length > 1) {
+                    // Keep only the most recent item
+                    const reducedHistory = history.slice(0, 1);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(reducedHistory));
+                    loadHistory();
+                } else {
+                    // Clear all history if still failing
+                    localStorage.removeItem(STORAGE_KEY);
+                    loadHistory();
+                }
+            } catch (error) {
+                console.error('Failed to recover from storage error:', error);
+                // Last resort: show error to user
+                showError('Storage limit exceeded. Please clear your browser data or history.');
+            }
+        }
+        
+        // Get history from localStorage
+        function getHistory() {
+            try {
+                const history = localStorage.getItem(STORAGE_KEY);
+                return history ? JSON.parse(history) : [];
+            } catch (error) {
+                console.error('Error reading history:', error);
+                return [];
+            }
+        }
+        
+        // Load and display history
+        function loadHistory() {
+            const history = getHistory();
+            
+            if (history.length === 0) {
+                historyContainer.innerHTML = '<div class="empty-state">No insights generated yet</div>';
+                return;
+            }
+            
+            historyContainer.innerHTML = history.map((item, index) => {
+                const date = new Date(item.timestamp).toLocaleDateString();
+                const time = new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const preview = stripHtml(item.insight).substring(0, 100) + '...';
+                
+                return `
+                    <div class="history-item" onclick="loadHistoryItem(${index})">
+                        <div class="history-prompt">${item.prompt.substring(0, 60)}${item.prompt.length > 60 ? '...' : ''}</div>
+                        <div class="history-preview">${preview}</div>
+                        <div class="history-meta">
+                            <span>Level ${item.loop_depth}</span>
+                            <span>${date} ${time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Load a history item into the main view
+        function loadHistoryItem(index) {
+            const history = getHistory();
+            if (history[index]) {
+                const item = history[index];
+                promptTextarea.value = item.prompt;
+                loopDepthSelect.value = item.loop_depth;
+                displayInsight(item);
+            }
+        }
+        
+        // Clear all history
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all history?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                loadHistory();
+                hideStorageWarning();
+            }
+        }
+        
+        // Check storage health on load
+        function checkStorageHealth() {
+            try {
+                const history = getHistory();
+                const historySize = JSON.stringify(history).length;
+                
+                if (historySize > MAX_STORAGE_SIZE * 0.8) {
+                    showStorageWarning();
+                }
+            } catch (error) {
+                console.error('Storage health check failed:', error);
+            }
+        }
+        
+        // Show storage warning
+        function showStorageWarning() {
+            storageWarning.style.display = 'block';
+        }
+        
+        // Hide storage warning
+        function hideStorageWarning() {
+            storageWarning.style.display = 'none';
+        }
+        
+        // Utility function to strip HTML tags
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || '';
+        }
+        
+        // Auto-resize textarea
+        promptTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(150, this.scrollHeight) + 'px';
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + Enter to generate
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (!generateBtn.disabled) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+        
+        // Periodic storage cleanup (every 5 minutes)
+        setInterval(() => {
+            checkStorageHealth();
+        }, 300000);
+        
+        console.log('InsightLoop initialized successfully');
+    </script>
+</body>
+</html>

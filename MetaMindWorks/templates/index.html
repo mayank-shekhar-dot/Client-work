@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetaMindWorks - AI Thought Automation</title>
+    <style>
+        :root {
+            --primary-color: #00ffff;
+            --secondary-color: #ff00ff;
+            --bg-color: #0a0a0a;
+            --surface-color: #1a1a1a;
+            --text-color: #ffffff;
+            --text-secondary: #cccccc;
+            --success-color: #00ff88;
+            --error-color: #ff4444;
+            --glow-color: rgba(0, 255, 255, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Loading Screen Styles */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-title {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 1rem;
+            animation: glow-pulse 2s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px var(--glow-color);
+        }
+
+        .loading-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            animation: fade-in-out 3s ease-in-out infinite;
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+
+        @keyframes glow-pulse {
+            0% { filter: brightness(1) drop-shadow(0 0 20px var(--glow-color)); }
+            100% { filter: brightness(1.2) drop-shadow(0 0 30px var(--glow-color)); }
+        }
+
+        @keyframes fade-in-out {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0;
+            }
+            10%, 90% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-100px) rotate(180deg);
+            }
+        }
+
+        /* Main App Styles */
+        .main-app {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-color) 0%, #1a1a2e 100%);
+            position: relative;
+        }
+
+        .main-app.visible {
+            opacity: 1;
+        }
+
+        .main-app::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .app-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px var(--glow-color);
+        }
+
+        .app-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        .input-section {
+            background: var(--surface-color);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-select option {
+            background: var(--surface-color);
+            color: var(--text-color);
+        }
+
+        .transform-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            color: var(--bg-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .transform-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4);
+        }
+
+        .transform-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid var(--bg-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            margin-top: 2rem;
+        }
+
+        .result-item {
+            background: var(--surface-color);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .result-type {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: var(--bg-color);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .result-timestamp {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .result-content {
+            color: var(--text-color);
+            line-height: 1.7;
+            font-size: 1rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            color: var(--bg-color);
+        }
+
+        .error-message {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .storage-info {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .loading-title {
+                font-size: 2.5rem;
+            }
+
+            .loading-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .app-title {
+                font-size: 2rem;
+            }
+
+            .input-section {
+                padding: 1.5rem;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .loading-title {
+                font-size: 2rem;
+            }
+
+            .app-title {
+                font-size: 1.5rem;
+            }
+
+            .container {
+                padding: 0.5rem;
+            }
+
+            .input-section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="particles" id="particles"></div>
+        <h1 class="loading-title">MetaMindWorks</h1>
+        <p class="loading-subtitle">Initializing Cognitive Engine...</p>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <header class="header">
+                <h1 class="app-title">MetaMindWorks</h1>
+                <p class="app-subtitle">AI-Enhanced Thought Automation Platform</p>
+            </header>
+
+            <div class="storage-info" id="storageInfo">
+                Storage: <span id="storageUsed">0</span> / 1GB | Transformations: <span id="transformationCount">0</span>/3
+            </div>
+
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="promptInput" class="form-label">Enter Your Thought</label>
+                    <textarea 
+                        id="promptInput" 
+                        class="form-textarea" 
+                        placeholder="Type your idea, text, or thought that you want to transform..."
+                        maxlength="5000"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="transformType" class="form-label">Transformation Type</label>
+                    <select id="transformType" class="form-select">
+                        <option value="summarize">Summarize</option>
+                        <option value="expand" selected>Expand Idea</option>
+                        <option value="professional">Reword Professionally</option>
+                        <option value="poem">Turn into Poem</option>
+                        <option value="bullets">Bullet-point Breakdown</option>
+                    </select>
+                </div>
+
+                <button id="transformBtn" class="transform-btn">
+                    <span class="loading-spinner" id="loadingSpinner"></span>
+                    <span id="btnText">Transform Thought</span>
+                </button>
+            </div>
+
+            <div id="errorContainer"></div>
+            <div class="results-section" id="resultsSection"></div>
+        </div>
+    </div>
+
+    <script>
+        class MetaMindWorks {
+            constructor() {
+                this.apiUrl = window.location.origin + '/api/transform';
+                this.maxStorageSize = 1024 * 1024 * 1024; // 1GB in bytes
+                this.maxTransformations = 3;
+                this.storageKey = 'metamind_transformations';
+                
+                this.init();
+            }
+
+            init() {
+                this.createParticles();
+                this.setupEventListeners();
+                this.loadStoredTransformations();
+                this.updateStorageInfo();
+                
+                // Show loading screen for 5 seconds
+                setTimeout(() => {
+                    this.hideLoadingScreen();
+                }, 5000);
+            }
+
+            createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                const particleCount = 50;
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    // Random positioning and animation delay
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 8 + 's';
+                    particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                    
+                    // Random color variation
+                    const colors = ['#00ffff', '#ff00ff', '#00ff88', '#ffff00'];
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    particlesContainer.appendChild(particle);
+                }
+            }
+
+            hideLoadingScreen() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                const mainApp = document.getElementById('mainApp');
+                
+                loadingScreen.classList.add('fade-out');
+                mainApp.classList.add('visible');
+                
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }
+
+            setupEventListeners() {
+                const transformBtn = document.getElementById('transformBtn');
+                const promptInput = document.getElementById('promptInput');
+                
+                transformBtn.addEventListener('click', () => this.transformText());
+                
+                // Allow Enter+Ctrl to submit
+                promptInput.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.transformText();
+                    }
+                });
+            }
+
+            async transformText() {
+                const promptInput = document.getElementById('promptInput');
+                const transformType = document.getElementById('transformType').value;
+                const transformBtn = document.getElementById('transformBtn');
+                const loadingSpinner = document.getElementById('loadingSpinner');
+                const btnText = document.getElementById('btnText');
+                
+                const prompt = promptInput.value.trim();
+                
+                if (!prompt) {
+                    this.showError('Please enter some text to transform.');
+                    return;
+                }
+
+                // Check storage before processing
+                if (!this.checkStorageSpace()) {
+                    this.showError('Storage limit reached. Please clear some data or refresh the page.');
+                    return;
+                }
+
+                // Show loading state
+                transformBtn.disabled = true;
+                loadingSpinner.style.display = 'inline-block';
+                btnText.textContent = 'Transforming...';
+
+                try {
+                    const response = await fetch(this.apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            prompt: prompt,
+                            type: transformType
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        this.addTransformation({
+                            original: prompt,
+                            transformed: data.transformed_text,
+                            type: transformType,
+                            timestamp: new Date().toISOString()
+                        });
+                        
+                        promptInput.value = '';
+                        this.clearError();
+                    } else {
+                        this.showError(data.error || 'Failed to transform text. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Transform error:', error);
+                    this.showError('Network error. Please check your connection and try again.');
+                } finally {
+                    // Reset button state
+                    transformBtn.disabled = false;
+                    loadingSpinner.style.display = 'none';
+                    btnText.textContent = 'Transform Thought';
+                }
+            }
+
+            addTransformation(transformation) {
+                let transformations = this.getStoredTransformations();
+                
+                // Add new transformation at the beginning
+                transformations.unshift(transformation);
+                
+                // Keep only the last 3 transformations
+                if (transformations.length > this.maxTransformations) {
+                    transformations = transformations.slice(0, this.maxTransformations);
+                }
+                
+                // Check storage size and clean if necessary
+                this.cleanupStorage(transformations);
+                
+                // Save to localStorage
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(transformations));
+                } catch (error) {
+                    console.warn('Failed to save to localStorage:', error);
+                    this.showError('Storage full. Displaying result without saving.');
+                }
+                
+                this.displayTransformations();
+                this.updateStorageInfo();
+            }
+
+            cleanupStorage(transformations) {
+                // Estimate storage size and cleanup if necessary
+                const dataString = JSON.stringify(transformations);
+                const estimatedSize = new Blob([dataString]).size;
+                
+                // If estimated size is too large, truncate content
+                if (estimatedSize > this.maxStorageSize * 0.001) { // Use 0.1% of max as limit
+                    transformations.forEach(transformation => {
+                        if (transformation.transformed.length > 2000) {
+                            transformation.transformed = transformation.transformed.substring(0, 2000) + '... [truncated]';
+                        }
+                        if (transformation.original.length > 1000) {
+                            transformation.original = transformation.original.substring(0, 1000) + '... [truncated]';
+                        }
+                    });
+                }
+            }
+
+            checkStorageSpace() {
+                try {
+                    const testKey = 'storage_test';
+                    const testData = new Array(1024).join('a'); // 1KB test
+                    localStorage.setItem(testKey, testData);
+                    localStorage.removeItem(testKey);
+                    return true;
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            getStoredTransformations() {
+                try {
+                    const stored = localStorage.getItem(this.storageKey);
+                    return stored ? JSON.parse(stored) : [];
+                } catch (error) {
+                    console.warn('Failed to load stored transformations:', error);
+                    return [];
+                }
+            }
+
+            loadStoredTransformations() {
+                this.displayTransformations();
+            }
+
+            displayTransformations() {
+                const resultsSection = document.getElementById('resultsSection');
+                const transformations = this.getStoredTransformations();
+                
+                if (transformations.length === 0) {
+                    resultsSection.innerHTML = '<p style="text-align: center; color: var(--text-secondary); font-style: italic;">No transformations yet. Enter your thoughts above to get started!</p>';
+                    return;
+                }
+                
+                resultsSection.innerHTML = transformations.map((transformation, index) => {
+                    const date = new Date(transformation.timestamp);
+                    const formattedDate = date.toLocaleString();
+                    
+                    return `
+                        <div class="result-item">
+                            <div class="result-header">
+                                <span class="result-type">${this.getTypeLabel(transformation.type)}</span>
+                                <div style="display: flex; gap: 1rem; align-items: center;">
+                                    <span class="result-timestamp">${formattedDate}</span>
+                                    <button class="copy-btn" onclick="metamind.copyToClipboard('${index}')">Copy</button>
+                                </div>
+                            </div>
+                            <div class="result-content" id="result-${index}">${transformation.transformed}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            getTypeLabel(type) {
+                const labels = {
+                    'summarize': 'Summary',
+                    'expand': 'Expanded',
+                    'professional': 'Professional',
+                    'poem': 'Poetry',
+                    'bullets': 'Bullet Points'
+                };
+                return labels[type] || type;
+            }
+
+            async copyToClipboard(index) {
+                const transformations = this.getStoredTransformations();
+                const text = transformations[index]?.transformed;
+                
+                if (!text) return;
+                
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this.showSuccess('Copied to clipboard!');
+                } catch (error) {
+                    console.warn('Clipboard API failed, using fallback');
+                    this.fallbackCopyToClipboard(text);
+                }
+            }
+
+            fallbackCopyToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    this.showSuccess('Copied to clipboard!');
+                } catch (error) {
+                    this.showError('Failed to copy to clipboard.');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+
+            updateStorageInfo() {
+                const transformations = this.getStoredTransformations();
+                const dataSize = new Blob([JSON.stringify(transformations)]).size;
+                const sizeInMB = (dataSize / (1024 * 1024)).toFixed(2);
+                
+                document.getElementById('storageUsed').textContent = `${sizeInMB}MB`;
+                document.getElementById('transformationCount').textContent = transformations.length;
+            }
+
+            showError(message) {
+                const container = document.getElementById('errorContainer');
+                container.innerHTML = `<div class="error-message">${message}</div>`;
+                
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 5000);
+            }
+
+            showSuccess(message) {
+                const container = document.getElementById('errorContainer');
+                container.innerHTML = `<div class="storage-info">${message}</div>`;
+                
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 3000);
+            }
+
+            clearError() {
+                document.getElementById('errorContainer').innerHTML = '';
+            }
+        }
+
+        // Initialize the application
+        const metamind = new MetaMindWorks();
+    </script>
+</body>
+</html>

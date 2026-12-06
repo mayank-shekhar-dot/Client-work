@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutureFlicks - AI Movie Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Loading Screen Styles */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #16213e 50%, #0f0f0f 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 1s ease-in-out 4s forwards;
+        }
+
+        .loading-title {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ffff);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate, gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            margin-bottom: 1rem;
+        }
+
+        .loading-subtitle {
+            font-size: 1.2rem;
+            color: #00ffff;
+            opacity: 0.8;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        /* Main App Styles */
+        .main-app {
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 5s forwards;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .app-title {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        .app-subtitle {
+            color: #00ffff;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .input-section {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.5);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .result-section {
+            display: none;
+            background: rgba(255, 0, 255, 0.1);
+            border: 2px solid #ff00ff;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .result-type {
+            color: #ff00ff;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .copy-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 255, 0.2);
+            border: 1px solid #00ffff;
+            border-radius: 5px;
+            color: #00ffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 255, 255, 0.4);
+        }
+
+        .result-content {
+            color: #ffffff;
+            line-height: 1.6;
+            font-size: 1rem;
+            animation: typewriter 2s ease-in-out;
+            white-space: pre-wrap;
+        }
+
+        .history-section {
+            background: rgba(255, 255, 0, 0.1);
+            border: 2px solid #ffff00;
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.3);
+        }
+
+        .history-title {
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .history-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #ffff00;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateX(5px);
+        }
+
+        .history-type {
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-prompt {
+            color: #cccccc;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .history-content {
+            color: #ffffff;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-height: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            padding: 1rem;
+            color: #ff6666;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 30px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.5); }
+            to { text-shadow: 0 0 30px rgba(0, 255, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.8), 0 0 50px rgba(0, 255, 255, 0.8); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes typewriter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .loading-title {
+                font-size: 2.5rem;
+            }
+
+            .app-title {
+                font-size: 2rem;
+            }
+
+            .input-section, .result-section, .history-section {
+                padding: 1.5rem;
+            }
+
+            .result-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .loading-title {
+                font-size: 2rem;
+            }
+
+            .app-title {
+                font-size: 1.5rem;
+            }
+
+            .input-section, .result-section, .history-section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="particles" id="particles"></div>
+        <div class="loading-title">FutureFlicks</div>
+        <div class="loading-subtitle">Warming up the imagination engine...</div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <header class="header">
+                <h1 class="app-title">FutureFlicks</h1>
+                <p class="app-subtitle">AI-Powered Movie Generator</p>
+            </header>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <section class="input-section">
+                <form id="movieForm">
+                    <div class="form-group">
+                        <label class="form-label" for="promptInput">Your Movie Idea or Theme:</label>
+                        <textarea 
+                            class="form-input form-textarea" 
+                            id="promptInput" 
+                            placeholder="Enter your creative idea... (e.g., 'sci-fi love story on Mars', 'time-traveling detective', 'zombie comedy musical')"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="generationType">Generation Type:</label>
+                        <select class="form-select" id="generationType" required>
+                            <option value="Plot">Generate Movie Plot</option>
+                            <option value="Title">Suggest Title</option>
+                            <option value="Characters">Create Characters</option>
+                            <option value="Tagline">Tagline Generator</option>
+                            <option value="Genre Bender">Genre Bender (twist the genre)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="generate-btn" id="generateBtn">
+                        <span id="btnText">Generate Flick</span>
+                        <div class="loading-spinner" id="loadingSpinner"></div>
+                    </button>
+                </form>
+            </section>
+
+            <section class="result-section" id="resultSection">
+                <div class="result-header">
+                    <div class="result-type" id="resultType"></div>
+                    <button class="copy-btn" id="copyBtn">Copy Result</button>
+                </div>
+                <div class="result-content" id="resultContent"></div>
+            </section>
+
+            <section class="history-section" id="historySection">
+                <h3 class="history-title">Recent Flicks</h3>
+                <div id="historyContent">
+                    <p style="color: #888; text-align: center; font-style: italic;">Your recent movie ideas will appear here...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Storage management with 1GB limit
+        const STORAGE_LIMIT = 1024 * 1024 * 1024; // 1GB in bytes
+        const MAX_HISTORY_ITEMS = 3;
+
+        class StorageManager {
+            static getStorageSize() {
+                let total = 0;
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        total += localStorage[key].length + key.length;
+                    }
+                }
+                return total * 2; // Unicode characters are 2 bytes
+            }
+
+            static canStore(data) {
+                const dataSize = JSON.stringify(data).length * 2;
+                return (this.getStorageSize() + dataSize) < STORAGE_LIMIT;
+            }
+
+            static saveHistory(history) {
+                try {
+                    const historyData = {
+                        items: history.slice(0, MAX_HISTORY_ITEMS),
+                        timestamp: Date.now()
+                    };
+
+                    if (this.canStore(historyData)) {
+                        localStorage.setItem('futureflicks_history', JSON.stringify(historyData));
+                        return true;
+                    } else {
+                        console.warn('Storage limit approaching, cleaning up old data');
+                        // Clean up and try again
+                        this.cleanupStorage();
+                        if (this.canStore(historyData)) {
+                            localStorage.setItem('futureflicks_history', JSON.stringify(historyData));
+                            return true;
+                        }
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('Failed to save history:', error);
+                    return false;
+                }
+            }
+
+            static loadHistory() {
+                try {
+                    const data = localStorage.getItem('futureflicks_history');
+                    if (data) {
+                        const parsed = JSON.parse(data);
+                        return parsed.items || [];
+                    }
+                } catch (error) {
+                    console.error('Failed to load history:', error);
+                }
+                return [];
+            }
+
+            static cleanupStorage() {
+                // Remove old or unnecessary items
+                const keysToRemove = [];
+                for (let key in localStorage) {
+                    if (key.startsWith('futureflicks_') && key !== 'futureflicks_history') {
+                        keysToRemove.push(key);
+                    }
+                }
+                keysToRemove.forEach(key => localStorage.removeItem(key));
+            }
+        }
+
+        // Loading screen animation
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const numParticles = 50;
+
+            for (let i = 0; i < numParticles; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                
+                // Random colors for particles
+                const colors = ['#00ffff', '#ff00ff', '#ffff00', '#00ff00'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.boxShadow = `0 0 10px ${particle.style.background}`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles
+        createParticles();
+
+        // Movie generation history
+        let movieHistory = StorageManager.loadHistory();
+
+        // DOM elements
+        const movieForm = document.getElementById('movieForm');
+        const promptInput = document.getElementById('promptInput');
+        const generationType = document.getElementById('generationType');
+        const generateBtn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('btnText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultSection = document.getElementById('resultSection');
+        const resultType = document.getElementById('resultType');
+        const resultContent = document.getElementById('resultContent');
+        const copyBtn = document.getElementById('copyBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const historyContent = document.getElementById('historyContent');
+
+        // Show error message
+        function showError(message, details = '') {
+            errorMessage.textContent = details ? `${message}: ${details}` : message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show loading state
+        function showLoading() {
+            generateBtn.disabled = true;
+            btnText.style.display = 'none';
+            loadingSpinner.style.display = 'block';
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            generateBtn.disabled = false;
+            btnText.style.display = 'inline';
+            loadingSpinner.style.display = 'none';
+        }
+
+        // Display result with animation
+        function displayResult(data) {
+            resultType.textContent = `${data.type} Result`;
+            resultContent.textContent = data.content;
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Add to history
+        function addToHistory(data) {
+            const historyItem = {
+                id: Date.now(),
+                type: data.type,
+                prompt: data.prompt,
+                content: data.content,
+                timestamp: new Date().toLocaleString()
+            };
+
+            movieHistory.unshift(historyItem);
+            movieHistory = movieHistory.slice(0, MAX_HISTORY_ITEMS);
+            
+            if (StorageManager.saveHistory(movieHistory)) {
+                updateHistoryDisplay();
+            } else {
+                console.warn('Failed to save to history due to storage limitations');
+            }
+        }
+
+        // Update history display
+        function updateHistoryDisplay() {
+            if (movieHistory.length === 0) {
+                historyContent.innerHTML = '<p style="color: #888; text-align: center; font-style: italic;">Your recent movie ideas will appear here...</p>';
+                return;
+            }
+
+            historyContent.innerHTML = movieHistory.map(item => `
+                <div class="history-item" onclick="showHistoryItem(${item.id})">
+                    <div class="history-type">${item.type}</div>
+                    <div class="history-prompt">"${item.prompt}"</div>
+                    <div class="history-content">${item.content.substring(0, 150)}${item.content.length > 150 ? '...' : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        // Show history item
+        function showHistoryItem(id) {
+            const item = movieHistory.find(h => h.id === id);
+            if (item) {
+                displayResult(item);
+            }
+        }
+
+        // Copy result to clipboard
+        function copyToClipboard() {
+            const textToCopy = resultContent.textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy Result';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Result';
+                }, 2000);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+                copyBtn.textContent = 'Copy Failed';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Result';
+                }, 2000);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Handle form submission
+        movieForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const prompt = promptInput.value.trim();
+            const type = generationType.value;
+
+            if (!prompt) {
+                showError('Please enter a movie idea or theme');
+                return;
+            }
+
+            showLoading();
+            resultSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        generation_type: type
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResult(data);
+                    addToHistory(data);
+                } else {
+                    showError('Generation failed', data.details || data.error);
+                }
+            } catch (error) {
+                console.error('Request failed:', error);
+                showError('Network error', 'Please check your connection and try again');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Copy button event listener
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        // Initialize history display
+        updateHistoryDisplay();
+
+        // Make showHistoryItem globally accessible
+        window.showHistoryItem = showHistoryItem;
+
+        // Monitor storage usage
+        setInterval(() => {
+            const usage = StorageManager.getStorageSize();
+            const usagePercent = (usage / STORAGE_LIMIT) * 100;
+            
+            if (usagePercent > 90) {
+                console.warn(`Storage usage high: ${usagePercent.toFixed(1)}%`);
+                StorageManager.cleanupStorage();
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>

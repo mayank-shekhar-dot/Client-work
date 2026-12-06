@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Photo Generator - Create Amazing Images</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --backdrop-blur: blur(20px);
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text-primary: #2d3748;
+            --text-secondary: rgba(45, 55, 72, 0.8);
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            z-index: -1;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(1deg); }
+            66% { transform: translateY(10px) rotate(-1deg); }
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: var(--backdrop-blur);
+            -webkit-backdrop-filter: var(--backdrop-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 12px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(180deg);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .generator-panel, .gallery-panel {
+            padding: 2rem;
+        }
+
+        .generator-panel h2, .gallery-panel h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .prompt-input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--backdrop-blur);
+            color: var(--text-primary);
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            transition: var(--transition);
+        }
+
+        .prompt-input:focus {
+            outline: none;
+            border-color: rgba(79, 172, 254, 0.5);
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .prompt-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .style-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .style-option {
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .style-option:hover, .style-option.active {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--secondary-gradient);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .generate-btn .loading {
+            display: none;
+        }
+
+        .generate-btn.loading .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        .generate-btn.loading .text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .suggestions {
+            margin-top: 1rem;
+        }
+
+        .suggestions h4 {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .suggestion-chip {
+            padding: 0.4rem 0.8rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .suggestion-chip:hover {
+            background: var(--accent-gradient);
+            border-color: transparent;
+        }
+
+        .gallery-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select, .sort-select {
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .gallery-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .gallery-grid::-webkit-scrollbar-track {
+            background: var(--glass-bg);
+            border-radius: 3px;
+        }
+
+        .gallery-grid::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 3px;
+        }
+
+        .image-card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-info {
+            padding: 1rem;
+            background: var(--glass-bg);
+            backdrop-filter: var(--backdrop-blur);
+        }
+
+        .image-prompt {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .image-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.3rem 0.6rem;
+            border: none;
+            border-radius: 6px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-gradient);
+        }
+
+        .like-btn.liked {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            padding: 2rem;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--glass-bg);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .error-message {
+            background: rgba(255, 82, 82, 0.1);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            color: #ff5252;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .style-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .gallery-controls {
+                flex-direction: column;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .generator-panel, .gallery-panel {
+                padding: 1.5rem;
+            }
+            
+            .style-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Accessibility improvements */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 4px;
+            z-index: 9999;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
+        /* Focus styles for keyboard navigation */
+        button:focus,
+        input:focus,
+        select:focus,
+        .style-option:focus {
+            outline: 2px solid #4facfe;
+            outline-offset: 2px;
+        }
+
+        .image-card:focus {
+            outline: 2px solid #4facfe;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <button class="theme-toggle glass" onclick="toggleTheme()" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">✨ AI Photo Generator</h1>
+            <p class="subtitle">Create stunning images from your imagination using AI</p>
+        </header>
+
+        <main id="main-content" class="main-content">
+            <section class="generator-panel glass">
+                <h2>Generate Image</h2>
+                
+                <div class="error-message" id="error-message" role="alert"></div>
+                <div class="success-message" id="success-message" role="status"></div>
+
+                <form onsubmit="generateImage(event)">
+                    <div class="input-group">
+                        <label for="prompt-input">Describe your image</label>
+                        <textarea 
+                            id="prompt-input" 
+                            class="prompt-input" 
+                            placeholder="A majestic dragon flying over a mountain range at sunset..."
+                            maxlength="1000"
+                            aria-describedby="prompt-help"
+                            required
+                        ></textarea>
+                        <small id="prompt-help" class="sr-only">Enter a detailed description of the image you want to generate</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Style</label>
+                        <div class="style-selector" role="radiogroup" aria-label="Image style">
+                            <div class="style-option active" data-style="realistic" onclick="selectStyle('realistic')" tabindex="0" role="radio" aria-checked="true">
+                                Realistic
+                            </div>
+                            <div class="style-option" data-style="portrait" onclick="selectStyle('portrait')" tabindex="0" role="radio" aria-checked="false">
+                                Portrait
+                            </div>
+                            <div class="style-option" data-style="artistic" onclick="selectStyle('artistic')" tabindex="0" role="radio" aria-checked="false">
+                                Artistic
+                            </div>
+                            <div class="style-option" data-style="vintage" onclick="selectStyle('vintage')" tabindex="0" role="radio" aria-checked="false">
+                                Vintage
+                            </div>
+                            <div class="style-option" data-style="cartoon" onclick="selectStyle('cartoon')" tabindex="0" role="radio" aria-checked="false">
+                                Cartoon
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="generate-btn" id="generate-btn">
+                        <i class="fas fa-spinner loading"></i>
+                        <span class="text">Generate Image</span>
+                    </button>
+                </form>
+
+                <div class="suggestions">
+                    <h4>Need inspiration? Try these:</h4>
+                    <div class="suggestion-chips" id="suggestion-chips"></div>
+                </div>
+            </section>
+
+            <section class="gallery-panel glass">
+                <h2>Gallery</h2>
+                
+                <div class="gallery-controls">
+                    <select class="filter-select" id="style-filter" onchange="filterGallery()" aria-label="Filter by style">
+                        <option value="all">All Styles</option>
+                        <option value="realistic">Realistic</option>
+                        <option value="portrait">Portrait</option>
+                        <option value="artistic">Artistic</option>
+                        <option value="vintage">Vintage</option>
+                        <option value="cartoon">Cartoon</option>
+                    </select>
+                    
+                    <select class="sort-select" id="sort-select" onchange="sortGallery()" aria-label="Sort gallery">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="most-liked">Most Liked</option>
+                    </select>
+                </div>
+
+                <div class="gallery-grid" id="gallery-grid" role="region" aria-label="Generated images gallery">
+                    <!-- Gallery items will be inserted here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for image viewing -->
+    <div class="modal" id="image-modal" onclick="closeModal(event)">
+        <div class="modal-content glass">
+            <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <img class="modal-image" id="modal-image" alt="">
+            <div class="image-info">
+                <p class="image-prompt" id="modal-prompt"></p>
+                <div class="image-actions">
+                    <button class="action-btn" onclick="shareImage()" aria-label="Share image">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                    <button class="action-btn" onclick="downloadImage()" aria-label="Download image">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentStyle = 'realistic';
+        let currentImage = null;
+        let gallery = JSON.parse(localStorage.getItem('ai-gallery') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('ai-favorites') || '[]');
+        let userHistory = JSON.parse(localStorage.getItem('ai-history') || '[]');
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSuggestions();
+            renderGallery();
+            setupKeyboardNavigation();
+            
+            // Load user theme preference
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        });
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('theme-icon');
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Style selection
+        function selectStyle(style) {
+            currentStyle = style;
+            
+            // Update UI
+            document.querySelectorAll('.style-option').forEach(option => {
+                option.classList.remove('active');
+                option.setAttribute('aria-checked', 'false');
+            });
+            
+            const selectedOption = document.querySelector(`[data-style="${style}"]`);
+            selectedOption.classList.add('active');
+            selectedOption.setAttribute('aria-checked', 'true');
+        }
+
+        // Load prompt suggestions
+        async function loadSuggestions() {
+            try {
+                const response = await fetch('/api/suggestions');
+                const data = await response.json();
+                
+                const container = document.getElementById('suggestion-chips');
+                container.innerHTML = '';
+                
+                data.suggestions.forEach(suggestion => {
+                    const chip = document.createElement('div');
+                    chip.className = 'suggestion-chip';
+                    chip.textContent = suggestion;
+                    chip.onclick = () => {
+                        document.getElementById('prompt-input').value = suggestion;
+                        document.getElementById('prompt-input').focus();
+                    };
+                    chip.setAttribute('tabindex', '0');
+                    chip.setAttribute('role', 'button');
+                    container.appendChild(chip);
+                });
+            } catch (error) {
+                console.error('Error loading suggestions:', error);
+            }
+        }
+
+        // Image generation
+        async function generateImage(event) {
+            event.preventDefault();
+            
+            const prompt = document.getElementById('prompt-input').value.trim();
+            const generateBtn = document.getElementById('generate-btn');
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+            
+            if (!prompt) {
+                showError('Please enter a prompt');
+                return;
+            }
+            
+            // Clear previous messages
+            hideMessages();
+            
+            // Show loading state
+            generateBtn.classList.add('loading');
+            generateBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        style: currentStyle
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // Add to gallery and history
+                    const imageData = {
+                        id: data.id,
+                        image: data.image,
+                        prompt: data.prompt,
+                        style: data.style,
+                        timestamp: data.timestamp,
+                        likes: 0
+                    };
+                    
+                    gallery.unshift(imageData);
+                    userHistory.unshift(imageData);
+                    
+                    // Limit history to 100 items
+                    if (userHistory.length > 100) {
+                        userHistory = userHistory.slice(0, 100);
+                    }
+                    
+                    // Save to localStorage
+                    localStorage.setItem('ai-gallery', JSON.stringify(gallery));
+                    localStorage.setItem('ai-history', JSON.stringify(userHistory));
+                    
+                    // Update UI
+                    renderGallery();
+                    showSuccess('Image generated successfully!');
+                    
+                    // Clear the form
+                    document.getElementById('prompt-input').value = '';
+                    
+                } else {
+                    showError(data.error || 'Failed to generate image');
+                }
+                
+            } catch (error) {
+                console.error('Generation error:', error);
+                showError('Network error. Please check your connection and try again.');
+            } finally {
+                // Hide loading state
+                generateBtn.classList.remove('loading');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Gallery rendering
+        function renderGallery() {
+            const container = document.getElementById('gallery-grid');
+            const styleFilter = document.getElementById('style-filter').value;
+            const sortMethod = document.getElementById('sort-select').value;
+            
+            let filteredGallery = [...gallery];
+            
+            // Apply style filter
+            if (styleFilter !== 'all') {
+                filteredGallery = filteredGallery.filter(item => item.style === styleFilter);
+            }
+            
+            // Apply sorting
+            switch (sortMethod) {
+                case 'oldest':
+                    filteredGallery.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    break;
+                case 'most-liked':
+                    filteredGallery.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                    break;
+                default: // newest
+                    filteredGallery.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            }
+            
+            container.innerHTML = '';
+            
+            if (filteredGallery.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1 / -1;">No images to display. Generate your first image!</p>';
+                return;
+            }
+            
+            filteredGallery.forEach(item => {
+                const card = createImageCard(item);
+                container.appendChild(card);
+            });
+        }
+
+        function createImageCard(item) {
+            const card = document.createElement('div');
+            card.className = 'image-card glass';
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', `View image: ${item.prompt}`);
+            
+            const isLiked = favorites.includes(item.id);
+            const date = new Date(item.timestamp).toLocaleDateString();
+            
+            card.innerHTML = `
+                <img src="${item.image}" alt="${item.prompt}" loading="lazy">
+                <div class="image-info">
+                    <p class="image-prompt">${item.prompt}</p>
+                    <div class="image-meta">
+                        <span>${item.style} • ${date}</span>
+                        <div class="image-actions">
+                            <button class="action-btn like-btn ${isLiked ? 'liked' : ''}" 
+                                    onclick="toggleLike('${item.id}', event)" 
+                                    aria-label="${isLiked ? 'Unlike' : 'Like'} image">
+                                <i class="fas fa-heart"></i> ${item.likes || 0}
+                            </button>
+                            <button class="action-btn" onclick="shareImage('${item.id}', event)" aria-label="Share image">
+                                <i class="fas fa-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            card.onclick = (e) => {
+                if (!e.target.closest('.action-btn')) {
+                    openModal(item);
+                }
+            };
+            
+            return card;
+        }
+
+        // Gallery controls
+        function filterGallery() {
+            renderGallery();
+        }
+
+        function sortGallery() {
+            renderGallery();
+        }
+
+        // Like functionality
+        function toggleLike(imageId, event) {
+            event.stopPropagation();
+            
+            const imageIndex = gallery.findIndex(item => item.id === imageId);
+            if (imageIndex === -1) return;
+            
+            const isLiked = favorites.includes(imageId);
+            
+            if (isLiked) {
+                // Remove from favorites
+                favorites = favorites.filter(id => id !== imageId);
+                gallery[imageIndex].likes = Math.max(0, (gallery[imageIndex].likes || 0) - 1);
+            } else {
+                // Add to favorites
+                favorites.push(imageId);
+                gallery[imageIndex].likes = (gallery[imageIndex].likes || 0) + 1;
+            }
+            
+            // Save changes
+            localStorage.setItem('ai-favorites', JSON.stringify(favorites));
+            localStorage.setItem('ai-gallery', JSON.stringify(gallery));
+            
+            // Re-render gallery
+            renderGallery();
+        }
+
+        // Modal functionality
+        function openModal(item) {
+            currentImage = item;
+            const modal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            const modalPrompt = document.getElementById('modal-prompt');
+            
+            modalImage.src = item.image;
+            modalImage.alt = item.prompt;
+            modalPrompt.textContent = item.prompt;
+            
+            modal.classList.add('active');
+            modal.focus();
+            
+            // Trap focus in modal
+            const focusableElements = modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])');
+            if (focusableElements.length > 0) {
+                focusableElements[0].focus();
+            }
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.classList.contains('modal') || event.target.closest('.modal-close')) {
+                const modal = document.getElementById('image-modal');
+                modal.classList.remove('active');
+                currentImage = null;
+            }
+        }
+
+        // Share functionality
+        function shareImage(imageId, event) {
+            if (event) event.stopPropagation();
+            
+            const item = imageId ? gallery.find(img => img.id === imageId) : currentImage;
+            if (!item) return;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'AI Generated Image',
+                    text: `Check out this AI-generated image: "${item.prompt}"`,
+                    url: window.location.href
+                }).catch(console.error);
+            } else {
+                // Fallback to clipboard
+                const text = `Check out this AI-generated image: "${item.prompt}" - ${window.location.href}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    showSuccess('Link copied to clipboard!');
+                }).catch(() => {
+                    showError('Could not copy to clipboard');
+                });
+            }
+        }
+
+        // Download functionality
+        function downloadImage() {
+            if (!currentImage) return;
+            
+            const link = document.createElement('a');
+            link.download = `ai-generated-${currentImage.id}.png`;
+            link.href = currentImage.image;
+            link.click();
+        }
+
+        // Message display functions
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            errorDiv.focus();
+            
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+
+        // Keyboard navigation
+        function setupKeyboardNavigation() {
+            // Style selector keyboard navigation
+            document.querySelectorAll('.style-option').forEach(option => {
+                option.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        option.click();
+                    }
+                });
+            });
+            
+            // Suggestion chips keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.target.classList.contains('suggestion-chip') && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    e.target.click();
+                }
+            });
+            
+            // Modal keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('image-modal').classList.contains('active')) {
+                    closeModal();
+                }
+            });
+        }
+
+        // Accessibility: Announce dynamic content changes
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.textContent = message;
+            
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

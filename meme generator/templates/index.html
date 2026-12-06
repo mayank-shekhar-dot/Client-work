@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassmorphism Meme Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --neon-purple: #8b5cf6;
+            --neon-cyan: #06b6d4;
+            --gradient-start: #1e1b4b;
+            --gradient-end: #581c87;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 12px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+        }
+
+        .glass-input {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 12px 16px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--neon-purple);
+            border-color: var(--neon-purple);
+        }
+
+        .glass-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 20px var(--neon-purple);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .template-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
+        }
+
+        .template-card.selected {
+            box-shadow: 0 0 20px var(--neon-purple);
+            border-color: var(--neon-purple);
+        }
+
+        .header {
+            padding: 24px;
+            margin: 16px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .meme-canvas {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 12px;
+            cursor: crosshair;
+        }
+
+        .text-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--glass-bg);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--neon-purple);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        .color-input {
+            width: 100%;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: var(--glass-bg);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .gallery {
+            margin-top: 48px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .meme-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meme-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .meme-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .like-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .like-button:hover {
+            color: var(--neon-purple);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .draggable-text {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            font-family: Impact, Arial Black, sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            -webkit-text-stroke: 2px black;
+            color: white;
+            font-size: 30px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .text-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        .select-container {
+            position: relative;
+        }
+
+        .custom-select {
+            appearance: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 12px 40px 12px 16px;
+            width: 100%;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .custom-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--neon-purple);
+            border-color: var(--neon-purple);
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-secondary);
+        }
+
+        .file-upload-label {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 2px dashed var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .emoji-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .emoji-button:hover {
+            background: var(--glass-bg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass-panel header">
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto;">
+            <h1 style="font-size: 2.5rem; font-weight: 700;" class="text-gradient">✨ Meme Generator</h1>
+            <div style="display: flex; gap: 16px;">
+                <button class="glass-button" onclick="showGallery()">🖼️ Gallery</button>
+                <button class="glass-button" onclick="showMemeBattle()">⚔️ Battle</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Template Selector -->
+            <div class="glass-panel" style="padding: 24px;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 16px;" class="text-gradient">Choose Template</h2>
+                
+                <!-- Custom Image Upload -->
+                <label for="customImage" class="file-upload-label">
+                    📁 Upload Custom Image
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 8px;">
+                        Click to browse or drag & drop
+                    </div>
+                </label>
+                <input type="file" id="customImage" accept="image/*" class="hidden">
+                
+                <!-- Template Grid -->
+                <div class="template-grid" id="templateGrid">
+                    <!-- Templates will be loaded here -->
+                </div>
+            </div>
+
+            <!-- AI Caption Generator -->
+            <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 16px;" class="text-gradient">🤖 AI Caption</h3>
+                <button class="glass-button neon-glow" style="width: 100%;" onclick="generateAICaption()">
+                    Generate Funny Caption
+                </button>
+                <div id="aiCaption" style="margin-top: 12px; font-style: italic; color: var(--text-secondary);"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Live Preview -->
+            <div class="glass-panel" style="padding: 24px;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 16px;" class="text-gradient">Live Preview</h2>
+                <div class="canvas-container">
+                    <canvas id="memeCanvas" class="meme-canvas" width="500" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Text Editor -->
+            <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 16px;" class="text-gradient">Text Editor</h3>
+                
+                <div class="text-controls">
+                    <!-- Top Text -->
+                    <div class="control-group">
+                        <label style="font-weight: 500; margin-bottom: 8px;">Top Text</label>
+                        <input type="text" id="topText" class="glass-input" placeholder="Enter top text" value="TOP TEXT">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                            <div class="slider-container">
+                                <label style="font-size: 0.875rem;">Font Size</label>
+                                <input type="range" id="topFontSize" class="slider" min="16" max="60" value="30">
+                                <span id="topFontSizeValue" style="font-size: 0.75rem; color: var(--text-secondary);">30px</span>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.875rem;">Color</label>
+                                <input type="color" id="topColor" class="color-input" value="#ffffff">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom Text -->
+                    <div class="control-group">
+                        <label style="font-weight: 500; margin-bottom: 8px;">Bottom Text</label>
+                        <input type="text" id="bottomText" class="glass-input" placeholder="Enter bottom text" value="BOTTOM TEXT">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                            <div class="slider-container">
+                                <label style="font-size: 0.875rem;">Font Size</label>
+                                <input type="range" id="bottomFontSize" class="slider" min="16" max="60" value="30">
+                                <span id="bottomFontSizeValue" style="font-size: 0.75rem; color: var(--text-secondary);">30px</span>
+                            </div>
+                            <div>
+                                <label style="font-size: 0.875rem;">Color</label>
+                                <input type="color" id="bottomColor" class="color-input" value="#ffffff">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Global Text Options -->
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px;">
+                    <div class="slider-container">
+                        <label style="font-size: 0.875rem;">Stroke Width</label>
+                        <input type="range" id="strokeWidth" class="slider" min="0" max="8" value="2">
+                        <span id="strokeWidthValue" style="font-size: 0.75rem; color: var(--text-secondary);">2px</span>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.875rem;">Stroke Color</label>
+                        <input type="color" id="strokeColor" class="color-input" value="#000000">
+                    </div>
+                    <div class="select-container">
+                        <label style="font-size: 0.875rem;">Font Style</label>
+                        <select id="fontFamily" class="custom-select">
+                            <option value="Impact">Impact</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Comic Sans MS">Comic Sans</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+                        <span class="select-arrow">▼</span>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.875rem;">Add Emoji</label>
+                        <div style="display: flex; gap: 4px; margin-top: 4px;">
+                            <button class="emoji-button" onclick="addEmoji('😂')">😂</button>
+                            <button class="emoji-button" onclick="addEmoji('🔥')">🔥</button>
+                            <button class="emoji-button" onclick="addEmoji('💯')">💯</button>
+                            <button class="emoji-button" onclick="addEmoji('👑')">👑</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="glass-panel" style="padding: 24px;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 16px;" class="text-gradient">Actions</h3>
+                
+                <div class="action-buttons">
+                    <button class="glass-button neon-glow" onclick="downloadMeme('png')">
+                        📥 Download PNG
+                    </button>
+                    <button class="glass-button" onclick="downloadMeme('jpg')">
+                        📥 Download JPG
+                    </button>
+                    <button class="glass-button" onclick="shareWhatsApp()">
+                        💬 Share WhatsApp
+                    </button>
+                    <button class="glass-button" onclick="shareTwitter()">
+                        🐦 Share Twitter
+                    </button>
+                    <button class="glass-button" onclick="saveMeme()">
+                        💾 Save to Gallery
+                    </button>
+                    <button class="glass-button" onclick="copyLink()">
+                        🔗 Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meme Gallery -->
+    <div class="gallery">
+        <div class="glass-panel" style="max-width: 1400px; margin: 0 auto; padding: 24px;">
+            <h2 style="font-size: 2rem; text-align: center; margin-bottom: 24px;" class="text-gradient">
+                🖼️ Community Meme Gallery
+            </h2>
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Gallery items will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Meme Battle Section -->
+    <div id="memeBattle" class="hidden">
+        <div class="glass-panel" style="max-width: 1400px; margin: 48px auto; padding: 24px;">
+            <h2 style="font-size: 2rem; text-align: center; margin-bottom: 24px;" class="text-gradient">
+                ⚔️ Meme Battle Arena
+            </h2>
+            <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center;">
+                <div class="glass-panel" style="padding: 16px; text-align: center;">
+                    <img id="battleMeme1" src="" alt="Battle Meme 1" style="width: 100%; max-width: 300px; border-radius: 12px;">
+                    <button class="glass-button neon-glow" style="margin-top: 16px; width: 100%;" onclick="voteMeme(1)">
+                        Vote for this meme!
+                    </button>
+                    <div id="votes1" style="margin-top: 8px; color: var(--text-secondary);">0 votes</div>
+                </div>
+                
+                <div style="text-align: center; font-size: 2rem;">VS</div>
+                
+                <div class="glass-panel" style="padding: 16px; text-align: center;">
+                    <img id="battleMeme2" src="" alt="Battle Meme 2" style="width: 100%; max-width: 300px; border-radius: 12px;">
+                    <button class="glass-button neon-glow" style="margin-top: 16px; width: 100%;" onclick="voteMeme(2)">
+                        Vote for this meme!
+                    </button>
+                    <div id="votes2" style="margin-top: 8px; color: var(--text-secondary);">0 votes</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 24px;">
+                <button class="glass-button" onclick="startNewBattle()">🔄 New Battle</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentImage = null;
+        let templates = [];
+        let memes = [];
+        let selectedTemplate = null;
+        let canvas, ctx;
+        let isDragging = false;
+        let dragTarget = null;
+        let battleVotes = { 1: 0, 2: 0 };
+
+        // Meme text configuration
+        let memeConfig = {
+            topText: {
+                text: 'TOP TEXT',
+                x: 250,
+                y: 80,
+                fontSize: 30,
+                color: '#ffffff',
+                strokeColor: '#000000',
+                strokeWidth: 2,
+                fontFamily: 'Impact'
+            },
+            bottomText: {
+                text: 'BOTTOM TEXT',
+                x: 250,
+                y: 450,
+                fontSize: 30,
+                color: '#ffffff',
+                strokeColor: '#000000',
+                strokeWidth: 2,
+                fontFamily: 'Impact'
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            canvas = document.getElementById('memeCanvas');
+            ctx = canvas.getContext('2d');
+            
+            setupEventListeners();
+            loadTemplates();
+            loadMemes();
+            drawMeme();
+        });
+
+        function setupEventListeners() {
+            // Text input events
+            document.getElementById('topText').addEventListener('input', (e) => {
+                memeConfig.topText.text = e.target.value || 'TOP TEXT';
+                drawMeme();
+            });
+
+            document.getElementById('bottomText').addEventListener('input', (e) => {
+                memeConfig.bottomText.text = e.target.value || 'BOTTOM TEXT';
+                drawMeme();
+            });
+
+            // Font size sliders
+            document.getElementById('topFontSize').addEventListener('input', (e) => {
+                memeConfig.topText.fontSize = parseInt(e.target.value);
+                document.getElementById('topFontSizeValue').textContent = `${e.target.value}px`;
+                drawMeme();
+            });
+
+            document.getElementById('bottomFontSize').addEventListener('input', (e) => {
+                memeConfig.bottomText.fontSize = parseInt(e.target.value);
+                document.getElementById('bottomFontSizeValue').textContent = `${e.target.value}px`;
+                drawMeme();
+            });
+
+            // Color inputs
+            document.getElementById('topColor').addEventListener('change', (e) => {
+                memeConfig.topText.color = e.target.value;
+                drawMeme();
+            });
+
+            document.getElementById('bottomColor').addEventListener('change', (e) => {
+                memeConfig.bottomText.color = e.target.value;
+                drawMeme();
+            });
+
+            // Global text options
+            document.getElementById('strokeWidth').addEventListener('input', (e) => {
+                const strokeWidth = parseInt(e.target.value);
+                memeConfig.topText.strokeWidth = strokeWidth;
+                memeConfig.bottomText.strokeWidth = strokeWidth;
+                document.getElementById('strokeWidthValue').textContent = `${e.target.value}px`;
+                drawMeme();
+            });
+
+            document.getElementById('strokeColor').addEventListener('change', (e) => {
+                memeConfig.topText.strokeColor = e.target.value;
+                memeConfig.bottomText.strokeColor = e.target.value;
+                drawMeme();
+            });
+
+            document.getElementById('fontFamily').addEventListener('change', (e) => {
+                memeConfig.topText.fontFamily = e.target.value;
+                memeConfig.bottomText.fontFamily = e.target.value;
+                drawMeme();
+            });
+
+            // Custom image upload
+            document.getElementById('customImage').addEventListener('change', handleCustomImageUpload);
+
+            // Canvas drag events
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('mouseleave', handleMouseUp);
+        }
+
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/templates');
+                templates = await response.json();
+                renderTemplates();
+            } catch (error) {
+                console.error('Error loading templates:', error);
+                // Fallback templates
+                templates = [
+                    { id: 'drake', name: 'Drake', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&w=500&h=500&fit=crop' },
+                    { id: 'success-kid', name: 'Success Kid', url: 'https://images.unsplash.com/photo-1544717297-fa95b6ee9643?ixlib=rb-4.0.3&w=500&h=500&fit=crop' }
+                ];
+                renderTemplates();
+            }
+        }
+
+        async function loadMemes() {
+            try {
+                const response = await fetch('/api/memes');
+                memes = await response.json();
+                renderGallery();
+            } catch (error) {
+                console.error('Error loading memes:', error);
+            }
+        }
+
+        function renderTemplates() {
+            const grid = document.getElementById('templateGrid');
+            grid.innerHTML = '';
+
+            templates.forEach(template => {
+                const div = document.createElement('div');
+                div.className = `template-card glass-panel ${selectedTemplate === template.url ? 'selected' : ''}`;
+                div.style.padding = '8px';
+                div.style.borderRadius = '12px';
+                div.onclick = () => selectTemplate(template.url);
+
+                div.innerHTML = `
+                    <img src="${template.url}" alt="${template.name}" 
+                         style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px;" 
+                         crossorigin="anonymous">
+                    <p style="text-align: center; margin-top: 8px; font-size: 0.875rem;">${template.name}</p>
+                `;
+
+                grid.appendChild(div);
+            });
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+
+            memes.forEach(meme => {
+                const div = document.createElement('div');
+                div.className = 'meme-card glass-panel';
+                div.style.padding = '16px';
+
+                div.innerHTML = `
+                    <img src="${meme.imageUrl}" alt="${meme.title}" crossorigin="anonymous">
+                    <div class="meme-info">
+                        <span style="font-size: 0.875rem; color: var(--text-secondary);">👍 ${meme.likes} likes</span>
+                        <button class="like-button" onclick="likeMeme('${meme.id}')">❤️ Like</button>
+                    </div>
+                `;
+
+                grid.appendChild(div);
+            });
+        }
+
+        function selectTemplate(templateUrl) {
+            selectedTemplate = templateUrl;
+            currentImage = new Image();
+            currentImage.crossOrigin = 'anonymous';
+            currentImage.onload = () => drawMeme();
+            currentImage.src = templateUrl;
+            renderTemplates();
+        }
+
+        function handleCustomImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedTemplate = null;
+                    currentImage = new Image();
+                    currentImage.onload = () => drawMeme();
+                    currentImage.src = e.target.result;
+                    renderTemplates();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function drawMeme() {
+            if (!currentImage) return;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw image
+            ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+
+            // Draw texts
+            drawText(memeConfig.topText);
+            drawText(memeConfig.bottomText);
+        }
+
+        function drawText(textConfig) {
+            ctx.font = `bold ${textConfig.fontSize}px ${textConfig.fontFamily}, Arial Black, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = textConfig.strokeColor;
+            ctx.lineWidth = textConfig.strokeWidth;
+            ctx.fillStyle = textConfig.color;
+
+            const text = textConfig.text.toUpperCase();
+
+            // Draw stroke first, then fill
+            if (textConfig.strokeWidth > 0) {
+                ctx.strokeText(text, textConfig.x, textConfig.y);
+            }
+            ctx.fillText(text, textConfig.x, textConfig.y);
+        }
+
+        function getTextAtPosition(x, y) {
+            const topBounds = {
+                x: memeConfig.topText.x - 100,
+                y: memeConfig.topText.y - memeConfig.topText.fontSize,
+                width: 200,
+                height: memeConfig.topText.fontSize + 10
+            };
+
+            const bottomBounds = {
+                x: memeConfig.bottomText.x - 100,
+                y: memeConfig.bottomText.y - memeConfig.bottomText.fontSize,
+                width: 200,
+                height: memeConfig.bottomText.fontSize + 10
+            };
+
+            if (x >= topBounds.x && x <= topBounds.x + topBounds.width &&
+                y >= topBounds.y && y <= topBounds.y + topBounds.height) {
+                return 'top';
+            }
+
+            if (x >= bottomBounds.x && x <= bottomBounds.x + bottomBounds.width &&
+                y >= bottomBounds.y && y <= bottomBounds.y + bottomBounds.height) {
+                return 'bottom';
+            }
+
+            return null;
+        }
+
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+            const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+            const textTarget = getTextAtPosition(x, y);
+            if (textTarget) {
+                isDragging = true;
+                dragTarget = textTarget;
+                canvas.style.cursor = 'grabbing';
+            }
+        }
+
+        function handleMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+            const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+
+            if (isDragging && dragTarget) {
+                memeConfig[dragTarget + 'Text'].x = x;
+                memeConfig[dragTarget + 'Text'].y = y;
+                drawMeme();
+            } else {
+                const textTarget = getTextAtPosition(x, y);
+                canvas.style.cursor = textTarget ? 'grab' : 'crosshair';
+            }
+        }
+
+        function handleMouseUp() {
+            isDragging = false;
+            dragTarget = null;
+            canvas.style.cursor = 'crosshair';
+        }
+
+        function addEmoji(emoji) {
+            const topTextInput = document.getElementById('topText');
+            if (document.activeElement === topTextInput) {
+                topTextInput.value += emoji;
+                memeConfig.topText.text = topTextInput.value;
+            } else {
+                const bottomTextInput = document.getElementById('bottomText');
+                bottomTextInput.value += emoji;
+                memeConfig.bottomText.text = bottomTextInput.value;
+            }
+            drawMeme();
+        }
+
+        async function generateAICaption() {
+            try {
+                const response = await fetch('/api/ai-caption', { method: 'POST' });
+                const data = await response.json();
+                document.getElementById('aiCaption').textContent = data.caption;
+                
+                // Apply to top text
+                document.getElementById('topText').value = data.caption.split(' ').slice(0, 3).join(' ').toUpperCase();
+                memeConfig.topText.text = document.getElementById('topText').value;
+                drawMeme();
+            } catch (error) {
+                console.error('Error generating AI caption:', error);
+                document.getElementById('aiCaption').textContent = 'Error generating caption. Try again!';
+            }
+        }
+
+        function downloadMeme(format = 'png') {
+            const link = document.createElement('a');
+            link.download = `meme.${format}`;
+            link.href = canvas.toDataURL(`image/${format}`);
+            link.click();
+        }
+
+        async function saveMeme() {
+            if (!currentImage) {
+                alert('Please select a template or upload an image first!');
+                return;
+            }
+
+            try {
+                const memeData = {
+                    title: `${memeConfig.topText.text} - ${memeConfig.bottomText.text}`,
+                    imageUrl: selectedTemplate || canvas.toDataURL(),
+                    topText: memeConfig.topText.text,
+                    bottomText: memeConfig.bottomText.text,
+                    templateType: selectedTemplate ? 'template' : 'custom'
+                };
+
+                const response = await fetch('/api/memes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(memeData)
+                });
+
+                if (response.ok) {
+                    alert('Meme saved to gallery! 🎉');
+                    loadMemes();
+                } else {
+                    throw new Error('Failed to save meme');
+                }
+            } catch (error) {
+                console.error('Error saving meme:', error);
+                alert('Error saving meme. Please try again!');
+            }
+        }
+
+        async function likeMeme(memeId) {
+            try {
+                const response = await fetch(`/api/memes/${memeId}/like`, { method: 'POST' });
+                if (response.ok) {
+                    loadMemes();
+                }
+            } catch (error) {
+                console.error('Error liking meme:', error);
+            }
+        }
+
+        function shareWhatsApp() {
+            const text = encodeURIComponent(`Check out this awesome meme I made! 🔥`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function shareTwitter() {
+            const text = encodeURIComponent(`Just made this epic meme! 🔥 #MemeGenerator #Funny`);
+            window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert('Link copied to clipboard! 📋');
+            });
+        }
+
+        function showGallery() {
+            document.querySelector('.gallery').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showMemeBattle() {
+            document.getElementById('memeBattle').classList.remove('hidden');
+            document.getElementById('memeBattle').scrollIntoView({ behavior: 'smooth' });
+            startNewBattle();
+        }
+
+        function startNewBattle() {
+            if (memes.length >= 2) {
+                const shuffled = [...memes].sort(() => 0.5 - Math.random());
+                document.getElementById('battleMeme1').src = shuffled[0].imageUrl;
+                document.getElementById('battleMeme2').src = shuffled[1].imageUrl;
+                battleVotes = { 1: 0, 2: 0 };
+                updateBattleVotes();
+            }
+        }
+
+        function voteMeme(memeNumber) {
+            battleVotes[memeNumber]++;
+            updateBattleVotes();
+        }
+
+        function updateBattleVotes() {
+            document.getElementById('votes1').textContent = `${battleVotes[1]} votes`;
+            document.getElementById('votes2').textContent = `${battleVotes[2]} votes`;
+        }
+ </script>
+</body>
+</html>

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free University Notes</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Glass morphism container */
+        .glass-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            transition: all 0.3s ease;
+        }
+
+        .glass-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.5);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+
+        /* Navigation tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Upload form */
+        .upload-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* File upload */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .file-selected {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: rgba(76, 175, 80, 0.5);
+        }
+
+        /* Submit button */
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Notes grid */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .note-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .note-title {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .note-subject {
+            color: #4fc3f7;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .note-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .note-date {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            background: rgba(244, 67, 54, 0.2);
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.4);
+        }
+
+        .download-btn {
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .download-btn:hover {
+            background: rgba(76, 175, 80, 0.4);
+        }
+
+        .file-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        /* Loading and messages */
+        .loading {
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #81c784;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #e57373;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .glass-container {
+                padding: 20px;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tab-btn {
+                width: 200px;
+                text-align: center;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .note-meta {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .glass-container {
+                padding: 15px;
+            }
+
+            .note-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-graduation-cap"></i> Free University Notes</h1>
+        <p>Share and discover academic resources with fellow students</p>
+    </div>
+
+    <div class="glass-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('upload')">
+                <i class="fas fa-upload"></i> Upload Notes
+            </button>
+            <button class="tab-btn" onclick="switchTab('browse')">
+                <i class="fas fa-books"></i> Browse Notes
+            </button>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload-section" class="content-section active">
+            <div id="upload-message"></div>
+            <form id="upload-form" class="upload-form">
+                <div class="form-group">
+                    <label for="title">
+                        <i class="fas fa-heading"></i> Note Title *
+                    </label>
+                    <input type="text" id="title" name="title" class="form-input" 
+                           placeholder="Enter a descriptive title for your note" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">
+                        <i class="fas fa-book"></i> Subject *
+                    </label>
+                    <input type="text" id="subject" name="subject" class="form-input" 
+                           placeholder="e.g., Mathematics, Physics, Computer Science" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">
+                        <i class="fas fa-align-left"></i> Description *
+                    </label>
+                    <textarea id="description" name="description" class="form-input" 
+                              placeholder="Provide a detailed description of the note content, topics covered, etc." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="file">
+                        <i class="fas fa-paperclip"></i> Attach File (Optional)
+                    </label>
+                    <div class="file-upload">
+                        <input type="file" id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.gif">
+                        <label for="file" class="file-upload-label" id="file-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to select or drag & drop your file here</span>
+                            <small style="display: block; margin-top: 5px; opacity: 0.7;">
+                                Supported: PDF, PNG, JPG, JPEG, GIF (Max: 10MB)
+                            </small>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                    <i class="fas fa-paper-plane"></i> Upload Note
+                </button>
+            </form>
+        </div>
+
+        <!-- Browse Section -->
+        <div id="browse-section" class="content-section">
+            <div id="browse-message"></div>
+            <div id="notes-container">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading notes...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentTab = 'upload';
+        let notes = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            setupFileUpload();
+            setupFormSubmission();
+            loadNotes();
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(tab + '-section').classList.add('active');
+            
+            // Load notes if browsing
+            if (tab === 'browse') {
+                loadNotes();
+            }
+        }
+
+        // File upload handling
+        function setupFileUpload() {
+            const fileInput = document.getElementById('file');
+            const fileLabel = document.getElementById('file-label');
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    fileLabel.classList.add('file-selected');
+                    fileLabel.innerHTML = `
+                        <i class="fas fa-check"></i>
+                        <span>Selected: ${file.name}</span>
+                        <small style="display: block; margin-top: 5px; opacity: 0.7;">
+                            Size: ${(file.size / 1024 / 1024).toFixed(2)} MB
+                        </small>
+                    `;
+                } else {
+                    fileLabel.classList.remove('file-selected');
+                    fileLabel.innerHTML = `
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Click to select or drag & drop your file here</span>
+                        <small style="display: block; margin-top: 5px; opacity: 0.7;">
+                            Supported: PDF, PNG, JPG, JPEG, GIF (Max: 10MB)
+                        </small>
+                    `;
+                }
+            });
+        }
+
+        // Form submission
+        function setupFormSubmission() {
+            const form = document.getElementById('upload-form');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await uploadNote();
+            });
+        }
+
+        async function uploadNote() {
+            const submitBtn = document.getElementById('submit-btn');
+            const messageDiv = document.getElementById('upload-message');
+            
+            try {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+                
+                const formData = new FormData(document.getElementById('upload-form'));
+                
+                const response = await fetch('/api/notes', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('upload-message', 'Note uploaded successfully!', 'success');
+                    document.getElementById('upload-form').reset();
+                    document.getElementById('file-label').classList.remove('file-selected');
+                    document.getElementById('file-label').innerHTML = `
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Click to select or drag & drop your file here</span>
+                        <small style="display: block; margin-top: 5px; opacity: 0.7;">
+                            Supported: PDF, PNG, JPG, JPEG, GIF (Max: 10MB)
+                        </small>
+                    `;
+                    
+                    // Refresh notes if on browse tab
+                    if (currentTab === 'browse') {
+                        loadNotes();
+                    }
+                } else {
+                    showMessage('upload-message', result.error || 'Upload failed', 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showMessage('upload-message', 'Network error. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Upload Note';
+            }
+        }
+
+        // Load and display notes
+        async function loadNotes() {
+            const container = document.getElementById('notes-container');
+            
+            try {
+                container.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading notes...</div>';
+                
+                const response = await fetch('/api/notes');
+                const result = await response.json();
+                
+                if (result.success) {
+                    notes = result.notes;
+                    displayNotes();
+                } else {
+                    showMessage('browse-message', result.error || 'Failed to load notes', 'error');
+                    container.innerHTML = '';
+                }
+            } catch (error) {
+                console.error('Load notes error:', error);
+                showMessage('browse-message', 'Network error. Please try again.', 'error');
+                container.innerHTML = '';
+            }
+        }
+
+        function displayNotes() {
+            const container = document.getElementById('notes-container');
+            
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <h3>No notes uploaded yet</h3>
+                        <p>Be the first to share your study materials!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const notesHtml = notes.map(note => `
+                <div class="note-card">
+                    <h3 class="note-title">${escapeHtml(note.title)}</h3>
+                    <div class="note-subject">${escapeHtml(note.subject)}</div>
+                    ${note.file_type ? `
+                        <div class="file-indicator">
+                            <i class="fas fa-${note.file_type === 'pdf' ? 'file-pdf' : 'image'}"></i>
+                            ${note.file_type.toUpperCase()} attached
+                        </div>
+                    ` : ''}
+                    <p class="note-description">${escapeHtml(note.description)}</p>
+                    <div class="note-meta">
+                        <span class="note-date">
+                            <i class="fas fa-calendar"></i> ${note.upload_date}
+                        </span>
+                        <div class="note-actions">
+                            ${note.file_path ? `
+                                <button class="action-btn download-btn" onclick="downloadFile('${note.file_path}', '${escapeHtml(note.original_filename)}')">
+                                    <i class="fas fa-download"></i> Download
+                                </button>
+                            ` : ''}
+                            <button class="action-btn delete-btn" onclick="deleteNote('${note.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = `<div class="notes-grid">${notesHtml}</div>`;
+        }
+
+        // Delete note
+        async function deleteNote(noteId) {
+            if (!confirm('Are you sure you want to delete this note?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/notes/${noteId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('browse-message', 'Note deleted successfully!', 'success');
+                    loadNotes(); // Reload notes
+                } else {
+                    showMessage('browse-message', result.error || 'Delete failed', 'error');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showMessage('browse-message', 'Network error. Please try again.', 'error');
+            }
+        }
+
+        // Download file
+        function downloadFile(filePath, originalFilename) {
+            const link = document.createElement('a');
+            link.href = filePath.replace('uploads/', '/uploads/');
+            link.download = originalFilename || 'download';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Utility functions
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="message ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

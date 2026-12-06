@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Problem Solver - Comprehensive Math Tool</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #74b9ff;
+            --accent-color: #00b894;
+            --warning-color: #fdcb6e;
+            --danger-color: #e17055;
+            --dark-color: #2d3436;
+            --light-color: #ddd;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            color: var(--dark-color) !important;
+            font-weight: 500;
+            transition: var(--transition);
+            border-radius: 8px;
+            margin: 0 5px;
+            padding: 8px 15px !important;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-color);
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .main-container {
+            margin-top: 80px;
+            padding: 20px 0;
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 12px;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 12px 25px;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #5a4fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4);
+        }
+
+        .btn-success {
+            background: var(--accent-color);
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: var(--dark-color);
+            box-shadow: 0 5px 15px rgba(253, 203, 110, 0.3);
+        }
+
+        .btn-info {
+            background: var(--secondary-color);
+            box-shadow: 0 5px 15px rgba(116, 185, 255, 0.3);
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(108, 92, 231, 0.25);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Math Display */
+        .math-display {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid var(--primary-color);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+        }
+
+        .step-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-list li {
+            background: #f8f9fa;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-color);
+            transition: var(--transition);
+        }
+
+        .step-list li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        /* Canvas */
+        #geometryCanvas {
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            cursor: crosshair;
+            background: white;
+        }
+
+        /* Graph Container */
+        .graph-container {
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .graph-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        /* History */
+        .history-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid var(--secondary-color);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        /* Quiz */
+        .quiz-question {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 15px 0;
+            border: 2px solid #e9ecef;
+            transition: var(--transition);
+        }
+
+        .quiz-question.correct {
+            border-color: var(--accent-color);
+            background: rgba(0, 184, 148, 0.1);
+        }
+
+        .quiz-question.incorrect {
+            border-color: var(--danger-color);
+            background: rgba(225, 112, 85, 0.1);
+        }
+
+        /* Voice Input */
+        .voice-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .voice-btn:hover {
+            background: #d63031;
+            transform: scale(1.1);
+        }
+
+        .voice-btn.listening {
+            background: var(--accent-color);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Language Toggle */
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin-top: 60px;
+                padding: 10px;
+            }
+            
+            .card {
+                margin: 10px 0;
+            }
+            
+            .navbar-nav {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            #geometryCanvas {
+                width: 100%;
+                height: 300px;
+            }
+        }
+
+        /* Geometry Tools */
+        .geometry-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .geometry-tools button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Status Messages */
+        .status-message {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Math Input Helper */
+        .math-input-helper {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Toggle -->
+    <div class="language-toggle">
+        <button class="btn btn-outline-primary btn-sm" onclick="toggleLanguage()">
+            <i class="fas fa-language"></i> <span id="langText">हिंदी</span>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-calculator"></i> Math Solver Pro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('calculator')">
+                            <i class="fas fa-calculator"></i> <span data-en="Calculator" data-hi="कैलकुलेटर">Calculator</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('algebra')">
+                            <i class="fas fa-superscript"></i> <span data-en="Algebra" data-hi="बीजगणित">Algebra</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('graph')">
+                            <i class="fas fa-chart-line"></i> <span data-en="Graphs" data-hi="ग्राफ">Graphs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('geometry')">
+                            <i class="fas fa-shapes"></i> <span data-en="Geometry" data-hi="ज्यामिति">Geometry</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('word-problems')">
+                            <i class="fas fa-brain"></i> <span data-en="Word Problems" data-hi="शब्द समस्याएं">Word Problems</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('quiz')">
+                            <i class="fas fa-question-circle"></i> <span data-en="Quiz" data-hi="प्रश्नोत्तरी">Quiz</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('history')">
+                            <i class="fas fa-history"></i> <span data-en="History" data-hi="इतिहास">History</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Calculator Section -->
+        <div id="calculator" class="section active">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-calculator"></i> <span data-en="Basic Calculator" data-hi="बेसिक कैलकुलेटर">Basic Calculator</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group mb-3">
+                                <input type="text" id="calcInput" class="form-control" placeholder="Enter expression (e.g., 2+3*4)" data-en-placeholder="Enter expression (e.g., 2+3*4)" data-hi-placeholder="अभिव्यक्ति दर्ज करें (जैसे, 2+3*4)">
+                                <button class="btn btn-primary" onclick="solveArithmetic()">
+                                    <i class="fas fa-equals"></i> <span data-en="Calculate" data-hi="गणना करें">Calculate</span>
+                                </button>
+                                <button class="voice-btn" onclick="startVoiceInput('calc')" title="Voice Input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                            <div class="math-input-helper">
+                                <span data-en="Examples: 2+3, 10*5, sqrt(16), sin(30), log(100)" data-hi="उदाहरण: 2+3, 10*5, sqrt(16), sin(30), log(100)">Examples: 2+3, 10*5, sqrt(16), sin(30), log(100)</span>
+                            </div>
+                            <div id="calcResult"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle"></i> <span data-en="Quick Guide" data-hi="त्वरित गाइड">Quick Guide</span>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><strong>+</strong> <span data-en="Addition" data-hi="जोड़">Addition</span></li>
+                                <li><strong>-</strong> <span data-en="Subtraction" data-hi="घटाव">Subtraction</span></li>
+                                <li><strong>*</strong> <span data-en="Multiplication" data-hi="गुणा">Multiplication</span></li>
+                                <li><strong>/</strong> <span data-en="Division" data-hi="भाग">Division</span></li>
+                                <li><strong>**</strong> <span data-en="Power" data-hi="घात">Power</span></li>
+                                <li><strong>sqrt()</strong> <span data-en="Square root" data-hi="वर्गमूल">Square root</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algebra Section -->
+        <div id="algebra" class="section">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-superscript"></i> <span data-en="Algebra Solver" data-hi="बीजगणित समाधानकर्ता">Algebra Solver</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group mb-3">
+                                <input type="text" id="algebraInput" class="form-control" placeholder="Enter equation (e.g., 2x + 5 = 11)" data-en-placeholder="Enter equation (e.g., 2x + 5 = 11)" data-hi-placeholder="समीकरण दर्ज करें (जैसे, 2x + 5 = 11)">
+                                <button class="btn btn-primary" onclick="solveAlgebra()">
+                                    <i class="fas fa-solve"></i> <span data-en="Solve" data-hi="हल करें">Solve</span>
+                                </button>
+                                <button class="voice-btn" onclick="startVoiceInput('algebra')" title="Voice Input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                            <div class="math-input-helper">
+                                <span data-en="Examples: x + 5 = 10, 2x^2 - 3x + 1 = 0, x/2 + 3 = 7" data-hi="उदाहरण: x + 5 = 10, 2x^2 - 3x + 1 = 0, x/2 + 3 = 7">Examples: x + 5 = 10, 2x^2 - 3x + 1 = 0, x/2 + 3 = 7</span>
+                            </div>
+                            <div id="algebraResult"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-lightbulb"></i> <span data-en="Algebra Tips" data-hi="बीजगणित टिप्स">Algebra Tips</span>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li>• <span data-en="Use ^ for exponents (x^2)" data-hi="घातांक के लिए ^ का उपयोग करें (x^2)">Use ^ for exponents (x^2)</span></li>
+                                <li>• <span data-en="Parentheses for grouping: (x+1)^2" data-hi="समूहीकरण के लिए कोष्ठक: (x+1)^2">Parentheses for grouping: (x+1)^2</span></li>
+                                <li>• <span data-en="Supports multiple variables" data-hi="कई चर का समर्थन करता है">Supports multiple variables</span></li>
+                                <li>• <span data-en="Linear and quadratic equations" data-hi="रैखिक और द्विघातीय समीकरण">Linear and quadratic equations</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Section -->
+        <div id="graph" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i> <span data-en="Graph Plotter" data-hi="ग्राफ प्लॉटर">Graph Plotter</span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <input type="text" id="graphInput" class="form-control" placeholder="Enter function (e.g., x^2, sin(x), log(x))" data-en-placeholder="Enter function (e.g., x^2, sin(x), log(x))" data-hi-placeholder="फंक्शन दर्ज करें (जैसे, x^2, sin(x), log(x))">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" id="graphXMin" class="form-control" placeholder="X Min" value="-10">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" id="graphXMax" class="form-control" placeholder="X Max" value="10">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" onclick="plotGraph()">
+                                <i class="fas fa-chart-line"></i> <span data-en="Plot" data-hi="प्लॉट">Plot</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="math-input-helper">
+                        <span data-en="Examples: x^2, sin(x), cos(x), log(x), exp(x), x^3-2*x+1" data-hi="उदाहरण: x^2, sin(x), cos(x), log(x), exp(x), x^3-2*x+1">Examples: x^2, sin(x), cos(x), log(x), exp(x), x^3-2*x+1</span>
+                    </div>
+                    <div id="graphResult" class="graph-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Geometry Section -->
+        <div id="geometry" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-shapes"></i> <span data-en="Geometry Tools" data-hi="ज्यामिति उपकरण">Geometry Tools</span>
+                </div>
+                <div class="card-body">
+                    <div class="geometry-tools">
+                        <button class="btn btn-outline-primary" onclick="setGeometryTool('line')">
+                            <i class="fas fa-minus"></i> <span data-en="Line" data-hi="रेखा">Line</span>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="setGeometryTool('circle')">
+                            <i class="fas fa-circle"></i> <span data-en="Circle" data-hi="वृत्त">Circle</span>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="setGeometryTool('rectangle')">
+                            <i class="fas fa-square"></i> <span data-en="Rectangle" data-hi="आयत">Rectangle</span>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="setGeometryTool('triangle')">
+                            <i class="fas fa-play"></i> <span data-en="Triangle" data-hi="त्रिभुज">Triangle</span>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="clearCanvas()">
+                            <i class="fas fa-trash"></i> <span data-en="Clear" data-hi="साफ़ करें">Clear</span>
+                        </button>
+                    </div>
+                    <canvas id="geometryCanvas" width="800" height="400"></canvas>
+                    <div class="mt-3">
+                        <div id="geometryInfo" class="math-display">
+                            <span data-en="Select a tool and click on the canvas to draw shapes" data-hi="एक उपकरण चुनें और आकार बनाने के लिए कैनवास पर क्लिक करें">Select a tool and click on the canvas to draw shapes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Word Problems Section -->
+        <div id="word-problems" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-brain"></i> <span data-en="AI Word Problem Solver" data-hi="AI शब्द समस्या समाधानकर्ता">AI Word Problem Solver</span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <textarea id="wordProblemInput" class="form-control" rows="4" placeholder="Enter your word problem here..." data-en-placeholder="Enter your word problem here..." data-hi-placeholder="यहाँ अपनी शब्द समस्या दर्ज करें..."></textarea>
+                    </div>
+                    <div class="d-flex gap-2 mb-3">
+                        <button class="btn btn-primary" onclick="solveWordProblem()">
+                            <i class="fas fa-brain"></i> <span data-en="Solve Problem" data-hi="समस्या हल करें">Solve Problem</span>
+                        </button>
+                        <button class="voice-btn" onclick="startVoiceInput('word')" title="Voice Input">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="math-input-helper">
+                        <span data-en="Example: 'If John has 15 apples and gives away 3, how many does he have left?'" data-hi="उदाहरण: 'यदि जॉन के पास 15 सेब हैं और वह 3 दे देता है, तो उसके पास कितने बचे हैं?'">Example: "If John has 15 apples and gives away 3, how many does he have left?"</span>
+                    </div>
+                    <div id="wordProblemResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-question-circle"></i> <span data-en="Math Quiz Generator" data-hi="गणित प्रश्नोत्तरी जनरेटर">Math Quiz Generator</span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <select id="quizDifficulty" class="form-select">
+                                <option value="easy" data-en="Easy" data-hi="आसान">Easy</option>
+                                <option value="medium" selected data-en="Medium" data-hi="मध्यम">Medium</option>
+                                <option value="hard" data-en="Hard" data-hi="कठिन">Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="quizCount" class="form-select">
+                                <option value="5" selected>5 Questions</option>
+                                <option value="10">10 Questions</option>
+                                <option value="15">15 Questions</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary w-100" onclick="generateQuiz()">
+                                <i class="fas fa-plus"></i> <span data-en="Generate Quiz" data-hi="प्रश्नोत्तरी बनाएं">Generate Quiz</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="quizContainer"></div>
+                    <div id="quizResults"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history" class="section">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-history"></i> <span data-en="Problem History" data-hi="समस्या इतिहास">Problem History</span></span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="clearHistory()">
+                        <i class="fas fa-trash"></i> <span data-en="Clear All" data-hi="सभी साफ़ करें">Clear All</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="historyContainer">
+                        <div class="text-center text-muted">
+                            <i class="fas fa-history fa-3x mb-3"></i>
+                            <p data-en="No problems solved yet. Start solving to see your history!" data-hi="अभी तक कोई समस्या हल नहीं हुई। अपना इतिहास देखने के लिए हल करना शुरू करें!">No problems solved yet. Start solving to see your history!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Messages Container -->
+    <div id="statusMessages" class="status-message"></div>
+
+    <script>
+        // MathJax Configuration
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+
+        // Global Variables
+        let currentLanguage = 'english';
+        let currentGeometryTool = null;
+        let geometryCanvas = null;
+        let geometryCtx = null;
+        let currentQuiz = [];
+        let quizAnswers = [];
+        let isListening = false;
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCanvas();
+            loadHistory();
+            updateLanguage();
+        });
+
+        // Section Management
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Language Management
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'english' ? 'hindi' : 'english';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const langText = document.getElementById('langText');
+            langText.textContent = currentLanguage === 'english' ? 'हिंदी' : 'English';
+            
+            // Update all translatable elements
+            document.querySelectorAll('[data-en]').forEach(element => {
+                const key = currentLanguage === 'english' ? 'data-en' : 'data-hi';
+                if (element.hasAttribute(key)) {
+                    element.textContent = element.getAttribute(key);
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-en-placeholder]').forEach(element => {
+                const key = currentLanguage === 'english' ? 'data-en-placeholder' : 'data-hi-placeholder';
+                if (element.hasAttribute(key)) {
+                    element.placeholder = element.getAttribute(key);
+                }
+            });
+        }
+
+        // Voice Input
+        function startVoiceInput(type) {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showMessage('Voice input not supported in this browser', 'warning');
+                return;
+            }
+
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = currentLanguage === 'english' ? 'en-US' : 'hi-IN';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            const voiceBtn = event.target.closest('.voice-btn');
+            voiceBtn.classList.add('listening');
+            isListening = true;
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                let inputField;
+                
+                switch(type) {
+                    case 'calc':
+                        inputField = document.getElementById('calcInput');
+                        break;
+                    case 'algebra':
+                        inputField = document.getElementById('algebraInput');
+                        break;
+                    case 'word':
+                        inputField = document.getElementById('wordProblemInput');
+                        break;
+                }
+                
+                if (inputField) {
+                    inputField.value = transcript;
+                    showMessage(`Voice input: "${transcript}"`, 'success');
+                }
+            };
+
+            recognition.onerror = function(event) {
+                showMessage('Voice input error: ' + event.error, 'danger');
+            };
+
+            recognition.onend = function() {
+                voiceBtn.classList.remove('listening');
+                isListening = false;
+            };
+
+            recognition.start();
+        }
+
+        // Calculator Functions
+        async function solveArithmetic() {
+            const input = document.getElementById('calcInput').value;
+            if (!input.trim()) {
+                showMessage('Please enter an expression', 'warning');
+                return;
+            }
+
+            showLoading('calcResult');
+            
+            try {
+                const response = await fetch('/api/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'arithmetic',
+                        expression: input
+                    })
+                });
+
+                const result = await response.json();
+                displayResult('calcResult', result, 'arithmetic');
+                saveToHistory('arithmetic', input, result);
+            } catch (error) {
+                displayError('calcResult', 'Error solving problem: ' + error.message);
+            }
+        }
+
+        // Algebra Functions
+        async function solveAlgebra() {
+            const input = document.getElementById('algebraInput').value;
+            if (!input.trim()) {
+                showMessage('Please enter an equation', 'warning');
+                return;
+            }
+
+            showLoading('algebraResult');
+            
+            try {
+                const response = await fetch('/api/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'algebraic',
+                        expression: input
+                    })
+                });
+
+                const result = await response.json();
+                displayResult('algebraResult', result, 'algebra');
+                saveToHistory('algebra', input, result);
+            } catch (error) {
+                displayError('algebraResult', 'Error solving equation: ' + error.message);
+            }
+        }
+
+        // Graph Functions
+        async function plotGraph() {
+            const input = document.getElementById('graphInput').value;
+            const xMin = parseFloat(document.getElementById('graphXMin').value) || -10;
+            const xMax = parseFloat(document.getElementById('graphXMax').value) || 10;
+            
+            if (!input.trim()) {
+                showMessage('Please enter a function', 'warning');
+                return;
+            }
+
+            showLoading('graphResult');
+            
+            try {
+                const response = await fetch('/api/graph', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        expression: input,
+                        x_min: xMin,
+                        x_max: xMax
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('graphResult').innerHTML = `
+                        <h5>Graph of y = ${result.expression}</h5>
+                        <img src="data:image/png;base64,${result.image}" alt="Graph" class="img-fluid">
+                    `;
+                    saveToHistory('graph', input, result);
+                } else {
+                    displayError('graphResult', result.error);
+                }
+            } catch (error) {
+                displayError('graphResult', 'Error generating graph: ' + error.message);
+            }
+        }
+
+        // Word Problem Functions
+        async function solveWordProblem() {
+            const input = document.getElementById('wordProblemInput').value;
+            if (!input.trim()) {
+                showMessage('Please enter a word problem', 'warning');
+                return;
+            }
+
+            showLoading('wordProblemResult');
+            
+            try {
+                const response = await fetch('/api/solve', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'word_problem',
+                        expression: input,
+                        language: currentLanguage
+                    })
+                });
+
+                const result = await response.json();
+                displayResult('wordProblemResult', result, 'word_problem');
+                saveToHistory('word_problem', input, result);
+            } catch (error) {
+                displayError('wordProblemResult', 'Error solving word problem: ' + error.message);
+            }
+        }
+
+        // Quiz Functions
+        async function generateQuiz() {
+            const difficulty = document.getElementById('quizDifficulty').value;
+            const count = parseInt(document.getElementById('quizCount').value);
+            
+            showLoading('quizContainer');
+            
+            try {
+                const response = await fetch('/api/quiz', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        difficulty: difficulty,
+                        count: count
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentQuiz = result.questions;
+                    quizAnswers = new Array(currentQuiz.length).fill('');
+                    displayQuiz();
+                } else {
+                    displayError('quizContainer', 'Error generating quiz');
+                }
+            } catch (error) {
+                displayError('quizContainer', 'Error generating quiz: ' + error.message);
+            }
+        }
+
+        function displayQuiz() {
+            const container = document.getElementById('quizContainer');
+            let html = '';
+            
+            currentQuiz.forEach((question, index) => {
+                html += `
+                    <div class="quiz-question" id="question-${index}">
+                        <h6>Question ${index + 1}:</h6>
+                        <p>${question.question}</p>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="answer-${index}" placeholder="Your answer">
+                            <button class="btn btn-outline-primary" onclick="checkAnswer(${index})">Check</button>
+                        </div>
+                        <div id="feedback-${index}" class="mt-2"></div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <div class="text-center mt-3">
+                    <button class="btn btn-success" onclick="submitQuiz()">Submit Quiz</button>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function checkAnswer(index) {
+            const userAnswer = document.getElementById(`answer-${index}`).value;
+            const correctAnswer = currentQuiz[index].answer;
+            const questionDiv = document.getElementById(`question-${index}`);
+            const feedbackDiv = document.getElementById(`feedback-${index}`);
+            
+            quizAnswers[index] = userAnswer;
+            
+            if (userAnswer.toLowerCase().trim() === correctAnswer.toLowerCase().trim()) {
+                questionDiv.classList.add('correct');
+                feedbackDiv.innerHTML = '<span class="text-success"><i class="fas fa-check"></i> Correct!</span>';
+            } else {
+                questionDiv.classList.add('incorrect');
+                feedbackDiv.innerHTML = `<span class="text-danger"><i class="fas fa-times"></i> Incorrect. Answer: ${correctAnswer}</span>`;
+            }
+        }
+
+        function submitQuiz() {
+            let correct = 0;
+            currentQuiz.forEach((question, index) => {
+                const userAnswer = quizAnswers[index] || document.getElementById(`answer-${index}`).value;
+                if (userAnswer.toLowerCase().trim() === question.answer.toLowerCase().trim()) {
+                    correct++;
+                }
+            });
+            
+            const percentage = Math.round((correct / currentQuiz.length) * 100);
+            const resultsDiv = document.getElementById('quizResults');
+            
+            resultsDiv.innerHTML = `
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-chart-pie"></i> Quiz Results</h5>
+                    <p>Score: ${correct}/${currentQuiz.length} (${percentage}%)</p>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: ${percentage}%">${percentage}%</div>
+                    </div>
+                </div>
+            `;
+            
+            saveToHistory('quiz', `${currentQuiz.length} questions (${document.getElementById('quizDifficulty').value})`, {
+                success: true,
+                score: `${correct}/${currentQuiz.length}`,
+                percentage: percentage
+            });
+        }
+
+        // Geometry Functions
+        function initializeCanvas() {
+            geometryCanvas = document.getElementById('geometryCanvas');
+            geometryCtx = geometryCanvas.getContext('2d');
+            
+            geometryCanvas.addEventListener('click', handleCanvasClick);
+            geometryCanvas.addEventListener('mousemove', handleCanvasMouseMove);
+        }
+
+        function setGeometryTool(tool) {
+            currentGeometryTool = tool;
+            document.querySelectorAll('.geometry-tools .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.getElementById('geometryInfo').innerHTML = `
+                <span data-en="Selected tool: ${tool.charAt(0).toUpperCase() + tool.slice(1)}" data-hi="चयनित उपकरण: ${tool}">Selected tool: ${tool.charAt(0).toUpperCase() + tool.slice(1)}</span>
+            `;
+        }
+
+        function handleCanvasClick(event) {
+            if (!currentGeometryTool) return;
+            
+            const rect = geometryCanvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            geometryCtx.strokeStyle = '#6c5ce7';
+            geometryCtx.lineWidth = 2;
+            
+            switch(currentGeometryTool) {
+                case 'circle':
+                    const radius = 50;
+                    geometryCtx.beginPath();
+                    geometryCtx.arc(x, y, radius, 0, 2 * Math.PI);
+                    geometryCtx.stroke();
+                    updateGeometryInfo(`Circle drawn at (${Math.round(x)}, ${Math.round(y)}) with radius ${radius}`);
+                    break;
+                    
+                case 'rectangle':
+                    const width = 100;
+                    const height = 60;
+                    geometryCtx.strokeRect(x - width/2, y - height/2, width, height);
+                    updateGeometryInfo(`Rectangle drawn at (${Math.round(x)}, ${Math.round(y)}) with dimensions ${width}×${height}`);
+                    break;
+                    
+                case 'triangle':
+                    const size = 60;
+                    geometryCtx.beginPath();
+                    geometryCtx.moveTo(x, y - size);
+                    geometryCtx.lineTo(x - size, y + size);
+                    geometryCtx.lineTo(x + size, y + size);
+                    geometryCtx.closePath();
+                    geometryCtx.stroke();
+                    updateGeometryInfo(`Triangle drawn at (${Math.round(x)}, ${Math.round(y)})`);
+                    break;
+            }
+        }
+
+        function handleCanvasMouseMove(event) {
+            const rect = geometryCanvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            
+            // Update cursor position in real-time
+            if (currentGeometryTool) {
+                const info = document.getElementById('geometryInfo');
+                info.innerHTML = `Selected tool: ${currentGeometryTool} | Mouse: (${Math.round(x)}, ${Math.round(y)})`;
+            }
+        }
+
+        function clearCanvas() {
+            geometryCtx.clearRect(0, 0, geometryCanvas.width, geometryCanvas.height);
+            updateGeometryInfo('Canvas cleared');
+        }
+
+        function updateGeometryInfo(message) {
+            document.getElementById('geometryInfo').innerHTML = message;
+        }
+
+        // History Management
+        function saveToHistory(type, problem, result) {
+            const history = JSON.parse(localStorage.getItem('mathHistory') || '[]');
+            const entry = {
+                id: Date.now(),
+                type: type,
+                problem: problem,
+                result: result,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            history.unshift(entry);
+            
+            // Keep only last 50 entries
+            if (history.length > 50) {
+                history.splice(50);
+            }
+            
+            localStorage.setItem('mathHistory', JSON.stringify(history));
+            loadHistory();
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('mathHistory') || '[]');
+            const container = document.getElementById('historyContainer');
+            
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted">
+                        <i class="fas fa-history fa-3x mb-3"></i>
+                        <p data-en="No problems solved yet. Start solving to see your history!" data-hi="अभी तक कोई समस्या हल नहीं हुई। अपना इतिहास देखने के लिए हल करना शुरू करें!">No problems solved yet. Start solving to see your history!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            history.forEach(entry => {
+                let resultText = '';
+                if (entry.result.success) {
+                    if (entry.type === 'arithmetic') {
+                        resultText = `Result: ${entry.result.result}`;
+                    } else if (entry.type === 'algebra') {
+                        resultText = `Solutions: ${entry.result.solutions?.join(', ') || 'No solutions'}`;
+                    } else if (entry.type === 'word_problem') {
+                        resultText = `Solution: ${entry.result.solution}`;
+                    } else if (entry.type === 'quiz') {
+                        resultText = `Score: ${entry.result.score} (${entry.result.percentage}%)`;
+                    } else if (entry.type === 'graph') {
+                        resultText = 'Graph generated successfully';
+                    }
+                } else {
+                    resultText = `Error: ${entry.result.error}`;
+                }
+                
+                html += `
+                    <div class="history-item" onclick="loadHistoryItem(${entry.id})">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <i class="fas fa-${getTypeIcon(entry.type)}"></i>
+                                    ${entry.type.charAt(0).toUpperCase() + entry.type.slice(1).replace('_', ' ')}
+                                </h6>
+                                <p class="mb-1"><strong>Problem:</strong> ${entry.problem}</p>
+                                <p class="mb-1 text-muted">${resultText}</p>
+                                <small class="text-muted">${entry.timestamp}</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteHistoryItem(${entry.id}); event.stopPropagation();">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function getTypeIcon(type) {
+            const icons = {
+                'arithmetic': 'calculator',
+                'algebra': 'superscript',
+                'graph': 'chart-line',
+                'word_problem': 'brain',
+                'quiz': 'question-circle',
+                'geometry': 'shapes'
+            };
+            return icons[type] || 'question';
+        }
+
+        function loadHistoryItem(id) {
+            const history = JSON.parse(localStorage.getItem('mathHistory') || '[]');
+            const item = history.find(entry => entry.id === id);
+            
+            if (!item) return;
+            
+            // Switch to appropriate section and load the problem
+            switch(item.type) {
+                case 'arithmetic':
+                    showSection('calculator');
+                    document.getElementById('calcInput').value = item.problem;
+                    displayResult('calcResult', item.result, 'arithmetic');
+                    break;
+                case 'algebra':
+                    showSection('algebra');
+                    document.getElementById('algebraInput').value = item.problem;
+                    displayResult('algebraResult', item.result, 'algebra');
+                    break;
+                case 'word_problem':
+                    showSection('word-problems');
+                    document.getElementById('wordProblemInput').value = item.problem;
+                    displayResult('wordProblemResult', item.result, 'word_problem');
+                    break;
+                case 'graph':
+                    showSection('graph');
+                    document.getElementById('graphInput').value = item.problem;
+                    if (item.result.success) {
+                        document.getElementById('graphResult').innerHTML = `
+                            <h5>Graph of y = ${item.result.expression}</h5>
+                            <img src="data:image/png;base64,${item.result.image}" alt="Graph" class="img-fluid">
+                        `;
+                    }
+                    break;
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            const history = JSON.parse(localStorage.getItem('mathHistory') || '[]');
+            const filtered = history.filter(entry => entry.id !== id);
+            localStorage.setItem('mathHistory', JSON.stringify(filtered));
+            loadHistory();
+            showMessage('History item deleted', 'success');
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all history?')) {
+                localStorage.removeItem('mathHistory');
+                loadHistory();
+                showMessage('History cleared', 'success');
+            }
+        }
+
+        // Utility Functions
+        function showLoading(containerId) {
+            document.getElementById(containerId).innerHTML = '<div class="spinner"></div>';
+        }
+
+        function displayResult(containerId, result, type) {
+            const container = document.getElementById(containerId);
+            
+            if (!result.success) {
+                displayError(containerId, result.error);
+                return;
+            }
+            
+            let html = '<div class="math-display">';
+            
+            if (type === 'arithmetic') {
+                html += `<h5><i class="fas fa-equals"></i> Result</h5>`;
+                html += `<p class="h4 text-primary">${result.result}</p>`;
+            } else if (type === 'algebra') {
+                html += `<h5><i class="fas fa-solve"></i> Solutions</h5>`;
+                if (result.solutions && result.solutions.length > 0) {
+                    html += `<p class="h5 text-primary">x = ${result.solutions.join(', ')}</p>`;
+                } else {
+                    html += `<p class="text-warning">No real solutions found</p>`;
+                }
+            } else if (type === 'word_problem') {
+                html += `<h5><i class="fas fa-lightbulb"></i> Solution</h5>`;
+                html += `<p class="h5 text-primary">${result.solution}</p>`;
+                if (result.expression) {
+                    html += `<p><strong>Mathematical Expression:</strong> ${result.expression}</p>`;
+                }
+                if (result.explanation) {
+                    html += `<p><strong>Explanation:</strong> ${result.explanation}</p>`;
+                }
+            }
+            
+            html += '</div>';
+            
+            // Add steps if available
+            if (result.steps && result.steps.length > 0) {
+                html += '<div class="mt-3"><h6><i class="fas fa-list-ol"></i> Step-by-step Solution:</h6>';
+                html += '<ol class="step-list">';
+                result.steps.forEach(step => {
+                    html += `<li>${step}</li>`;
+                });
+                html += '</ol></div>';
+            }
+            
+            container.innerHTML = html;
+            
+            // Re-render MathJax if available
+            if (window.MathJax) {
+                MathJax.typesetPromise([container]);
+            }
+        }
+
+        function displayError(containerId, message) {
+            document.getElementById(containerId).innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> ${message}
+                </div>
+            `;
+        }
+
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('statusMessages');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            container.appendChild(alertDiv);
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case '1':
+                        event.preventDefault();
+                        showSection('calculator');
+                        break;
+                    case '2':
+                        event.preventDefault();
+                        showSection('algebra');
+                        break;
+                    case '3':
+                        event.preventDefault();
+                        showSection('graph');
+                        break;
+                    case '4':
+                        event.preventDefault();
+                        showSection('geometry');
+                        break;
+                    case '5':
+                        event.preventDefault();
+                        showSection('word-problems');
+                        break;
+                }
+            }
+            
+            // Enter key shortcuts
+            if (event.key === 'Enter') {
+                const activeElement = document.activeElement;
+                if (activeElement.id === 'calcInput') {
+                    event.preventDefault();
+                    solveArithmetic();
+                } else if (activeElement.id === 'algebraInput') {
+                    event.preventDefault();
+                    solveAlgebra();
+                }
+            }
+        });
+
+        // Service Worker for offline functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('data:text/javascript,console.log("Math Solver SW")').then(function(registration) {
+                    console.log('ServiceWorker registration successful');
+                }).catch(function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+        // Auto-save form data
+        setInterval(function() {
+            const formData = {
+                calcInput: document.getElementById('calcInput').value,
+                algebraInput: document.getElementById('algebraInput').value,
+                graphInput: document.getElementById('graphInput').value,
+                wordProblemInput: document.getElementById('wordProblemInput').value
+            };
+            localStorage.setItem('mathSolverFormData', JSON.stringify(formData));
+        }, 5000);
+
+        // Restore form data on load
+        window.addEventListener('load', function() {
+            const savedData = JSON.parse(localStorage.getItem('mathSolverFormData') || '{}');
+            Object.keys(savedData).forEach(key => {
+                const element = document.getElementById(key);
+                if (element && savedData[key]) {
+                    element.value = savedData[key];
+                }
+            });
+        });
+    </script>
+</body>
+</html>

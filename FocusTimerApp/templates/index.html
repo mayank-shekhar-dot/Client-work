@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Focus Timer ⚡</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #8a2be2;
+            --neon-green: #39ff14;
+            --neon-orange: #ff6600;
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --card-bg: rgba(20, 20, 30, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border-glow: rgba(0, 255, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(138, 43, 226, 0.1) 0%, transparent 50%);
+            animation: backgroundPulse 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .timer-section {
+            text-align: center;
+            position: relative;
+        }
+
+        .timer-canvas {
+            border: 2px solid var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 0.5),
+                inset 0 0 40px rgba(0, 255, 255, 0.1);
+            animation: canvasGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes canvasGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.5), inset 0 0 40px rgba(0, 255, 255, 0.1); }
+            50% { box-shadow: 0 0 60px rgba(0, 255, 255, 0.8), inset 0 0 60px rgba(0, 255, 255, 0.2); }
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .neon-btn {
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .neon-btn:hover::before {
+            left: 100%;
+        }
+
+        .neon-btn:hover {
+            color: var(--dark-bg);
+            background: var(--neon-cyan);
+            box-shadow: 0 0 20px var(--neon-cyan);
+            transform: scale(1.05);
+        }
+
+        .neon-btn.secondary {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .neon-btn.secondary:hover {
+            background: var(--neon-pink);
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--neon-purple);
+            color: white;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: var(--glass-bg);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .task-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .task-input {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .task-checkbox.checked {
+            background: var(--neon-cyan);
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: -2px;
+            left: 2px;
+            color: var(--dark-bg);
+            font-weight: bold;
+        }
+
+        .sound-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sound-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--text-secondary);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .sound-btn.active {
+            background: var(--neon-orange);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+        }
+
+        .ai-coach-section {
+            margin-top: 20px;
+        }
+
+        .coach-input {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-glow);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 10px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .coach-response {
+            background: rgba(138, 43, 226, 0.2);
+            border: 1px solid var(--neon-purple);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-style: italic;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quote-display {
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            border: 1px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .sticky-notes {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .sticky-note {
+            background: rgba(255, 255, 0, 0.1);
+            border: 1px solid rgba(255, 255, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .sticky-note::before {
+            content: '📝';
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            font-size: 12px;
+        }
+
+        .reflection-section {
+            display: none;
+            text-align: center;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emoji-rating {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .emoji-btn {
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: grayscale(100%);
+        }
+
+        .emoji-btn:hover,
+        .emoji-btn.selected {
+            filter: grayscale(0%);
+            transform: scale(1.2);
+        }
+
+        .distraction-tip {
+            background: rgba(255, 102, 0, 0.2);
+            border: 1px solid var(--neon-orange);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin: 15px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            margin-top: 20px;
+        }
+
+        /* Confetti animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--neon-cyan);
+            animation: confetti-fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .timer-controls {
+                flex-wrap: wrap;
+            }
+            
+            .mode-selector {
+                gap: 5px;
+            }
+            
+            .session-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1><i class="fas fa-bolt"></i> Neon Focus Timer <i class="fas fa-brain"></i></h1>
+            </div>
+
+            <!-- Quote Display -->
+            <div class="card">
+                <div class="quote-display" id="quoteDisplay">
+                    Click "Get Quote" to see your daily motivation! ✨
+                </div>
+                <button class="neon-btn secondary" onclick="loadMotivationalQuote()">
+                    <i class="fas fa-quote-left"></i> Get Quote
+                </button>
+            </div>
+
+            <!-- Timer Section -->
+            <div class="card timer-section">
+                <div class="mode-selector">
+                    <button class="mode-btn active" onclick="setMode('pomodoro')">Pomodoro (25/5)</button>
+                    <button class="mode-btn" onclick="setMode('deepwork')">Deep Work (50/10)</button>
+                    <button class="mode-btn" onclick="setMode('custom')">Custom</button>
+                </div>
+
+                <div id="customModeControls" style="display: none; margin-bottom: 20px;">
+                    <input type="number" id="customWork" placeholder="Work minutes" min="1" max="120" value="25" class="task-input" style="width: 48%; margin-right: 4%;">
+                    <input type="number" id="customBreak" placeholder="Break minutes" min="1" max="30" value="5" class="task-input" style="width: 48%;">
+                </div>
+
+                <canvas id="timerCanvas" class="timer-canvas" width="300" height="300"></canvas>
+                
+                <div class="timer-controls">
+                    <button class="neon-btn" onclick="startTimer()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="neon-btn secondary" onclick="pauseTimer()">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="neon-btn secondary" onclick="resetTimer()">
+                        <i class="fas fa-stop"></i> Reset
+                    </button>
+                </div>
+
+                <!-- Session Reflection -->
+                <div id="reflectionSection" class="reflection-section">
+                    <h3>How focused were you? 🎯</h3>
+                    <div class="emoji-rating">
+                        <span class="emoji-btn" onclick="rateSession(1)">😴</span>
+                        <span class="emoji-btn" onclick="rateSession(2)">😐</span>
+                        <span class="emoji-btn" onclick="rateSession(3)">🙂</span>
+                        <span class="emoji-btn" onclick="rateSession(4)">😊</span>
+                        <span class="emoji-btn" onclick="rateSession(5)">🔥</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Stats -->
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Today's Progress</h3>
+                <div class="session-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="sessionsToday">0</div>
+                        <div class="stat-label">Sessions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="focusTime">0h</div>
+                        <div class="stat-label">Focus Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgRating">-</div>
+                        <div class="stat-label">Avg Rating</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="currentStreak">0</div>
+                        <div class="stat-label">Streak</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Sound Controls -->
+            <div class="card">
+                <h3><i class="fas fa-music"></i> Ambient Sounds</h3>
+                <div class="sound-controls">
+                    <button class="sound-btn" onclick="playSound('rain')">
+                        <i class="fas fa-cloud-rain"></i><br>Rain
+                    </button>
+                    <button class="sound-btn" onclick="playSound('coffee')">
+                        <i class="fas fa-coffee"></i><br>Coffee Shop
+                    </button>
+                    <button class="sound-btn" onclick="playSound('whitenoise')">
+                        <i class="fas fa-wave-square"></i><br>White Noise
+                    </button>
+                    <button class="sound-btn" onclick="playSound('forest')">
+                        <i class="fas fa-tree"></i><br>Forest
+                    </button>
+                    <button class="sound-btn" onclick="stopAllSounds()">
+                        <i class="fas fa-volume-mute"></i><br>Silence
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <!-- Task Management -->
+            <div class="card">
+                <h3><i class="fas fa-tasks"></i> Tasks</h3>
+                <input type="text" id="taskInput" class="task-input" placeholder="Add a new task..." onkeypress="if(event.key==='Enter') addTask()" maxlength="100">
+                <button class="neon-btn" onclick="addTask()" style="width: 100%; margin-bottom: 15px;">
+                    <i class="fas fa-plus"></i> Add Task
+                </button>
+                <div class="task-list" id="taskList"></div>
+            </div>
+
+            <!-- AI Coach -->
+            <div class="card ai-coach-section">
+                <h3><i class="fas fa-robot"></i> AI Focus Coach</h3>
+                <textarea id="coachInput" class="coach-input" placeholder="Ask me anything about focus, productivity, or overcoming procrastination..." maxlength="500"></textarea>
+                <button class="neon-btn" onclick="askAICoach()" style="width: 100%;">
+                    <i class="fas fa-brain"></i> Get Advice
+                </button>
+                <div id="coachResponse"></div>
+                
+                <div id="distractionTip" class="distraction-tip" style="display: none;">
+                    <strong>💡 Focus Tip:</strong>
+                    <div id="tipText"></div>
+                </div>
+            </div>
+
+            <!-- Sticky Notes -->
+            <div class="card">
+                <h3><i class="fas fa-sticky-note"></i> Quick Notes</h3>
+                <input type="text" id="noteInput" class="task-input" placeholder="Add a quick note..." onkeypress="if(event.key==='Enter') addStickyNote()" maxlength="150">
+                <button class="neon-btn secondary" onclick="addStickyNote()" style="width: 100%; margin-bottom: 15px;">
+                    <i class="fas fa-plus"></i> Add Note
+                </button>
+                <div class="sticky-notes" id="stickyNotes"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let appState = {
+            currentMode: 'pomodoro',
+            isRunning: false,
+            isPaused: false,
+            currentTime: 0,
+            totalTime: 25 * 60, // 25 minutes in seconds
+            breakTime: 5 * 60, // 5 minutes in seconds
+            isBreakTime: false,
+            sessionsCompleted: 0,
+            currentTask: null,
+            tasks: [],
+            stickyNotes: [],
+            sessionRatings: [],
+            currentSound: null,
+            timerInterval: null,
+            audioContext: null,
+            soundNodes: {},
+            focusTimeToday: 0
+        };
+
+        // Timer modes configuration
+        const timerModes = {
+            pomodoro: { work: 25, break: 5 },
+            deepwork: { work: 50, break: 10 },
+            custom: { work: 25, break: 5 }
+        };
+
+        // Canvas and chart references
+        let canvas, ctx, statsChart;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCanvas();
+            initializeAudio();
+            initializeChart();
+            loadMotivationalQuote();
+            showRandomTip();
+            updateDisplay();
+            
+            // Show tips periodically
+            setInterval(showRandomTip, 300000); // Every 5 minutes
+        });
+
+        // Canvas initialization and drawing
+        function initializeCanvas() {
+            canvas = document.getElementById('timerCanvas');
+            ctx = canvas.getContext('2d');
+            drawTimer();
+        }
+
+        function drawTimer() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 120;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Background circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.2)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Progress arc
+            const progress = appState.totalTime > 0 ? (appState.totalTime - appState.currentTime) / appState.totalTime : 0;
+            const startAngle = -Math.PI / 2;
+            const endAngle = startAngle + (2 * Math.PI * progress);
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+            ctx.strokeStyle = appState.isBreakTime ? '#ff00ff' : '#00ffff';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+            
+            // Add glow effect
+            ctx.shadowColor = appState.isBreakTime ? '#ff00ff' : '#00ffff';
+            ctx.shadowBlur = 20;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Timer text
+            const minutes = Math.floor(appState.currentTime / 60);
+            const seconds = appState.currentTime % 60;
+            const timeText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            ctx.font = 'bold 36px Arial';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(timeText, centerX, centerY - 10);
+            
+            // Status text
+            const statusText = appState.isBreakTime ? 'BREAK TIME' : 
+                              appState.isRunning ? 'FOCUS TIME' : 'READY';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = appState.isBreakTime ? '#ff00ff' : '#00ffff';
+            ctx.fillText(statusText, centerX, centerY + 30);
+            
+            // Current task
+            if (appState.currentTask) {
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#cccccc';
+                const taskText = appState.currentTask.length > 20 ? 
+                    appState.currentTask.substring(0, 20) + '...' : appState.currentTask;
+                ctx.fillText(taskText, centerX, centerY + 50);
+            }
+        }
+
+        // Timer control functions
+        function setMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            appState.currentMode = mode;
+            
+            if (mode === 'custom') {
+                document.getElementById('customModeControls').style.display = 'block';
+            } else {
+                document.getElementById('customModeControls').style.display = 'none';
+                appState.totalTime = timerModes[mode].work * 60;
+                appState.breakTime = timerModes[mode].break * 60;
+            }
+            
+            resetTimer();
+        }
+
+        function startTimer() {
+            if (appState.currentMode === 'custom') {
+                const workMinutes = parseInt(document.getElementById('customWork').value) || 25;
+                const breakMinutes = parseInt(document.getElementById('customBreak').value) || 5;
+                appState.totalTime = workMinutes * 60;
+                appState.breakTime = breakMinutes * 60;
+            }
+            
+            if (appState.currentTime === 0) {
+                appState.currentTime = appState.isBreakTime ? appState.breakTime : appState.totalTime;
+            }
+            
+            appState.isRunning = true;
+            appState.isPaused = false;
+            
+            appState.timerInterval = setInterval(() => {
+                if (appState.currentTime > 0) {
+                    appState.currentTime--;
+                    drawTimer();
+                } else {
+                    // Timer completed
+                    if (!appState.isBreakTime) {
+                        // Work session completed
+                        appState.sessionsCompleted++;
+                        appState.focusTimeToday += appState.totalTime / 60; // Convert to minutes
+                        showConfetti();
+                        showReflectionPrompt();
+                        
+                        // Mark current task as completed if exists
+                        if (appState.currentTask) {
+                            markTaskCompleted(appState.currentTask);
+                        }
+                        
+                        // Start break
+                        appState.isBreakTime = true;
+                        appState.currentTime = appState.breakTime;
+                    } else {
+                        // Break completed
+                        appState.isBreakTime = false;
+                        appState.isRunning = false;
+                        appState.currentTime = appState.totalTime;
+                        clearInterval(appState.timerInterval);
+                    }
+                }
+                updateDisplay();
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            appState.isRunning = false;
+            appState.isPaused = true;
+            clearInterval(appState.timerInterval);
+        }
+
+        function resetTimer() {
+            appState.isRunning = false;
+            appState.isPaused = false;
+            appState.isBreakTime = false;
+            appState.currentTime = appState.totalTime;
+            clearInterval(appState.timerInterval);
+            hideReflectionPrompt();
+            drawTimer();
+        }
+
+        // Session reflection
+        function showReflectionPrompt() {
+            document.getElementById('reflectionSection').style.display = 'block';
+        }
+
+        function hideReflectionPrompt() {
+            document.getElementById('reflectionSection').style.display = 'none';
+            document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        function rateSession(rating) {
+            document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            
+            appState.sessionRatings.push(rating);
+            updateStatsChart();
+            
+            setTimeout(() => {
+                hideReflectionPrompt();
+            }, 2000);
+        }
+
+        // Task management
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const taskText = input.value.trim();
+            
+            if (taskText) {
+                const task = {
+                    id: Date.now(),
+                    text: taskText,
+                    completed: false,
+                    createdAt: new Date()
+                };
+                
+                appState.tasks.push(task);
+                input.value = '';
+                renderTasks();
+            }
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            appState.tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-item ${task.completed ? 'completed' : ''}`;
+                taskElement.innerHTML = `
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                         onclick="toggleTask(${task.id})"></div>
+                    <span onclick="selectTask('${task.text}')" style="cursor: pointer; flex: 1;">
+                        ${task.text}
+                    </span>
+                    <i class="fas fa-times" onclick="deleteTask(${task.id})" 
+                       style="cursor: pointer; color: #ff6666;"></i>
+                `;
+                taskList.appendChild(taskElement);
+            });
+        }
+
+        function toggleTask(taskId) {
+            const task = appState.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        function selectTask(taskText) {
+            appState.currentTask = taskText;
+            drawTimer();
+        }
+
+        function markTaskCompleted(taskText) {
+            const task = appState.tasks.find(t => t.text === taskText && !t.completed);
+            if (task) {
+                task.completed = true;
+                renderTasks();
+            }
+        }
+
+        function deleteTask(taskId) {
+            appState.tasks = appState.tasks.filter(t => t.id !== taskId);
+            renderTasks();
+        }
+
+        // Sticky notes
+        function addStickyNote() {
+            const input = document.getElementById('noteInput');
+            const noteText = input.value.trim();
+            
+            if (noteText) {
+                const note = {
+                    id: Date.now(),
+                    text: noteText,
+                    createdAt: new Date()
+                };
+                
+                appState.stickyNotes.push(note);
+                input.value = '';
+                renderStickyNotes();
+            }
+        }
+
+        function renderStickyNotes() {
+            const notesContainer = document.getElementById('stickyNotes');
+            notesContainer.innerHTML = '';
+            
+            appState.stickyNotes.forEach(note => {
+                const noteElement = document.createElement('div');
+                noteElement.className = 'sticky-note';
+                noteElement.innerHTML = `
+                    ${note.text}
+                    <i class="fas fa-times" onclick="deleteStickyNote(${note.id})" 
+                       style="position: absolute; top: 5px; left: 8px; cursor: pointer; color: #ff6666; font-size: 12px;"></i>
+                `;
+                notesContainer.appendChild(noteElement);
+            });
+        }
+
+        function deleteStickyNote(noteId) {
+            appState.stickyNotes = appState.stickyNotes.filter(n => n.id !== noteId);
+            renderStickyNotes();
+        }
+
+        // Audio system
+        function initializeAudio() {
+            try {
+                appState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+
+        function playSound(soundType) {
+            stopAllSounds();
+            
+            if (!appState.audioContext) return;
+            
+            document.querySelectorAll('.sound-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            appState.currentSound = soundType;
+            
+            // Generate different types of ambient sounds
+            switch (soundType) {
+                case 'rain':
+                    generateRainSound();
+                    break;
+                case 'coffee':
+                    generateCoffeeShopSound();
+                    break;
+                case 'whitenoise':
+                    generateWhiteNoise();
+                    break;
+                case 'forest':
+                    generateForestSound();
+                    break;
+            }
+        }
+
+        function generateWhiteNoise() {
+            const bufferSize = 4096;
+            const whiteNoise = appState.audioContext.createScriptProcessor(bufferSize, 1, 1);
+            
+            whiteNoise.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+            };
+            
+            const gainNode = appState.audioContext.createGain();
+            gainNode.gain.value = 0.1;
+            
+            whiteNoise.connect(gainNode);
+            gainNode.connect(appState.audioContext.destination);
+            
+            appState.soundNodes.whiteNoise = whiteNoise;
+        }
+
+        function generateRainSound() {
+            // Simple rain simulation using filtered noise
+            const bufferSize = 4096;
+            const rainNoise = appState.audioContext.createScriptProcessor(bufferSize, 1, 1);
+            
+            rainNoise.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * 0.3;
+                }
+            };
+            
+            const filter = appState.audioContext.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 1000;
+            
+            const gainNode = appState.audioContext.createGain();
+            gainNode.gain.value = 0.15;
+            
+            rainNoise.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(appState.audioContext.destination);
+            
+            appState.soundNodes.rain = rainNoise;
+        }
+
+        function generateCoffeeShopSound() {
+            // Coffee shop ambience simulation
+            generateWhiteNoise();
+            if (appState.soundNodes.whiteNoise) {
+                const gainNode = appState.audioContext.createGain();
+                gainNode.gain.value = 0.08;
+                
+                const filter = appState.audioContext.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 500;
+                
+                appState.soundNodes.whiteNoise.disconnect();
+                appState.soundNodes.whiteNoise.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(appState.audioContext.destination);
+            }
+        }
+
+        function generateForestSound() {
+            // Forest ambience - similar to rain but with different filtering
+            generateRainSound();
+            if (appState.soundNodes.rain) {
+                const gainNode = appState.audioContext.createGain();
+                gainNode.gain.value = 0.12;
+                
+                const filter = appState.audioContext.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.value = 200;
+                
+                appState.soundNodes.rain.disconnect();
+                appState.soundNodes.rain.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(appState.audioContext.destination);
+            }
+        }
+
+        function stopAllSounds() {
+            document.querySelectorAll('.sound-btn').forEach(btn => btn.classList.remove('active'));
+            
+            Object.values(appState.soundNodes).forEach(node => {
+                if (node && node.disconnect) {
+                    node.disconnect();
+                }
+            });
+            
+            appState.soundNodes = {};
+            appState.currentSound = null;
+        }
+
+        // AI Coach functionality
+        async function askAICoach() {
+            const input = document.getElementById('coachInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            const responseDiv = document.getElementById('coachResponse');
+            responseDiv.innerHTML = '<div style="text-align: center;"><i class="fas fa-spinner fa-spin"></i> Thinking...</div>';
+            
+            try {
+                const response = await fetch('/api/ai-coach', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        context: {
+                            sessionType: appState.currentMode,
+                            sessionsToday: appState.sessionsCompleted,
+                            currentTask: appState.currentTask
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                responseDiv.innerHTML = `
+                    <div class="coach-response">
+                        <i class="fas fa-robot"></i> ${data.advice}
+                    </div>
+                `;
+                
+                input.value = '';
+                
+            } catch (error) {
+                responseDiv.innerHTML = `
+                    <div class="coach-response">
+                        <i class="fas fa-exclamation-triangle"></i> Unable to connect to AI coach. 
+                        Try taking a 5-minute break and come back refreshed!
+                    </div>
+                `;
+            }
+        }
+
+        // Motivational quotes
+        async function loadMotivationalQuote() {
+            try {
+                const response = await fetch('/api/motivational-quote');
+                const data = await response.json();
+                document.getElementById('quoteDisplay').innerHTML = `
+                    <i class="fas fa-quote-left"></i> ${data.quote} <i class="fas fa-quote-right"></i>
+                `;
+            } catch (error) {
+                document.getElementById('quoteDisplay').innerHTML = `
+                    <i class="fas fa-star"></i> Every moment is a fresh beginning. - T.S. Eliot <i class="fas fa-star"></i>
+                `;
+            }
+        }
+
+        // Distraction tips
+        async function showRandomTip() {
+            try {
+                const response = await fetch('/api/distraction-tip');
+                const data = await response.json();
+                
+                const tipDiv = document.getElementById('distractionTip');
+                document.getElementById('tipText').textContent = data.tip;
+                tipDiv.style.display = 'block';
+                
+                setTimeout(() => {
+                    tipDiv.style.display = 'none';
+                }, 10000); // Hide after 10 seconds
+                
+            } catch (error) {
+                console.log('Could not load distraction tip');
+            }
+        }
+
+        // Statistics and charts
+        function initializeChart() {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            statsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Focus Rating',
+                        data: [],
+                        borderColor: '#00ffff',
+                        backgroundColor: 'rgba(0, 255, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#cccccc' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        y: {
+                            min: 1,
+                            max: 5,
+                            ticks: { color: '#cccccc' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateStatsChart() {
+            const labels = appState.sessionRatings.map((_, index) => `Session ${index + 1}`);
+            statsChart.data.labels = labels;
+            statsChart.data.datasets[0].data = appState.sessionRatings;
+            statsChart.update();
+        }
+
+        function updateDisplay() {
+            // Update session stats
+            document.getElementById('sessionsToday').textContent = appState.sessionsCompleted;
+            document.getElementById('focusTime').textContent = `${Math.floor(appState.focusTimeToday / 60)}h ${Math.floor(appState.focusTimeToday % 60)}m`;
+            
+            const avgRating = appState.sessionRatings.length > 0 ? 
+                (appState.sessionRatings.reduce((a, b) => a + b, 0) / appState.sessionRatings.length).toFixed(1) : '-';
+            document.getElementById('avgRating').textContent = avgRating;
+            
+            document.getElementById('currentStreak').textContent = appState.sessionsCompleted;
+        }
+
+        // Confetti animation
+        function showConfetti() {
+            const colors = ['#00ffff', '#ff00ff', '#8a2be2', '#39ff14', '#ff6600'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 50);
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            switch(e.code) {
+                case 'Space':
+                    e.preventDefault();
+                    if (appState.isRunning) {
+                        pauseTimer();
+                    } else {
+                        startTimer();
+                    }
+                    break;
+                case 'KeyR':
+                    resetTimer();
+                    break;
+                case 'KeyQ':
+                    loadMotivationalQuote();
+                    break;
+            }
+        });
+
+        // Initialize tooltips and help
+        function showHelp() {
+            alert(`
+Neon Focus Timer - Keyboard Shortcuts:
+• Space: Start/Pause timer
+• R: Reset timer  
+• Q: Get new quote
+
+Tips:
+• Click on tasks to select them for focus sessions
+• Use ambient sounds to enhance concentration  
+• Rate your focus after each session for better insights
+• Ask the AI coach for personalized productivity advice
+            `);
+        }
+
+        // Add help button
+        document.addEventListener('DOMContentLoaded', function() {
+            const helpBtn = document.createElement('button');
+            helpBtn.innerHTML = '<i class="fas fa-question-circle"></i>';
+            helpBtn.className = 'neon-btn';
+            helpBtn.style.position = 'fixed';
+            helpBtn.style.bottom = '20px';
+            helpBtn.style.right = '20px';
+            helpBtn.style.borderRadius = '50%';
+            helpBtn.style.width = '50px';
+            helpBtn.style.height = '50px';
+            helpBtn.onclick = showHelp;
+            document.body.appendChild(helpBtn);
+        });
+    </script>
+</body>
+</html>

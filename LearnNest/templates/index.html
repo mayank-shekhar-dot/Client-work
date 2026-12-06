@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnNest - AI-Powered Learning Hub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #a2a2f59d 0%, #0a0c01e7 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ffd700;
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 2rem 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero .tagline {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .hero .nest-emoji {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* Feature Cards */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInUp 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            color: #ffd700;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        /* AI Interface */
+        .ai-interface {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 4rem 0;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .interface-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab-button {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #fafafa;
+        }
+
+        .chat-message {
+            margin: 1rem 0;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .message-user {
+            text-align: right;
+        }
+
+        .message-ai {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .message-user .message-bubble {
+            background: #667eea;
+            color: white;
+        }
+
+        .message-ai .message-bubble {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        /* Input Forms */
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea-field {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .textarea-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spinner 1s linear infinite;
+        }
+
+        /* Results Display */
+        .result-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid #667eea;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-container h4 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* Flashcards */
+        .flashcard {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            perspective: 1000px;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .flashcard-inner {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero .tagline {
+                font-size: 1.1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .interface-tabs {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .tab-button {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading States */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spinner 1s linear infinite;
+        }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <span>LearnNest</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#ai-tools">AI Tools</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <h1>LearnNest</h1>
+            <p class="tagline">
+                <span class="nest-emoji">🪺</span> 
+                Nest your mind. Let AI grow your learning.
+            </p>
+            <p>Transform your learning experience with AI-powered tutoring, smart quizzes, and personalized content generation.</p>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="features">
+            <div class="feature-card" onclick="switchTab('tutor')">
+                <i class="fas fa-robot"></i>
+                <h3>AI Tutor Chatbot</h3>
+                <p>Get instant answers and explanations from your personal AI tutor, available 24/7 to help you learn.</p>
+            </div>
+            
+            <div class="feature-card" onclick="switchTab('quiz')">
+                <i class="fas fa-question-circle"></i>
+                <h3>Smart Quiz Generator</h3>
+                <p>Generate custom quizzes from any content to test your understanding and reinforce learning.</p>
+            </div>
+            
+            <div class="feature-card" onclick="switchTab('summarize')">
+                <i class="fas fa-file-alt"></i>
+                <h3>Lesson Summarizer</h3>
+                <p>Convert long texts and materials into digestible summaries that highlight key concepts.</p>
+            </div>
+            
+            <div class="feature-card" onclick="switchTab('flashcards')">
+                <i class="fas fa-clone"></i>
+                <h3>Flashcard Generator</h3>
+                <p>Create spaced-repetition flashcards automatically from your study materials.</p>
+            </div>
+        </section>
+
+        <!-- AI Interface -->
+        <section class="ai-interface" id="ai-tools">
+            <div class="interface-tabs">
+                <button class="tab-button active" onclick="switchTab('tutor')">
+                    <i class="fas fa-robot"></i> AI Tutor
+                </button>
+                <button class="tab-button" onclick="switchTab('quiz')">
+                    <i class="fas fa-question-circle"></i> Quiz Generator
+                </button>
+                <button class="tab-button" onclick="switchTab('summarize')">
+                    <i class="fas fa-file-alt"></i> Summarizer
+                </button>
+                <button class="tab-button" onclick="switchTab('flashcards')">
+                    <i class="fas fa-clone"></i> Flashcards
+                </button>
+            </div>
+
+            <!-- AI Tutor Tab -->
+            <div id="tutor-tab" class="tab-content active">
+                <h3>🤖 AI Tutor Chat</h3>
+                <div id="chat-container" class="chat-container">
+                    <div class="chat-message message-ai">
+                        <div class="message-bubble">
+                            Hello! I'm your AI tutor. Ask me anything you'd like to learn about! 📚
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="chat-input" class="input-field" placeholder="Ask me anything..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Generator Tab -->
+            <div id="quiz-tab" class="tab-content">
+                <h3>📝 Smart Quiz Generator</h3>
+                <textarea id="quiz-content" class="textarea-field" placeholder="Paste your study content here, and I'll generate quiz questions for you..."></textarea>
+                <div class="input-group">
+                    <input type="number" id="quiz-count" class="input-field" placeholder="Number of questions" value="5" min="1" max="20">
+                    <button class="btn" onclick="generateQuiz()">
+                        <i class="fas fa-magic"></i> Generate Quiz
+                    </button>
+                </div>
+                <div id="quiz-results"></div>
+            </div>
+
+            <!-- Summarizer Tab -->
+            <div id="summarize-tab" class="tab-content">
+                <h3>📄 Lesson Summarizer</h3>
+                <textarea id="summarize-content" class="textarea-field" placeholder="Paste long text, articles, or study materials here for summarization..."></textarea>
+                <button class="btn" onclick="summarizeContent()">
+                    <i class="fas fa-compress-alt"></i> Summarize
+                </button>
+                <div id="summary-results"></div>
+            </div>
+
+            <!-- Flashcards Tab -->
+            <div id="flashcards-tab" class="tab-content">
+                <h3>🗂️ Flashcard Generator</h3>
+                <textarea id="flashcard-content" class="textarea-field" placeholder="Paste your study content here to generate flashcards..."></textarea>
+                <div class="input-group">
+                    <input type="number" id="flashcard-count" class="input-field" placeholder="Number of cards" value="10" min="1" max="50">
+                    <button class="btn" onclick="generateFlashcards()">
+                        <i class="fas fa-magic"></i> Generate Flashcards
+                    </button>
+                </div>
+                <div id="flashcard-results"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Global state
+        let currentTab = 'tutor';
+        let isLoading = false;
+
+        // Tab Management
+        function switchTab(tabName) {
+            // Remove active class from all tabs and buttons
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Add active class to selected tab and button
+            document.getElementById(tabName + '-tab').classList.add('active');
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            
+            currentTab = tabName;
+        }
+
+        // API Helper Function
+        async function callAPI(endpoint, data) {
+            try {
+                const response = await fetch(`/api/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        // Show loading state
+        function setLoading(button, loading) {
+            if (loading) {
+                button.disabled = true;
+                button.classList.add('loading');
+                button.innerHTML = '<span class="loading-spinner"></span>';
+            } else {
+                button.disabled = false;
+                button.classList.remove('loading');
+                // Restore original content based on button context
+                const icon = button.querySelector('i') ? button.querySelector('i').className : '';
+                const text = button.dataset.originalText || 'Submit';
+                button.innerHTML = icon ? `<i class="${icon}"></i> ${text}` : text;
+            }
+        }
+
+        // Display messages
+        function showMessage(container, message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = message;
+            container.appendChild(messageDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        // Chat Functionality
+        function addChatMessage(message, isUser = false) {
+            const chatContainer = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'message-user' : 'message-ai'}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = message;
+            
+            messageDiv.appendChild(bubbleDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, true);
+            input.value = '';
+            
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-message message-ai';
+            typingDiv.innerHTML = '<div class="message-bubble"><span class="loading-spinner"></span> AI is thinking...</div>';
+            document.getElementById('chat-container').appendChild(typingDiv);
+            
+            try {
+                const response = await callAPI('chat', { message });
+                
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                if (response.status === 'success') {
+                    addChatMessage(response.response);
+                } else {
+                    addChatMessage('Sorry, I encountered an error. Please try again.');
+                }
+            } catch (error) {
+                typingDiv.remove();
+                addChatMessage('Sorry, I\'m having trouble connecting right now. Please try again later.');
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // Quiz Generation
+        async function generateQuiz() {
+            const content = document.getElementById('quiz-content').value.trim();
+            const numQuestions = parseInt(document.getElementById('quiz-count').value) || 5;
+            const button = event.target;
+            const resultsContainer = document.getElementById('quiz-results');
+            
+            if (!content) {
+                showMessage(resultsContainer, 'Please provide content to generate quiz questions from.', 'error');
+                return;
+            }
+            
+            button.dataset.originalText = 'Generate Quiz';
+            setLoading(button, true);
+            
+            try {
+                const response = await callAPI('generate-quiz', { 
+                    content, 
+                    num_questions: numQuestions 
+                });
+                
+                if (response.status === 'success') {
+                    resultsContainer.innerHTML = `
+                        <div class="result-container">
+                            <h4>🎯 Generated Quiz Questions</h4>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; white-space: pre-wrap; line-height: 1.6;">
+                                ${response.quiz}
+                            </div>
+                        </div>
+                    `;
+                    showMessage(resultsContainer, 'Quiz generated successfully!', 'success');
+                } else {
+                    showMessage(resultsContainer, 'Failed to generate quiz. Please try again.', 'error');
+                }
+            } catch (error) {
+                showMessage(resultsContainer, 'Error generating quiz. Please check your connection and try again.', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        }
+
+        // Content Summarization
+        async function summarizeContent() {
+            const content = document.getElementById('summarize-content').value.trim();
+            const button = event.target;
+            const resultsContainer = document.getElementById('summary-results');
+            
+            if (!content) {
+                showMessage(resultsContainer, 'Please provide content to summarize.', 'error');
+                return;
+            }
+            
+            button.dataset.originalText = 'Summarize';
+            setLoading(button, true);
+            
+            try {
+                const response = await callAPI('summarize', { content });
+                
+                if (response.status === 'success') {
+                    resultsContainer.innerHTML = `
+                        <div class="result-container">
+                            <h4>📋 Content Summary</h4>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; white-space: pre-wrap; line-height: 1.6;">
+                                ${response.summary}
+                            </div>
+                        </div>
+                    `;
+                    showMessage(resultsContainer, 'Content summarized successfully!', 'success');
+                } else {
+                    showMessage(resultsContainer, 'Failed to summarize content. Please try again.', 'error');
+                }
+            } catch (error) {
+                showMessage(resultsContainer, 'Error summarizing content. Please check your connection and try again.', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        }
+
+        // Flashcard Generation
+        async function generateFlashcards() {
+            const content = document.getElementById('flashcard-content').value.trim();
+            const numCards = parseInt(document.getElementById('flashcard-count').value) || 10;
+            const button = event.target;
+            const resultsContainer = document.getElementById('flashcard-results');
+            
+            if (!content) {
+                showMessage(resultsContainer, 'Please provide content to generate flashcards from.', 'error');
+                return;
+            }
+            
+            button.dataset.originalText = 'Generate Flashcards';
+            setLoading(button, true);
+            
+            try {
+                const response = await callAPI('generate-flashcards', { 
+                    content, 
+                    num_cards: numCards 
+                });
+                
+                if (response.status === 'success') {
+                    resultsContainer.innerHTML = `
+                        <div class="result-container">
+                            <h4>🗂️ Generated Flashcards</h4>
+                            <p style="margin-bottom: 1rem; color: #666;">Click on any flashcard to flip it!</p>
+                            <div style="background: white; padding: 1rem; border-radius: 8px; white-space: pre-wrap; line-height: 1.6;">
+                                ${response.flashcards}
+                            </div>
+                        </div>
+                    `;
+                    showMessage(resultsContainer, 'Flashcards generated successfully!', 'success');
+                } else {
+                    showMessage(resultsContainer, 'Failed to generate flashcards. Please try again.', 'error');
+                }
+            } catch (error) {
+                showMessage(resultsContainer, 'Error generating flashcards. Please check your connection and try again.', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        }
+
+        // Flashcard flip functionality
+        function flipFlashcard(card) {
+            card.classList.toggle('flipped');
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('LearnNest AI Learning Hub initialized!');
+            
+            // Add staggered animation to feature cards
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.2}s`;
+            });
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+
+        // Add some interactive animations
+        document.addEventListener('mousemove', function(e) {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+                    card.style.transform = `translateY(-10px) rotateX(${(y - rect.height/2) * 0.1}deg) rotateY(${(x - rect.width/2) * 0.1}deg)`;
+                } else {
+                    card.style.transform = 'translateY(0) rotateX(0) rotateY(0)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
